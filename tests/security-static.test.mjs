@@ -62,9 +62,9 @@ test("los datos y adjuntos cifrados siguen usando IndexedDB", () => {
 });
 
 test("la caché del service worker corresponde a la versión enlazada", () => {
-  assert.match(sw, /mi-dia-2-0-v94/);
-  assert.ok(html.includes("styles.css?v=29"));
-  assert.ok(html.includes("app.js?v=71"));
+  assert.match(sw, /mi-dia-2-0-v95/);
+  assert.ok(html.includes("styles.css?v=30"));
+  assert.ok(html.includes("app.js?v=72"));
 });
 
 
@@ -141,8 +141,8 @@ test("bienestar resume sueño y actividad y documenta el límite de Apple Salud 
 });
 
 test("la versión de prueba y la caché se incrementan al ampliar hábitos", () => {
-  assert.match(sw, /mi-dia-2-0-v94/);
-  assert.ok(html.includes("app.js?v=71"));
+  assert.match(sw, /mi-dia-2-0-v95/);
+  assert.ok(html.includes("app.js?v=72"));
 });
 
 
@@ -156,7 +156,7 @@ test("el módulo Deportes integra fuentes públicas y caché en la configuració
   assert.match(html, /sports\.js\?v=18/);
   assert.match(app, /MiDiaSports\.mount\(sportsRoot/);
   assert.match(app, /function sportsPage\(\)\{return '<div id="sportsHubRoot"><\/div>'\}/);
-  assert.match(sw, /mi-dia-2-0-v94/);
+  assert.match(sw, /mi-dia-2-0-v95/);
   assert.match(sw, /"\.\/sports\.js"/);
   assert.match(sports, /NEWS_FEEDS/);
   assert.doesNotMatch(sports, /proxy\.cors\.dev/);
@@ -483,3 +483,7 @@ test("ESPN reduce la carga predeterminada de fútbol y respeta estados estructur
   assert.match(sports,/Principales competiciones \(8\)/);
   for(const id of ["esp.2","eng.2","bra.1","arg.1","mex.1","usa.1"])assert.ok(sports.includes('"'+id+'"'),"La competición individual debe seguir disponible: "+id);
 });
+
+
+test("la galería permite importar fotos y vídeos desde la fototeca y los cifra localmente",()=>{assert.match(app,/id="galleryMediaPicker"/);assert.match(app,/data-action="add-gallery-media"/);assert.match(app,/saveEncryptedAttachment\(dataKey,"__gallery__",file\)/);assert.match(app,/function importGalleryMedia\(/);assert.match(app,/populateDocumentAttachments\(\)/)});
+test("las noticias muestran imágenes disponibles y conservan enlaces originales por ámbito",()=>{assert.match(app,/api\.rss2json\.com/);assert.match(app,/function renderNews\(/);assert.match(app,/news-image/);assert.match(app,/Málaga y provincia/);assert.match(app,/Andalucía/);assert.match(app,/España/);assert.match(app,/newsCache/)});
