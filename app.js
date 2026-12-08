@@ -144,8 +144,8 @@ document.getElementById("restorePicker").addEventListener("change",async e=>{
     if(currentPassword===null)return;
     const currentAttachments=await MiDiaStorage.getAllEncryptedAttachments(dataKey);
     const safetyPack=await MiDiaSecurity.exportEncryptedBackup(currentPassword,data,currentAttachments);
-    if(!confirm("Se descargará primero un respaldo cifrado del estado actual. Después se sustituirán los datos y adjuntos por el contenido de la copia seleccionada. ¿Continuar?"))return;
     downloadBackupPack(safetyPack,"mi-dia-respaldo-previo-"+today()+".json");
+    if(!confirm("Se ha iniciado la descarga del respaldo cifrado del estado actual. Comprueba que lo has guardado en Archivos antes de continuar. ¿Quieres sustituir ahora los datos y adjuntos?"))return;
     const result=await MiDiaStorage.replaceEncryptedSnapshot(dataKey,next.data,next.attachments);
     data=next.data;
     nav();
