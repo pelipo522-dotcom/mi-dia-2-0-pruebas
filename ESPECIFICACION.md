@@ -308,3 +308,7 @@ TheSportsDB documenta un límite gratuito de tres eventos devueltos para Schedul
 
 ### Calidad de datos MLB — test 81
 TheSportsDB registró reportes comunitarios de estados «CANC» incorrectos en MLB y de marcadores erróneos/invertidos durante 2026. La app no debe interpretar ese código como cancelación confirmada: si la competición es MLB y el estado recibido es «CANC», mostrará «Estado por verificar» y una advertencia de calidad de datos. No se inventan ni corrigen resultados.
+
+
+### Auditoría de datos deportivos — test 82
+Normalizar abreviaturas de estados comunes para filtrar correctamente encuentros en directo, terminados y programados. En MLB, por incidencias reportadas de TheSportsDB sobre CANC y marcadores, mostrar «Estado por verificar» y advertencia junto al resultado, sin alterar los datos recibidos. Validar filas de clasificación, descartar equipos ausentes y duplicados, ordenar por posición y no convertir valores nulos en ceros. Validar las respuestas de OpenF1; consultar los años de forma secuencial y permitir mostrar reuniones aunque el endpoint de sesiones falle, con aviso explícito. Distinguir una respuesta correcta sin eventos de un fallo de fuente. El límite gratuito Schedule Day (3) corresponde a registros devueltos por consulta diaria, no a llamadas diarias.
