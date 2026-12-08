@@ -148,8 +148,8 @@
     const id = options.id || makeId();
     const normalizedDocumentId = String(documentId);
     if (typeof id !== "string" || !id || id.length > 256 || normalizedDocumentId.length > 256) throw new Error("Identificador de archivo o documento no válido.");
-    if (typeof file.arrayBuffer !== "function" || !Number.isSafeInteger(file.size) || file.size < 0 || file.size > 50 * 1024 * 1024) {
-      throw new Error("El archivo supera el límite de 50 MB o no se puede leer en este navegador.");
+    if (typeof file.arrayBuffer !== "function" || !Number.isSafeInteger(file.size) || file.size < 0 || file.size > 40 * 1024 * 1024) {
+      throw new Error("El archivo supera el límite de 40 MB o no se puede leer en este navegador.");
     }
     const createdAt = String(options.createdAt || new Date().toISOString());
     const name = String(file.name || "archivo"), type = String(file.type || "application/octet-stream");
@@ -332,7 +332,7 @@
       if (seen.has(item.id)) throw new Error("La copia contiene identificadores de archivo duplicados.");
       seen.add(item.id);
       totalBytes += item.blob.size;
-      if (!Number.isSafeInteger(totalBytes) || totalBytes > 50 * 1024 * 1024) throw new Error("La copia supera el límite de 50 MB.");
+      if (!Number.isSafeInteger(totalBytes) || totalBytes > 40 * 1024 * 1024) throw new Error("La copia supera el límite de 40 MB.");
       const name = String(item.name || "archivo"), type = String(item.type || "application/octet-stream");
       const createdAt = String(item.createdAt || new Date().toISOString());
       if (name.length > 255 || type.length > 128 || createdAt.length > 64) throw new Error("Los metadatos de un archivo adjunto no son válidos.");
