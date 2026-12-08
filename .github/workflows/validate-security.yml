@@ -32,7 +32,7 @@ jobs:
       - name: Comprobar sintaxis de la aplicación
         run: node --check app.js
       - name: Comprobar sintaxis del escáner documental
-        run: node --check document-scanner.js
+        run: node --check document-scanner.js\n          node --check document-pdf.js\n          node --check document-ocr.js
       - name: Comprobar sintaxis del generador PDF
         run: node --check document-pdf.js
       - name: Comprobar sintaxis del Service Worker
