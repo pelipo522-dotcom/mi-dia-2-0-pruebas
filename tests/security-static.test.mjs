@@ -62,9 +62,9 @@ test("los datos y adjuntos cifrados siguen usando IndexedDB", () => {
 });
 
 test("la caché del service worker corresponde a la versión enlazada", () => {
-  assert.match(sw, /mi-dia-2-0-v26/);
+  assert.match(sw, /mi-dia-2-0-v27/);
   assert.match(html, /styles\.css\?v=14/);
-  assert.match(html, /app\.js\?v=25/);
+  assert.match(html, /app\.js\?v=26/);
 });
 
 
@@ -141,8 +141,8 @@ test("bienestar resume sueño y actividad y documenta el límite de Apple Salud 
 });
 
 test("la versión de prueba y la caché se incrementan al ampliar hábitos", () => {
-  assert.match(sw, /mi-dia-2-0-v26/);
-  assert.match(html, /app\.js\?v=25/);
+  assert.match(sw, /mi-dia-2-0-v27/);
+  assert.match(html, /app\.js\?v=26/);
 });
 
 
@@ -153,10 +153,10 @@ test("las copias cifradas conservan las comprobaciones diarias de las rutinas", 
 });
 
 test("el módulo Deportes integra fuentes públicas y caché en la configuración local", () => {
-  assert.match(html, /sports\.js\?v=1/);
-  assert.match(app, /MiDiaSports\.mount\(view\.querySelector\("#sportsHubRoot"\)/);
+  assert.match(html, /sports\.js\?v=2/);
+  assert.match(app, /MiDiaSports\.mount\(sportsRoot/);
   assert.match(app, /function sportsPage\(\)\{return '<div id="sportsHubRoot"><\/div>'\}/);
-  assert.match(sw, /mi-dia-2-0-v26/);
+  assert.match(sw, /mi-dia-2-0-v27/);
   assert.match(sw, /"\.\/sports\.js"/);
   assert.match(sports, /site\.api\.espn\.com/);
   assert.match(sports, /api\.openf1\.org\/v1\/meetings/);
