@@ -243,7 +243,7 @@ test("el asistente local responde consultas con datos guardados en el dispositiv
 test("el cálculo de turnos contempla jornadas nocturnas y valida las horas",()=>{assert.match(app,/function shiftDuration\(item\)/);assert.match(app,/if\(to<from\)to\+=1440/);assert.match(app,/return \(to-from\)\/60/)});
 
 
-test("las copias cifradas validan contraseña, integridad, tamaños e identificadores antes de restaurar",()=>{assert.match(security,/attachments\.length > 5000/);assert.match(security,/MiDiaCrypto\.fromBase64\(item\.data\)/);assert.match(security,/bytes\.byteLength !== item\.size/);assert.match(security,/seen\.has\(item\.id\)/);assert.match(security,/totalBytes > 50 \* 1024 \* 1024/)});
+test("las copias cifradas validan contraseña, integridad, tamaños e identificadores antes de restaurar",()=>{assert.match(security,/attachments\.length > 5000/);assert.match(security,/MiDiaCrypto\.fromBase64\(item\.data\)/);assert.match(security,/bytes\.byteLength !== item\.size/);assert.match(security,/seen\.has\(item\.id\)/);assert.match(security,/totalBytes > 40 * 1024 * 1024/)});
 test("la restauración valida los datos y todos los adjuntos antes de iniciar la transacción IndexedDB",()=>{assert.match(db,/Array\.isArray\(value\)/);assert.match(db,/let totalBytes = 0/);assert.match(db,/store\.clear\(\)/);assert.match(db,/tx\.onabort/)});
 test("la restauración genera una copia cifrada previa y pide comprobar que se guardó",()=>{assert.match(app,/currentSnapshot=JSON\.parse\(JSON\.stringify\(data\)\)/);assert.match(app,/mi-dia-respaldo-previo-/);assert.match(app,/¿Has comprobado que la copia está guardada/);assert.match(app,/const snapshot=JSON\.parse\(JSON\.stringify\(data\)\)/)});
 test("el service worker almacena en caché las rutas versionadas de seguridad para uso sin conexión",()=>{assert.match(html,/db\.js\?v=20/);assert.match(html,/security\.js\?v=6/);assert.match(sw,/\.\/crypto\.js\?v=1/);assert.match(sw,/\.\/db\.js\?v=20/);assert.match(sw,/\.\/security\.js\?v=6/);assert.match(sw,/app\.js\?v=96/)});
@@ -350,10 +350,10 @@ test("la restauración valida el tamaño real y los límites de los adjuntos ant
   assert.match(app, /rawFiles\.length>5000/);
   assert.match(app, /A-Za-z0-9\+\//);
   assert.match(app, /x\.size!==blob\.size/);
-  assert.match(app, /totalBytes>50\*1024\*1024/);
-  assert.match(app, /totalEncoded>70\*1024\*1024/);
+  assert.match(app, /totalBytes>40\*1024\*1024/);
+  assert.match(app, /totalEncoded>55\*1024\*1024/);
   assert.match(db, /name\.length > 255 \|\| type\.length > 128/);
-  assert.match(db, /totalBytes > 50 \* 1024 \* 1024/);
+  assert.match(db, /totalBytes > 40 * 1024 * 1024/);
 });
 
 test("la restauración comprueba que las notas de voz conservan su adjunto y documento", () => {
