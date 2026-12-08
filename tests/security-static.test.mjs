@@ -144,3 +144,10 @@ test("la versión de prueba y la caché se incrementan al ampliar hábitos", () 
   assert.match(sw, /mi-dia-2-0-v25/);
   assert.match(html, /app\.js\?v=24/);
 });
+
+
+test("las copias cifradas conservan las comprobaciones diarias de las rutinas", () => {
+  assert.ok(app.includes('key==="settings"||key==="habitChecks"||key==="routineChecks"'));
+  assert.ok(app.includes("clean.routineChecks=candidate.routineChecks"));
+  assert.ok(app.includes("routineChecks:loaded.routineChecks||{}"));
+});
