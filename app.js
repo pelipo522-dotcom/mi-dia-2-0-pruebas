@@ -657,7 +657,7 @@ async function checkRestoreStorageCapacity(next){
   if(!Number.isFinite(quota)||!Number.isFinite(usage)||quota<=0||usage<0||usage>quota)return {checked:false};
   const attachmentBytes=next.attachments.reduce((sum,item)=>sum+item.blob.size,0);
   const dataBytes=new Blob([JSON.stringify(next.data)]).size;
-  const required=Math.ceil((attachmentBytes+dataBytes)*1.5+2*1024*1024);
+  const required=Math.ceil(attachmentBytes*2.5+dataBytes*2+5*1024*1024);
   const available=quota-usage;
   if(available<required){
     const mb=value=>(value/1024/1024).toFixed(1).replace(".",",");
@@ -687,7 +687,7 @@ function prepareBackup(raw){if(!raw||typeof raw!=="object"||Array.isArray(raw))t
 if(candidate.settings!==undefined){if(!candidate.settings||typeof candidate.settings!=="object"||Array.isArray(candidate.settings))throw Error("Ajustes no válidos");clean.settings={...base.settings,...candidate.settings}}
 if(candidate.habitChecks!==undefined){if(!candidate.habitChecks||typeof candidate.habitChecks!=="object"||Array.isArray(candidate.habitChecks))throw Error("Hábitos no válidos");clean.habitChecks=candidate.habitChecks}if(candidate.routineChecks!==undefined){if(!candidate.routineChecks||typeof candidate.routineChecks!=="object"||Array.isArray(candidate.routineChecks))throw Error("Seguimiento de rutinas no válido");clean.routineChecks=candidate.routineChecks}
 clean.trash=clean.trash.filter(x=>x&&typeof x==="object"&&x.item&&typeof x.item==="object"&&!Array.isArray(x.item)&&typeof x.collection==="string"&&Array.isArray(clean[x.collection]));
-const rawFiles=raw.app==="Mi Día 2.0"?(raw.attachments||[]):[];if(!Array.isArray(rawFiles)||rawFiles.length>5000)throw Error("La lista de archivos adjuntos no es válida o supera 5.000 archivos");const seen=new Set();let totalBytes=0,totalEncoded=0;const attachments=rawFiles.map(x=>{if(!x||typeof x!=="object"||typeof x.id!=="string"||!x.id||x.id.length>256||typeof x.documentId!=="string"||!x.documentId||x.documentId.length>256||typeof x.data!=="string"||seen.has(x.id))throw Error("Hay un archivo adjunto inválido o duplicado");const name=String(x.name||"archivo"),type=String(x.type||"application/octet-stream"),createdAt=String(x.createdAt||new Date().toISOString());if(name.length>255||type.length>128||createdAt.length>64||x.data.length>140*1024*1024||!/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(x.data))throw Error("Los metadatos o el contenido de un adjunto no son válidos");seen.add(x.id);totalEncoded+=x.data.length;if(totalEncoded>140*1024*1024)throw Error("El tamaño codificado de los adjuntos supera el límite permitido");const blob=base64ToBlob(x.data,type);if(x.size!==undefined&&(!Number.isSafeInteger(x.size)||x.size<0||x.size!==blob.size))throw Error("El tamaño declarado de un adjunto no coincide con su contenido");totalBytes+=blob.size;if(!Number.isSafeInteger(totalBytes)||totalBytes>100*1024*1024)throw Error("La copia supera el límite de 100 MB de archivos adjuntos");return {id:x.id,documentId:x.documentId,name,type,size:blob.size,createdAt,blob}});return {data:clean,attachments}}
+const rawFiles=raw.app==="Mi Día 2.0"?(raw.attachments||[]):[];if(!Array.isArray(rawFiles)||rawFiles.length>5000)throw Error("La lista de archivos adjuntos no es válida o supera 5.000 archivos");const seen=new Set();let totalBytes=0,totalEncoded=0;const attachments=rawFiles.map(x=>{if(!x||typeof x!=="object"||typeof x.id!=="string"||!x.id||x.id.length>256||typeof x.documentId!=="string"||!x.documentId||x.documentId.length>256||typeof x.data!=="string"||seen.has(x.id))throw Error("Hay un archivo adjunto inválido o duplicado");const name=String(x.name||"archivo"),type=String(x.type||"application/octet-stream"),createdAt=String(x.createdAt||new Date().toISOString());if(name.length>255||type.length>128||createdAt.length>64||x.data.length>70*1024*1024||!/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(x.data))throw Error("Los metadatos o el contenido de un adjunto no son válidos");seen.add(x.id);totalEncoded+=x.data.length;if(totalEncoded>70*1024*1024)throw Error("El tamaño codificado de los adjuntos supera el límite de 70 MB");const blob=base64ToBlob(x.data,type);if(x.size!==undefined&&(!Number.isSafeInteger(x.size)||x.size<0||x.size!==blob.size))throw Error("El tamaño declarado de un adjunto no coincide con su contenido");totalBytes+=blob.size;if(!Number.isSafeInteger(totalBytes)||totalBytes>50*1024*1024)throw Error("La copia supera el límite de 50 MB de archivos adjuntos");return {id:x.id,documentId:x.documentId,name,type,size:blob.size,createdAt,blob}});return {data:clean,attachments}}
 
 function exportICS(){
  const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Mi Dia 2.0//ES","CALSCALE:GREGORIAN","METHOD:PUBLISH"];
@@ -835,7 +835,7 @@ document.getElementById("restorePicker").addEventListener("change",async e=>{
   e.target.value="";
   if(!file)return;
   try{
-    if(file.size>150*1024*1024)throw new Error("El archivo supera el límite de lectura de 150 MB.");
+    if(file.size>80*1024*1024)throw new Error("El archivo supera el límite de lectura de 80 MB, establecido para evitar bloqueos por memoria en iPhone.");
     const raw=JSON.parse(await file.text());
     if(await saveQueue===false)throw new Error("Hay cambios pendientes que no se han podido guardar. No se restaurará la copia.");
     let next;
