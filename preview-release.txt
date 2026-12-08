@@ -130,3 +130,5 @@ Publicación correctiva test 68: se incorpora la opción «Añadir foto desde Ga
 
 Inicio test 69: el bloque «Un recuerdo en imágenes» muestra fotografías vinculadas a entradas del Diario y recuerdos, con rotación diaria local. Las fotos sueltas de Galería no se presentan como recuerdos hasta asociarlas a una entrada o recuerdo. App v76, caché PWA v99. Pendiente validación automática y visual en Safari/iPhone.
 Validación test 69: se actualizan las expectativas de las pruebas PWA y seguridad para app.js?v=76 y caché mi-dia-2-0-v99; se mantiene la comprobación específica de que Inicio filtra fotografías asociadas a Diario/Recuerdos.
+
+Validación final test 69: 155/155 pruebas superadas, 0 fallos (workflow 48142896636). La compilación y publicación de GitHub Pages finalizaron correctamente (workflow 48142671675). Pendiente únicamente la comprobación visual/táctil real en Safari/iPhone.
