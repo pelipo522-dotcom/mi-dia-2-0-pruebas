@@ -456,6 +456,23 @@ function requestBackupPassword(title,description,submitLabel){
     document.getElementById("backupPasswordInput").focus();
   });
 }
+async function checkRestoreStorageCapacity(next){
+  const storage=navigator.storage;
+  if(!storage||typeof storage.estimate!=="function")return {checked:false};
+  let estimate;
+  try{estimate=await storage.estimate()}catch{return {checked:false}}
+  const quota=Number(estimate?.quota),usage=Number(estimate?.usage);
+  if(!Number.isFinite(quota)||!Number.isFinite(usage)||quota<=0||usage<0||usage>quota)return {checked:false};
+  const attachmentBytes=next.attachments.reduce((sum,item)=>sum+item.blob.size,0);
+  const dataBytes=new Blob([JSON.stringify(next.data)]).size;
+  const required=Math.ceil((attachmentBytes+dataBytes)*1.5+2*1024*1024);
+  const available=quota-usage;
+  if(available<required){
+    const mb=value=>(value/1024/1024).toFixed(1).replace(".",",");
+    throw new Error("No hay espacio local suficiente para restaurar con margen de seguridad. La copia necesita aproximadamente "+mb(required)+" MB y el navegador indica "+mb(available)+" MB libres. Libera espacio y vuelve a intentarlo. Los datos actuales no se han modificado.");
+  }
+  return {checked:true,requiredBytes:required,availableBytes:available};
+}
 function downloadBackupPack(pack,filename){const blob=new Blob([JSON.stringify(pack)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}
 function blobToBase64(blob){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(",")[1]||"");reader.onerror=()=>reject(reader.error||new Error("No se pudo leer un archivo adjunto."));reader.readAsDataURL(blob)})}
 function base64ToBlob(value,type){const binary=atob(value),bytes=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);return new Blob([bytes],{type:type||"application/octet-stream"})}
@@ -562,6 +579,7 @@ document.getElementById("restorePicker").addEventListener("change",async e=>{
       if(!confirm("Esta es una copia antigua SIN CIFRAR. Su contenido puede leerse como texto por cualquiera que tenga el archivo. Solo se importará después de tu confirmación y se guardará cifrada en este dispositivo. ¿Quieres continuar?"))return;
       next=prepareBackup(raw);
     }
+    await checkRestoreStorageCapacity(next);
     const currentPassword=await requestBackupPassword("Proteger el estado actual","Antes de restaurar, vamos a crear una copia cifrada de los datos que tienes ahora. Introduce la contraseña maestra de esta instalación.","Continuar");
     if(currentPassword===null)return;
     const currentSnapshot=JSON.parse(JSON.stringify(data));
