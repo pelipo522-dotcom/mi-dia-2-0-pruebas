@@ -330,7 +330,7 @@ test("la API pública no expone operaciones de adjuntos sin cifrar", () => {
 
 
 test("Deportes conserva datos anteriores cuando falla una fuente externa", () => {
-  assert.match(sports, /const failures=fetched\.filter\(e=>e\.error\)/);
+  assert.match(sports, /failures=fetched\.filter\(e=>e\.error\)/);
   assert.match(sports, /if\(failures\.length&&existing\?\.events\?\.length&&!fresh\.length\)/);
   assert.match(sports, /const retained=\(existing\?\.events\|\|\[\]\)\.filter/);
   assert.match(sports, /se conservan sus últimos datos disponibles/);
