@@ -1,0 +1,111 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import vm from "node:vm";
+import { webcrypto } from "node:crypto";
+
+function makeRequest(run) {
+  const request = { result: undefined, error: null, onsuccess: null, onerror: null };
+  queueMicrotask(() => {
+    try { request.result = run(); request.onsuccess?.({ target: request }); }
+    catch (error) { request.error = error; request.onerror?.({ target: request }); }
+  });
+  return request;
+}
+
+class FakeStore {
+  constructor(rows) { this.rows = rows; }
+  createIndex() {}
+  put(value) { return makeRequest(() => { this.rows.set(value.id, structuredClone(value)); return value.id; }); }
+  get(id) { return makeRequest(() => { const value = this.rows.get(id); return value === undefined ? undefined : structuredClone(value); }); }
+  getAll() { return makeRequest(() => [...this.rows.values()].map(value => structuredClone(value))); }
+  delete(id) { return makeRequest(() => this.rows.delete(id)); }
+  clear() { return makeRequest(() => this.rows.clear()); }
+}
+
+class FakeDatabase {
+  constructor() {
+    this.stores = new Map();
+    this.objectStoreNames = { contains: name => this.stores.has(name) };
+    this.onversionchange = null;
+  }
+  createObjectStore(name) {
+    const rows = new Map(); this.stores.set(name, rows); return new FakeStore(rows);
+  }
+  transaction(names) {
+    const db = this;
+    const tx = { oncomplete: null, onerror: null, onabort: null, error: null,
+      objectStore(name) { if (!db.stores.has(name)) throw new Error("Missing store " + name); return new FakeStore(db.stores.get(name)); }
+    };
+    setTimeout(() => tx.oncomplete?.({ target: tx }), 0);
+    return tx;
+  }
+  close() {}
+}
+
+class FakeIndexedDB {
+  constructor() { this.db = new FakeDatabase(); }
+  open() {
+    const request = { result: null, error: null, onupgradeneeded: null, onsuccess: null, onerror: null, onblocked: null };
+    setTimeout(() => {
+      request.result = this.db;
+      request.onupgradeneeded?.({ target: request });
+      request.onsuccess?.({ target: request });
+    }, 0);
+    return request;
+  }
+}
+
+async function makeRuntime() {
+  const cryptoSource = await readFile(new URL("../crypto.js", import.meta.url), "utf8");
+  const dbSource = await readFile(new URL("../db.js", import.meta.url), "utf8");
+  const indexedDB = new FakeIndexedDB();
+  const window = { indexedDB, crypto: webcrypto };
+  const context = { window, indexedDB, crypto: webcrypto, Blob, TextEncoder, TextDecoder, Uint8Array, ArrayBuffer,
+    structuredClone, setTimeout, queueMicrotask,
+    btoa: value => Buffer.from(value, "binary").toString("base64"),
+    atob: value => Buffer.from(value, "base64").toString("binary")
+  };
+  context.globalThis = context;
+  vm.runInNewContext(cryptoSource, context, { filename: "crypto.js" });
+  window.MiDiaCrypto = window.MiDiaCrypto;
+  vm.runInNewContext(dbSource, context, { filename: "db.js" });
+  return { C: window.MiDiaCrypto, S: window.MiDiaStorage, db: indexedDB.db };
+}
+
+test("IndexedDB privada cifra, lista, exporta y restaura la bóveda sin mezclarla con datos generales", async () => {
+  const { C, S, db } = await makeRuntime();
+  const password = "frase de acceso privada para pruebas 2026";
+  const key = await C.createDataKey();
+  const keyEnvelope = await C.wrapDataKey(key, password);
+  await S.savePrivateVaultConfig({ keyEnvelope });
+  const first = { id: "vault-a", title: "Correo", username: "cuenta@example.test", website: "https://example.test", secret: "clave secreta", notes: "nota privada", updatedAt: "2026-12-08T12:00:00.000Z" };
+  await S.savePrivateVaultEntry(key, first);
+  const listed = await S.listPrivateVaultEntries(key);
+  assert.equal(listed.length, 1);
+  assert.equal(listed[0].secret, first.secret);
+  const snapshot = await S.getPrivateVaultSnapshot();
+  assert.equal(snapshot.entries.length, 1);
+  assert.equal(JSON.stringify(snapshot.entries).includes(first.secret), false);
+  assert.equal(JSON.stringify(snapshot.entries).includes(first.title), false);
+  assert.equal(db.stores.has("secureData"), true);
+  assert.equal(db.stores.has("privateVault"), true);
+  assert.equal(db.stores.get("privateVault").size, 2);
+
+  const wrongKey = await C.createDataKey();
+  await assert.rejects(() => S.listPrivateVaultEntries(wrongKey));
+
+  const nextKey = await C.createDataKey();
+  const nextEnvelope = await C.wrapDataKey(nextKey, "otra frase de acceso privada de prueba 2026");
+  const nextEntry = { id: "vault-b", title: "Servidor", username: "admin", website: "https://server.example.test", secret: "otro secreto", notes: "", updatedAt: "2026-12-08T13:00:00.000Z" };
+  const nextRows = [{ id: nextEntry.id, envelope: await C.encryptJson(nextKey, nextEntry, "private-vault-entry", nextEntry.id) }];
+  await assert.rejects(() => S.replacePrivateVaultSnapshot({ keyEnvelope: nextEnvelope }, [...nextRows, ...nextRows]));
+  assert.equal((await S.listPrivateVaultEntries(key)).length, 1);
+  await S.replacePrivateVaultSnapshot({ keyEnvelope: nextEnvelope }, nextRows);
+  const restoredConfig = await S.getPrivateVaultConfig();
+  const restoredKey = await C.unwrapDataKey(restoredConfig.keyEnvelope, "otra frase de acceso privada de prueba 2026");
+  const restored = await S.listPrivateVaultEntries(restoredKey);
+  assert.equal(restored.length, 1);
+  assert.equal(restored[0].title, "Servidor");
+  assert.equal(restored[0].secret, "otro secreto");
+});
