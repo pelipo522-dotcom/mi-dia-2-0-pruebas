@@ -479,17 +479,33 @@ function renderAttachmentLibrary(){
  library.innerHTML=items.length?'<div class="attachment-library-list">'+items.map(a=>'<div class="attachment-library-row"><div><b>'+(a.favorite?'★ ':'')+esc(a.name)+'</b><small>'+esc(attachmentLabel(a.documentId))+' · '+esc((a.size/1024).toFixed(0))+' KB'+(a.tags?' · '+esc(a.tags):"")+(a.caption?' · '+esc(a.caption):"")+'</small></div><div><button class="item-action" data-preview-attachment="'+esc(a.id)+'">Vista previa</button> <button class="item-action" data-download-attachment="'+esc(a.id)+'">Descargar</button> <button class="item-action" data-toggle-attachment-favorite="'+esc(a.id)+'" aria-label="'+(a.favorite?'Quitar de favoritos':'Añadir a favoritos')+'">'+(a.favorite?'★':'☆')+'</button> <button class="item-action" data-edit-attachment-tags="'+esc(a.id)+'">Etiquetas</button> <button class="item-action" data-edit-attachment-caption="'+esc(a.id)+'">Nota</button></div></div>').join("")+'</div>':'<div class="empty">'+(q||type!=="all"?"No hay archivos que coincidan con la búsqueda.":"Aún no has guardado archivos adjuntos.")+'</div>';
 }
 async function populateDocumentAttachments(){
- if(!window.MiDiaStorage)return;clearAttachmentObjectUrls();let all=[];
- try{all=await MiDiaStorage.getAllEncryptedAttachments(dataKey)}catch(error){console.error("Lectura de archivos:",error);return}
+ if(!window.MiDiaStorage)return;
+ const generation=++attachmentLoadGeneration;clearAttachmentObjectUrls();
+ let all=[];
+ try{all=await MiDiaStorage.listAllEncryptedAttachments(dataKey)}catch(error){console.error("Lectura de archivos:",error);return}
+ if(generation!==attachmentLoadGeneration)return;
  attachmentLibraryCache=all;
  for(const target of [...document.querySelectorAll("[data-attachment-list]")]){
   if(!target.isConnected)continue;
   const rows=all.filter(a=>a.documentId===target.dataset.attachmentList);
-  target.innerHTML=rows.length?rows.map(a=>{const image=a.type&&a.type.startsWith("image/")&&a.blob;const url=image?URL.createObjectURL(a.blob):"";if(url)attachmentObjectUrls.push(url);return '<div class="attachment-row">'+(url?'<button class="attachment-thumb" data-preview-attachment="'+esc(a.id)+'" aria-label="Previsualizar '+esc(a.name)+'"><img src="'+url+'" alt="'+esc(a.name)+'"></button>':"")+'<span class="attachment-name">📎 '+esc(a.name)+' · '+esc((a.size/1024).toFixed(0))+' KB'+(a.favorite?' · ★':"")+'</span><span><button class="item-action" data-preview-attachment="'+esc(a.id)+'">Vista previa</button> <button class="item-action" data-download-attachment="'+esc(a.id)+'">Descargar</button> <button class="item-action" data-delete-attachment="'+esc(a.id)+'" aria-label="Eliminar archivo">×</button></span></div>'}).join(""):'<small class="muted">Sin archivos adjuntos</small>';
+  target.innerHTML=rows.length?rows.map(a=>'<div class="attachment-row"><span class="attachment-name">📎 '+esc(a.name)+' · '+esc((a.size/1024).toFixed(0))+' KB'+(a.favorite?' · ★':"")+'</span><span><button class="item-action" data-preview-attachment="'+esc(a.id)+'">Vista previa</button> <button class="item-action" data-download-attachment="'+esc(a.id)+'">Descargar</button> <button class="item-action" data-delete-attachment="'+esc(a.id)+'" aria-label="Eliminar archivo">×</button></span></div>').join(""):'<small class="muted">Sin archivos adjuntos</small>';
  }
  renderMemoryGallery();
  const daily=document.getElementById("dailyPhotoOfDay");
- if(daily){const memoryIds=new Set([...(data.diary||[]),...(data.memories||[])].map(item=>item.id)),memoryPhotos=all.filter(a=>a.type?.startsWith("image/")&&a.blob&&memoryIds.has(a.documentId));if(memoryPhotos.length){const seed=Number(today().replace(/-/g,"")),photo=memoryPhotos[seed%memoryPhotos.length],url=URL.createObjectURL(photo.blob);attachmentObjectUrls.push(url);daily.innerHTML='<button class="daily-photo-button" data-preview-attachment="'+esc(photo.id)+'"><img src="'+url+'" alt="'+esc(photo.name)+'"><span>'+esc(attachmentLabel(photo.documentId))+"</span></button>"}else{daily.innerHTML='<small class="muted">Cuando añadas fotografías a tus recuerdos o entradas del Diario, aparecerán aquí.</small>'}}
+ if(daily){
+  const memoryIds=new Set([...(data.diary||[]),...(data.memories||[])].map(item=>item.id));
+  const memoryPhotos=all.filter(a=>a.type?.startsWith("image/")&&memoryIds.has(a.documentId));
+  if(memoryPhotos.length){
+   const seed=Number(today().replace(/-/g,"")),photo=memoryPhotos[seed%memoryPhotos.length];
+   daily.innerHTML='<small class="muted">Cargando recuerdo en imágenes…</small>';
+   try{
+    const full=await MiDiaStorage.getEncryptedAttachment(dataKey,photo.id);
+    if(generation!==attachmentLoadGeneration||!daily.isConnected)return;
+    if(full?.blob){const url=URL.createObjectURL(full.blob);attachmentObjectUrls.push(url);daily.innerHTML='<button class="daily-photo-button" data-preview-attachment="'+esc(photo.id)+'"><img src="'+url+'" alt="'+esc(photo.name)+'"><span>'+esc(attachmentLabel(photo.documentId))+"</span></button>"}
+    else daily.textContent="No se ha podido cargar el recuerdo seleccionado.";
+   }catch{if(generation===attachmentLoadGeneration&&daily.isConnected)daily.textContent="No se ha podido cargar el recuerdo seleccionado."}
+  }else daily.innerHTML='<small class="muted">Cuando añadas fotografías a tus recuerdos o entradas del Diario, aparecerán aquí.</small>';
+ }
  renderAttachmentLibrary();
 }
 let galleryPickerUrls=[];
