@@ -24,7 +24,7 @@ La vista previa es pública para quien tenga el enlace. La etiqueta `noindex` no
 - Datos principales, bytes de adjuntos y metadatos de adjuntos cifrados localmente con AES-256-GCM.
 - Derivación de contraseña mediante PBKDF2-HMAC-SHA-256 (310.000 iteraciones en el módulo criptográfico) y clave de datos independiente envuelta con contraseña.
 - Contraseña maestra obligatoria al iniciar sesión; PIN opcional de 4–6 cifras únicamente como desbloqueo rápido mientras la clave siga en memoria. El PIN no sustituye a la contraseña ni ofrece protección equivalente a Face ID.
-- Copias manuales formato v3 cifradas, con validación de integridad, estructura, identificadores y límites; restauración preparada antes de sustituir y transacción IndexedDB conjunta para datos y adjuntos. La restauración también verifica que cada nota de voz conserva el vínculo con su adjunto cifrado y con el identificador de documento correspondiente.
+- Copias manuales formato v3 cifradas, con validación de integridad, estructura, identificadores y límites; restauración preparada antes de sustituir y transacción IndexedDB conjunta para datos y adjuntos. La batería de pruebas simula un aborto de esa transacción y comprueba que tanto los datos como los adjuntos anteriores siguen disponibles. La restauración también verifica que cada nota de voz conserva el vínculo con su adjunto cifrado y con el identificador de documento correspondiente.
 - Antes de restaurar se descarga una copia cifrada del estado actual y se exige confirmar que se ha comprobado en Archivos.
 - Las copias antiguas JSON sin cifrar solo se importan tras una advertencia explícita.
 - Recordatorio local configurable de copias manuales; nunca se crea una copia automáticamente.
