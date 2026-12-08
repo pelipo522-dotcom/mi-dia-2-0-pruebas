@@ -31,4 +31,4 @@ jobs:
           node --check sports.js
           node --check sw.js
       - name: Ejecutar comprobaciones de seguridad estáticas
-        run: node --test tests/security-static.test.mjs
+        run: node --test tests/*.test.mjs
