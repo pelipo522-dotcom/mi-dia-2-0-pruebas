@@ -159,7 +159,12 @@ test("el módulo Deportes integra fuentes públicas y caché en la configuració
   assert.match(sw, /mi-dia-2-0-v28/);
   assert.match(sw, /"\.\/sports\.js"/);
   assert.match(sports, /NEWS_FEEDS/);
-  assert.doesNotMatch(sports, /proxy\.cors\.dev/);\n  assert.match(sports, /STANDING_LEAGUES/);\n  assert.match(sports, /lookuptable\\.php/);\n  assert.match(sports, /data-status-filter/);\n  assert.match(sports, /teamStats/);\n  assert.match(sports, /Estadísticas del partido/);
+  assert.doesNotMatch(sports, /proxy\.cors\.dev/);
+  assert.match(sports, /STANDING_LEAGUES/);
+  assert.match(sports, /lookuptable\.php/);
+  assert.match(sports, /data-status-filter/);
+  assert.match(sports, /teamStats/);
+  assert.match(sports, /Estadísticas del partido/);
   assert.match(sports, /MARCA/);
   assert.match(sports, /Mundo Deportivo/);
   assert.match(sports, /SPORT/);
