@@ -176,7 +176,7 @@
 
   async function configureQuickPin(pin) {
     if (!activeKey) throw new Error("Desbloquea primero la aplicación con tu contraseña maestra.");
-    if (!/^\\d{4,6}$/.test(String(pin))) throw new Error("El PIN debe tener entre 4 y 6 cifras.");
+    if (!/^\d{4,6}$/.test(String(pin))) throw new Error("El PIN debe tener entre 4 y 6 cifras.");
     const salt = crypto.getRandomValues(new Uint8Array(16));
     quickPinVerifier = await deriveEphemeralPinVerifier(String(pin), salt);
     quickPinSalt = salt;
@@ -198,7 +198,7 @@
     if (!activeKey || !hasQuickPin()) throw new Error("El PIN rápido no está disponible en esta sesión.");
     const now = Date.now();
     if (now < quickPinBlockedUntil) return { ok: false, retryAfter: Math.ceil((quickPinBlockedUntil - now) / 1000) };
-    if (!/^\\d{4,6}$/.test(String(pin))) return { ok: false, retryAfter: 0 };
+    if (!/^\d{4,6}$/.test(String(pin))) return { ok: false, retryAfter: 0 };
     const candidate = await deriveEphemeralPinVerifier(String(pin), quickPinSalt);
     let diff = candidate.length ^ quickPinVerifier.length;
     for (let i = 0; i < Math.min(candidate.length, quickPinVerifier.length); i++) diff |= candidate[i] ^ quickPinVerifier[i];
