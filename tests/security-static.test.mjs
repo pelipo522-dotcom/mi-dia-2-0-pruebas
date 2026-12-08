@@ -380,3 +380,11 @@ test("Deportes valida respuestas de API y reintenta calendarios con fallos parci
   assert.ok(sports.includes("(e.strTime||\"12:00:00\")")); 
   assert.doesNotMatch(sports, /strTime\|\|\"12:00:00\"\)\+\"Z\"/);
 });
+
+test("Deportes limita el calendario a los 30 días seleccionados y reconoce estados de eventos", () => {
+  assert.match(sports, /function filterCalendarWindow\(events,offset\)/);
+  assert.match(sports, /localDay>=first&&localDay<=last/);
+  assert.match(sports, /filterCalendarWindow\(await fetchEvents\(\),current\.dateOffset\)/);
+  assert.match(sports, /abandon\|interrupted/);
+  assert.match(sports, /full time\|after extra time\|after penalties/);
+});
