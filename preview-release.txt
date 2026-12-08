@@ -27,4 +27,6 @@ Bóveda test 48: el contador de intentos fallidos y su enfriamiento ya no se rei
 
 Bóveda test 50: exportación y restauración independiente completadas. La copia contiene únicamente el sobre de clave y las entradas cifradas; la restauración valida contraseña, integridad, IDs y estructura antes de sustituir el almacén privado mediante transacción. También permite importar en una instalación nueva. Recursos app.js?v=51, db.js?v=10, caché v58.
 
-Bóveda test 51: se bloquea al navegar fuera de su apartado, además de al bloquear/cerrar sesión. La importación privada también aplica enfriamiento temporal tras cinco intentos de contraseña fallidos. Recursos app.js?v=52, caché v59.
+Bóveda test 52: se bloquea al navegar fuera de su apartado, además de al bloquear/cerrar sesión. La importación privada también aplica enfriamiento temporal tras cinco intentos de contraseña fallidos. Recursos app.js?v=52, caché v59.
+
+Validación test 52: añadida una prueba de integración IndexedDB con Web Crypto que verifica almacenamiento cifrado, metadatos ocultos, separación del almacén general, rechazo de clave incorrecta, validación de IDs duplicados y restauración independiente. Batería actual: 82 pruebas superadas.
