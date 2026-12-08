@@ -350,3 +350,12 @@ test("la restauración comprueba que las notas de voz conservan su adjunto y doc
   assert.match(db, /attachmentIds\.get\(note\.attachmentId\) !== note\.id/);
   assert.match(db, /notas de voz sin un archivo asociado válido/);
 });
+
+test("la restauración comprueba el espacio disponible cuando el navegador ofrece Storage Estimate", () => {
+  assert.match(app, /async function checkRestoreStorageCapacity\(next\)/);
+  assert.match(app, /navigator\.storage/);
+  assert.match(app, /storage\.estimate\(\)/);
+  assert.match(app, /available<required/);
+  assert.ok(app.indexOf("await checkRestoreStorageCapacity(next)") < app.indexOf("Proteger el estado actual"));
+  assert.match(app, /Los datos actuales no se han modificado/);
+});
