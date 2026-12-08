@@ -665,6 +665,17 @@ async function checkRestoreStorageCapacity(next){
   }
   return {checked:true,requiredBytes:required,availableBytes:available};
 }
+async function loadBackupAttachmentsForExport(key){
+  const metadata=await MiDiaStorage.listAllEncryptedAttachments(key);
+  if(metadata.length>5000)throw new Error("La copia contiene demasiados archivos adjuntos.");
+  let totalBytes=0;
+  for(const item of metadata){
+    if(!Number.isSafeInteger(item.size)||item.size<0)throw new Error("Los metadatos de un adjunto no son válidos; no se ha creado la copia.");
+    totalBytes+=item.size;
+    if(!Number.isSafeInteger(totalBytes)||totalBytes>40*1024*1024)throw new Error("La copia supera el límite prudente de 40 MB de adjuntos. Reduce los archivos antes de cargarlos en memoria y vuelve a intentarlo.");
+  }
+  return MiDiaStorage.getAllEncryptedAttachments(key);
+}
 function downloadBackupPack(pack,filename){const blob=new Blob([JSON.stringify(pack)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}
 function blobToBase64(blob){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(",")[1]||"");reader.onerror=()=>reject(reader.error||new Error("No se pudo leer un archivo adjunto."));reader.readAsDataURL(blob)})}
 function base64ToBlob(value,type){const binary=atob(value),bytes=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);return new Blob([bytes],{type:type||"application/octet-stream"})}
@@ -674,7 +685,7 @@ async function backup(){
     const password=await requestBackupPassword("Crear una copia cifrada","Confirma tu contraseña maestra para proteger el archivo de copia.","Crear copia");
     if(password===null)return;
     const snapshot=JSON.parse(JSON.stringify(data));
-    const attachments=await MiDiaStorage.getAllEncryptedAttachments(dataKey);
+    const attachments=await loadBackupAttachmentsForExport(dataKey);
     const pack=await MiDiaSecurity.exportEncryptedBackup(password,snapshot,attachments);
     downloadBackupPack(pack,"mi-dia-copia-cifrada-"+today()+".json");
     if(confirm("La descarga se ha iniciado. Comprueba que el archivo «mi-dia-copia-cifrada-"+today()+".json» aparece en Archivos y que puedes conservarlo. ¿Has comprobado que está guardado?")){const previousBackupAt=data.settings.lastBackupAt||"";data.settings.lastBackupAt=new Date().toISOString();if(await save()){toast("Copia confirmada. Se ha actualizado el recordatorio.");}else{data.settings.lastBackupAt=previousBackupAt;toast("La copia se ha descargado, pero no se pudo guardar la fecha del recordatorio.");}}else{toast("No se ha actualizado el recordatorio. Comprueba y guarda la copia cuando puedas.");}
@@ -853,7 +864,7 @@ document.getElementById("restorePicker").addEventListener("change",async e=>{
     const currentPassword=await requestBackupPassword("Proteger el estado actual","Antes de restaurar, vamos a crear una copia cifrada de los datos que tienes ahora. Introduce la contraseña maestra de esta instalación.","Continuar");
     if(currentPassword===null)return;
     const currentSnapshot=JSON.parse(JSON.stringify(data));
-    const currentAttachments=await MiDiaStorage.getAllEncryptedAttachments(dataKey);
+    const currentAttachments=await loadBackupAttachmentsForExport(dataKey);
     const safetyPack=await MiDiaSecurity.exportEncryptedBackup(currentPassword,currentSnapshot,currentAttachments);
     downloadBackupPack(safetyPack,"mi-dia-respaldo-previo-"+today()+".json");
     if(!confirm("Se ha preparado y descargado una copia cifrada del estado actual. Comprueba que el archivo «mi-dia-respaldo-previo-"+today()+".json» aparece en Archivos y que puedes conservarlo. Si no encuentras ese archivo, cancela la restauración. ¿Has comprobado que la copia está guardada y quieres sustituir los datos?"))return;
