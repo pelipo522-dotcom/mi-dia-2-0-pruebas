@@ -252,7 +252,8 @@ async function refreshNews(force){
   if(status)status.textContent="Actualizado: "+new Date(fetchedAt).toLocaleString("es-ES")+(errors.length?" · Fuentes pendientes: "+errors.join(", "):" · Todas las fuentes respondieron.");
  }else{
   if(status)status.textContent="No se pudieron leer algunos RSS directamente desde Safari (posible restricción CORS). No usamos un proxy externo; puedes abrir los periódicos desde Fuentes."+(errors.length?" Fuentes: "+errors.join(", "):"");
-  mountedSettings={...mountedSettings,newsCache:{...existing,fetchedAt,items:existing.items||[],errors}};await saveSettings();\n  if(list&&!existing.items?.length)list.innerHTML='<div class="empty"><b>Noticias no disponibles</b>Los enlaces a los periódicos siguen disponibles en Fuentes.</div>';
+  mountedSettings={...mountedSettings,newsCache:{...existing,fetchedAt,items:existing.items||[],errors}};await saveSettings();
+  if(list&&!existing.items?.length)list.innerHTML='<div class="empty"><b>Noticias no disponibles</b>Los enlaces a los periódicos siguen disponibles en Fuentes.</div>';
  }
 }
 
