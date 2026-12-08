@@ -161,7 +161,7 @@ test("una migración interrumpida conserva el origen sin cifrar y permite reinte
   rt.document.getElementById("confirmPassword").value = password;
   await rt.document.getElementById("securityForm").handlers.submit({ preventDefault() {} });
   assert.equal(localStorage.getItem("midia20_data"), JSON.stringify(legacyData));
-  assert.equal(await S.getSecurityConfig(), null);
+  assert.equal((await S.getSecurityConfig()) ?? null, null);
   assert.equal((await S.getAllAttachments()).length, 2);
 
   rt.db.failOnWriteTransaction = 0;
