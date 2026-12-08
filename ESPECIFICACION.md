@@ -150,7 +150,7 @@ Este documento es la referencia de alcance del proyecto. Distingue requisitos ac
  
 ---
 
-## 8. Estado de implementación — test 44 (8 de diciembre de 2026)
+## 8. Estado de implementación — test 45 (8 de diciembre de 2026)
 
 Este resumen refleja la rama de pruebas, no una declaración de producto terminado.
 
@@ -174,7 +174,7 @@ Este resumen refleja la rama de pruebas, no una declaración de producto termina
 
 ### Parcial o pendiente
 
-- La bóveda de documentos existe, pero **la bóveda privada separada para contraseñas y secretos no está implementada**.
+- La bóveda privada separada ya está implementada en la rama de pruebas, con contraseña independiente, clave y almacén IndexedDB separados; faltan exportación/restauración independiente y pruebas funcionales reales.
 - El santoral tiene cobertura básica fija, no una base completa ni consulta fiable de cualquier fecha.
 - Noticias RSS requieren revisar cobertura exacta, imágenes, fecha/hora y calidad de las fuentes para cumplir los nueve titulares diarios.
 - Apple Salud/Watch no se puede conectar directamente desde una PWA web estándar; queda pendiente diseñar importación explícita de archivos compatibles.
@@ -189,4 +189,13 @@ Este resumen refleja la rama de pruebas, no una declaración de producto termina
 - Datos principales, adjuntos y metadatos de adjuntos se cifran con AES-256-GCM; PBKDF2-HMAC-SHA-256 usa 310.000 iteraciones en el núcleo criptográfico.
 - Las copias v3 son manuales y cifradas; restauración con validación, respaldo previo y transacción IndexedDB.
 - El PIN solo es temporal y no sustituye a la contraseña maestra.
-- La última batería automatizada registrada ejecutó 66 pruebas con éxito, incluidas pruebas de Web Crypto en Node.js. No es una auditoría independiente ni sustituye las pruebas en iPhone.
+- La última batería automatizada registrada ejecutó 70 pruebas con éxito, incluidas pruebas de Web Crypto en Node.js. No es una auditoría independiente ni sustituye las pruebas en iPhone.
+
+
+## 9. Bóveda privada — implementación test 45
+
+- Object store IndexedDB `privateVault` independiente (DB versión 3), separado de datos principales y adjuntos.
+- Contraseña propia de al menos 12 caracteres, distinta de la contraseña maestra; clave AES-GCM independiente envuelta mediante PBKDF2.
+- Entradas y metadatos cifrados; solo IDs aleatorios quedan visibles en el almacén.
+- Excluida de búsquedas, informes imprimibles y copias/restauraciones generales. Bloqueo al bloquear o cerrar Mi Día.
+- La exportación y restauración independiente de la bóveda, además de pruebas de integración IndexedDB y Safari, siguen pendientes.
