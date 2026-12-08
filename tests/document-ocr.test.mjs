@@ -37,7 +37,7 @@ test("usa TextDetector solo como alternativa local cuando el navegador la ofrece
   const ocr = loadOcr(true);
   assert.equal(ocr.availability().available, true);
   const result = await ocr.recognize(new File(["image"], "foto.png", { type: "image/png" }));
-  assert.equal(result.text, "Documento de prueba\\nNúmero 12345");
+  assert.equal(result.text, "Documento de prueba\nNúmero 12345");
   assert.equal(result.language, "spa");
   assert.equal(result.engine, "TextDetector del navegador");
   assert.ok(result.confidence > 80 && result.confidence < 95);
