@@ -556,6 +556,11 @@ test("OCR usa Tesseract empaquetado localmente y conserva el resultado cifrado",
   const deploy=await read(".github/workflows/deploy-preview.yml");
   const ocr=await read("document-ocr.js");
   assert.ok(html.includes("vendor/ocr/tesseract.min.js?v=7"));
+  assert.ok(html.includes("vendor/pdfjs/pdf.min.js?v=3"));
+  assert.ok(sw.includes("vendor/pdfjs/pdf.worker.min.js"));
+  assert.ok(deploy.includes("npm pack pdfjs-dist@3.11.174"));
+  assert.ok(ocr.includes("renderPdfPages"));
+  assert.ok(app.includes('item.type==="application/pdf"'));
   assert.ok(html.includes("vendor/ocr/tesseract.min.js?v=7"));
   assert.ok(html.includes("document-ocr.js?v=1"));
   assert.ok(sw.includes("document-ocr.js?v=1"));
