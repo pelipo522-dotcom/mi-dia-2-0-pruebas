@@ -31,7 +31,7 @@ La vista previa es pública para quien tenga el enlace. La etiqueta `noindex` no
 
 ## Validación automatizada
 
-La última batería automatizada ejecutó 84 pruebas con éxito, incluidas pruebas de Web Crypto con Node.js: cifrado/descifrado, envoltura de claves, contraseña errónea, manipulación del ciphertext, AAD e IV aleatorios. Estas pruebas no equivalen a una auditoría de seguridad ni validan Safari/iOS o el comportamiento real de IndexedDB.
+La última batería automatizada ejecutó 85 pruebas con éxito, incluidas pruebas de Web Crypto con Node.js: cifrado/descifrado, envoltura de claves, contraseña errónea, manipulación del ciphertext, AAD e IV aleatorios. Estas pruebas no equivalen a una auditoría de seguridad ni validan Safari/iOS o el comportamiento real de IndexedDB.
 
 ## Pendiente antes de considerar la app terminada
 
