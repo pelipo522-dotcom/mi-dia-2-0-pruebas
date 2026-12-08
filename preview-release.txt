@@ -26,3 +26,5 @@ Bóveda test 47: se eliminan timestamps de configuración visibles; el almacén 
 Bóveda test 48: el contador de intentos fallidos y su enfriamiento ya no se reinician al bloquear y volver a abrir la bóveda durante la misma sesión. app.js?v=50, caché v57.
 
 Bóveda test 50: exportación y restauración independiente completadas. La copia contiene únicamente el sobre de clave y las entradas cifradas; la restauración valida contraseña, integridad, IDs y estructura antes de sustituir el almacén privado mediante transacción. También permite importar en una instalación nueva. Recursos app.js?v=51, db.js?v=10, caché v58.
+
+Bóveda test 51: se bloquea al navegar fuera de su apartado, además de al bloquear/cerrar sesión. La importación privada también aplica enfriamiento temporal tras cinco intentos de contraseña fallidos. Recursos app.js?v=52, caché v59.
