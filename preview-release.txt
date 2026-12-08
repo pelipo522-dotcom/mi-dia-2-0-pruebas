@@ -141,3 +141,5 @@ Revalidación test 70: corregida la aserción del service worker para app.js?v=7
 
 
 Turnos diferenciados test 71: además del turno genérico, se pueden clasificar jornadas como Mañana, Tarde, Noche y Turno partido, cada una con su propio color en el calendario y en las vistas semanal/diaria. Se mantiene Descanso en azul, Vacaciones/permisos en morado y Festivos en naranja. Las estadísticas del módulo Turnos cuentan las cuatro modalidades como jornadas trabajadas. Recursos: app.js?v=78, styles.css?v=33, caché PWA mi-dia-2-0-v101. Validación y publicación de esta ampliación pendientes.
+
+Cobertura añadida para la leyenda, colores de días y acceso directo a la configuración de ciclos. Validación test 70 sobre el último commit de la rama.
