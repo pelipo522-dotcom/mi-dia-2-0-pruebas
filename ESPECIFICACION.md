@@ -209,3 +209,6 @@ La bóveda permite exportar una copia JSON independiente que contiene únicament
 La bóveda privada cuenta con contraseña y clave independientes, almacén IndexedDB propio, entradas cifradas, bloqueo al abandonar la sección, exportación/restauración privada y verificación previa de todas las entradas. Las pruebas automatizadas actuales son 85/85, incluyendo una prueba de integración con IndexedDB simulada y Web Crypto real. Esta simulación no equivale a Safari/iOS ni a probar cuota, abortos y transacciones en el dispositivo.
 
 La validación automatizada consolidada más reciente alcanza 85/85 pruebas. No sustituye la ronda funcional en iPhone.
+
+
+Personalización: perfil local con selección de paleta (salvia, océano, lavanda y terracota), compatible con tema claro y oscuro; la preferencia se cifra y permanece separada por instalación.
