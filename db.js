@@ -146,16 +146,21 @@
   async function saveEncryptedAttachment(dataKey, documentId, file, options = {}) {
     if (!window.MiDiaCrypto || !dataKey || !documentId || !file) throw new Error("Falta la clave, el documento o el archivo.");
     const id = options.id || makeId();
-    if (typeof id !== "string" || !id || id.length > 256) throw new Error("Identificador de archivo no válido.");
-    const bytes = new Uint8Array(await file.arrayBuffer());
-    const createdAt = options.createdAt || new Date().toISOString();
+    const normalizedDocumentId = String(documentId);
+    if (typeof id !== "string" || !id || id.length > 256 || normalizedDocumentId.length > 256) throw new Error("Identificador de archivo o documento no válido.");
+    if (typeof file.arrayBuffer !== "function" || !Number.isSafeInteger(file.size) || file.size < 0 || file.size > 50 * 1024 * 1024) {
+      throw new Error("El archivo supera el límite de 50 MB o no se puede leer en este navegador.");
+    }
+    const createdAt = String(options.createdAt || new Date().toISOString());
     const name = String(file.name || "archivo"), type = String(file.type || "application/octet-stream");
+    if (createdAt.length > 64 || name.length > 255 || type.length > 128) throw new Error("Los metadatos del archivo superan los límites permitidos.");
+    const bytes = new Uint8Array(await file.arrayBuffer());
     const envelope = await MiDiaCrypto.encryptBytes(dataKey, bytes, "attachment-bytes", id);
     const metadata = await MiDiaCrypto.encryptJson(dataKey, {
-      documentId: String(documentId), createdAt, name, type, size: bytes.byteLength
+      documentId: normalizedDocumentId, createdAt, name, type, size: bytes.byteLength
     }, "attachment-meta", id);
     await write(SECURE_ATTACHMENTS, store => store.put({ id, envelope, metadata }));
-    return { id, documentId: String(documentId), createdAt, name, type, size: bytes.byteLength };
+    return { id, documentId: normalizedDocumentId, createdAt, name, type, size: bytes.byteLength };
   }
 
   async function getEncryptedAttachment(dataKey, id) {
@@ -181,7 +186,7 @@
     return items.filter(item => item.documentId === documentId);
   }
 
-  async function updateEncryptedAttachmentMetadata(dataKey, id, patch) {
+  async function performEncryptedAttachmentMetadataUpdate(dataKey, id, patch) {
     if (!window.MiDiaCrypto || !dataKey || typeof id !== "string" || !id ||
         !patch || typeof patch !== "object" || Array.isArray(patch)) {
       throw new Error("Los metadatos del archivo no son válidos.");
@@ -210,6 +215,16 @@
     const metadata = await MiDiaCrypto.encryptJson(dataKey, updated, "attachment-meta", id);
     await write(SECURE_ATTACHMENTS, store => store.put({ id, envelope: record.envelope, metadata }));
     return updated;
+  }
+
+  function updateEncryptedAttachmentMetadata(dataKey, id, patch) {
+    if (typeof id !== "string" || !id) return Promise.reject(new Error("Identificador de archivo no válido."));
+    const previous = metadataQueues.get(id) || Promise.resolve();
+    const task = previous.then(() => performEncryptedAttachmentMetadataUpdate(dataKey, id, patch));
+    const queue = task.then(() => undefined, () => undefined);
+    metadataQueues.set(id, queue);
+    queue.then(() => { if (metadataQueues.get(id) === queue) metadataQueues.delete(id); });
+    return task;
   }
 
   async function deleteEncryptedAttachment(id) { await write(SECURE_ATTACHMENTS, store => store.delete(id)); }
@@ -431,6 +446,7 @@
   }
 
   window.MiDiaStorage = Object.freeze({
+    getStorageStatus, requestStoragePersistence,
     saveEncryptedData, getEncryptedData, saveSecurityConfig, getSecurityConfig,
     saveEncryptedAttachment, getEncryptedAttachment, listEncryptedAttachments,
     getAllEncryptedAttachments, updateEncryptedAttachmentMetadata, deleteEncryptedAttachment, deleteEncryptedDocumentAttachments, clearEncryptedAttachments, migrateEncryptedAttachmentMetadata, replaceEncryptedSnapshot,
