@@ -62,9 +62,9 @@ test("los datos y adjuntos cifrados siguen usando IndexedDB", () => {
 });
 
 test("la caché del service worker corresponde a la versión enlazada", () => {
-  assert.match(sw, /mi-dia-2-0-v64/);
+  assert.match(sw, /mi-dia-2-0-v65/);
   assert.ok(html.includes("styles.css?v=26"));
-  assert.ok(html.includes("app.js?v=57"));
+  assert.ok(html.includes("app.js?v=58"));
 });
 
 
@@ -141,8 +141,8 @@ test("bienestar resume sueño y actividad y documenta el límite de Apple Salud 
 });
 
 test("la versión de prueba y la caché se incrementan al ampliar hábitos", () => {
-  assert.match(sw, /mi-dia-2-0-v64/);
-  assert.ok(html.includes("app.js?v=57"));
+  assert.match(sw, /mi-dia-2-0-v65/);
+  assert.ok(html.includes("app.js?v=58"));
 });
 
 
@@ -156,7 +156,7 @@ test("el módulo Deportes integra fuentes públicas y caché en la configuració
   assert.match(html, /sports\.js\?v=5/);
   assert.match(app, /MiDiaSports\.mount\(sportsRoot/);
   assert.match(app, /function sportsPage\(\)\{return '<div id="sportsHubRoot"><\/div>'\}/);
-  assert.match(sw, /mi-dia-2-0-v64/);
+  assert.match(sw, /mi-dia-2-0-v65/);
   assert.match(sw, /"\.\/sports\.js"/);
   assert.match(sports, /NEWS_FEEDS/);
   assert.doesNotMatch(sports, /proxy\.cors\.dev/);
@@ -283,3 +283,5 @@ test("el panel explica que la previsión meteorológica requiere conexión y con
 test("Apple Salud se integra como importación local y queda en los recursos offline",()=>{assert.match(html,/health-import\.js\?v=1/);assert.match(sw,/health-import\.js\?v=1/);assert.match(app,/MiDiaHealthImport\.parseAppleHealthExport/);assert.match(app,/healthMetrics/);assert.match(app,/import-apple-health/);assert.match(app,/clear-apple-health/);assert.match(app,/archivo original no se conserva/)});
 
 test("Apple Salud queda integrado en Bienestar con importación local y persistencia cifrada",()=>{assert.match(html,/health-import\.js\?v=1/);assert.match(sw,/health-import\.js\?v=1/);assert.match(app,/data-action="import-apple-health"/);assert.match(app,/id="healthExportPicker"/);assert.match(app,/document\.addEventListener\("change",async e=>\{if\(e\.target\?\.id!=="healthExportPicker"\)return/);assert.match(app,/MiDiaHealthImport\.parseAppleHealthExport\(file\)/);assert.match(app,/data\.healthMetrics=result\.metrics/);assert.match(app,/Se guardarán resúmenes diarios cifrados/)});
+
+test("Lugares visitados solo solicita geolocalización tras acción expresa y permite alta manual",()=>{assert.match(app,/function placesPage\(\)/);assert.match(app,/data-action="capture-place"/);assert.match(app,/navigator\.geolocation\.getCurrentPosition/);assert.doesNotMatch(app,/navigator\.geolocation\.watchPosition/);assert.match(app,/places:\[\]/);assert.match(app,/places:"places"/);assert.match(app,/href="https:\/\/maps\.apple\.com\/\?ll=/);assert.match(app,/No hay seguimiento en segundo plano/)});
