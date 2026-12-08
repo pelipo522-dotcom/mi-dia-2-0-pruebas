@@ -306,12 +306,21 @@
     return { config: { version: config.version, keyEnvelope: config.keyEnvelope }, entries: rows.filter(row => row.id !== "config").map(row => ({ id: row.id, envelope: row.envelope })) };
   }
 
-  async function replacePrivateVaultSnapshot(config, entries) {
-    if (!config || typeof config !== "object" || !config.keyEnvelope || !Array.isArray(entries) || entries.length > 1000) throw new Error("La copia privada no tiene una estructura válida.");
+  async function replacePrivateVaultSnapshot(vaultKey, config, entries) {
+    if (!window.MiDiaCrypto || !vaultKey || !config || typeof config !== "object" || !config.keyEnvelope || !Array.isArray(entries) || entries.length > 1000) throw new Error("La copia privada no tiene una estructura válida.");
     const seen = new Set();
     for (const row of entries) {
       if (!row || typeof row.id !== "string" || !row.id || row.id === "config" || row.id.length > 128 || seen.has(row.id) || !row.envelope || row.envelope.version !== 1 || row.envelope.algorithm !== "AES-256-GCM" || typeof row.envelope.iv !== "string" || typeof row.envelope.ciphertext !== "string") throw new Error("La copia privada contiene una entrada inválida o duplicada.");
       seen.add(row.id);
+      const entry = await MiDiaCrypto.decryptJson(vaultKey, row.envelope, "private-vault-entry", row.id);
+      if (!entry || typeof entry !== "object" || Array.isArray(entry) || entry.id !== row.id ||
+          typeof entry.title !== "string" || !entry.title.trim() || entry.title.length > 120 ||
+          typeof entry.username !== "string" || entry.username.length > 256 ||
+          typeof entry.website !== "string" || entry.website.length > 512 ||
+          typeof entry.secret !== "string" || entry.secret.length > 4096 ||
+          typeof entry.notes !== "string" || entry.notes.length > 4000) {
+        throw new Error("La copia privada contiene una entrada que no ha superado la verificación.");
+      }
     }
     const db = await openDatabase();
     await new Promise((resolve, reject) => {
