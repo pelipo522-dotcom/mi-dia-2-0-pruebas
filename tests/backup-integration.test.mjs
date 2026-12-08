@@ -1,0 +1,133 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import vm from "node:vm";
+import { webcrypto } from "node:crypto";
+
+function makeRequest(run) {
+  const request = { result: undefined, error: null, onsuccess: null, onerror: null };
+  queueMicrotask(() => {
+    try { request.result = run(); request.onsuccess?.({ target: request }); }
+    catch (error) { request.error = error; request.onerror?.({ target: request }); }
+  });
+  return request;
+}
+class FakeStore {
+  constructor(rows) { this.rows = rows; }
+  createIndex() {}
+  put(value) { return makeRequest(() => { this.rows.set(value.id, structuredClone(value)); return value.id; }); }
+  get(id) { return makeRequest(() => { const value = this.rows.get(id); return value === undefined ? undefined : structuredClone(value); }); }
+  getAll() { return makeRequest(() => [...this.rows.values()].map(value => structuredClone(value))); }
+  delete(id) { return makeRequest(() => this.rows.delete(id)); }
+  clear() { return makeRequest(() => this.rows.clear()); }
+}
+class FakeDatabase {
+  constructor() {
+    this.stores = new Map();
+    this.objectStoreNames = { contains: name => this.stores.has(name) };
+    this.onversionchange = null;
+  }
+  createObjectStore(name) { const rows = new Map(); this.stores.set(name, rows); return new FakeStore(rows); }
+  transaction(names) {
+    const db = this;
+    const tx = { oncomplete: null, onerror: null, onabort: null, error: null,
+      objectStore(name) { if (!db.stores.has(name)) throw new Error("Missing store " + name); return new FakeStore(db.stores.get(name)); }
+    };
+    setTimeout(() => tx.oncomplete?.({ target: tx }), 0);
+    return tx;
+  }
+  close() {}
+}
+class FakeIndexedDB {
+  constructor() { this.db = new FakeDatabase(); }
+  open() {
+    const request = { result: null, error: null, onupgradeneeded: null, onsuccess: null, onerror: null, onblocked: null };
+    setTimeout(() => { request.result = this.db; request.onupgradeneeded?.({ target: request }); request.onsuccess?.({ target: request }); }, 0);
+    return request;
+  }
+}
+class FakeFile extends Blob {
+  constructor(parts, name, options = {}) { super(parts, options); this.name = name; this.lastModified = options.lastModified || Date.now(); }
+}
+async function runtime() {
+  const [cryptoSource, dbSource, securitySource] = await Promise.all([
+    readFile(new URL("../crypto.js", import.meta.url), "utf8"),
+    readFile(new URL("../db.js", import.meta.url), "utf8"),
+    readFile(new URL("../security.js", import.meta.url), "utf8")
+  ]);
+  const indexedDB = new FakeIndexedDB(), nodes = new Map();
+  const document = { getElementById(id) {
+    if (!nodes.has(id)) nodes.set(id, { id, hidden: false, innerHTML: "", value: "", disabled: false, textContent: "", handlers: {},
+      focus() {}, replaceChildren() { this.innerHTML = ""; }, addEventListener(type, fn) { this.handlers[type] = fn; } });
+    return nodes.get(id);
+  }};
+  const localStorage = { getItem() { return null; }, removeItem() {}, setItem() {} };
+  const window = { indexedDB, crypto: webcrypto };
+  const context = { window, indexedDB, crypto: webcrypto, document, localStorage, Blob, File: FakeFile,
+    TextEncoder, TextDecoder, Uint8Array, ArrayBuffer, structuredClone, setTimeout, queueMicrotask, console,
+    btoa: value => Buffer.from(value, "binary").toString("base64"),
+    atob: value => Buffer.from(value, "base64").toString("binary")
+  };
+  context.globalThis = context;
+  vm.runInNewContext(cryptoSource, context, { filename: "crypto.js" });
+  context.MiDiaCrypto = window.MiDiaCrypto;
+  vm.runInNewContext(dbSource, context, { filename: "db.js" });
+  context.MiDiaStorage = window.MiDiaStorage;
+  vm.runInNewContext(securitySource, context, { filename: "security.js" });
+  return { C: window.MiDiaCrypto, S: window.MiDiaStorage, Security: window.MiDiaSecurity, nodes };
+}
+
+async function unlock(runtime, password, data) {
+  const { C, S, Security, nodes } = runtime;
+  const key = await C.createDataKey(), envelope = await C.wrapDataKey(key, password);
+  await S.saveSecurityConfig({ keyEnvelope: envelope });
+  await S.saveEncryptedData(key, data);
+  const initializing = Security.initialize();
+  await new Promise(resolve => setTimeout(resolve, 0));
+  nodes.get("masterPassword").value = password;
+  await nodes.get("securityForm").handlers.submit({ preventDefault() {} });
+  const result = await initializing;
+  assert.equal(result.dataKey, key);
+  return key;
+}
+
+test("la copia general cifra datos y adjuntos, y restaura el contenido íntegro con la contraseña correcta", async () => {
+  const rt = await runtime(), password = "frase maestra de respaldo para pruebas 2026";
+  const data = { tasks: [{ id: "task-1", title: "Comprar leche" }], voiceNotes: [{ id: "voice-1", title: "Nota privada" }] };
+  const key = await unlock(rt, password, data);
+  await rt.S.saveEncryptedAttachment(key, "voice-1", new FakeFile(["audio privado de prueba"], "nota.m4a", { type: "audio/mp4" }), { id: "attachment-voice" });
+  const attachments = await rt.S.getAllEncryptedAttachments(key);
+  const pack = await rt.Security.exportEncryptedBackup(password, data, attachments);
+  assert.equal(pack.formatVersion, 3);
+  assert.equal(JSON.stringify(pack).includes("Comprar leche"), false);
+  assert.equal(JSON.stringify(pack).includes("nota.m4a"), false);
+  const payload = await rt.Security.decryptEncryptedBackup(pack, password);
+  assert.deepEqual(JSON.parse(JSON.stringify(payload.data)), data);
+  assert.equal(payload.attachments.length, 1);
+  assert.equal(payload.attachments[0].documentId, "voice-1");
+  assert.equal(Buffer.from(rt.C.fromBase64(payload.attachments[0].data)).toString("utf8"), "audio privado de prueba");
+});
+
+test("la copia general rechaza contraseña errónea, ciphertext manipulado y formatos incompatibles", async () => {
+  const rt = await runtime(), password = "otra frase maestra segura para prueba 2026";
+  const data = { tasks: [{ id: "task-2", title: "Privado" }] };
+  const key = await unlock(rt, password, data);
+  const pack = await rt.Security.exportEncryptedBackup(password, data, []);
+  await assert.rejects(() => rt.Security.decryptEncryptedBackup(pack, "contraseña completamente incorrecta"), /contraseña|descifrar|cifrado/i);
+  const tampered = structuredClone(pack);
+  tampered.payload.ciphertext = (tampered.payload.ciphertext[0] === "A" ? "B" : "A") + tampered.payload.ciphertext.slice(1);
+  await assert.rejects(() => rt.Security.decryptEncryptedBackup(tampered, password));
+  await assert.rejects(() => rt.Security.decryptEncryptedBackup({ ...pack, formatVersion: 2 }, password), /compatible/);
+  assert.deepEqual(JSON.parse(JSON.stringify(await rt.S.getEncryptedData(key))), data);
+});
+
+test("la exportación general bloquea adjuntos duplicados y copias que superan 100 MB antes de leer el archivo", async () => {
+  const rt = await runtime(), password = "frase para validar límites de copia 2026";
+  const data = { tasks: [] };
+  const key = await unlock(rt, password, data);
+  const attachment = { id: "duplicate", documentId: "doc-1", name: "x.txt", type: "text/plain", blob: new Blob(["x"]) };
+  await assert.rejects(() => rt.Security.exportEncryptedBackup(password, data, [attachment, attachment]), /duplicados/);
+  const oversized = { id: "huge", documentId: "doc-2", blob: { size: 101 * 1024 * 1024 } };
+  await assert.rejects(() => rt.Security.exportEncryptedBackup(password, data, [oversized]), /100 MB/);
+  assert.deepEqual(JSON.parse(JSON.stringify(await rt.S.getEncryptedData(key))), data);
+});
