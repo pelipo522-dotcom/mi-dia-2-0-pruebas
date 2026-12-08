@@ -538,10 +538,13 @@ test("Deportes ofrece calendarios y previas de periódicos gratuitos según la d
 });
 
 
-test("el generador PDF local está cargado y cacheado sin dependencias externas",()=>{
+test("el generador PDF local está cargado y cacheado sin dependencias externas",async()=>{
+  const pdf=await read("document-pdf.js");
   assert.match(html,/document-pdf\\.js\\?v=1/);
   assert.match(sw,/document-pdf\\.js\\?v=1/);
   assert.match(app,/MiDiaPDF\\.open\\(files\\)/);
-  assert.match(app,/data-pdf-create|documentPdfCapture/);
-  assert.doesNotMatch(read("document-pdf.js"),/fetch\\(|XMLHttpRequest|https?:\\/\\//);
+  assert.match(app,/documentPdfCapture/);
+  assert.doesNotMatch(pdf,/fetch\\(|XMLHttpRequest|https?:\\/\\//);
+  assert.match(pdf,/MAX_PAGES = 30/);
+  assert.match(pdf,/function makePdf\\(pages\\)/);
 });
