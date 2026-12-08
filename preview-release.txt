@@ -120,3 +120,5 @@ Compatibilidad iPhone — test 84: se incorpora apple-touch-icon.png de 180 × 1
 
 
 Publicación correctiva test 65: activar despliegue de la rama mi-dia-2-0 después de corregir la galería personal (selector real de fotos/vídeos y guardado cifrado local), la carga tolerante a fallos de noticias RSS e imágenes disponibles en los feeds. Este cambio de archivo es el disparador requerido por deploy-preview.yml; los commits de código anteriores no habían generado una nueva publicación. Verificar el SHA desplegado y la URL de Pages antes de pedir al usuario que vuelva a probar.
+
+Corrección test 66: se conserva la lista de archivos seleccionados en iPhone antes de vaciar el input, evitando que FileList quede vacío. Se sustituye la conversión RSS de rss2json (que puede responder con bloqueo Cloudflare/CORS) por lectura de RSS/Atom mediante proxy CORS y DOMParser en el navegador; se mantienen fuentes por ámbito, caché local, fallos parciales e imágenes solo cuando el feed las proporciona. Recursos index.html app.js?v=74, service worker mi-dia-2-0-v97. Pendiente comprobar ejecución real en Safari/iPhone y la respuesta efectiva de los feeds.
