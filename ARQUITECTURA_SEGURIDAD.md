@@ -1,6 +1,6 @@
 # Arquitectura de seguridad — Mi Día 2.0
 
-Estado: diseño previo a implementación. Este documento no afirma que las medidas estén implementadas.
+Estado: implementación en desarrollo. Las secciones de estado distinguen lo incorporado de lo pendiente; todavía no se considera validado en Safari/iOS.
 
 ## Estado de implementación (8 de diciembre de 2026)
 
@@ -36,6 +36,16 @@ El alta realiza una migración controlada:
 La aplicación ahora espera a la autenticación antes de renderizar, guarda los cambios principales cifrados y utiliza los nuevos métodos cifrados para los adjuntos. Se desactivaron temporalmente las copias/restauraciones JSON sin cifrar para evitar exportar datos sensibles en claro.
 
 **Limitaciones pendientes:** no hay PIN rápido ni bloqueo automático todavía; tampoco está implementado el nuevo formato de copias cifradas. No se ha probado la ejecución real en Safari/iPhone, ni el comportamiento ante cierre forzado durante cada fase de migración. La comprobación realizada hasta ahora es estática (sintaxis y presencia/orden de funciones). No considerar esta fase validada para datos importantes hasta completar pruebas en dispositivo y revisar la limpieza del almacenamiento legado.
+
+## Cuarta fase técnica: copias cifradas y restauración (8 de diciembre de 2026)
+
+Se ha implementado el formato de copia v3. La copia contiene datos y adjuntos dentro de un único payload cifrado con AES-256-GCM. Cada copia genera una clave aleatoria independiente, protegida mediante PBKDF2-HMAC-SHA-256 y AES-GCM con la contraseña que introduce el usuario. La contraseña no se guarda. Para exportar se vuelve a verificar la contraseña maestra de la instalación.
+
+La restauración solicita la contraseña de la copia, descifra y valida su estructura, solicita la contraseña maestra actual y genera primero un respaldo cifrado del estado existente. La sustitución de los datos principales y de todos los adjuntos se ejecuta en una única transacción IndexedDB de lectura/escritura, tras preparar y cifrar los registros nuevos; si la transacción falla, no se completa la sustitución.
+
+Se ha corregido también la migración de adjuntos para conservar sus identificadores originales, de modo que no se rompan las referencias desde los registros. La verificación de migración compara ahora también los identificadores.
+
+**Límites:** el tamaño total de adjuntos por copia se limita provisionalmente a 100 MB para reducir riesgos de memoria en Safari/iPhone. La restauración requiere una instalación ya desbloqueada y no es un mecanismo de transferencia automática entre móviles. No se ha probado aún el flujo en Safari iOS ni la descarga/selección real de archivos en el dispositivo. Las comprobaciones actuales son estáticas; antes de confiar en copias importantes hay que probar exportación, contraseña incorrecta, archivo alterado, restauración correcta y fallo de almacenamiento en un iPhone.
 
 ## 1. Auditoría del estado actual
 
