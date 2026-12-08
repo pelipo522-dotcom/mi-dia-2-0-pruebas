@@ -62,9 +62,9 @@ test("los datos y adjuntos cifrados siguen usando IndexedDB", () => {
 });
 
 test("la caché del service worker corresponde a la versión enlazada", () => {
-  assert.match(sw, /mi-dia-2-0-v24/);
+  assert.match(sw, /mi-dia-2-0-v25/);
   assert.match(html, /styles\.css\?v=14/);
-  assert.match(html, /app\.js\?v=23/);
+  assert.match(html, /app\\.js\\?v=24/);
 });
 
 
@@ -114,4 +114,33 @@ test("Hábitos incorpora registros manuales de bienestar y los guarda en una col
 test("los registros de bienestar muestran cantidad, unidad y duración", () => {
   assert.ok(app.includes('String(x.value)+(x.unit?" "+x.unit:"")'));
   assert.ok(app.includes('x.duration+" min"'));
+});
+
+
+test("las rutinas de mañana y noche se guardan en la colección local cifrada", () => {
+  assert.ok(app.includes('routines:[["title","Nombre de la rutina"'));
+  assert.ok(app.includes('routines:"routines"'));
+  assert.ok(app.includes("routines:[]"));
+  assert.ok(app.includes("routineChecks:{}"));
+  assert.ok(app.includes('data-routine="'+esc(x.id)+'"'));
+  assert.ok(app.includes('section("Mañana")+section("Noche")'));
+});
+
+test("el seguimiento de hábitos muestra rachas y cumplimiento semanal", () => {
+  assert.ok(app.includes("function habitStreak(id)"));
+  assert.ok(app.includes("Cumplimientos · 7 días"));
+  assert.ok(app.includes("Racha: '+streak+' días"));
+});
+
+test("bienestar resume sueño y actividad y documenta el límite de Apple Salud en PWA", () => {
+  assert.ok(app.includes("function wellbeingDuration(x)"));
+  assert.ok(app.includes("Sueño medio"));
+  assert.ok(app.includes("Apple Salud y Apple Watch"));
+  assert.ok(app.includes("no puede leer directamente los datos de Salud"));
+  assert.match(css, /\.routine-row/);
+});
+
+test("la versión de prueba y la caché se incrementan al ampliar hábitos", () => {
+  assert.match(sw, /mi-dia-2-0-v25/);
+  assert.match(html, /app\.js\?v=24/);
 });
