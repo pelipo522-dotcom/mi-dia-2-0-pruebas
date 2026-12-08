@@ -5,7 +5,7 @@ PWA personal local-first, desarrollada prioritariamente para iPhone. Cada instal
 **Estado actual:** `2.0.0-test.56` · rama `mi-dia-2-0` · repositorio de pruebas independiente.
 
 - [Abrir vista previa](https://pelipo522-dotcom.github.io/mi-dia-2-0-pruebas/)
-- [Validación estática y criptográfica](https://github.com/pelipo522-dotcom/mi-dia-2-0-pruebas/actions/runs/48094748781)
+- [Validación estática y criptográfica](https://github.com/pelipo522-dotcom/mi-dia-2-0-pruebas/actions/runs/48096696867)
 
 La vista previa es pública para quien tenga el enlace. La etiqueta `noindex` no la convierte en privada. Utiliza únicamente datos ficticios hasta completar las pruebas en Safari/iOS.
 
