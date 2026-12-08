@@ -62,7 +62,7 @@ test("los datos y adjuntos cifrados siguen usando IndexedDB", () => {
 });
 
 test("la caché del service worker corresponde a la versión enlazada", () => {
-  assert.match(sw, /mi-dia-2-0-v57/);
+  assert.match(sw, /mi-dia-2-0-v58/);
   assert.ok(html.includes("styles.css?v=25"));
   assert.ok(html.includes("app.js?v=50"));
 });
@@ -141,7 +141,7 @@ test("bienestar resume sueño y actividad y documenta el límite de Apple Salud 
 });
 
 test("la versión de prueba y la caché se incrementan al ampliar hábitos", () => {
-  assert.match(sw, /mi-dia-2-0-v57/);
+  assert.match(sw, /mi-dia-2-0-v58/);
   assert.ok(html.includes("app.js?v=50"));
 });
 
@@ -156,7 +156,7 @@ test("el módulo Deportes integra fuentes públicas y caché en la configuració
   assert.match(html, /sports\.js\?v=5/);
   assert.match(app, /MiDiaSports\.mount\(sportsRoot/);
   assert.match(app, /function sportsPage\(\)\{return '<div id="sportsHubRoot"><\/div>'\}/);
-  assert.match(sw, /mi-dia-2-0-v57/);
+  assert.match(sw, /mi-dia-2-0-v58/);
   assert.match(sw, /"\.\/sports\.js"/);
   assert.match(sports, /NEWS_FEEDS/);
   assert.doesNotMatch(sports, /proxy\.cors\.dev/);
@@ -238,7 +238,7 @@ test("el cálculo de turnos contempla jornadas nocturnas y valida las horas",()=
 test("las copias cifradas validan contraseña, integridad, tamaños e identificadores antes de restaurar",()=>{assert.match(security,/attachments\.length > 5000/);assert.match(security,/MiDiaCrypto\.fromBase64\(item\.data\)/);assert.match(security,/bytes\.byteLength !== item\.size/);assert.match(security,/seen\.has\(item\.id\)/);assert.match(security,/totalBytes > 100 \* 1024 \* 1024/)});
 test("la restauración valida los datos y todos los adjuntos antes de iniciar la transacción IndexedDB",()=>{assert.match(db,/Array\.isArray\(value\)/);assert.match(db,/let totalBytes = 0/);assert.match(db,/store\.clear\(\)/);assert.match(db,/tx\.onabort/)});
 test("la restauración genera una copia cifrada previa y pide comprobar que se guardó",()=>{assert.match(app,/currentSnapshot=JSON\.parse\(JSON\.stringify\(data\)\)/);assert.match(app,/mi-dia-respaldo-previo-/);assert.match(app,/¿Has comprobado que la copia está guardada/);assert.match(app,/const snapshot=JSON\.parse\(JSON\.stringify\(data\)\)/)});
-test("el service worker almacena en caché las rutas versionadas de seguridad para uso sin conexión",()=>{assert.match(html,/db\.js\?v=9/);assert.match(html,/security\.js\?v=4/);assert.match(sw,/\.\/crypto\.js\?v=1/);assert.match(sw,/\.\/db\.js\?v=9/);assert.match(sw,/\.\/security\.js\?v=4/);assert.match(sw,/app\.js\?v=50/)});
+test("el service worker almacena en caché las rutas versionadas de seguridad para uso sin conexión",()=>{assert.match(html,/db\.js\?v=10/);assert.match(html,/security\.js\?v=4/);assert.match(sw,/\.\/crypto\.js\?v=1/);assert.match(sw,/\.\/db\.js\?v=10/);assert.match(sw,/\.\/security\.js\?v=4/);assert.match(sw,/app\.js\?v=51/)});
 
 
 test("los metadatos de adjuntos (documento, fecha, nombre y tipo) se cifran y migran al desbloquear",()=>{assert.match(db,/documentId: String\(documentId\), createdAt, name, type, size/);assert.match(db,/async function migrateEncryptedAttachmentMetadata\(dataKey\)/);assert.match(db,/MiDiaCrypto\.encryptJson\(dataKey, \{ \.\.\.meta, documentId, createdAt \}/);assert.match(app,/await MiDiaStorage\.migrateEncryptedAttachmentMetadata\(dataKey\)/);assert.match(app,/MiDiaSecurity\.lock\(\);dataKey=null;data=defaults\(\);appLocked=true/)});
@@ -265,3 +265,6 @@ test("la interfaz de bóveda exige contraseña exclusiva y no muestra secretos p
 test("la configuración de bóveda no revela fecha ni metadatos de alta",()=>{assert.match(db,/store\.put\(\{ id: "config", version: 1, keyEnvelope: config\.keyEnvelope \}\)/);assert.doesNotMatch(db,/PRIVATE_VAULT[\s\S]{0,800}createdAt: config/)});
 test("IndexedDB se puede volver a abrir después de un cambio de versión en otra pestaña",()=>{assert.match(db,/db\.onversionchange = \(\) => \{ db\.close\(\); opening = null; \}/)});
 test("los intentos fallidos no se reinician al salir y volver a abrir la bóveda en la misma sesión",()=>{assert.match(app,/function lockPrivateVault\(\)\{vaultKey=null;vaultEntries=\[\];vaultEditId=null;vaultRevealed\.clear\(\)\}/);assert.match(app,/vaultFailedAttempts\+\+/);assert.match(app,/vaultBlockedUntil=Date\.now\(\)\+30000/)});
+
+test("la bóveda dispone de exportación y restauración cifrada en su almacén independiente",()=>{assert.match(db,/getPrivateVaultSnapshot/);assert.match(db,/replacePrivateVaultSnapshot/);assert.match(db,/transaction\(PRIVATE_VAULT, "readwrite"\)/);assert.match(app,/Mi Día 2\.0 · Bóveda privada cifrada/);assert.match(app,/getPrivateVaultSnapshot\(\)/);assert.match(app,/replacePrivateVaultSnapshot\(pack\.config,pack\.entries\)/);assert.match(app,/data-vault-action="export"/);assert.match(app,/data-vault-action="import"/)});
+test("la restauración privada comprueba contraseña e integridad antes de sustituir y se puede importar sin bóveda previa",()=>{assert.match(app,/MiDiaCrypto\.unwrapDataKey\(pack\.config\.keyEnvelope,password\)/);assert.match(app,/decryptJson\(key,row\.envelope,"private-vault-entry",row\.id\)/);assert.match(app,/vaultConfigured&&!confirm\("La bóveda actual se sustituirá/);assert.match(app,/vaultRestorePicker/);assert.match(app,/pendingVaultImport=null/)});
