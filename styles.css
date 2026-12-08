@@ -401,3 +401,10 @@ body[data-accent="sage"]{--accent:#718b72;--accent-dark:#526d55}body.dark[data-a
 .shift-kind-work{border-color:#32965a;background:#edf7ef}.shift-kind-rest{border-color:#3979d8;background:#eef3fc}.shift-kind-vacation{border-color:#9162c8;background:#f4eefb}.shift-kind-holiday{border-color:#e58a2b;background:#fff5e9}.shift-kind-other{border-color:#87918a;background:var(--surface2)}
 .dark .calendar-day.shift-work,.dark .shift-kind-work{background:#263f30}.dark .calendar-day.shift-rest,.dark .shift-kind-rest{background:#26364e}.dark .calendar-day.shift-vacation,.dark .calendar-day.has-vacation,.dark .shift-kind-vacation{background:#3a2d4b}.dark .calendar-day.shift-holiday,.dark .calendar-day.has-holiday,.dark .shift-kind-holiday{background:#493626}.dark .calendar-day.shift-mixed{background:linear-gradient(135deg,#263f30 0 32%,#26364e 33% 65%,#3a2d4b 66% 100%)}
 @media(max-width:650px){.shift-calendar-legend{gap:9px 12px;padding:10px}.shift-calendar-legend span{font-size:10px}.calendar-day .shift-day-markers{gap:3px}.calendar-day .shift-dot{width:7px;height:7px;min-width:7px}.calendar-day{min-height:59px}}
+
+
+/* Colores diferenciados para cada modalidad de jornada · test 71 */
+.shift-dot-morning{background:#319b61}.shift-dot-afternoon{background:#d59a28}.shift-dot-night{background:#5968c9}.shift-dot-split{background:#169b9a}
+.calendar-day.shift-morning{background:#e8f4eb}.calendar-day.shift-afternoon{background:#fff5df}.calendar-day.shift-night{background:#eceefe}.calendar-day.shift-split{background:#e4f5f3}
+.shift-kind-morning{border-color:#319b61;background:#edf7ef}.shift-kind-afternoon{border-color:#d59a28;background:#fff8e9}.shift-kind-night{border-color:#5968c9;background:#f0f1ff}.shift-kind-split{border-color:#169b9a;background:#eaf7f6}
+.dark .calendar-day.shift-morning,.dark .shift-kind-morning{background:#263f30}.dark .calendar-day.shift-afternoon,.dark .shift-kind-afternoon{background:#493c25}.dark .calendar-day.shift-night,.dark .shift-kind-night{background:#303452}.dark .calendar-day.shift-split,.dark .shift-kind-split{background:#214342}
