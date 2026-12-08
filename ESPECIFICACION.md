@@ -174,7 +174,7 @@ Este resumen refleja la rama de pruebas, no una declaración de producto termina
 
 ### Parcial o pendiente
 
-- La bóveda privada separada ya está implementada en la rama de pruebas, con contraseña independiente, clave y almacén IndexedDB separados; faltan exportación/restauración independiente y pruebas funcionales reales.
+- La bóveda privada separada ya está implementada en la rama de pruebas, con contraseña independiente, clave y almacén IndexedDB separados; ya dispone de exportación/restauración independiente; faltan pruebas funcionales reales.
 - El santoral tiene cobertura básica fija, no una base completa ni consulta fiable de cualquier fecha.
 - Noticias RSS requieren revisar cobertura exacta, imágenes, fecha/hora y calidad de las fuentes para cumplir los nueve titulares diarios.
 - Apple Salud/Watch no se puede conectar directamente desde una PWA web estándar; queda pendiente diseñar importación explícita de archivos compatibles.
@@ -199,3 +199,6 @@ Este resumen refleja la rama de pruebas, no una declaración de producto termina
 - Entradas y metadatos cifrados; solo IDs aleatorios quedan visibles en el almacén.
 - Excluida de búsquedas, informes imprimibles y copias/restauraciones generales. Bloqueo al bloquear o cerrar Mi Día.
 - La exportación y restauración independiente de la bóveda, además de pruebas de integración IndexedDB y Safari, siguen pendientes.
+
+
+La bóveda permite exportar una copia JSON independiente que contiene únicamente la clave envuelta y entradas cifradas. La restauración verifica la contraseña y descifra/verifica cada entrada antes de sustituir el almacén privado mediante una transacción IndexedDB.
