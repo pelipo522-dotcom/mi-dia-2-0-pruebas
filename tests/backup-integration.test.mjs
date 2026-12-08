@@ -250,7 +250,9 @@ test("el PIN rápido solo vive en memoria, aplica cinco intentos y se invalida a
   await assert.rejects(() => rt.Security.configureQuickPin("1234567"), /4 y 6 cifras/);
   await rt.Security.configureQuickPin("4826");
   assert.equal(rt.Security.hasQuickPin(), true);
-  assert.deepEqual(rt.Security.verifyQuickPin ? await rt.Security.verifyQuickPin("4826") : null, { ok: true, retryAfter: 0 });
+  const accepted = await rt.Security.verifyQuickPin("4826");
+  assert.equal(accepted.ok, true);
+  assert.equal(accepted.retryAfter, 0);
 
   const failed = [];
   for (let i = 0; i < 5; i++) failed.push(await rt.Security.verifyQuickPin("0000"));
