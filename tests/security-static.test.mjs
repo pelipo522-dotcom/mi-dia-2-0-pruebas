@@ -196,5 +196,5 @@ test("los calendarios deportivos consultan una ventana de 30 días y todas las l
 test("la creación rápida global permite abrir formularios desde cualquier módulo",()=>{assert.match(html,/data-action="global-add"/);assert.match(html,/id="globalQuickAdd"/);assert.match(app,/case"global-add"/);assert.match(app,/case"global-add-close"/)});
 test("los registros admiten etiquetas y favoritos de forma transversal",()=>{assert.match(app,/name="tags"/);assert.match(app,/name="favorite"/);assert.match(app,/x.favorite/)});
 test("las tareas recurrentes generan su siguiente ocurrencia al completarse",()=>{assert.match(app,/x.repeat&&x.repeat!=="No se repite"/);assert.ok(app.includes("next.setDate(next.getDate()+7)"));assert.ok(app.includes("next.setMonth(next.getMonth()+1)"))});
-test("el inicio muestra tareas vencidas o con fecha de hoy",()=>{assert.match(app,/dueTasks=records("tasks")/);assert.match(app,/due-alert-card/)});
+test("el inicio muestra tareas vencidas o con fecha de hoy",()=>{assert.ok(app.includes('dueTasks=records("tasks")'));assert.match(app,/due-alert-card/)});
 test("se amplían los campos de alumnos, clases, finanzas, recetas, viajes y documentos",()=>{for(const k of ["guardianPhone","topic","paidBy","expiryDate","reservation","prepMinutes"])assert.ok(app.includes(k),k)});
