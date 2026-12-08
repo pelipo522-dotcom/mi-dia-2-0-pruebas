@@ -673,7 +673,11 @@ test("la galería usa metadatos cifrados sin descifrar todos los binarios en cad
   assert.match(app, /new IntersectionObserver/);
   assert.match(app, /data-lazy-attachment/);
   assert.match(app, /MiDiaStorage\.getEncryptedAttachment\(dataKey,id\)/);
-  assert.match(app, /MiDiaStorage\.getAllEncryptedAttachments\(dataKey\)/);
+  assert.match(app, /async function loadBackupAttachmentsForExport\(key\)/);
+  assert.match(app, /MiDiaStorage\.listAllEncryptedAttachments\(key\)/);
+  assert.match(app, /MiDiaStorage\.getAllEncryptedAttachments\(key\)/);
+  assert.match(app, /totalBytes>40\*1024\*1024/);
+  assert.match(app, /const attachments=await loadBackupAttachmentsForExport\(dataKey\)/);
 });
 
 
