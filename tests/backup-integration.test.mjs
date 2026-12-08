@@ -26,14 +26,18 @@ class FakeDatabase {
     this.stores = new Map();
     this.objectStoreNames = { contains: name => this.stores.has(name) };
     this.onversionchange = null;
+    this.writeTransactionCount = 0;
+    this.failOnWriteTransaction = 0;
   }
   createObjectStore(name) { const rows = new Map(); this.stores.set(name, rows); return new FakeStore(rows); }
-  transaction(names) {
+  transaction(names, mode = "readonly") {
     const db = this;
+    let fail = false;
+    if (mode === "readwrite") { db.writeTransactionCount++; fail = db.writeTransactionCount === db.failOnWriteTransaction; }
     const tx = { oncomplete: null, onerror: null, onabort: null, error: null,
       objectStore(name) { if (!db.stores.has(name)) throw new Error("Missing store " + name); return new FakeStore(db.stores.get(name)); }
     };
-    setTimeout(() => tx.oncomplete?.({ target: tx }), 0);
+    setTimeout(() => { if (fail) { tx.error = new Error("Interrupción simulada durante migración"); tx.onabort?.({ target: tx }); } else tx.oncomplete?.({ target: tx }); }, 0);
     return tx;
   }
   close() {}
@@ -76,7 +80,7 @@ async function runtime(options = {}) {
   vm.runInNewContext(dbSource, context, { filename: "db.js" });
   context.MiDiaStorage = window.MiDiaStorage;
   vm.runInNewContext(securitySource, context, { filename: "security.js" });
-  return { C: window.MiDiaCrypto, S: window.MiDiaStorage, Security: window.MiDiaSecurity, nodes, localStorage };
+  return { C: window.MiDiaCrypto, S: window.MiDiaStorage, Security: window.MiDiaSecurity, nodes, localStorage, db: indexedDB.db };
 }
 
 async function unlock(runtime, password, data) {
@@ -150,13 +154,7 @@ test("una migración interrumpida conserva el origen sin cifrar y permite reinte
   const rt = await runtime({ legacyData }), { S, Security, nodes, localStorage } = rt;
   await S.saveAttachment("legacy-doc-a", new FakeFile(["primer adjunto"], "primero.txt", { type: "text/plain" }));
   await S.saveAttachment("legacy-doc-b", new FakeFile(["segundo adjunto"], "segundo.txt", { type: "text/plain" }));
-  const originalSave = S.saveEncryptedAttachment.bind(S);
-  let encryptedCount = 0;
-  S.saveEncryptedAttachment = async (...args) => {
-    encryptedCount++;
-    if (encryptedCount === 2) throw new Error("Interrupción simulada durante migración");
-    return originalSave(...args);
-  };
+  rt.db.failOnWriteTransaction = rt.db.writeTransactionCount + 4;
   const initializing = Security.initialize(), password = "frase de migración segura para prueba 2026";
   await new Promise(resolve => setTimeout(resolve, 0));
   nodes.get("masterPassword").value = password;
@@ -166,7 +164,7 @@ test("una migración interrumpida conserva el origen sin cifrar y permite reinte
   assert.equal(await S.getSecurityConfig(), null);
   assert.equal((await S.getAllAttachments()).length, 2);
 
-  S.saveEncryptedAttachment = originalSave;
+  rt.db.failOnWriteTransaction = 0;
   nodes.get("masterPassword").value = password;
   nodes.get("confirmPassword").value = password;
   await nodes.get("securityForm").handlers.submit({ preventDefault() {} });
