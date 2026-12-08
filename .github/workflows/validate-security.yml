@@ -30,6 +30,8 @@ jobs:
           node --check app.js
           node --check sports.js
           node --check health-import.js
+          node --check document-scanner.js
+          node --check document-pdf.js
           node --check sw.js
       - name: Ejecutar comprobaciones de seguridad estáticas
         run: node --test tests/*.test.mjs
