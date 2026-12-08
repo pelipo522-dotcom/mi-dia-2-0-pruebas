@@ -674,7 +674,7 @@ test("IndexedDB convierte errores de cuota en mensajes recuperables y aborta esc
 });
 
 test("los adjuntos tienen límites defensivos en la capa de almacenamiento", () => {
-  assert.match(db, /file\\.size > 40 \\* 1024 \\* 1024/);
+  assert.ok(db.includes("file.size > 40 * 1024 * 1024"));
   assert.match(db, /normalizedDocumentId\.length > 256/);
   assert.match(db, /name\.length > 255 \|\| type\.length > 128/);
 });
