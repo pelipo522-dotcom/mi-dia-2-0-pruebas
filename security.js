@@ -217,20 +217,30 @@
   }
 
   async function exportEncryptedBackup(password, data, attachments) {
-    if (!activeKey || !Array.isArray(attachments)) throw new Error("La sesión no está desbloqueada o los archivos no son válidos.");
+    if (!activeKey || !data || typeof data !== "object" || Array.isArray(data) || !Array.isArray(attachments)) {
+      throw new Error("La sesión no está desbloqueada o los datos de la copia no son válidos.");
+    }
+    if (attachments.length > 5000) throw new Error("La copia contiene demasiados archivos adjuntos.");
     const config = await MiDiaStorage.getSecurityConfig();
     if (!config?.keyEnvelope) throw new Error("No se encuentra la configuración de seguridad.");
     await MiDiaCrypto.unwrapDataKey(config.keyEnvelope, password);
-    const totalBytes = attachments.reduce((sum, item) => sum + Number(item.size || item.blob?.size || 0), 0);
-    if (totalBytes > 100 * 1024 * 1024) {
-      throw new Error("La copia supera 100 MB. Para evitar problemas de memoria en iPhone, reduce los archivos o exporta por partes.");
-    }
-    const packed = [];
+    const packed = [], seen = new Set();
+    let totalBytes = 0;
     for (const item of attachments) {
-      if (!item?.blob || !item.id || !item.documentId) throw new Error("Hay un adjunto incompleto; no se ha creado la copia.");
+      if (!item?.blob || typeof item.id !== "string" || !item.id || item.id.length > 256 ||
+          typeof item.documentId !== "string" || !item.documentId || item.documentId.length > 256) {
+        throw new Error("Hay un adjunto incompleto; no se ha creado la copia.");
+      }
+      if (seen.has(item.id)) throw new Error("La copia contiene identificadores de archivo duplicados.");
+      seen.add(item.id);
+      totalBytes += item.blob.size;
+      if (totalBytes > 100 * 1024 * 1024) {
+        throw new Error("La copia supera 100 MB. Para evitar problemas de memoria en iPhone, reduce los archivos o exporta por partes.");
+      }
+      const name = String(item.name || "archivo"), type = String(item.type || "application/octet-stream");
+      if (name.length > 255 || type.length > 128) throw new Error("Los metadatos de un archivo superan el tamaño permitido.");
       packed.push({
-        id: item.id, documentId: item.documentId, name: item.name || "archivo",
-        type: item.type || "application/octet-stream", size: item.blob.size,
+        id: item.id, documentId: item.documentId, name, type, size: item.blob.size,
         createdAt: item.createdAt || new Date().toISOString(),
         data: MiDiaCrypto.toBase64(new Uint8Array(await item.blob.arrayBuffer()))
       });
@@ -254,15 +264,33 @@
   }
 
   async function decryptEncryptedBackup(raw, password) {
-    if (!raw || typeof raw !== "object" || raw.app !== "Mi Día 2.0 · Copia cifrada" ||
+    if (!raw || typeof raw !== "object" || Array.isArray(raw) || raw.app !== "Mi Día 2.0 · Copia cifrada" ||
         raw.formatVersion !== 3 || !raw.crypto?.keyEnvelope || !raw.payload) {
       throw new Error("El archivo no es una copia cifrada compatible de Mi Día 2.0.");
     }
     const backupKey = await MiDiaCrypto.unwrapDataKey(raw.crypto.keyEnvelope, password);
     const payload = await MiDiaCrypto.decryptJson(backupKey, raw.payload, "backup-payload", "mi-dia-backup-v3");
     if (!payload || payload.app !== "Mi Día 2.0" || payload.formatVersion !== 3 ||
-        !payload.data || typeof payload.data !== "object" || !Array.isArray(payload.attachments)) {
+        !payload.data || typeof payload.data !== "object" || Array.isArray(payload.data) ||
+        !Array.isArray(payload.attachments) || payload.attachments.length > 5000 ||
+        !Number.isFinite(Date.parse(payload.exportedAt || ""))) {
       throw new Error("El contenido de la copia está incompleto o no es válido.");
+    }
+    const seen = new Set();
+    let totalBytes = 0;
+    for (const item of payload.attachments) {
+      if (!item || typeof item !== "object" || typeof item.id !== "string" || !item.id || item.id.length > 256 ||
+          typeof item.documentId !== "string" || !item.documentId || item.documentId.length > 256 ||
+          typeof item.data !== "string" || typeof item.name !== "string" || item.name.length > 255 ||
+          typeof item.type !== "string" || item.type.length > 128 || !Number.isSafeInteger(item.size) || item.size < 0 ||
+          seen.has(item.id)) {
+        throw new Error("La copia contiene un archivo adjunto inválido o duplicado.");
+      }
+      seen.add(item.id);
+      const bytes = MiDiaCrypto.fromBase64(item.data);
+      if (bytes.byteLength !== item.size) throw new Error("El tamaño de un archivo adjunto no coincide con su contenido.");
+      totalBytes += bytes.byteLength;
+      if (totalBytes > 100 * 1024 * 1024) throw new Error("La copia supera el límite de 100 MB de archivos adjuntos.");
     }
     return payload;
   }
