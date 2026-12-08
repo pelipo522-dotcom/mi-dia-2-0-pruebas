@@ -364,3 +364,12 @@ Experiencia de uso — navegación, sistema visual y calendario — 9 diciembre 
 - Los controles del calendario y las agendas se reorganizan para pantallas móviles; se respetan las preferencias de movimiento reducido.
 - Recursos publicados en esta revisión: app.js?v=109, styles.css?v=42 y Service Worker mi-dia-2-0-v146.
 - Validación de seguridad y pruebas automatizadas de esta revisión: en ejecución; publicación pendiente.
+
+
+Fotografías y documentos en todos los módulos — 9 diciembre 2026:
+- Los registros de todas las colecciones pueden vincular imágenes ya importadas en la Galería privada de este dispositivo, no solo Diario y Recuerdos.
+- La biblioteca de adjuntos ofrece el acceso «Añadir desde Galería» junto a los archivos de cada registro; las fotos se copian cifradas y se evita duplicar el mismo archivo.
+- Los formularios muestran los nombres y tamaños de las fotografías/documentos seleccionados y los escaneos o PDF preparados antes de guardar.
+- Los controles de adjuntos se reorganizan en una columna en pantallas pequeñas.
+- Recursos: app.js?v=110, styles.css?v=43 y Service Worker mi-dia-2-0-v147.
+- Validación automatizada y publicación de esta entrega pendientes.
