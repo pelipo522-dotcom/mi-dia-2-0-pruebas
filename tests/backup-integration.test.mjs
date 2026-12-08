@@ -79,6 +79,7 @@ async function runtime(options = {}) {
   context.MiDiaCrypto = window.MiDiaCrypto;
   vm.runInNewContext(dbSource, context, { filename: "db.js" });
   context.MiDiaStorage = window.MiDiaStorage;
+  context.MiDiaMigrationStorage = window.MiDiaMigrationStorage;
   vm.runInNewContext(securitySource, context, { filename: "security.js" });
   return { C: window.MiDiaCrypto, S: window.MiDiaStorage, Migration: window.MiDiaMigrationStorage, Security: window.MiDiaSecurity, nodes, document, localStorage, db: indexedDB.db };
 }
