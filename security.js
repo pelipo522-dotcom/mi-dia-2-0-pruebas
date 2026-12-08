@@ -155,6 +155,7 @@
 
   function lock() {
     activeKey = null;
+    clearQuickPin();
   }
 
   function getActiveKey() { return activeKey; }
