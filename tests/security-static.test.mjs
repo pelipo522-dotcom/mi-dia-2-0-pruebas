@@ -456,7 +456,7 @@ test("MLB evita presentar estados CANC conocidos como cancelaciones confirmadas"
 
 
 test("Los estados deportivos normalizan abreviaturas y evitan falsos ceros en clasificaciones",()=>{
-  assert.match(sports,/^(1h|2h|ht|halftime|live|in progress|q[1-4]|[1-4]q|ot|overtime)$/);
+  assert.ok(sports.includes("1h|2h|ht|halftime|live|in progress|q[1-4]|[1-4]q|ot|overtime"));
   assert.match(sports,/function displayStandingValue\(value\)\{return value===null\|\|value===undefined\|\|value===""\?"—":String\(value\)\}/);
   assert.match(sports,/seenTeams\.has\(name\)/);
   assert.match(sports,/La fuente no ha devuelto una clasificación válida/);
