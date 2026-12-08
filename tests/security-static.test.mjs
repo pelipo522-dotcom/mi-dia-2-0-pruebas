@@ -226,4 +226,4 @@ test("Viajes y proyectos incluyen etapas fechadas, registro de gastos y control 
 
 test("editar los datos generales de un viaje conserva las etapas y gastos que ya tenía asociados",()=>{assert.match(app,/key==="projects"&&existing\?\.planItems\?\{planItems:existing\.planItems\}:\{\}/)});
 
-test("la bóveda de documentos muestra vencimientos, permite buscar y explica el cifrado local y las copias",()=>{assert.match(app,/function filesPage\(/);assert.match(app,/const expired=docs\.filter/);assert.match(app,/soon=docs\.filter/);assert.match(app,/id="documentSearch"/);assert.match(app,/data-doc-search/);assert.match(app,/Bóveda local y privada/);assert.match(app,/no se envían a un servidor/)});
+test("la bóveda de documentos muestra vencimientos, permite buscar y explica el cifrado local y las copias",()=>{assert.match(app,/function filesPage\(/);assert.match(app,/const expired=docs\.filter/);assert.match(app,/soon=docs\.filter/);assert.match(app,/id="documentSearch"/);assert.match(app,/data-doc-search/);assert.match(app,/Bóveda local y privada/);assert.match(app,/No se envían a un servidor/)});
