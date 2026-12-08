@@ -30,3 +30,5 @@ Bóveda test 50: exportación y restauración independiente completadas. La copi
 Bóveda test 52: se bloquea al navegar fuera de su apartado, además de al bloquear/cerrar sesión. La importación privada también aplica enfriamiento temporal tras cinco intentos de contraseña fallidos. Recursos app.js?v=52, caché v59.
 
 Validación test 52: añadida una prueba de integración IndexedDB con Web Crypto que verifica almacenamiento cifrado, metadatos ocultos, separación del almacén general, rechazo de clave incorrecta, validación de IDs duplicados y restauración independiente. Batería actual: 82 pruebas superadas.
+
+Bóveda test 53: al ejecutar acciones generales desde la pantalla privada, la bóveda se bloquea, se limpia su estado en memoria y se sustituye la vista para que ningún secreto revelado permanezca visible en el DOM. Recursos app.js?v=53, caché v60. Pruebas: 84.
