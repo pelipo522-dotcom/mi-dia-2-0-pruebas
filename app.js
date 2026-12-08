@@ -32,6 +32,7 @@ const modules=[
 {id:"projects",name:"Viajes y proyectos",icon:"⌁",desc:"Planes, etapas e itinerarios"},
 {id:"space",name:"Mi espacio",icon:"✿",desc:"Perfil y herramientas"},
 {id:"files",name:"Documentos y archivos",icon:"▤",desc:"Documentos organizados"},
+{id:"gallery",name:"Galería",icon:"▧",desc:"Fotos y vídeos de tu iPhone"},
 {id:"sports",name:"Deportes",icon:"⚽",desc:"Partidos y competiciones"},
 {id:"shifts",name:"Turnos",icon:"◷",desc:"Jornadas, ciclos y descansos"},
 {id:"places",name:"Lugares visitados",icon:"📍",desc:"Tus sitios guardados en privado"},
@@ -325,7 +326,8 @@ const saintsCalendar=[
 ].map(([date,names])=>({date,names}));
 function saintResults(){const query=normalizeText(saintQuery),date=String(saintDate||today()).slice(5);const rows=saintsCalendar.filter(x=>query?normalizeText(x.names).includes(query):x.date===date);return rows.length?'<div class="list">'+rows.map(x=>'<article class="item"><div class="item-main"><b>'+esc(x.names)+'</b><small>'+esc(x.date.split('-').reverse().join('/'))+' · Calendario tradicional de santos y celebraciones</small></div></article>').join('')+'</div>':'<div class="empty">No hay coincidencias en esta selección. Prueba otro nombre o fecha.</div>'}
 function saintsPage(){const selected=saintsCalendar.find(x=>x.date===String(saintDate||today()).slice(5));return heading("Santoral","Consulta las principales celebraciones y busca onomásticas por nombre")+'<section class="card"><div class="form-grid"><div class="field"><label for="saintDate">Consultar fecha</label><input id="saintDate" type="date" value="'+esc(saintDate||today())+'"></div><div class="field"><label for="saintSearch">Buscar por nombre</label><input id="saintSearch" type="search" value="'+esc(saintQuery)+'" placeholder="Ej. María, José, Antonio"></div></div><p class="muted">'+(selected&&!saintQuery?'Celebraciones destacadas de la fecha seleccionada.':'Resultados de búsqueda en el calendario local.')+'</p><div id="saintResults">'+saintResults()+'</div><small class="muted">Calendario local de referencia con celebraciones destacadas. No sustituye al calendario litúrgico oficial: las fiestas propias de diócesis, órdenes y países pueden variar, y esta primera selección no incluye todos los santos del Martirologio.</small></section>'}
-function modulePage(id){switch(id){case"calendar":return calendarPage();case"habits":return habitsPage();case"finance":return financePage();case"diary":return diaryPage();case"shopping":return shoppingPage();case"classes":return classesPage();case"projects":return projectsPage();case"space":return spacePage();case"files":return filesPage();case"sports":return sportsPage();case"shifts":return shiftsPage();case"places":return placesPage();case"saints":return saintsPage();default:return home()}}
+function galleryPage(){return heading("Galería","Tus fotos y vídeos guardados de forma privada en este dispositivo",'<button class="btn primary" data-action="add-gallery-media">＋ Añadir desde Fotos</button>')+'<section class="card"><p class="muted">Selecciona imágenes o vídeos de la fototeca de tu iPhone. Se cifran antes de guardarse localmente; no se suben a ningún servidor.</p><input id="galleryMediaPicker" type="file" accept="image/*,video/*" multiple hidden><div id="memoryGallery" class="photo-gallery"><p class="muted">Cargando tu galería…</p></div></section>'}
+function modulePage(id){switch(id){case"calendar":return calendarPage();case"habits":return habitsPage();case"finance":return financePage();case"diary":return diaryPage();case"shopping":return shoppingPage();case"classes":return classesPage();case"projects":return projectsPage();case"space":return spacePage();case"files":return filesPage();case"gallery":return galleryPage();case"sports":return sportsPage();case"shifts":return shiftsPage();case"places":return placesPage();case"saints":return saintsPage();default:return home()}}
 function searchResults(){const q=searchTerm.trim().toLowerCase();if(!q)return "<div class='empty'><b>Busca en toda tu información</b>Escribe un nombre, palabra, fecha, categoría o nota para encontrar coincidencias.</div>";const names={tasks:"Tareas",events:"Eventos",habits:"Hábitos",transactions:"Movimientos",budgets:"Presupuestos",diary:"Diario",memories:"Recuerdos",shopping:"Compras",meals:"Comidas",recipes:"Recetas",students:"Alumnos",lessons:"Clases",projects:"Viajes y proyectos",documents:"Documentos",sports:"Deportes",shifts:"Turnos",wellbeing:"Bienestar",routines:"Rutinas",pantry:"Despensa",evaluations:"Evaluaciones",places:"Lugares visitados",dietPlans:"Dietas y pautas"};const found=[];Object.entries(collections).forEach(([key,col])=>records(col).forEach(x=>{if(normalizeText(JSON.stringify(x)).includes(normalizeText(q)))found.push({key,col,item:x})}));found.sort((a,b)=>(b.item.date||b.item.start||"").localeCompare(a.item.date||a.item.start||""));return found.length?"<div class='search-results'>"+found.slice(0,60).map(r=>"<article class='card search-result'><div><span class='pill'>"+esc(names[r.col]||r.col)+"</span><b>"+esc(r.item.title||"Sin título")+"</b><small>"+esc([r.item.date?dateText(r.item.date):"",r.item.category||r.item.subject||"",r.item.status||""].filter(Boolean).join(" · "))+"</small></div><button class='btn secondary' data-edit='"+r.col+":"+r.item.id+"'>Abrir</button></article>").join("")+"</div>":empty("No hay coincidencias. Prueba con otra palabra.")}
 function searchPage(){return heading("Buscar en Mi Día","Encuentra tareas, notas, documentos, alumnos y proyectos") +"<section class='card'><label class='field'><span>Buscar en todos tus módulos</span><input class='search-input global-search' id='globalSearch' type='search' value='"+esc(searchTerm)+"' placeholder='¿Qué necesitas encontrar?' autocomplete='off'></label><div id='searchResults'>"+searchResults()+"</div></section>"}
 function trashPage(){const names={tasks:"Tarea",events:"Evento",habits:"Hábito",transactions:"Movimiento",budgets:"Presupuesto",diary:"Entrada del diario",memories:"Recuerdo",shopping:"Producto",meals:"Comida",recipes:"Receta",students:"Alumno",lessons:"Clase",projects:"Proyecto",documents:"Documento",sports:"Evento deportivo",shifts:"Turno",wellbeing:"Registro de bienestar",routines:"Rutina",pantry:"Producto de despensa",evaluations:"Evaluación",dietPlans:"Dieta o pauta"};const rows=records("trash");return heading("Papelera","Elementos eliminados de este dispositivo","<button class='btn secondary' data-action='settings'>Volver a ajustes</button>") +"<section class='card'><p class='muted'>Los elementos permanecen aquí hasta que los recuperes o los elimines definitivamente.</p>"+(rows.length?"<div class='list'>"+rows.map((r,i)=>"<article class='item'><div class='item-main'><b>"+esc(r.item?.title||"Elemento sin título")+"</b><small>"+esc(names[r.collection]||r.collection)+" · Eliminado "+esc(new Date(r.deletedAt).toLocaleDateString("es-ES"))+"</small></div><div class='item-controls'><button class='item-action' data-restore-trash='"+i+"'>Recuperar</button><button class='item-action' data-purge-trash='"+i+"'>Eliminar</button></div></article>").join("")+"</div><button class='btn secondary' data-action='empty-trash' style='margin-top:14px'>Vaciar papelera</button>":empty("La papelera está vacía."))+"</section>"}
@@ -524,12 +526,23 @@ async function loadNews(force=false){
  if(valid&&!force){renderNews(root,cache);return}
  root.innerHTML='<p class="muted">Consultando periódicos y agencias…</p>';
  const feeds=[
-  {key:"malaga",title:"Málaga y provincia",query:'site:diariosur.es OR site:laopiniondemalaga.es OR site:europapress.es/andalucia/malaga Málaga Marbella provincia',publisher:"Diario SUR · La Opinión de Málaga · Europa Press"},
-  {key:"andalucia",title:"Andalucía",query:'site:europapress.es/andalucia OR site:eldiario.es/andalucia OR site:diariosur.es Andalucía',publisher:"Europa Press · elDiario.es · Diario SUR"},
-  {key:"espana",title:"España",query:'site:elpais.com OR site:eldiario.es OR site:europapress.es España actualidad',publisher:"El País · elDiario.es · Europa Press"}
+  {key:"malaga",title:"Málaga y provincia",sources:[
+   {url:"https://www.diariosur.es/rss/2.0/?section=ultima-hora",name:"Diario SUR"},
+   {url:"https://www.laopiniondemalaga.es/servicios/rss/rss.jsp",name:"La Opinión de Málaga"},
+   {url:"https://news.google.com/rss/search?q="+encodeURIComponent("Málaga Marbella provincia noticias")+"&hl=es&gl=ES&ceid=ES:es",name:"Google Noticias"}
+  ]},
+  {key:"andalucia",title:"Andalucía",sources:[
+   {url:"https://www.europapress.es/rss/rss.aspx?ch=00066",name:"Europa Press"},
+   {url:"https://news.google.com/rss/search?q="+encodeURIComponent("Andalucía noticias")+"&hl=es&gl=ES&ceid=ES:es",name:"Google Noticias"}
+  ]},
+  {key:"espana",title:"España",sources:[
+   {url:"https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/espana/portada",name:"El País"},
+   {url:"https://www.eldiario.es/rss/",name:"elDiario.es"},
+   {url:"https://www.europapress.es/rss/rss.aspx",name:"Europa Press"}
+  ]}
  ];
  const imageFrom=item=>{
-  const direct=item.thumbnail||item.enclosure?.link||item.enclosure?.url||"";
+  const direct=item.thumbnail||item.enclosure?.link||item.enclosure?.url||item.enclosure?.["@url"]||"";
   if(/^https?:\/\//i.test(direct))return direct;
   const html=String(item.content||item.description||"");
   const match=html.match(/<img[^>]+src=["']([^"']+)["']/i);
@@ -537,20 +550,26 @@ async function loadNews(force=false){
  };
  try{
   const sections=await Promise.all(feeds.map(async feed=>{
-   const rss="https://news.google.com/rss/search?q="+encodeURIComponent(feed.query)+"&hl=es&gl=ES&ceid=ES:es";
-   const endpoint="https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(rss);
-   const response=await fetch(endpoint,{headers:{Accept:"application/json"}});
-   if(!response.ok)throw Error("No se pudo consultar "+feed.title);
-   const payload=await response.json();
-   if(payload.status!=="ok"||!Array.isArray(payload.items))throw Error(payload.message||"Respuesta RSS no válida: "+feed.title);
-   const items=payload.items.map(item=>({title:String(item.title||"Noticia").trim(),url:item.link||"",date:item.pubDate||"",source:item.author||feed.publisher,image:imageFrom(item)})).filter(item=>/^https?:\/\//i.test(item.url)).slice(0,4);
-   return {key:feed.key,title:feed.title,items};
+   const results=await Promise.allSettled(feed.sources.map(async source=>{
+    const endpoint="https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(source.url);
+    const response=await fetch(endpoint,{headers:{Accept:"application/json"},signal:AbortSignal.timeout(12000)});
+    if(!response.ok)throw Error("HTTP "+response.status);
+    const payload=await response.json();
+    if(payload.status!=="ok"||!Array.isArray(payload.items))throw Error(payload.message||"RSS no válido");
+    return payload.items.map(item=>({title:String(item.title||"Noticia").trim(),url:item.link||"",date:item.pubDate||"",source:item.author||source.name,image:imageFrom(item)})).filter(item=>/^https?:\/\//i.test(item.url));
+   }));
+   const seen=new Set(),items=[];
+   for(const result of results)if(result.status==="fulfilled")for(const item of result.value)if(!seen.has(item.url)){seen.add(item.url);items.push(item)}
+   items.sort((a,b)=>(Date.parse(b.date)||0)-(Date.parse(a.date)||0));
+   return {key:feed.key,title:feed.title,items:items.slice(0,5),sourcesOk:results.filter(x=>x.status==="fulfilled").length};
   }));
-  const record={sections,savedAt:Date.now()};data.settings.newsCache=record;await save();renderNews(root,record);
+  const usable=sections.filter(section=>section.items.length);
+  if(!usable.length)throw Error("Ninguna de las fuentes RSS ha devuelto noticias.");
+  const record={sections:usable,savedAt:Date.now()};data.settings.newsCache=record;await save();renderNews(root,record);
  }catch(error){
   console.warn("Noticias:",error);
-  if(cache)renderNews(root,cache,true);
-  else root.innerHTML='<p class="muted">No se han podido consultar las noticias. Comprueba la conexión y vuelve a intentarlo. Puedes volver a intentarlo más tarde.</p><button class="btn secondary" data-action="news">Reintentar</button>';
+  if(cache?.sections?.length)renderNews(root,cache,true);
+  else root.innerHTML='<p class="muted">No se ha podido conectar con los periódicos. Comprueba la conexión y vuelve a intentarlo.</p><button class="btn secondary" data-action="news">Reintentar</button>';
  }
 }
 function renderNews(root,record,stale=false){
