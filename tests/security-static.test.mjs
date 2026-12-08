@@ -691,3 +691,11 @@ test("la cola de guardado captura la clave activa antes de que iOS suspenda la p
   assert.match(app, /function save\(\)\{if\(!dataKey\)return Promise\.resolve\(false\);const key=dataKey,snapshot=JSON\.parse\(JSON\.stringify\(data\)\);saveQueue=saveQueue\.then\(\(\)=>MiDiaStorage\.saveEncryptedData\(key,snapshot\)/);
   assert.match(app, /window\.addEventListener\("pagehide",\(\)=>\{needsReauth=true;MiDiaSecurity\.lock\(\);dataKey=null/);
 });
+
+
+test("la aplicación ya no lee ni mantiene una ruta paralela de datos en localStorage", () => {
+  assert.doesNotMatch(app, /localStorage/);
+  assert.doesNotMatch(app, /function load\(\)/);
+  assert.match(security, /const LEGACY_KEY = "midia20_data"/);
+  assert.match(security, /localStorage\.removeItem\(LEGACY_KEY\)/);
+});
