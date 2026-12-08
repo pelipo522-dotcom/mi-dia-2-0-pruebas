@@ -62,9 +62,9 @@ test("los datos y adjuntos cifrados siguen usando IndexedDB", () => {
 });
 
 test("la caché del service worker corresponde a la versión enlazada", () => {
-  assert.match(sw, /mi-dia-2-0-v100/);
-  assert.ok(html.includes("styles.css?v=32"));
-  assert.ok(html.includes("app.js?v=77"));
+  assert.match(sw, /mi-dia-2-0-v101/);
+  assert.ok(html.includes("styles.css?v=33"));
+  assert.ok(html.includes("app.js?v=78"));
 });
 
 
@@ -141,8 +141,8 @@ test("bienestar resume sueño y actividad y documenta el límite de Apple Salud 
 });
 
 test("la versión de prueba y la caché se incrementan al ampliar hábitos", () => {
-  assert.match(sw, /mi-dia-2-0-v100/);
-  assert.ok(html.includes("app.js?v=77"));
+  assert.match(sw, /mi-dia-2-0-v101/);
+  assert.ok(html.includes("app.js?v=78"));
 });
 
 
@@ -156,7 +156,7 @@ test("el módulo Deportes integra fuentes públicas y caché en la configuració
   assert.match(html, /sports\.js\?v=18/);
   assert.match(app, /MiDiaSports\.mount\(sportsRoot/);
   assert.match(app, /function sportsPage\(\)\{return '<div id="sportsHubRoot"><\/div>'\}/);
-  assert.match(sw, /mi-dia-2-0-v100/);
+  assert.match(sw, /mi-dia-2-0-v101/);
   assert.match(sw, /"\.\/sports\.js"/);
   assert.match(sports, /NEWS_FEEDS/);
   assert.doesNotMatch(sports, /proxy\.cors\.dev/);
@@ -501,5 +501,6 @@ test("Inicio muestra fotografías vinculadas a recuerdos y entradas del Diario, 
 
 test("Agenda representa visualmente turnos, descansos, festivos y vacaciones con colores", () => {
   for (const token of ["function shiftKindClass(kind)", "shift-dot-work", "shift-dot-rest", "shift-dot-holiday", "shift-dot-vacation", "data-date-shift", 'data-go="shifts"']) assert.ok(app.includes(token), token);
+  for (const token of ["Mañana","Tarde","Noche","Turno partido","isWorkShiftKind"]) assert.ok(app.includes(token), token);
   for (const token of [".calendar-day.shift-work", ".calendar-day.shift-rest", ".calendar-day.shift-vacation", ".calendar-day.shift-holiday", ".shift-kind-work", ".shift-kind-rest"]) assert.ok(css.includes(token), token);
 });
