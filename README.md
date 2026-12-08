@@ -12,7 +12,7 @@ La vista previa es pública para quien tenga el enlace. La etiqueta `noindex` no
 ## Arquitectura y módulos
 
 - PWA con caché offline, diseño responsive, tema claro/oscuro y almacenamiento IndexedDB.
-- Inicio con widgets configurables; calendario y tareas; hábitos y rutinas; gastos y presupuestos; diario y recuerdos con notas de voz; compras y menús; clases particulares; viajes y proyectos; Mi espacio; documentos y archivos; deportes; turnos; lugares visitados; santoral local consultable por fecha y nombre; lugares visitados con captura puntual y enlaces a mapas.
+- Inicio con widgets configurables; calendario y tareas; hábitos y rutinas; gastos y presupuestos; diario y recuerdos con notas de voz; compras y menús; clases particulares; viajes y proyectos; Mi espacio; documentos y archivos; deportes; turnos; lugares visitados; santoral local consultable por fecha y nombre (158 fechas con celebraciones destacadas, selección orientativa no exhaustiva ni sustitutiva del calendario litúrgico oficial).
 - Funciones transversales: buscador local, altas rápidas, etiquetas, favoritos, papelera, recurrencias, calendario mensual/semanal/diario, importación/exportación iCalendar, informes imprimibles, plantillas de WhatsApp con confirmación y recordatorios en primer plano.
 - Tiempo y noticias RSS requieren conexión y conservan la última consulta disponible. Deportes consulta fuentes externas cuando hay conexión y mantiene eventos manuales y datos en caché.
 - Los datos de usuario no se envían a GitHub Pages ni a servicios de almacenamiento externos.
@@ -42,7 +42,7 @@ La vista previa es pública para quien tenga el enlace. La etiqueta `noindex` no
 
 ## Validación automatizada
 
-La última batería automatizada registrada en la publicación actual ejecutó 179 pruebas con éxito, incluidas pruebas de Web Crypto con Node.js: cifrado/descifrado, envoltura de claves, contraseña errónea, manipulación del ciphertext, AAD e IV aleatorios. Estas pruebas no equivalen a una auditoría de seguridad ni validan Safari/iOS o el comportamiento real de IndexedDB.
+La última batería automatizada registrada en la publicación actual ejecutó 181 pruebas con éxito, incluidas pruebas de Web Crypto con Node.js: cifrado/descifrado, envoltura de claves, contraseña errónea, manipulación del ciphertext, AAD e IV aleatorios. Estas pruebas no equivalen a una auditoría de seguridad ni validan Safari/iOS o el comportamiento real de IndexedDB.
 
 ## Pendiente antes de considerar la app terminada
 
@@ -50,7 +50,7 @@ La última batería automatizada registrada en la publicación actual ejecutó 1
 2. Ampliar las pruebas de integración de IndexedDB para migración interrumpida, restauración correcta y rollback ante cuota/errores; la bóveda ya prueba descifrado/verificación previa y rollback ante fallo transaccional con IndexedDB simulada y Web Crypto.
 3. Pruebas manuales de creación de contraseña, PIN, bloqueo, reanudación, adjuntos, copia y restauración en Safari/iPhone.
 4. Instalación PWA real, persistencia offline, comportamiento de notificaciones y descarga/selección de archivos desde Archivos en iOS.
-5. Funciones avanzadas aún pendientes o parciales: OCR automático sujeto a soporte del navegador (con transcripción manual alternativa), ampliación del santoral y ordenación avanzada de accesos.
+5. Funciones avanzadas aún pendientes o parciales: ampliación y revisión de cobertura del santoral; ordenación avanzada de accesos.
 6. Revisar la cobertura exacta y la calidad de imágenes/fechas/fuentes de las noticias y los datos deportivos.
 
 ## Reglas de trabajo
