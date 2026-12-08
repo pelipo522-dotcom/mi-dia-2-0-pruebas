@@ -54,7 +54,7 @@ Este documento es la referencia de alcance del proyecto. Distingue requisitos ac
 - Recordatorios locales configurables; opción de preparar/exportar avisos a Apple Calendar.
 
 ### 3.4 Diario y recuerdos
-- Entradas personales con texto, fecha, estado de ánimo, notas, fotografías, vídeos y, cuando sea viable, notas de voz.
+- Entradas personales con texto, fecha, estado de ánimo, notas, fotografías, vídeos y notas de voz cifradas localmente.
 - Álbumes, etiquetas, ubicaciones opcionales, línea temporal, búsqueda y filtros.
 - «Un día como hoy», fechas especiales, cumpleaños y recuerdos.
 - Galería visual con rotación aleatoria diaria de imágenes importadas.
@@ -179,7 +179,7 @@ Este resumen refleja la rama de pruebas, no una declaración de producto termina
 - Noticias RSS requieren revisar cobertura exacta, imágenes, fecha/hora y calidad de las fuentes para cumplir los nueve titulares diarios.
 - Apple Salud/Watch no se conecta directamente desde una PWA; la importación voluntaria local del XML exportado está implementada, pendiente de pruebas Safari/iPhone.
 - Historial de lugares visitados, mapas y rutas no está implementado. No se realizará seguimiento oculto ni en segundo plano.
-- OCR local de dietas fotografiadas y notas de voz no están implementados.
+- OCR local de dietas fotografiadas sigue pendiente; las notas de voz ya se graban y guardan como adjuntos cifrados locales.
 - Personalización avanzada de widgets/accesos, gráficos históricos completos e historial de cambios requieren ampliación.
 - Las notificaciones PWA no garantizan avisos con la app cerrada o suspendida; Apple Calendar es una vía complementaria, no una sincronización automática completa.
 - No se ha validado visual ni funcionalmente en Safari/iPhone.
@@ -189,7 +189,7 @@ Este resumen refleja la rama de pruebas, no una declaración de producto termina
 - Datos principales, adjuntos y metadatos de adjuntos se cifran con AES-256-GCM; PBKDF2-HMAC-SHA-256 usa 310.000 iteraciones en el núcleo criptográfico.
 - Las copias v3 son manuales y cifradas; restauración con validación, respaldo previo y transacción IndexedDB.
 - El PIN solo es temporal y no sustituye a la contraseña maestra.
-- La última batería automatizada registrada ejecutó 96 pruebas con éxito, incluidas pruebas de Web Crypto en Node.js. No es una auditoría independiente ni sustituye las pruebas en iPhone.
+- La última batería automatizada registrada ejecutó 98 pruebas con éxito, incluidas pruebas de Web Crypto en Node.js. No es una auditoría independiente ni sustituye las pruebas en iPhone.
 
 
 ## 9. Bóveda privada — implementación test 52
