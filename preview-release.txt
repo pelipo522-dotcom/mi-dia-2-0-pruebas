@@ -307,7 +307,7 @@ Biblioteca y galería de adjuntos — 9 diciembre 2026:
 - También identifica etapas y gastos de proyectos aunque el proyecto esté en la papelera.
 - Añadida prueba estática para la cobertura de módulos y referencias en papelera.
 - Recursos versionados: app.js?v=105 y Service Worker mi-dia-2-0-v141.
-- Validación automatizada y publicación de esta revisión pendientes.
+- Validación automatizada: 217/217 pruebas superadas, 0 fallos (workflow 48186863804). La vista previa con app.js?v=106 y Service Worker v142 se publicó correctamente (workflow 48186765626).
 
 
 Movimiento a papelera con persistencia segura — 9 diciembre 2026:
