@@ -174,10 +174,10 @@ Este resumen refleja la rama de pruebas, no una declaración de producto termina
 
 ### Parcial o pendiente
 
-- La bóveda privada separada ya está implementada en la rama de pruebas, con contraseña independiente, clave y almacén IndexedDB separados; ya dispone de exportación/restauración independiente; faltan pruebas funcionales reales.
+- La bóveda privada separada ya está implementada en la rama de pruebas, con contraseña independiente, clave y almacén IndexedDB separados y exportación/restauración independiente; faltan pruebas funcionales reales en Safari/iPhone.
 - El santoral tiene cobertura básica fija, no una base completa ni consulta fiable de cualquier fecha.
 - Noticias RSS requieren revisar cobertura exacta, imágenes, fecha/hora y calidad de las fuentes para cumplir los nueve titulares diarios.
-- Apple Salud/Watch no se conecta directamente desde una PWA; la importación voluntaria local del XML exportado está implementada, pendiente de pruebas Safari/iPhone.
+- Apple Salud/Watch no se conecta directamente desde una PWA; la importación voluntaria local del XML exportado está implementada, con límites de procesamiento y pendiente de pruebas Safari/iPhone.
 - Historial de lugares visitados, mapas y rutas no está implementado. No se realizará seguimiento oculto ni en segundo plano.
 - OCR local de dietas fotografiadas sigue pendiente; las notas de voz ya se graban y guardan como adjuntos cifrados locales.
 - Personalización avanzada de widgets/accesos, gráficos históricos completos e historial de cambios requieren ampliación.
@@ -222,3 +222,4 @@ Lugares visitados: registro manual o captura de coordenadas solo mediante acció
 
 
 Notas de voz: el Diario incorpora grabación local mediante MediaRecorder, reproducción y eliminación. El audio y sus metadatos quedan en el almacenamiento cifrado local y se incluyen en la copia general cifrada. La función requiere permiso de micrófono y queda pendiente validar en Safari/iPhone.
+\n\nLa aplicación incorpora un módulo de lugares visitados con alta manual y captura puntual de ubicación solo tras acción expresa, sin rastreo en segundo plano. El Diario incorpora notas de voz: permiso de micrófono, grabación local, almacenamiento como adjunto cifrado y reproducción/eliminación. Safari/iOS puede limitar MediaRecorder y permisos; debe probarse en el dispositivo.\n
