@@ -164,10 +164,20 @@ async function fetchNewsFeed(feed){
   const link=linkNode?.getAttribute("href")||linkNode?.textContent?.trim()||feed.home;
   const description=xmlText(node,["description","summary","content:encoded","content"]);
   const date=xmlText(node,["pubDate","published","updated","dc:date"]);
-  return {id:feed.name+"-"+(link||title),publisher:feed.name,sport:feed.sport,title,summary:cleanNewsText(description),date,image:newsImage(node,description),url:link||feed.home};
+  const summary=cleanNewsText(description);return {id:feed.name+"-"+(link||title),publisher:feed.name,sport:inferNewsSport(feed.sport,title,summary),title,summary,date,image:newsImage(node,description),url:link||feed.home};
   }).filter(item=>item.title&&isHttpUrl(item.url));
 }
 function isHttpUrl(value){return String(value||"").startsWith("https://")||String(value||"").startsWith("http://")}
+function inferNewsSport(feedSport,title,summary){
+ if(feedSport!=="General")return feedSport;
+ const t=(String(title||"")+" "+String(summary||"")).toLowerCase();
+ if(/tenis|wimbledon|roland garros|us open|atp|wta|alcaraz|sinner/.test(t))return "Tenis";
+ if(/baloncesto|basket|nba|wnba|euroliga|acb|liga endesa/.test(t))return "Baloncesto";
+ if(/fórmula 1|formula 1|f1|motogp|rally|rallies|motor|gran premio/.test(t))return "Motor";
+ if(/ciclismo|vuelta a españa|tour de francia|giro de italia|ciclista/.test(t))return "Ciclismo";
+ if(/fútbol|futbol|laliga|premier league|champions|europa league|copa del rey|mundial|selección|liga mx/.test(t))return "Fútbol";
+ return "Otros";
+}
 function newsCard(item){
  const image=isHttpUrl(item.image)?'<img src="'+safe(item.image)+'" alt="" loading="lazy">':"";
  return '<article class="sports-news-item">'+(image?'<div class="sports-news-image">'+image+'</div>':"")+'<div class="sports-news-copy"><div class="sports-news-meta"><b>'+safe(item.publisher)+'</b><span>'+safe(item.sport)+'</span><time>'+safe(formatDate(item.date))+'</time></div><a class="sports-news-title" href="'+safe(item.url)+'" target="_blank" rel="noopener noreferrer">'+safe(item.title)+'</a>'+(item.summary?'<p>'+safe(item.summary)+'</p>':"")+'<a class="sports-news-link" href="'+safe(item.url)+'" target="_blank" rel="noopener noreferrer">Leer en el medio ↗</a></div></article>';
@@ -202,7 +212,7 @@ async function refresh(force){
  const root=mountedRoot;if(!root)return;
  const key=cacheKey(current.sport,current.league,current.dateOffset,current.otherSport),existing=cacheFor(mountedSettings,key);
  const list=root.querySelector("#sportsEventList"),status=root.querySelector("#sportsLiveStatus"),count=root.querySelector("#sportsCount");
- if(existing?.events?.length&&!force){list.innerHTML=filterEvents(existing.events).map(e=>eventCard(e,mountedSettings)).join("");status.textContent="Datos guardados: "+new Date(existing.fetchedAt).toLocaleString("es-ES");count.textContent=existing.events.length+" eventos";return}
+ if(existing?.events?.length&&!force){renderFilteredEvents();status.textContent="Datos guardados: "+new Date(existing.fetchedAt).toLocaleString("es-ES");return}
  status.textContent="Consultando fuentes deportivas…";
  try{
   const events=await fetchEvents(),fetchedAt=new Date().toISOString(),cache={...(mountedSettings.cache||{})};
@@ -210,12 +220,12 @@ async function refresh(force){
   const keys=Object.keys(cache).sort((a,b)=>(cache[b].fetchedAt||"").localeCompare(cache[a].fetchedAt||""));
   for(const k of keys.slice(12))delete cache[k];
   mountedSettings={...mountedSettings,cache};await saveSettings();
-  list.innerHTML=events.length?filterEvents(events).map(e=>eventCard(e,mountedSettings)).join(""):'<div class="empty"><b>No hay eventos disponibles</b>La fuente no ha devuelto eventos para esta fecha o competición.</div>';
+  renderFilteredEvents();
   status.textContent="Actualizado: "+new Date(fetchedAt).toLocaleString("es-ES")+" · "+(events.some(e=>e.error)?"Algunas competiciones no respondieron.":"Fuente consultada correctamente.");
-  count.textContent=events.length+" eventos";
+  count.textContent=filterEvents(events).length+" eventos";
   const pill=root.querySelector(".sports-toolbar-top .pill");if(pill)pill.textContent="Última consulta: "+new Date(fetchedAt).toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"});
  }catch(error){
-  if(existing?.events?.length){list.innerHTML=existing.events.map(e=>eventCard(e,mountedSettings)).join("");status.textContent="Sin conexión con la fuente. Mostrando la última descarga."}
+  if(existing?.events?.length){renderFilteredEvents();status.textContent="Sin conexión con la fuente. Mostrando la última descarga."}
   else{list.innerHTML='<div class="empty"><b>No se pudo conectar</b>Comprueba Internet o inténtalo más tarde. No se han eliminado tus datos guardados.</div>';status.textContent="Consulta no disponible."}
  }
 }
@@ -242,7 +252,7 @@ async function refreshNews(force){
   if(status)status.textContent="Actualizado: "+new Date(fetchedAt).toLocaleString("es-ES")+(errors.length?" · Fuentes pendientes: "+errors.join(", "):" · Todas las fuentes respondieron.");
  }else{
   if(status)status.textContent="No se pudieron leer algunos RSS directamente desde Safari (posible restricción CORS). No usamos un proxy externo; puedes abrir los periódicos desde Fuentes."+(errors.length?" Fuentes: "+errors.join(", "):"");
-  if(list&&!existing.items?.length)list.innerHTML='<div class="empty"><b>Noticias no disponibles</b>Los enlaces a los periódicos siguen disponibles en Fuentes.</div>';
+  mountedSettings={...mountedSettings,newsCache:{...existing,fetchedAt,items:existing.items||[],errors}};await saveSettings();\n  if(list&&!existing.items?.length)list.innerHTML='<div class="empty"><b>Noticias no disponibles</b>Los enlaces a los periódicos siguen disponibles en Fuentes.</div>';
  }
 }
 
