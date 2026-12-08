@@ -182,3 +182,12 @@ test("el centro deportivo conserva los datos manuales y no promete actualizacion
   assert.match(sports, /Mostrando la última descarga/);
   assert.match(sports, /rel="noopener noreferrer"/);
 });
+
+
+test("los calendarios deportivos consultan una ventana de 30 días y todas las ligas disponibles", () => {
+  assert.match(sports, /localDate\(offset\+29\)/);
+  assert.match(sports, /Array\.from\(\{length:30\}/);
+  assert.match(sports, /\(sport\.leagues\|\|\[\]\)\.map\(x=>x\[0\]\)/);
+  assert.match(sports, /years=\[\.\.\.new Set\(\[start\.getFullYear\(\),end\.getFullYear\(\)\]\)\]/);
+  assert.match(sports, /Mis eventos guardados/);
+});
