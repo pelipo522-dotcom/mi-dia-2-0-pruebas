@@ -15,7 +15,7 @@ test("la instalación en iPhone declara un icono Apple Touch PNG de 180 px", () 
 });
 
 test("el service worker precarga el icono iOS y versiona la caché", () => {
-  assert.match(sw, /mi-dia-2-0-v137/);
+  assert.match(sw, /mi-dia-2-0-v138/);
   assert.match(sw, /"\.\/apple-touch-icon\.png"/);
   assert.match(sw, /"\.\/app\.js\?v=102"/);
   assert.match(sw, /"\.\/db\.js\?v=22"/);
@@ -65,7 +65,7 @@ test("la caché distingue el shell esencial de OCR/PDF opcionales y solo incluye
   for (const asset of ["./index.html", "./styles.css?v=39", "./app.js?v=102", "./db.js?v=22", "./security.js?v=9"]) {
     assert.ok(core.includes('"' + asset + '"'), "El shell debe incluir " + asset);
   }
-  for (const asset of ["./document-ocr.js?v=2", "./document-pdf.js?v=2", "./vendor/ocr/worker.min.js", "./vendor/ocr/lang/spa.traineddata.gz", "./vendor/pdfjs/pdf.worker.min.js"]) {
+  for (const asset of ["./document-ocr.js?v=2", "./document-pdf.js?v=3", "./vendor/ocr/worker.min.js", "./vendor/ocr/lang/spa.traineddata.gz", "./vendor/pdfjs/pdf.worker.min.js"]) {
     assert.ok(optional.includes('"' + asset + '"'), "Debe precargar el recurso opcional " + asset);
   }
   for (const list of [core, optional]) {
