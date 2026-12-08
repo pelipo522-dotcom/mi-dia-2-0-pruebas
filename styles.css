@@ -87,3 +87,15 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
   .toast{bottom:calc(72px + env(safe-area-inset-bottom));max-width:calc(100vw - 32px);width:max-content;text-align:center}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
+
+
+/* Base funcional compartida: búsqueda y papelera · v6 */
+.global-search{max-width:none;width:100%;font-size:15px;padding:14px}
+.search-results{display:grid;gap:9px;margin-top:14px}
+.search-result{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px}
+.search-result>div{display:grid;gap:6px;min-width:0}
+.search-result>div>b{font-size:13px;overflow-wrap:anywhere}
+.search-result>div>small{font-size:10px;color:var(--muted)}
+.search-result .pill{width:max-content}
+.search-result .btn{flex-shrink:0}
+@media(max-width:650px){.search-result{padding:12px;gap:8px}.search-result .btn{padding:9px 11px}}
