@@ -59,6 +59,7 @@
     await MiDiaStorage.clearEncryptedAttachments();
     assertSessionCurrent(generation);
     await MiDiaStorage.saveEncryptedData(dataKey, oldData);
+    assertSessionCurrent(generation);
     for (const item of oldAttachments) {
       if (!item || !item.id || !item.documentId || !item.blob) {
         throw new Error("Se ha encontrado un archivo antiguo incompleto. Se conservan los datos originales.");
@@ -73,10 +74,12 @@
     }
 
     const checkData = await MiDiaStorage.getEncryptedData(dataKey);
+    assertSessionCurrent(generation);
     if (JSON.stringify(checkData) !== JSON.stringify(oldData)) {
       throw new Error("La verificación de los datos no coincide. Se conservan los datos originales.");
     }
     const checkFiles = await MiDiaStorage.getAllEncryptedAttachments(dataKey);
+    assertSessionCurrent(generation);
     if (checkFiles.length !== oldAttachments.length) {
       throw new Error("La cantidad de archivos cifrados no coincide. Se conservan los archivos originales.");
     }
@@ -90,11 +93,13 @@
     const keyEnvelope = await MiDiaCrypto.wrapDataKey(dataKey, password);
     assertSessionCurrent(generation);
     await MiDiaStorage.saveSecurityConfig({ keyEnvelope, createdAt: new Date().toISOString() });
+    assertSessionCurrent(generation);
 
     // Limpieza del origen solo después de comprobar datos y adjuntos cifrados.
     try {
       localStorage.removeItem(LEGACY_KEY);
       await MiDiaMigrationStorage.clearLegacyAttachments();
+      assertSessionCurrent(generation);
     } catch (cleanupError) {
       console.error("No se pudo borrar el almacenamiento antiguo sin cifrar.", cleanupError);
       throw new Error("Los datos cifrados se han verificado, pero no se pudo borrar una copia antigua sin cifrar. Cierra otras pestañas de Mi Día y vuelve a intentarlo antes de continuar.");
@@ -119,6 +124,7 @@
     try {
       localStorage.removeItem(LEGACY_KEY);
       await MiDiaMigrationStorage.clearLegacyAttachments();
+      assertSessionCurrent(generation);
     } catch (cleanupError) {
       console.error("No se pudo borrar el almacenamiento antiguo sin cifrar.", cleanupError);
       throw new Error("No se pudo borrar una copia antigua sin cifrar. Los datos cifrados no se han modificado; cierra otras pestañas de Mi Día y vuelve a intentarlo.");
