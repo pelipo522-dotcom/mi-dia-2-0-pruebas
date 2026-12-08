@@ -645,7 +645,7 @@ async function loadWeather(force=false){const el=document.getElementById("weathe
 function renderWeather(el,record,stale=false){const c=record.current||{},d=record.daily||{},days=(d.time||[]).map((date,i)=>'<div class="weather-day"><b>'+new Date(date+"T12:00:00").toLocaleDateString("es-ES",{weekday:"short"})+'</b><span>'+esc(weatherLabels[d.weather_code?.[i]]||"Tiempo variable")+'</span><strong>'+Math.round(d.temperature_2m_max?.[i]??0)+'° / '+Math.round(d.temperature_2m_min?.[i]??0)+'°</strong></div>').join("");el.innerHTML='<div class="weather-current"><div><span class="weather-place">'+esc(record.place||data.settings.location)+'</span><h2>'+Math.round(c.temperature_2m??0)+'°</h2><b>'+esc(weatherLabels[c.weather_code]||"Tiempo variable")+'</b><p class="muted">Sensación '+Math.round(c.apparent_temperature??c.temperature_2m??0)+'° · Humedad '+Math.round(c.relative_humidity_2m??0)+'% · Viento '+Math.round(c.wind_speed_10m??0)+' km/h</p></div><span class="weather-symbol">'+(c.is_day?"☀":"☾")+'</span></div><div class="weather-forecast">'+days+'</div><small class="muted">'+(stale?"Última consulta guardada · ":"Actualizado · ")+new Date(record.savedAt).toLocaleString("es-ES")+'</small><div class="toolbar"><button class="btn secondary" data-action="weather">Actualizar</button></div>'}
 async function loadNews(force=false){
   const root=document.getElementById("dailyNews");if(!root)return;
-  const cache=data.settings.newsCache,valid=cache&&Date.now()-Number(cache.savedAt||0)<14400000;
+  const cache=data.settings.newsCache,valid=cache&&Date.now()-Number(cache.savedAt||0)<(cache.partial?1800000:14400000);
   if(valid&&!force){renderNews(root,cache);return}
   root.innerHTML='<p class="muted">Consultando periódicos y agencias…</p>';
   const feeds=[
@@ -696,11 +696,11 @@ async function loadNews(force=false){
     const seen=new Set(),items=[];
     for(const result of results)if(result.status==="fulfilled")for(const item of result.value)if(!seen.has(item.url)){seen.add(item.url);items.push(item)}
     items.sort((a,b)=>(Date.parse(b.date)||0)-(Date.parse(a.date)||0));
-    return {key:feed.key,title:feed.title,items:items.slice(0,5),sourcesOk:results.filter(x=>x.status==="fulfilled").length};
+    const sourceErrors=results.map((result,index)=>result.status==="rejected"?feed.sources[index].name:null).filter(Boolean);
+    return {key:feed.key,title:feed.title,items:items.slice(0,3),sourcesOk:results.filter(x=>x.status==="fulfilled").length,sourcesTotal:feed.sources.length,sourceErrors};
    }));
-   const usable=sections.filter(section=>section.items.length);
-   if(!usable.length)throw Error("Ninguna de las fuentes RSS ha devuelto noticias.");
-   const record={sections:usable,savedAt:Date.now()};data.settings.newsCache=record;await save();renderNews(root,record);
+   if(!sections.some(section=>section.items.length))throw Error("Ninguna de las fuentes RSS ha devuelto noticias.");
+   const record={sections,partial:sections.some(section=>section.items.length<3),savedAt:Date.now()};data.settings.newsCache=record;await save();renderNews(root,record);
   }catch(error){
    console.warn("Noticias:",error);
    if(cache?.sections?.length)renderNews(root,cache,true);
@@ -708,7 +708,7 @@ async function loadNews(force=false){
   }
  }
 function renderNews(root,record,stale=false){
-  root.innerHTML=(record.sections||[]).map(section=>'<section class="news-section"><div class="section-head"><div><h3>'+esc(section.title)+'</h3><p>Actualidad de medios y agencias · enlaces a los artículos originales</p></div></div>'+(section.items?.length?'<div class="news-list">'+section.items.slice(0,4).map(item=>'<article class="news-item">'+(item.image?'<a class="news-image-link" href="'+esc(item.url)+'" target="_blank" rel="noopener noreferrer"><img class="news-image" src="'+esc(item.image)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest(\'.news-image-link\').hidden=true"></a>':'')+'<div><b>'+esc(item.title)+'</b><small>'+esc(item.source||"Medio de comunicación")+' · '+esc(item.date?new Date(item.date).toLocaleString("es-ES"): "Fecha no indicada")+'</small><a href="'+esc(item.url)+'" target="_blank" rel="noopener noreferrer">Leer noticia ↗</a></div></article>').join("")+'</div>':'<p class="muted">No hay titulares disponibles en esta consulta.</p>')+'</section>').join("")+'<small class="muted">'+(stale?"Última descarga guardada · ":"Actualizado · ")+new Date(record.savedAt).toLocaleString("es-ES")+'</small><div class="toolbar"><button class="btn secondary" data-action="news">Actualizar noticias</button></div>';
+  root.innerHTML=(record.sections||[]).map(section=>'<section class="news-section"><div class="section-head"><div><h3>'+esc(section.title)+'</h3><p>'+(section.items?.length||0)+'/3 titulares disponibles · '+(section.sourcesOk??0)+'/'+(section.sourcesTotal??section.sourcesOk??0)+' fuentes consultadas</p></div></div>'+(section.items?.length?'<div class="news-list">'+section.items.slice(0,3).map(item=>'<article class="news-item">'+(item.image?'<a class="news-image-link" href="'+esc(item.url)+'" target="_blank" rel="noopener noreferrer"><img class="news-image" src="'+esc(item.image)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest(\'.news-image-link\').hidden=true"></a>':'')+'<div><b>'+esc(item.title)+'</b><small>'+esc(item.source||"Medio de comunicación")+' · '+esc(item.date?new Date(item.date).toLocaleString("es-ES"): "Fecha no indicada")+'</small><a href="'+esc(item.url)+'" target="_blank" rel="noopener noreferrer">Leer noticia ↗</a></div></article>').join("")+'</div>':'<p class="muted">No hay titulares disponibles en esta consulta.</p>')+(section.sourceErrors?.length?'<p class="muted">Fuentes sin respuesta: '+esc(section.sourceErrors.join(", "))+'</p>':"")+'</section>').join("")+'<small class="muted">'+(stale?"Última descarga guardada · ":"Actualizado · ")+(record.partial?"Cobertura parcial: faltan titulares en alguna zona · ":"Tres titulares por zona disponibles · ")+new Date(record.savedAt).toLocaleString("es-ES")+'</small><div class="toolbar"><button class="btn secondary" data-action="news">Actualizar noticias</button></div>';
  }
 async function importGalleryMedia(files){
  const selected=Array.from(files||[]);if(!selected.length)return;
