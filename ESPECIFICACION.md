@@ -296,3 +296,7 @@ El selector ESPN incorpora NBA G League (nba-development), FIBA, baloncesto masc
 
 ### Tenis y motociclismo — test 78
 TheSportsDB: Tenis ofrece ATP Tour (4464) y WTA Tour (4517). MotoGP permite seleccionar MotoGP (4407), Moto2 (4436), Moto3 (4437) y WorldSBK (4454). El filtro de competición se aplica al endpoint eventsday.php mediante el parámetro l con el ID de liga, y el filtro de deporte mediante s. Se conserva la ventana móvil de 30 días. La API gratuita tiene un límite bajo de eventos por consulta, de modo que los resultados pueden ser parciales; la interfaz no debe prometer cobertura completa ni datos en directo.
+
+
+### Otros deportes — test 79
+El selector «Otros deportes» incorpora una competición principal por disciplina, con identificadores de liga contrastados en fichas públicas de TheSportsDB: NFL 4391, MLB 4424, Indian Premier League 4460, PGA Tour 4425, NHL 4380, French Top 14 4430 y CEV Champions League 5616. El filtro de disciplina se aplica mediante s y el filtro opcional de liga mediante l en eventsday.php. Se ofrece consulta sin filtro de liga. La cobertura depende de los eventos publicados y de los límites de la API gratuita; no se garantiza exhaustividad.
