@@ -802,9 +802,22 @@ test("los formularios y proyectos respetan el límite de 40 MB y las copias gran
 });
 
 
-test("la papelera elimina los adjuntos de cualquier tipo de registro solo al purgarlo", () => {
-  assert.ok(app.includes("if(entry?.item?.id)await MiDiaStorage.deleteEncryptedDocumentAttachments(dataKey,entry.item.id)"));
-  assert.ok(app.includes("if(row?.item?.id)await MiDiaStorage.deleteEncryptedDocumentAttachments(dataKey,row.item.id)"));
-  assert.ok(app.includes("data.trash.push({collection:k,item:x,deletedAt:"));
-  assert.ok(app.includes("data.trash=[]"));
+test("la papelera solo purga adjuntos después de guardar la eliminación y revierte si falla el guardado", () => {
+  const helperStart=app.indexOf("async function deleteTrashEntryAttachments");
+  const singleStart=app.indexOf("async function purgeTrashEntry",helperStart);
+  const allStart=app.indexOf("async function purgeAllTrash",singleStart);
+  const helperEnd=app.indexOf("function requestBackupPassword",allStart);
+  assert.ok(helperStart>=0&&singleStart>helperStart&&allStart>singleStart&&helperEnd>allStart);
+  const single=app.slice(singleStart,allStart);
+  const all=app.slice(allStart,helperEnd);
+  assert.ok(single.indexOf("await save()")<single.indexOf("await deleteTrashEntryAttachments(entry)"));
+  assert.match(single,/if\(!await save\(\)\)\{data\.trash=previous;/);
+  assert.ok(all.indexOf("await save()")<all.indexOf("await deleteTrashEntryAttachments(entry)"));
+  assert.match(all,/if\(!await save\(\)\)\{data\.trash=previous;/);
+  assert.match(app,/await purgeTrashEntry\(i\)/);
+  assert.match(app,/const result=await purgeAllTrash\(\)/);
+});
+
+test("la eliminación de etapas y gastos restaura el elemento si no se puede guardar", () => {
+  assert.match(app,/const previousItems=project\.planItems\|\|\[\];project\.planItems=previousItems\.filter\(x=>x\.id!==entryId\);if\(!await save\(\)\)\{project\.planItems=previousItems;/);
 });
