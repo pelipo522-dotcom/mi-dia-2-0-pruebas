@@ -64,7 +64,7 @@ test("los datos y adjuntos cifrados siguen usando IndexedDB", () => {
 test("la caché del service worker corresponde a la versión enlazada", () => {
   assert.match(sw, /mi-dia-2-0-v68/);
   assert.ok(html.includes("styles.css?v=28"));
-  assert.ok(html.includes("app.js?v=61"));
+  assert.ok(html.includes("app.js?v=62"));
 });
 
 
@@ -142,7 +142,7 @@ test("bienestar resume sueño y actividad y documenta el límite de Apple Salud 
 
 test("la versión de prueba y la caché se incrementan al ampliar hábitos", () => {
   assert.match(sw, /mi-dia-2-0-v68/);
-  assert.ok(html.includes("app.js?v=61"));
+  assert.ok(html.includes("app.js?v=62"));
 });
 
 
@@ -238,7 +238,7 @@ test("el cálculo de turnos contempla jornadas nocturnas y valida las horas",()=
 test("las copias cifradas validan contraseña, integridad, tamaños e identificadores antes de restaurar",()=>{assert.match(security,/attachments\.length > 5000/);assert.match(security,/MiDiaCrypto\.fromBase64\(item\.data\)/);assert.match(security,/bytes\.byteLength !== item\.size/);assert.match(security,/seen\.has\(item\.id\)/);assert.match(security,/totalBytes > 100 \* 1024 \* 1024/)});
 test("la restauración valida los datos y todos los adjuntos antes de iniciar la transacción IndexedDB",()=>{assert.match(db,/Array\.isArray\(value\)/);assert.match(db,/let totalBytes = 0/);assert.match(db,/store\.clear\(\)/);assert.match(db,/tx\.onabort/)});
 test("la restauración genera una copia cifrada previa y pide comprobar que se guardó",()=>{assert.match(app,/currentSnapshot=JSON\.parse\(JSON\.stringify\(data\)\)/);assert.match(app,/mi-dia-respaldo-previo-/);assert.match(app,/¿Has comprobado que la copia está guardada/);assert.match(app,/const snapshot=JSON\.parse\(JSON\.stringify\(data\)\)/)});
-test("el service worker almacena en caché las rutas versionadas de seguridad para uso sin conexión",()=>{assert.match(html,/db\.js\?v=10/);assert.match(html,/security\.js\?v=4/);assert.match(sw,/\.\/crypto\.js\?v=1/);assert.match(sw,/\.\/db\.js\?v=10/);assert.match(sw,/\.\/security\.js\?v=4/);assert.match(sw,/app\.js\?v=61/)});
+test("el service worker almacena en caché las rutas versionadas de seguridad para uso sin conexión",()=>{assert.match(html,/db\.js\?v=10/);assert.match(html,/security\.js\?v=4/);assert.match(sw,/\.\/crypto\.js\?v=1/);assert.match(sw,/\.\/db\.js\?v=10/);assert.match(sw,/\.\/security\.js\?v=4/);assert.match(sw,/app\.js\?v=62/)});
 
 
 test("los metadatos de adjuntos (documento, fecha, nombre y tipo) se cifran y migran al desbloquear",()=>{assert.match(db,/documentId: String\(documentId\), createdAt, name, type, size/);assert.match(db,/async function migrateEncryptedAttachmentMetadata\(dataKey\)/);assert.match(db,/MiDiaCrypto\.encryptJson\(dataKey, \{ \.\.\.meta, documentId, createdAt \}/);assert.match(app,/await MiDiaStorage\.migrateEncryptedAttachmentMetadata\(dataKey\)/);assert.match(app,/MiDiaSecurity\.lock\(\);dataKey=null;data=defaults\(\);appLocked=true/)});
@@ -294,4 +294,4 @@ test("Inicio permite personalizar widgets locales y evita cargar fuentes ocultas
 test("el santoral es un módulo local consultable por fecha y nombre",()=>{assert.match(app,/id:"saints",name:"Santoral"/);assert.match(app,/const saintsCalendar=\[/);assert.match(app,/function saintsPage\(\)/);assert.match(app,/function saintResults\(\)/);assert.match(app,/case"saints":return saintsPage\(\)/);assert.match(app,/id="saintDate"/);assert.match(app,/id="saintSearch"/);assert.match(app,/normalizeText\(x\.names\)\.includes\(query\)/);assert.match(app,/Calendario local de referencia/)});
 test("el santoral filtra al cambiar fecha o escribir un nombre sin enviar consultas externas",()=>{assert.match(app,/e\.target\?\.id==="saintSearch"/);assert.match(app,/e\.target\?\.id==="saintDate"/);assert.doesNotMatch(app,/fetch\([^)]*saint|fetch\([^)]*santoral/i)});
 
-test("el santoral del panel Inicio utiliza el calendario local y mantiene visible su alcance limitado",()=>{const saintFn=app.slice(app.indexOf("function saint()"),app.indexOf("function calendarPage()"));assert.match(saintFn,/saintsCalendar\.find/);assert.match(app,/Celebraciones destacadas; consulta por fecha o nombre en el módulo Santoral/);assert.match(app,/esta primera selección no incluye todos los santos del Martirologio/)});
+test("el santoral del panel Inicio utiliza el calendario local y mantiene visible su alcance limitado",()=>{assert.match(app,/function saint\(\)[\s\S]{0,350}saintsCalendar\.find/);assert.match(app,/Celebraciones destacadas; consulta por fecha o nombre en el módulo Santoral/);assert.match(app,/esta primera selección no incluye todos los santos del Martirologio/)});
