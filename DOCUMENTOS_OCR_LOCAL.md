@@ -39,7 +39,7 @@ Motor principal: Tesseract.js 7.0.0 con WebAssembly y modelo español `spa`.
 
 - Selección de varias imágenes, ordenación y retirada de páginas antes de crear el documento.
 - Cada imagen se optimiza en memoria y se compone en una página A4.
-- Límite inicial de 30 páginas, 60 MB de entrada y 100 MB para el PDF resultante.
+- Límite de 30 páginas y 40 MB de imágenes de entrada. El PDF generado también queda limitado a 40 MB para que pueda guardarse como adjunto cifrado sin superar el máximo de almacenamiento por archivo.
 - El PDF se añade a la cola de adjuntos del registro y se cifra al guardar.
 - Opción activada por defecto para añadir una capa de texto OCR invisible y alineada con las palabras reconocidas; permite buscar y seleccionar texto sin alterar visualmente la imagen original.
 - La capa usa los cuadros de palabra del OCR local y una fuente PDF estándar con codificación WinAnsi para caracteres habituales del español. Los caracteres fuera de esa codificación se sustituyen de forma segura.
