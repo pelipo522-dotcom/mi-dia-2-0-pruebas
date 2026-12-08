@@ -671,3 +671,8 @@ test("la galería usa metadatos cifrados sin descifrar todos los binarios en cad
   assert.match(app, /MiDiaStorage\.getEncryptedAttachment\(dataKey,id\)/);
   assert.match(app, /MiDiaStorage\.getAllEncryptedAttachments\(dataKey\)/);
 });
+
+
+test("la eliminación definitiva de un proyecto desde la papelera limpia también los adjuntos de sus etapas y gastos",()=>{
+  assert.match(app,/entry\?\.collection==="projects"\)for\(const child of entry\.item\?\.planItems\|\|\[\]\)if\(child\?\.id\)await MiDiaStorage\.deleteEncryptedDocumentAttachments\(dataKey,child\.id\)/);
+});
