@@ -137,3 +137,4 @@ Agenda cromática test 70: la vista mensual de Agenda identifica con colores los
 
 
 Revalidación test 70: se ajusta la prueba estática del service worker para comprobar la ruta actual app.js?v=77.
+Revalidación test 70: corregida la aserción del service worker para app.js?v=77. Ejecutar nuevamente las pruebas y despliegue de GitHub Pages.
