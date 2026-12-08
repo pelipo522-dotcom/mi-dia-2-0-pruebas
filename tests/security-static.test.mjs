@@ -931,3 +931,13 @@ test("los formularios muestran los archivos seleccionados antes de guardarlos", 
   assert.match(css,/\.pending-attachment-chips/);
   assert.match(css,/\.universal-attachments \.attachment-input-actions/);
 });
+
+
+test("los formularios móviles mantienen accesibles las acciones y respetan las áreas seguras del iPhone", () => {
+  assert.match(css,/\.modal\{overscroll-behavior:contain;-webkit-overflow-scrolling:touch/);
+  assert.match(css,/@media\(max-width:650px\)[\s\S]*\.modal-foot\{position:sticky;bottom:calc\(-14px - var\(--app-safe-bottom,0px\)\)/);
+  assert.match(css,/\.modal-head\{position:sticky;top:-16px/);
+  assert.match(css,/\.field input,\.field select\{min-height:44px\}/);
+  assert.match(css,/\.item-controls \.item-action\{min-height:40px\}/);
+  assert.match(css,/--app-safe-bottom/);
+});
