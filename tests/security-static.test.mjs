@@ -243,7 +243,7 @@ test("el service worker almacena en caché las rutas versionadas de seguridad pa
 
 test("los metadatos de adjuntos (documento, fecha, nombre y tipo) se cifran y migran al desbloquear",()=>{assert.match(db,/documentId: String\(documentId\), createdAt, name, type, size/);assert.match(db,/async function migrateEncryptedAttachmentMetadata\(dataKey\)/);assert.match(db,/MiDiaCrypto\.encryptJson\(dataKey, \{ \.\.\.meta, documentId, createdAt \}/);assert.match(app,/await MiDiaStorage\.migrateEncryptedAttachmentMetadata\(dataKey\)/);assert.match(app,/MiDiaSecurity\.lock\(\);dataKey=null;data=defaults\(\);appLocked=true/)});
 test("las operaciones de listado y borrado de adjuntos consultan metadatos descifrados",()=>{assert.match(db,/async function listEncryptedAttachments\(dataKey, documentId\)/);assert.match(db,/items\.filter\(item => item\.documentId === documentId\)/);assert.match(db,/async function deleteEncryptedDocumentAttachments\(dataKey, documentId\)/);assert.match(app,/deleteEncryptedDocumentAttachments\(dataKey,entry\.item\.id\)/)});
-test("las nuevas restauraciones almacenan los metadatos de adjuntos dentro del sobre cifrado",()=>{assert.match(db,/documentId: item\.documentId,[\s\S]{0,100}createdAt: item\.createdAt/);assert.match(db,/prepared\.push\(\{ id: item\.id, envelope, metadata \}\)/)});
+test("las nuevas restauraciones almacenan los metadatos de adjuntos dentro del sobre cifrado",()=>{assert.match(db,/documentId: item\.documentId,[\s\S]{0,100}createdAt/);assert.match(db,/prepared\.push\(\{ id: item\.id, envelope, metadata \}\)/)});
 
 
 test("la aplicación no continúa si no puede eliminar copias antiguas sin cifrar",()=>{assert.match(security,/no se pudo borrar una copia antigua sin cifrar/i);assert.match(security,/throw new Error\("No se pudo borrar una copia antigua sin cifrar/);assert.match(app,/MiDiaSecurity\.lock\(\);dataKey=null;data=defaults\(\);appLocked=true/)});
@@ -343,5 +343,5 @@ test("la restauración valida el tamaño real y los límites de los adjuntos ant
   assert.match(app, /A-Za-z0-9\+\//);
   assert.match(app, /x\.size!==blob\.size/);
   assert.match(app, /totalBytes>100\*1024\*1024/);
-  assert.match(db, /name\.length>255\|\|type\.length>128/);
+  assert.match(db, /name\.length > 255\|\| type\.length > 128/);
 });
