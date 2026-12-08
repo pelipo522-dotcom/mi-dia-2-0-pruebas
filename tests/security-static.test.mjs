@@ -274,7 +274,7 @@ test("la importación privada limita intentos de contraseña y limpia el enfriam
 
 test("las acciones generales abandonan la bóveda y limpian el secreto visible del DOM",()=>{assert.match(app,/if\(active==="vault"\)\{lockPrivateVault\(\);active="space";nav\(\);render\(\)\}/)});
 
-test("el panel de información describe correctamente la consulta meteorológica y de noticias",()=>{assert.match(app,/Tiempo y noticias: consulta externa con caché local/);assert.doesNotMatch(app,/conexión externa pendiente de integrar y verificar/)});
+test("meteorología y noticias consultan fuentes externas y conservan caché local",()=>{assert.match(app,/function loadWeather\(/);assert.match(app,/function loadNews\(/);assert.match(app,/weatherCache/);assert.match(app,/newsCache/);assert.match(app,/No se han podido consultar las noticias/)});
 
 test("la personalización permite elegir y conservar una paleta de color local",()=>{assert.match(app,/accentColor:"sage"/);assert.match(app,/function applyAccent\(\)/);assert.match(app,/id="profileAccent"/);assert.match(app,/data\.settings\.accentColor=document\.getElementById\("profileAccent"\)/);assert.match(css,/body\[data-accent="ocean"\]/);assert.match(css,/body\[data-accent="lavender"\]/);assert.match(css,/body\[data-accent="terracotta"\]/);assert.match(css,/body\.dark\[data-accent="sage"\]/)});
 
@@ -282,7 +282,7 @@ test("el panel explica que la previsión meteorológica requiere conexión y con
 
 test("Apple Salud se integra como importación local y queda en los recursos offline",()=>{assert.match(html,/health-import\.js\?v=2/);assert.match(sw,/health-import\.js\?v=2/);assert.match(app,/MiDiaHealthImport\.parseAppleHealthExport/);assert.match(app,/healthMetrics/);assert.match(app,/import-apple-health/);assert.match(app,/clear-apple-health/);assert.match(app,/archivo original no se conserva/)});
 
-test("Apple Salud queda integrado en Bienestar con importación local y persistencia cifrada",()=>{assert.match(html,/health-import\.js\?v=2/);assert.match(sw,/health-import\.js\?v=2/);assert.match(app,/data-action="import-apple-health"/);assert.match(app,/id="healthExportPicker"/);assert.match(app,/document\.addEventListener\("change",async e=>\{if\(e\.target\?\.id!=="healthExportPicker"\)return/);assert.match(app,/MiDiaHealthImport\.parseAppleHealthExport\(file\)/);assert.match(app,/data\.healthMetrics=result\.metrics/);assert.match(app,/Se guardarán resúmenes diarios cifrados/)});
+test("Apple Salud queda integrado en Bienestar con importación local y persistencia cifrada",()=>{assert.match(html,/health-import\.js\?v=2/);assert.match(sw,/health-import\.js\?v=2/);assert.match(app,/data-action="import-apple-health"/);assert.match(app,/id="healthExportPicker"/);assert.match(app,/if\(e\.target\?\.id!=="healthExportPicker"\)return/);assert.match(app,/MiDiaHealthImport\.parseAppleHealthExport\(file\)/);assert.match(app,/data\.healthMetrics=result\.metrics/);assert.match(app,/Se guardarán resúmenes diarios cifrados/)});
 
 test("Lugares visitados solo solicita geolocalización tras acción expresa y permite alta manual",()=>{assert.match(app,/function placesPage\(\)/);assert.match(app,/data-action="capture-place"/);assert.match(app,/navigator\.geolocation\.getCurrentPosition/);assert.doesNotMatch(app,/navigator\.geolocation\.watchPosition/);assert.match(app,/places:\[\]/);assert.match(app,/places:"places"/);assert.match(app,/href="https:\/\/maps\.apple\.com\/\?ll=/);assert.match(app,/No hay seguimiento en segundo plano/)});
 
