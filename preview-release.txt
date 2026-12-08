@@ -134,3 +134,6 @@ Validación test 69: se actualizan las expectativas de las pruebas PWA y segurid
 Validación final test 69: 155/155 pruebas superadas, 0 fallos (workflow 48142896636). La compilación y publicación de GitHub Pages finalizaron correctamente (workflow 48142671675). Pendiente únicamente la comprobación visual/táctil real en Safari/iPhone.
 
 Agenda cromática test 70: la vista mensual de Agenda identifica con colores los turnos de trabajo (verde), descansos (azul), festivos oficiales (naranja) y vacaciones/permisos (morado), con leyenda visible y marcadores que permiten coincidir varios tipos en un mismo día. Las vistas semanal y diaria muestran cada jornada con su borde y fondo correspondiente. Se añade acceso directo para registrar un turno en una fecha concreta y enlace a la configuración de ciclos. Datos de turnos y ciclos siguen guardándose cifrados localmente. Recursos: app.js?v=77, styles.css?v=32, caché PWA mi-dia-2-0-v100. Pruebas automatizadas y publicación pendientes de ejecución.
+
+
+Revalidación test 70: se ajusta la prueba estática del service worker para comprobar la ruta actual app.js?v=77.
