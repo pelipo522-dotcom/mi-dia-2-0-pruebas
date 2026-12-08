@@ -62,7 +62,7 @@ test("los datos y adjuntos cifrados siguen usando IndexedDB", () => {
 });
 
 test("la caché del service worker corresponde a la versión enlazada", () => {
-  assert.match(sw, /mi-dia-2-0-v32/);
+  assert.match(sw, /mi-dia-2-0-v33/);
   assert.ok(html.includes("styles.css?v=16"));
   assert.ok(html.includes("app.js?v=27"));
 });
@@ -198,3 +198,5 @@ test("los registros admiten etiquetas y favoritos de forma transversal",()=>{ass
 test("las tareas recurrentes generan su siguiente ocurrencia al completarse",()=>{assert.match(app,/x.repeat&&x.repeat!=="No se repite"/);assert.ok(app.includes("next.setDate(next.getDate()+7)"));assert.ok(app.includes("next.setMonth(next.getMonth()+1)"))});
 test("el inicio muestra tareas vencidas o con fecha de hoy",()=>{assert.ok(app.includes('dueTasks=records("tasks")'));assert.match(app,/due-alert-card/)});
 test("se amplían los campos de alumnos, clases, finanzas, recetas, viajes y documentos",()=>{for(const k of ["guardianPhone","topic","paidBy","expiryDate","reservation","prepMinutes"])assert.ok(app.includes(k),k)});
+
+test("el calendario ofrece vistas mensual, semanal y diaria con tareas, eventos y turnos",()=>{assert.match(app,/data-calendar-mode="month"/);assert.match(app,/data-calendar-mode="week"/);assert.match(app,/data-calendar-mode="day"/);assert.match(app,/calendar-week-list/);assert.match(app,/records\("shifts"\)\.filter\(x=>x\.date===key\)/)});
