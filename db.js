@@ -201,6 +201,8 @@
 
   async function deleteEncryptedAttachment(id) { await write(SECURE_ATTACHMENTS, store => store.delete(id)); }
 
+  async function clearEncryptedAttachments() { await write(SECURE_ATTACHMENTS, store => store.clear()); return true; }
+
   async function deleteEncryptedDocumentAttachments(documentId) {
     const db = await openDatabase();
     await new Promise((resolve, reject) => {
@@ -231,6 +233,6 @@
     deleteAttachment, deleteDocumentAttachments, clearLegacyAttachments,
     saveEncryptedData, getEncryptedData, saveSecurityConfig, getSecurityConfig,
     saveEncryptedAttachment, getEncryptedAttachment, listEncryptedAttachments,
-    getAllEncryptedAttachments, deleteEncryptedAttachment, deleteEncryptedDocumentAttachments
+    getAllEncryptedAttachments, deleteEncryptedAttachment, deleteEncryptedDocumentAttachments, clearEncryptedAttachments
   });
 })();
