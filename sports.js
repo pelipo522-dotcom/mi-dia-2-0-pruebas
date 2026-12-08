@@ -104,7 +104,7 @@ function newsImage(node,description){
 }
 function cleanNewsText(value){
  const doc=new DOMParser().parseFromString(String(value||""),"text/html");
- return (doc.body.textContent||"").replace(/\\s+/g," ").trim().slice(0,260);
+ return (doc.body.textContent||"").trim().slice(0,260);
 }
 async function fetchNewsFeed(feed){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),18000);
@@ -120,10 +120,11 @@ async function fetchNewsFeed(feed){
   const description=xmlText(node,["description","summary","content:encoded","content"]);
   const date=xmlText(node,["pubDate","published","updated","dc:date"]);
   return {id:feed.name+"-"+(link||title),publisher:feed.name,sport:feed.sport,title,summary:cleanNewsText(description),date,image:newsImage(node,description),url:link||feed.home};
- }).filter(item=>item.title&&/^https?:\\/\\//i.test(item.url));
+  }).filter(item=>item.title&&isHttpUrl(item.url));
 }
+function isHttpUrl(value){return String(value||"").startsWith("https://")||String(value||"").startsWith("http://")}
 function newsCard(item){
- const image=item.image&&/^https?:\\/\\//i.test(item.image)?'<img src="'+safe(item.image)+'" alt="" loading="lazy">':"";
+ const image=isHttpUrl(item.image)?'<img src="'+safe(item.image)+'" alt="" loading="lazy">':"";
  return '<article class="sports-news-item">'+(image?'<div class="sports-news-image">'+image+'</div>':"")+'<div class="sports-news-copy"><div class="sports-news-meta"><b>'+safe(item.publisher)+'</b><span>'+safe(item.sport)+'</span><time>'+safe(formatDate(item.date))+'</time></div><a class="sports-news-title" href="'+safe(item.url)+'" target="_blank" rel="noopener noreferrer">'+safe(item.title)+'</a>'+(item.summary?'<p>'+safe(item.summary)+'</p>':"")+'<a class="sports-news-link" href="'+safe(item.url)+'" target="_blank" rel="noopener noreferrer">Leer en el medio ↗</a></div></article>';
 }
 function newsPanel(settings){
