@@ -220,7 +220,15 @@ test("el calendario incluye festivos oficiales de Andalucía y Marbella 2027 y p
 
 test("las tareas y eventos permiten recordatorios y documentan el límite de notificaciones en segundo plano de una PWA",()=>{assert.match(app,/reminderAt/);assert.match(app,/function enableReminders\(/);assert.match(app,/function checkReminders\(/);assert.match(app,/setInterval\(checkReminders,30000\)/);assert.match(app,/no puede garantizar avisos programados cuando está cerrada o suspendida/);assert.match(app,/registration\.showNotification/)});
 
-test("Diario y recuerdos admiten adjuntos de vídeo cifrados con previsualización y galería mixta",()=>{assert.match(app,/name="attachments"/);assert.match(app,/type\?\.startsWith\("video\/"\)/);assert.match(app,/video\.controls=true/);assert.match(app,/const media=all\.filter/);assert.match(app,/Galería de fotos y vídeos/)});
+test("Diario, recuerdos y Galería admiten vídeo y filtros de biblioteca multimedia",()=>{
+  assert.match(app,/name="attachments"/);
+  assert.match(app,/type\?\.startsWith\("video\/"\)/);
+  assert.match(app,/video\.controls=true/);
+  assert.match(app,/attachmentLibraryCache\.filter/);
+  assert.match(app,/function renderMemoryGallery\(/);
+  assert.match(app,/galleryType/);
+  assert.match(app,/video-placeholder/);
+});
 
 test("Viajes y proyectos incluyen etapas fechadas, registro de gastos y control del presupuesto local",()=>{assert.match(app,/function projectsPage\(/);assert.match(app,/data-project-entry-form="stop"/);assert.match(app,/data-project-entry-form="expense"/);assert.match(app,/project\.planItems\.push\(entry\)/);assert.match(app,/const spent=expenses\.reduce/);assert.match(app,/data-project-entry-delete/);assert.match(css,/\.project-budget-track/)});
 
