@@ -11,6 +11,7 @@
 
 ## Fotografías y documentos — implementado
 
+- Escáner local de fotografías con ajuste manual de las cuatro esquinas, corrección de perspectiva y filtros de color, blanco y negro y contraste. El original se conserva y el resultado corregido se añade como un archivo nuevo.
 - Adjuntos disponibles en los formularios de los módulos, con selección desde Fotos/Archivos y escáner de cámara.
 - Vista previa local de imágenes, vídeos, audio y PDF.
 - Biblioteca de archivos con búsqueda por nombre, etiqueta, nota, registro asociado y texto OCR.
@@ -46,7 +47,8 @@ Motor principal: Tesseract.js 7.0.0 con WebAssembly y modelo español `spa`.
 ## Límites y siguientes mejoras
 
 - La capa OCR de PDF generado depende de que Tesseract local esté disponible y reconozca texto; puede haber errores de precisión, palabras omitidas o posiciones aproximadas. Se puede desactivar al crear el PDF.
-- La creación de PDF aún no ofrece rotación de página, recorte manual por página ni reordenación mediante arrastre.
+- El escáner fotográfico ya permite recortar mediante ajuste de las cuatro esquinas, corregir perspectiva y aplicar filtros antes de guardar una copia; no modifica el original. Esto no equivale a un editor de páginas PDF.
+- El generador PDF aún no ofrece rotación de página, recorte visual de páginas PDF ya incorporadas ni reordenación mediante arrastre (la selección inicial sí permite ordenar y retirar imágenes).
 - No se promete PDF/A, firma digital, compresión avanzada ni accesibilidad PDF hasta implementar y probar esas capacidades.
 - La publicación y las pruebas automatizadas no sustituyen la comprobación en Safari iOS real: hay que validar uso offline, memoria, velocidad y calidad OCR en ambos iPhone.
 - Antes de procesar grandes lotes conviene comprobar cuota disponible y gestionar explícitamente `QuotaExceededError`; no se debe borrar un original si falla la generación o el cifrado.
