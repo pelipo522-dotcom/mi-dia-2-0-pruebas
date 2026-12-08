@@ -1,0 +1,148 @@
+# Especificación funcional completa — Mi Día 2.0
+
+Este documento es la referencia de alcance del proyecto. Distingue requisitos acordados de limitaciones técnicas que deben resolverse o explicarse antes de prometer una función.
+
+## 1. Principios generales y arquitectura
+
+- Aplicación personal todo-en-uno, moderna, elegante, visual, intuitiva y adaptada prioritariamente a iPhone en orientación vertical; diseño responsive para otras pantallas.
+- PWA instalable en la pantalla de inicio, con navegación clara, accesos rápidos, buscador global, botón «+» para crear desde cualquier sección y panel de Inicio configurable.
+- Una instalación y un perfil local e independientes por dispositivo. La instalación del usuario y la de Fátima no comparten información: sin cuentas comunes, sincronización, servidor de datos ni base de datos externa.
+- Los datos personales permanecen en el dispositivo. GitHub Pages aloja únicamente los archivos de la aplicación, nunca los datos personales.
+- Funciones personales disponibles sin conexión; caché y almacenamiento local. Noticias, meteorología, resultados deportivos, mapas y otros datos externos necesitan conexión y deben conservar la última información descargada cuando sea posible.
+- Almacenamiento apropiado: IndexedDB para fotografías, vídeos y documentos; almacenamiento pequeño local para preferencias y datos que no sean binarios. Evitar archivos grandes en localStorage.
+- Tema claro y oscuro, paleta verde salvia y tonos cálidos, tarjetas visuales, fotografías, iconos y stickers. Personalización de accesos y widgets internos.
+- Privacidad desde el diseño, permisos explícitos, minimización de datos y controles para exportar, eliminar y recuperar información.
+- No se presentará ninguna función como terminada hasta implementarla y probarla en Safari/iOS, especialmente almacenamiento, restauración, permisos y notificaciones.
+
+## 2. Inicio
+
+- Cabecera con saludo, fecha y resumen del día.
+- Resumen visual de tareas pendientes, próximos eventos, hábitos, turnos y datos relevantes.
+- Agenda próxima, recordatorios y accesos rápidos a los módulos.
+- Frase motivacional diaria sin conexión, con colección de favoritas.
+- Santoral diario y consulta de otras fechas.
+- Nueve noticias al día, exactamente: tres de Málaga y provincia, tres de Andalucía y tres nacionales; titulares, imágenes, medio, fecha/hora cuando exista y enlace a la fuente. Guardar la última descarga para consulta offline.
+- Meteorología actual y previsión para la localidad elegida; guardar la última consulta.
+- Fotografía de recuerdos del día, elegida aleatoriamente entre las imágenes importadas y cambiando cada día.
+- Estadísticas y tarjetas configurables, sin saturar la pantalla.
+
+## 3. Módulos
+
+### 3.1 Calendario y tareas
+- Vistas mensual, semanal y diaria.
+- Tareas, eventos, citas, cumpleaños, festivos, vacaciones, fechas límite y subtareas/checklists.
+- Prioridades, categorías, etiquetas, colores, notas, adjuntos, recurrencias y recordatorios.
+- Ciclos laborales automáticos configurables: varios patrones de trabajo/descanso, con visualización clara de jornadas y días libres.
+- Festivos oficiales automáticos: nacionales, autonómicos de Andalucía y locales de Marbella, con actualización por año y fuente verificable.
+- Exportar e importar eventos mediante iCalendar (.ics), compatible con Apple Calendar. Permitir preparar la incorporación de avisos a Apple Calendar desde la aplicación y mostrar qué se ha exportado.
+- Filtros, búsqueda, historial y papelera.
+
+### 3.2 Hábitos, rutinas y bienestar
+- Hábitos y rutinas configurables, frecuencia, objetivos, registro manual, cumplimiento, rachas, porcentajes, gráficos y evolución.
+- Rutinas de mañana/noche y seguimiento diario/semanal.
+- Registros manuales de sueño (hora de acostarse y levantarse), descanso, deporte (tipo, duración), caminatas, agua, peso y otros indicadores definidos por el usuario.
+- Importación de datos de Apple Salud/Apple Watch, como pasos, distancia, frecuencia cardiaca y otras métricas disponibles, con gráficos e informes PDF.
+- La PWA no tiene acceso directo a HealthKit como una app nativa: plantear importación explícita desde un archivo/atajo compatible o una futura integración nativa. No prometer sincronización automática directa desde Safari.
+- Ubicaciones visitadas: historial con fecha/hora, mapa, ciudad/país, rutas y favoritos; controles para pausar, excluir o borrar registros. Solicitar permiso y usar ubicación solo mientras se utiliza la aplicación, según lo acordado. No realizar seguimiento oculto ni en segundo plano desde la PWA.
+
+### 3.3 Gastos y presupuestos
+- Ingresos, gastos, pagos recurrentes, presupuestos, límites, categorías y subcategorías editables.
+- Categorías iniciales: vivienda; alimentación y hogar; ocio; transporte y viajes; vida personal; finanzas y otros.
+- Registrar quién pagó («Yo» o «Fátima») como dato local de cada instalación, sin compartir ni sincronizar los registros entre móviles.
+- Repartos 50/50 o porcentajes personalizados, saldos, importes pendientes, deudas/compensaciones y balance aportado.
+- Objetivos de ahorro, evolución mensual, gráficos, filtros e informes exportables.
+- Recordatorios locales configurables; opción de preparar/exportar avisos a Apple Calendar.
+
+### 3.4 Diario y recuerdos
+- Entradas personales con texto, fecha, estado de ánimo, notas, fotografías, vídeos y, cuando sea viable, notas de voz.
+- Álbumes, etiquetas, ubicaciones opcionales, línea temporal, búsqueda y filtros.
+- «Un día como hoy», fechas especiales, cumpleaños y recuerdos.
+- Galería visual con rotación aleatoria diaria de imágenes importadas.
+- Adjuntos locales, favoritos, papelera y exportación/impresión selectiva.
+
+### 3.5 Compras, menús y recetas
+- Menú semanal de lunes a domingo con desayuno, almuerzo, comida, merienda y cena.
+- Recetas con ingredientes, cantidades, preparación, categorías y fotografías.
+- Generación automática de listas de compra desde menús y recetas; agrupar productos y sumar cantidades cuando sea posible.
+- Listas manuales por categorías, cantidades, responsable, estado comprado y filtros.
+- Despensa, existencias y fechas de caducidad.
+- Incorporar dietas o pautas alimentarias fotografiadas: conservar la imagen original, extraer alimentos/cantidades mediante OCR local cuando sea viable, permitir revisar y corregir antes de guardar y organizar por fecha.
+- Exportar e imprimir menús, recetas y listas.
+
+### 3.6 Clases particulares
+- Expediente por alumno: datos de contacto y teléfonos del alumno y, cuando proceda, de padres/tutores; asignaturas, horario, observaciones y documentación.
+- Clases y calendario, asistencia, contenidos, apuntes, materiales, fotografías, deberes y fechas de entrega.
+- Evaluaciones y notas antes/después de un periodo o contrato, competencias y seguimiento académico.
+- Gráficos comparativos de evolución por alumno y estadísticas.
+- Pagos, tarifas, clases realizadas, pendientes y balances.
+- Carpeta documental por alumno e informes individuales imprimibles/exportables a PDF.
+- Avisos para clases, deberes, entregas y próximos exámenes; posibilidad de añadirlos a Apple Calendar mediante exportación/compartición.
+
+### 3.7 Viajes y proyectos
+- Viajes: destinos, fechas, transporte, alojamientos, reservas, itinerarios, presupuestos, listas, notas, fotografías y recuerdos.
+- Proyectos personales o de trabajo: objetivos, responsables locales si se necesitan, etapas, tareas vinculadas, fechas, presupuesto, documentación y progreso.
+- Relacionar tareas, calendario, archivos, fotografías y gastos con cada viaje/proyecto.
+- Mapas y organización por etapas; información externa sujeta a conexión.
+
+### 3.8 Mi espacio
+- Perfil local, preferencias, personalización visual, accesos y widgets.
+- Colecciones de favoritos, preferencias y herramientas personales.
+- Asistente privado local, con ayuda contextual y automatizaciones sin enviar datos a servicios externos. Diferenciarlo claramente de un modelo generativo completo: no prometer ChatGPT offline en Safari.
+- Importación/exportación de datos personales y controles de privacidad.
+
+### 3.9 Documentos y archivos
+- Importar y organizar archivos, fotografías, PDF y otros formatos; carpetas, etiquetas, favoritos, categorías y búsqueda.
+- Adjuntar documentos a diarios, recuerdos, clases, alumnos, viajes, proyectos y otros registros.
+- Vista previa según compatibilidad del navegador, descarga, impresión y exportación.
+- Generación de PDF e informes; escaneo/incorporación de documentos cuando sea compatible.
+- Facturas, garantías y documentos personales con fechas de vencimiento/renovación y recordatorios.
+- Los adjuntos se guardan en IndexedDB, no como cadenas grandes en localStorage.
+
+### 3.10 Deportes
+- Apartado propio inspirado en Wosti, conectado con el calendario.
+- Consultar y organizar eventos deportivos, calendarios, partidos y competiciones relevantes.
+- Filtros por deporte, competición, equipo y fecha, con favoritos y próximos eventos.
+- Resultados y datos actualizados requieren conexión; conservar la última consulta para consulta offline cuando sea posible.
+- No fijar ligas o equipos concretos hasta que se definan.
+
+### 3.11 Turnos
+- Apartado propio inspirado en Shifter, conectado con el calendario.
+- Crear y configurar patrones de turnos, jornadas, descansos, rotaciones y excepciones.
+- Calendario de turnos con colores y resumen de horas/jornadas trabajadas, descansos, noches y festivos.
+- Estadísticas por periodos, totales y evolución.
+- Los ciclos deben ser configurables, no asumir un patrón fijo.
+
+## 4. Funciones transversales
+
+- Buscador global de tareas, eventos, notas, documentos, alumnos, viajes, proyectos, turnos y otros registros.
+- Botón «+» global para crear rápidamente desde cualquier pantalla.
+- Etiquetas, categorías, colores, favoritos, filtros, ordenación y búsqueda.
+- Papelera con recuperación y eliminación definitiva controlada; historial de cambios cuando sea posible.
+- Estadísticas, gráficos, porcentajes, balances y comparativas en los módulos pertinentes.
+- Recordatorios locales para tareas, eventos, hábitos, cumpleaños, clases, deberes, exámenes, turnos, vencimientos y otros hitos.
+- Exportación/importación .ics y compatibilidad práctica con Apple Calendar.
+- Plantillas de mensajes para WhatsApp; mostrar el contenido para revisar y exigir confirmación explícita antes de abrir/compartir/enviar. No enviar mensajes automáticamente.
+- Informes y exportaciones a PDF/impresión, con selección de periodos y módulos.
+- Excluir siempre contraseñas y contenido de la bóveda de informes, PDF e impresiones generales.
+- Importación/exportación de fotografías y documentos; copias de seguridad completas con adjuntos.
+- Confirmaciones para acciones destructivas y mensajes claros de errores, permisos y estado offline.
+
+## 5. Seguridad y copias
+
+- Contraseña maestra y PIN alternativo de 4–6 cifras para desbloqueo; bloqueo manual y automático por inactividad o al abandonar la aplicación.
+- Cifrado real de datos y archivos mediante AES-GCM; derivación de claves con PBKDF2 y sales aleatorias. No almacenar contraseñas ni PIN en claro.
+- Diseñar con cuidado el PIN: no usar un PIN corto como clave AES directa; proteger frente a intentos y explicar la limitación de ataques offline sobre secretos de baja entropía.
+- Bóveda privada separada para contraseñas y otros datos sensibles.
+- Copias manuales cifradas que incluyan datos y adjuntos, versión de formato, validación de integridad, restauración segura y copia previa. Compatibilidad con copias antiguas sin cifrar solo con aviso claro.
+- No afirmar que toda la aplicación está cifrada si solo lo están las copias o la bóveda.
+- Migración no destructiva, preservando los datos existentes y ofreciendo recuperación antes de modificar el almacenamiento.
+- Revisar compatibilidad real de Web Crypto, IndexedDB y persistencia de claves en Safari iOS antes de depender de ella.
+
+## 6. Límites técnicos y pruebas obligatorias
+
+- Las funciones de datos personales deben trabajar offline; noticias, tiempo, deportes, mapas y fuentes externas necesitan Internet.
+- Las notificaciones PWA en iOS dependen de la versión del sistema, instalación y permisos. Ofrecer exportación a Apple Calendar como vía complementaria; probar en dispositivo real.
+- Apple Salud/HealthKit, ubicación en segundo plano y otras integraciones nativas no están disponibles directamente para una PWA web estándar. Resolver mediante importación explícita o futura app nativa, sin prometer capacidades inexistentes.
+- OCR de dietas, vista previa PDF/Office, notas de voz, mapas y generación de PDF deben verificarse en Safari iOS.
+- Pruebas reales: instalación en iPhone, funcionamiento offline, permisos, almacenamiento persistente, importación/exportación, cifrado, recuperación de contraseña, PIN, bloqueo, restauración con adjuntos, accesibilidad y rendimiento.
+- La aplicación no se considerará completa ni segura hasta superar estas pruebas.
