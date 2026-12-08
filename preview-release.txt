@@ -290,4 +290,4 @@ Ciclo de vida de adjuntos y papelera — 9 diciembre 2026:
 - Al vaciar toda la papelera se aplica la misma limpieza general; en proyectos también se eliminan los adjuntos de sus etapas y gastos.
 - Añadida comprobación estática para evitar que vuelva a limitarse la limpieza a categorías concretas.
 - Recursos versionados: app.js?v=103 y Service Worker mi-dia-2-0-v139.
-- Validación automatizada y publicación de esta revisión pendientes.
+- Validación automatizada: 214/214 pruebas superadas, 0 fallos (workflow 48185809111). La publicación de la vista previa se ejecuta con esta actualización.
