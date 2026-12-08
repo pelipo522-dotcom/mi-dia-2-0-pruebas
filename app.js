@@ -133,7 +133,6 @@ document.getElementById("restorePicker").addEventListener("change",async e=>{
     downloadBackupPack(safetyPack,"mi-dia-respaldo-previo-"+today()+".json");
     const result=await MiDiaStorage.replaceEncryptedSnapshot(dataKey,next.data,next.attachments);
     data=next.data;
-    await save();
     nav();
     render();
     toast("Copia restaurada y verificada: "+result.attachmentCount+" archivo(s).");
