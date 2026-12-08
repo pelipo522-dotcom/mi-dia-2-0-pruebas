@@ -58,6 +58,7 @@
       throw new Error("El lector PDF local no está instalado. Actualiza la aplicación cuando tengas conexión.");
     }
     const bytes = new Uint8Array(await file.arrayBuffer());
+    if (window.pdfjsLib.GlobalWorkerOptions) window.pdfjsLib.GlobalWorkerOptions.workerSrc = absolute(PDF_WORKER);
     activePdfTask = window.pdfjsLib.getDocument({ data: bytes, isEvalSupported: false, useSystemFonts: true });
     try {
       activePdfDocument = await activePdfTask.promise;
@@ -77,7 +78,7 @@
         context.fillStyle = "#fff";
         context.fillRect(0, 0, canvas.width, canvas.height);
         await page.render({ canvasContext: context, viewport }).promise;
-        onPage(canvas, pageNumber, total);
+        await onPage(canvas, pageNumber, total);
         page.cleanup?.();
         canvas.width = 0;
         canvas.height = 0;
