@@ -62,9 +62,9 @@ test("los datos y adjuntos cifrados siguen usando IndexedDB", () => {
 });
 
 test("la caché del service worker corresponde a la versión enlazada", () => {
-  assert.match(sw, /mi-dia-2-0-v128/);
+  assert.match(sw, /mi-dia-2-0-v129/);
   assert.ok(html.includes("styles.css?v=38"));
-  assert.ok(html.includes("app.js?v=95"));
+  assert.ok(html.includes("app.js?v=96"));
 });
 
 
@@ -350,8 +350,8 @@ test("la restauración valida el tamaño real y los límites de los adjuntos ant
   assert.match(app, /rawFiles\.length>5000/);
   assert.match(app, /A-Za-z0-9\+\//);
   assert.match(app, /x\.size!==blob\.size/);
-  assert.match(app, /totalBytes>100\*1024\*1024/);
-  assert.match(db, /name\.length > 255 \|\| type\.length > 128/);
+  assert.match(app, /totalBytes>50\*1024\*1024/);\n  assert.match(app, /totalEncoded>70\*1024\*1024/);
+  assert.match(db, /name\.length > 255 \|\| type\.length > 128/);\n  assert.match(db, /totalBytes > 50 \* 1024 \* 1024/);
 });
 
 test("la restauración comprueba que las notas de voz conservan su adjunto y documento", () => {
@@ -363,7 +363,7 @@ test("la restauración comprueba el espacio disponible cuando el navegador ofrec
   assert.match(app, /async function checkRestoreStorageCapacity\(next\)/);
   assert.match(app, /navigator\.storage/);
   assert.match(app, /storage\.estimate\(\)/);
-  assert.match(app, /available<required/);
+  assert.match(app, /available<required/);\n  assert.match(app, /attachmentBytes\*2\.5\+dataBytes\*2\+5\*1024\*1024/);\n  assert.match(app, /file\.size>80\*1024\*1024/);
   assert.ok(app.indexOf("await checkRestoreStorageCapacity(next)") < app.indexOf("Proteger el estado actual"));
   assert.match(app, /Los datos actuales no se han modificado/);
 });
