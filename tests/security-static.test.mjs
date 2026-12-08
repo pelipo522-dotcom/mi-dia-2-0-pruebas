@@ -62,7 +62,7 @@ test("los datos y adjuntos cifrados siguen usando IndexedDB", () => {
 });
 
 test("la caché del service worker corresponde a la versión enlazada", () => {
-  assert.match(sw, /mi-dia-2-0-v86/);
+  assert.match(sw, /mi-dia-2-0-v87/);
   assert.ok(html.includes("styles.css?v=29"));
   assert.ok(html.includes("app.js?v=71"));
 });
@@ -141,7 +141,7 @@ test("bienestar resume sueño y actividad y documenta el límite de Apple Salud 
 });
 
 test("la versión de prueba y la caché se incrementan al ampliar hábitos", () => {
-  assert.match(sw, /mi-dia-2-0-v86/);
+  assert.match(sw, /mi-dia-2-0-v87/);
   assert.ok(html.includes("app.js?v=71"));
 });
 
@@ -153,10 +153,10 @@ test("las copias cifradas conservan las comprobaciones diarias de las rutinas", 
 });
 
 test("el módulo Deportes integra fuentes públicas y caché en la configuración local", () => {
-  assert.match(html, /sports\.js\?v=11/);
+  assert.match(html, /sports\.js\?v=12/);
   assert.match(app, /MiDiaSports\.mount\(sportsRoot/);
   assert.match(app, /function sportsPage\(\)\{return '<div id="sportsHubRoot"><\/div>'\}/);
-  assert.match(sw, /mi-dia-2-0-v86/);
+  assert.match(sw, /mi-dia-2-0-v87/);
   assert.match(sw, /"\.\/sports\.js"/);
   assert.match(sports, /NEWS_FEEDS/);
   assert.doesNotMatch(sports, /proxy\.cors\.dev/);
@@ -406,4 +406,14 @@ test("Deportes amplía ligas ESPN sin aumentar las consultas del selector princi
   assert.match(sports, /const FEATURED_FOOTBALL=\["esp\.1","eng\.1"/);
   assert.match(sports, /sport\.id==="football"\?FEATURED_FOOTBALL/);
   assert.match(sports, /const leagueNames=new Map\(\(sport\.leagues\|\|\[\]\)\.map/);
+});
+test("Baloncesto amplía ligas ESPN y limita Principales competiciones a una selección equilibrada", () => {
+  for (const id of ["nba","wnba","mens-college-basketball","womens-college-basketball","euroleague","nba-development","fiba","mens-olympics-basketball","nbl"]) {
+    assert.ok(sports.includes('["'+id+'"'), "Falta la competición "+id);
+  }
+  assert.match(sports, /const FEATURED_BASKETBALL=/);
+  assert.match(sports, /sport\.id==="football"\?FEATURED_FOOTBALL:FEATURED_BASKETBALL/);
+  assert.match(sports, /DAILY_SCOREBOARD_LEAGUES=new Set/);
+  assert.match(sports, /codes\.some\(id=>DAILY_SCOREBOARD_LEAGUES\.has\(id\)\)/);
+  assert.match(sports, /current\.sport==="basketball"\)\?"featured"/);
 });
