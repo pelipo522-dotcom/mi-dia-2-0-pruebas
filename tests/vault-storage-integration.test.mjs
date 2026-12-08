@@ -68,7 +68,7 @@ async function makeRuntime() {
   };
   context.globalThis = context;
   vm.runInNewContext(cryptoSource, context, { filename: "crypto.js" });
-  window.MiDiaCrypto = window.MiDiaCrypto;
+  context.MiDiaCrypto = window.MiDiaCrypto;
   vm.runInNewContext(dbSource, context, { filename: "db.js" });
   return { C: window.MiDiaCrypto, S: window.MiDiaStorage, db: indexedDB.db };
 }
