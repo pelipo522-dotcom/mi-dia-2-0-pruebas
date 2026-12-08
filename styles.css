@@ -99,3 +99,7 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .search-result .pill{width:max-content}
 .search-result .btn{flex-shrink:0}
 @media(max-width:650px){.search-result{padding:12px;gap:8px}.search-result .btn{padding:9px 11px}}
+
+
+/* Copias verificadas y restauración protegida · v7 */
+.backup-note{border-left:3px solid var(--accent);padding:10px 12px;background:var(--surface-2);border-radius:8px;font-size:12px;line-height:1.5}
