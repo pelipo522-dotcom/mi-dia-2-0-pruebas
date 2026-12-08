@@ -65,3 +65,7 @@ Se amplía el selector de fútbol con competiciones nacionales, segundas divisio
 
 ### Cobertura de baloncesto — test 77
 Se amplía el selector ESPN con NBA G League, FIBA, baloncesto masculino olímpico y NBL australiana, manteniendo NBA, WNBA, NCAA masculina/femenina y EuroLeague. «Principales competiciones» utiliza una selección fija de cinco ligas para evitar multiplicar consultas al abrir el módulo; el resto se consulta bajo demanda. FIBA y el calendario olímpico usan consultas por día, ya que el endpoint de FIBA documenta el rechazo de rangos de fechas. Los identificadores y disponibilidad dependen de la API pública no oficial de ESPN.
+
+
+### Tenis y motociclismo — test 78
+El selector de Tenis incorpora ATP Tour (TheSportsDB 4464) y WTA Tour (4517). El selector de MotoGP permite elegir MotoGP (4407), Moto2 (4436), Moto3 (4437) y WorldSBK (4454). Los IDs se han contrastado con las fichas públicas de sus ligas en TheSportsDB. La consulta diaria de 30 días puede filtrar por ID de liga mediante el parámetro l; «Todas las competiciones disponibles» consulta el deporte sin filtro. La API gratuita limita el número de eventos devueltos por consulta, por lo que estos calendarios pueden ser parciales y no deben interpretarse como cobertura exhaustiva.
