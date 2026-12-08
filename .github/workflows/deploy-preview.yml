@@ -1,0 +1,40 @@
+name: Deploy preview to GitHub Pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages-preview
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout rama seleccionada
+        uses: actions/checkout@v4
+
+      - name: Preparar archivos de la vista previa
+        run: |
+          mkdir -p _site
+          cp index.html styles.css app.js crypto.js db.js security.js sw.js manifest.json icon.svg _site/
+
+      - name: Configurar GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Subir sitio de pruebas
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Publicar vista previa
+        id: deployment
+        uses: actions/deploy-pages@v4
