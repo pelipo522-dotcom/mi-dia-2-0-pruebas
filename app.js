@@ -78,7 +78,7 @@ function nav(){
  document.getElementById("navigation").innerHTML=html;
  const primary=[modules[0],modules[1],modules[2],modules[3]],primaryIds=primary.map(m=>m.id),moreActive=!primaryIds.includes(active)&&active!=="settings";
  document.getElementById("mobileNav").innerHTML=primary.map(m=>'<button type="button" class="nav-link '+(active===m.id?"active":"")+'" data-go="'+m.id+'"'+(active===m.id?' aria-current="page"':'')+'><span aria-hidden="true">'+m.icon+'</span><small>'+({home:"Inicio",calendar:"Agenda",habits:"Hábitos",finance:"Gastos"}[m.id])+'</small></button>').join("")+'<button type="button" class="nav-link mobile-more '+(moreActive?"active":"")+'" data-action="all-modules"'+(moreActive?' aria-current="page"':'')+' aria-label="Mostrar todos los módulos"><span aria-hidden="true">▦</span><small>Módulos</small></button><button type="button" class="nav-link '+(active==="settings"?"active":"")+'" data-action="settings"'+(active==="settings"?' aria-current="page"':'')+'><span aria-hidden="true">⚙</span><small>Ajustes</small></button>';
- const settingsButton=document.querySelector(".side-bottom [data-action=\\"settings\\"]");
+ const settingsButton=document.querySelector('.side-bottom [data-action="settings"]');
  if(settingsButton){settingsButton.classList.toggle("active",active==="settings");if(active==="settings")settingsButton.setAttribute("aria-current","page");else settingsButton.removeAttribute("aria-current")}
 }
 function setActive(id){if(active==="vault"&&id!=="vault")lockPrivateVault();if(active==="diary"&&id!=="diary")discardVoiceRecording();active=id;searchTerm="";nav();render();document.getElementById("main").scrollIntoView({behavior:"smooth",block:"start"})}
