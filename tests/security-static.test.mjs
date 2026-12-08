@@ -19,8 +19,18 @@ test("el verificador efímero usa PBKDF2-HMAC-SHA-256", () => {
   assert.doesNotMatch(security, /saveSecurityConfig\([^)]*quickPin/i);
 });
 
-test("el bloqueo criptográfico elimina la clave y el PIN efímero", () => {
-  assert.match(security, /function lock\(\)\s*\{\s*activeKey = null;\s*clearQuickPin\(\);/);
+test("el bloqueo invalida operaciones de autenticación que siguen pendientes", () => {
+  assert.match(security, /let sessionGeneration = 0;/);
+  assert.match(security, /function assertSessionCurrent\(generation\)/);
+  assert.match(security, /function lock\(\)\s*\{\s*sessionGeneration\+\+;\s*activeKey = null;\s*clearQuickPin\(\);/);
+  assert.match(security, /assertSessionCurrent\(generation\)/);
+});
+
+test("la verificación y configuración del PIN no pueden reactivar una sesión bloqueada", () => {
+  assert.match(security, /let quickPinGeneration = 0;/);
+  assert.match(security, /activeKey !== sessionKey \|\| generation !== quickPinGeneration/);
+  assert.match(security, /verifier !== quickPinVerifier \|\| salt !== quickPinSalt/);
+  assert.match(security, /quickPinGeneration\+\+/);
 });
 
 test("cinco intentos fallidos activan una espera temporal", () => {
@@ -40,6 +50,13 @@ test("el bloqueo automático ofrece los intervalos previstos", () => {
     assert.ok(app.includes('value="' + minutes + '"'), "Falta el intervalo " + minutes);
   }
   assert.match(app, /setInterval\(checkInactivity,10000\)/);
+});
+
+test("el inicio de aplicación descarta resultados de una sesión anterior", () => {
+  assert.match(app, /let data=.*appLifecycle=0/);
+  assert.match(app, /const lifecycle=\+\+appLifecycle/);
+  assert.match(app, /if\(lifecycle!==appLifecycle\)/);
+  assert.match(app, /appLifecycle\+\+;needsReauth=true/);
 });
 
 test("al perder la página se destruye la sesión y al volver se autentica", () => {
