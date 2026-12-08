@@ -291,3 +291,12 @@ Ciclo de vida de adjuntos y papelera — 9 diciembre 2026:
 - Añadida comprobación estática para evitar que vuelva a limitarse la limpieza a categorías concretas.
 - Recursos versionados: app.js?v=103 y Service Worker mi-dia-2-0-v139.
 - Validación automatizada: 214/214 pruebas superadas, 0 fallos (workflow 48185809111). La publicación de la vista previa se ejecuta con esta actualización.
+
+
+Papelera y eliminación segura — 9 diciembre 2026:
+- La purga individual y el vaciado completo guardan primero el cambio de la papelera y solo después eliminan los adjuntos cifrados.
+- Si falla el guardado, se restaura la papelera en memoria y se conservan los adjuntos; se evita dejar registros recuperables sin sus archivos.
+- La eliminación de etapas y gastos de proyectos también restaura el elemento si no se puede guardar el cambio.
+- Se añadieron pruebas estáticas de orden de operaciones y reversión ante fallo de persistencia.
+- Recursos versionados: app.js?v=104 y Service Worker mi-dia-2-0-v140.
+- Validación automatizada y publicación de esta revisión pendientes.
