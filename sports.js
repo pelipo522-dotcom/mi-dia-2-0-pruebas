@@ -12,6 +12,7 @@ const FEATURED_FOOTBALL=["esp.1","eng.1","ita.1","ger.1","fra.1","ned.1","por.1"
 const BASKETBALL=[["nba","NBA"],["wnba","WNBA"],["mens-college-basketball","NCAA masculina"],["womens-college-basketball","NCAA femenina"],["euroleague","EuroLeague"],["nba-development","NBA G League"],["fiba","FIBA · Mundial y torneos"],["mens-olympics-basketball","Juegos Olímpicos · Baloncesto masculino"],["nbl","NBL · Australia"]];
 const FEATURED_BASKETBALL=["nba","wnba","euroleague","mens-college-basketball","womens-college-basketball"];
 const DAILY_SCOREBOARD_LEAGUES=new Set(["fiba","mens-olympics-basketball"]);
+const TSDB_COMPETITIONS={tennis:[["4464","ATP Tour"],["4517","WTA Tour"]],motogp:[["4407","MotoGP"],["4436","Moto2"],["4437","Moto3"],["4454","WorldSBK"]]};
 const OTHER_SPORTS=["American Football","Baseball","Cricket","Golf","Ice Hockey","Rugby","Volleyball","Motorsport"];
 const SPORTS=[
  {id:"football",label:"Fútbol",emoji:"⚽",kind:"espn",path:"soccer",leagues:FOOTBALL},
@@ -101,17 +102,17 @@ async function fetchESPN(sport,league,offset){
  }
  return [...new Map(rows.map(event=>[event.id,event])).values()].sort((a,b)=>String(a.date||"").localeCompare(String(b.date||"")));
 }
-async function fetchTheSportsDB(sport,offset,otherSport){
- const apiSport=otherSport||sport.api,days=Array.from({length:30},(_,i)=>dayISO(localDate(offset+i)));
+async function fetchTheSportsDB(sport,offset,otherSport,selectedLeague="featured"){
+ const apiSport=otherSport||sport.api,leagueOptions=TSDB_COMPETITIONS[sport.id]||[],selected=leagueOptions.find(x=>x[0]===selectedLeague),leagueFilter=selected?.[0]||"",leagueName=selected?.[1]||"",days=Array.from({length:30},(_,i)=>dayISO(localDate(offset+i)));
  let cursor=0;
  const workers=Array.from({length:4},async()=>{
   const rows=[];
   while(cursor<days.length){
-   const d=days[cursor++],url="https://www.thesportsdb.com/api/v1/json/123/eventsday.php?d="+encodeURIComponent(d)+(apiSport&&apiSport!=="All"?"&s="+encodeURIComponent(apiSport):"");
+   const d=days[cursor++],url="https://www.thesportsdb.com/api/v1/json/123/eventsday.php?d="+encodeURIComponent(d)+(apiSport&&apiSport!=="All"?"&s="+encodeURIComponent(apiSport):"")+(leagueFilter?"&l="+encodeURIComponent(leagueFilter):"");
    try{
     const json=await fetchJSON(url,10000);
     if(!json||!(json.events===null||Array.isArray(json.events)))throw new Error("Respuesta TheSportsDB no válida");
-    rows.push(...(json.events||[]).filter(e=>e&&e.idEvent).map(e=>({id:"tsdb-"+e.idEvent,title:e.strEvent||"Evento deportivo",home:e.strHomeTeam||"",away:e.strAwayTeam||"",date:e.strTimestamp||((e.dateEvent||d)+"T"+(e.strTime||"12:00:00")),status:e.strStatus||"Programado",result:[e.intHomeScore,e.intAwayScore].filter(x=>x!==null&&x!==undefined&&x!=="").join(" - "),competition:e.strLeague||apiSport,venue:e.strVenue||"",city:e.strCity||"",url:"https://www.thesportsdb.com/event/"+e.idEvent,source:"TheSportsDB",sport:apiSport})));
+    rows.push(...(json.events||[]).filter(e=>e&&e.idEvent).map(e=>({id:"tsdb-"+e.idEvent,title:e.strEvent||"Evento deportivo",home:e.strHomeTeam||"",away:e.strAwayTeam||"",date:e.strTimestamp||((e.dateEvent||d)+"T"+(e.strTime||"12:00:00")),status:e.strStatus||"Programado",result:[e.intHomeScore,e.intAwayScore].filter(x=>x!==null&&x!==undefined&&x!=="").join(" - "),competition:e.strLeague||leagueName||apiSport,venue:e.strVenue||"",city:e.strCity||"",url:"https://www.thesportsdb.com/event/"+e.idEvent,source:"TheSportsDB",sport:apiSport})));
    }catch(error){rows.push({id:"tsdb-error-"+d,title:"No se pudo consultar el calendario del "+d,competition:apiSport||sport.label,date:d,status:"Fuente no disponible",source:"TheSportsDB",error:true})}
   }
   return rows;
@@ -137,7 +138,7 @@ async function fetchEvents(){
  const sport=sportFor(current.sport);
  if(sport.kind==="espn")return fetchESPN(sport,current.league,current.dateOffset);
  if(sport.kind==="openf1")return fetchOpenF1(current.dateOffset);
- return fetchTheSportsDB(sport,current.dateOffset,current.sport==="other"?current.otherSport:sport.api);
+ return fetchTheSportsDB(sport,current.dateOffset,current.sport==="other"?current.otherSport:sport.api,current.league);
 }
 function eventCard(e,settings){
  if(e.error)return '<article class="sports-event sports-unavailable"><div><b>'+safe(e.title)+'</b><small>'+safe(e.competition)+'</small></div><span class="sports-state">Sin conexión</span></article>';
@@ -251,7 +252,7 @@ function newsPanel(settings){
 
 function render(settings,manual){
  const sport=sportFor(current.sport),leagueOptions=sport.leagues||[];
- const selected=sport.id==="football"||sport.id==="basketball"?'<div class="field sports-filter"><label for="sportsLeague">Competición</label><select id="sportsLeague">'+(true?'<option value="featured" '+(current.league==="featured"?"selected":"")+'>Principales competiciones</option>':"")+leagueOptions.map(([id,name])=>'<option value="'+safe(id)+'" '+(current.league===id?"selected":"")+'>'+safe(name)+'</option>').join("")+'</select></div>':"";
+  const selected=sport.id==="football"||sport.id==="basketball"?'<div class="field sports-filter"><label for="sportsLeague">Competición</label><select id="sportsLeague"><option value="featured" '+(current.league==="featured"?"selected":"")+'>Principales competiciones</option>'+leagueOptions.map(([id,name])=>'<option value="'+safe(id)+'" '+(current.league===id?"selected":"")+'>'+safe(name)+'</option>').join("")+'</select></div>':(TSDB_COMPETITIONS[sport.id]?'<div class="field sports-filter"><label for="sportsLeague">Competición</label><select id="sportsLeague"><option value="featured" '+(current.league==="featured"?"selected":"")+'>Todas las competiciones disponibles</option>'+TSDB_COMPETITIONS[sport.id].map(([id,name])=>'<option value="'+id+'" '+(current.league===id?"selected":"")+'>'+safe(name)+'</option>').join("")+'</select></div>':"");
  const other=sport.id==="other"?'<div class="field sports-filter"><label for="sportsOther">Disciplina</label><select id="sportsOther">'+OTHER_SPORTS.map(x=>'<option '+(current.otherSport===x?"selected":"")+'>'+safe(x)+'</option>').join("")+'</select></div>':"";
  const tabs=SPORTS.map(s=>'<button class="sports-tab '+(current.sport===s.id?"active":"")+'" data-sport="'+s.id+'"><span>'+s.emoji+'</span>'+safe(s.label)+'</button>').join("");
  const key=cacheKey(current.sport,current.league,current.dateOffset,current.otherSport),cache=cacheFor(settings,key);
