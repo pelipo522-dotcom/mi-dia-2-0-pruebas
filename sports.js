@@ -19,7 +19,7 @@ const SPORTS=[
 ];
 const DAY_MS=86400000;
 let current={sport:"football",league:"featured",query:"",dateOffset:0,otherSport:"Baseball",newsFilter:"Todos",statusFilter:"Todos",standingsLeague:"4335"};
-let mountedRoot=null, mountedSettings={}, persistSettings=async()=>{}, manualRecords=[];
+let mountedRoot=null, mountedSettings={}, persistSettings=async()=>{}, manualRecords=[], refreshGeneration=0;
 const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const dateKey=d=>{const x=new Date(d);return x.getFullYear()+String(x.getMonth()+1).padStart(2,"0")+String(x.getDate()).padStart(2,"0")};
 const dayISO=d=>{const x=new Date(d);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")};
@@ -60,7 +60,9 @@ async function fetchESPN(sport,league,offset){
   }
   return rows;
  });
- return (await Promise.all(workers)).flat().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+ const rows=(await Promise.all(workers)).flat();
+ const unique=[...new Map(rows.map(event=>[event.id,event])).values()];
+ return unique.sort((a,b)=>String(a.date||"").localeCompare(String(b.date||"")));
 }
 async function fetchTheSportsDB(sport,offset,otherSport){
  const apiSport=otherSport||sport.api,days=Array.from({length:30},(_,i)=>dayISO(localDate(offset+i)));
@@ -231,12 +233,15 @@ async function saveSettings(){
 }
 async function refresh(force){
  const root=mountedRoot;if(!root)return;
+ const generation=++refreshGeneration;
  const key=cacheKey(current.sport,current.league,current.dateOffset,current.otherSport),existing=cacheFor(mountedSettings,key);
  const list=root.querySelector("#sportsEventList"),status=root.querySelector("#sportsLiveStatus"),count=root.querySelector("#sportsCount");
  if(existing?.events?.length&&!force){renderFilteredEvents();status.textContent="Datos guardados: "+new Date(existing.fetchedAt).toLocaleString("es-ES");return}
  status.textContent="Consultando fuentes deportivas…";
  try{
-  const fetched=await fetchEvents(),failures=fetched.filter(e=>e.error),fresh=fetched.filter(e=>!e.error);
+  const fetched=await fetchEvents();
+  if(generation!==refreshGeneration||root!==mountedRoot)return;
+  const failures=fetched.filter(e=>e.error),fresh=fetched.filter(e=>!e.error);
   if(failures.length&&existing?.events?.length&&!fresh.length){
    renderFilteredEvents();
    status.textContent="No se pudo actualizar. Se conservan los últimos datos descargados ("+new Date(existing.fetchedAt).toLocaleString("es-ES")+").";
@@ -258,6 +263,7 @@ async function refresh(force){
   count.textContent=filterEvents(events).length+" eventos";
   const pill=root.querySelector(".sports-toolbar-top .pill");if(pill)pill.textContent="Última consulta: "+new Date(fetchedAt).toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"});
  }catch(error){
+  if(generation!==refreshGeneration||root!==mountedRoot)return;
   if(existing?.events?.length){renderFilteredEvents();status.textContent="Sin conexión con la fuente. Mostrando la última descarga."}
   else{list.innerHTML='<div class="empty"><b>No se pudo conectar</b>Comprueba Internet o inténtalo más tarde. No se han eliminado tus datos guardados.</div>';status.textContent="Consulta no disponible."}
  }
