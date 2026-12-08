@@ -1,11 +1,12 @@
 "use strict";
 (() => {
   const DB_NAME = "mi-dia-2-0-local";
-  const DB_VERSION = 2;
+  const DB_VERSION = 3;
   const STORE = "attachments";
   const SECURE_DATA = "secureData";
   const SECURE_ATTACHMENTS = "secureAttachments";
   const SECURITY = "security";
+  const PRIVATE_VAULT = "privateVault";
   let opening = null;
 
   function openDatabase() {
@@ -27,6 +28,7 @@
           store.createIndex("createdAt", "createdAt", { unique: false });
         }
         if (!db.objectStoreNames.contains(SECURITY)) db.createObjectStore(SECURITY, { keyPath: "id" });
+        if (!db.objectStoreNames.contains(PRIVATE_VAULT)) db.createObjectStore(PRIVATE_VAULT, { keyPath: "id" });
       };
       request.onsuccess = () => {
         const db = request.result;
@@ -305,11 +307,63 @@
     return { attachmentCount: prepared.length };
   }
 
+
+  // Bóveda privada independiente: registros y metadatos sensibles cifrados
+  // en un object store separado, fuera de las copias generales de Mi Día.
+  async function getPrivateVaultConfig() {
+    const db = await openDatabase(), tx = db.transaction(PRIVATE_VAULT, "readonly");
+    return read(tx.objectStore(PRIVATE_VAULT).get("config"));
+  }
+
+  async function savePrivateVaultConfig(config) {
+    if (!config || typeof config !== "object" || !config.keyEnvelope) throw new Error("Configuración de bóveda no válida.");
+    await write(PRIVATE_VAULT, store => store.put({ id: "config", version: 1, keyEnvelope: config.keyEnvelope, createdAt: config.createdAt || new Date().toISOString() }));
+    return true;
+  }
+
+  async function listPrivateVaultEntries(vaultKey) {
+    if (!window.MiDiaCrypto || !vaultKey) throw new Error("Desbloquea la bóveda para consultar sus entradas.");
+    const db = await openDatabase(), tx = db.transaction(PRIVATE_VAULT, "readonly");
+    const rows = await read(tx.objectStore(PRIVATE_VAULT).getAll());
+    const entries = [];
+    for (const row of rows) {
+      if (row.id === "config") continue;
+      const entry = await MiDiaCrypto.decryptJson(vaultKey, row.envelope, "private-vault-entry", row.id);
+      if (!entry || typeof entry !== "object" || Array.isArray(entry) || entry.id !== row.id || typeof entry.title !== "string") {
+        throw new Error("Una entrada de la bóveda está dañada o no es válida.");
+      }
+      entries.push(entry);
+    }
+    return entries.sort((a,b) => String(a.title).localeCompare(String(b.title), "es"));
+  }
+
+  async function savePrivateVaultEntry(vaultKey, entry) {
+    if (!window.MiDiaCrypto || !vaultKey || !entry || typeof entry !== "object" || Array.isArray(entry) ||
+        typeof entry.id !== "string" || !entry.id || entry.id.length > 128 ||
+        typeof entry.title !== "string" || !entry.title.trim() || entry.title.length > 120 ||
+        typeof entry.username !== "string" || entry.username.length > 256 ||
+        typeof entry.website !== "string" || entry.website.length > 512 ||
+        typeof entry.secret !== "string" || entry.secret.length > 4096 ||
+        typeof entry.notes !== "string" || entry.notes.length > 4000) {
+      throw new Error("Revisa los campos de la entrada de la bóveda.");
+    }
+    const envelope = await MiDiaCrypto.encryptJson(vaultKey, entry, "private-vault-entry", entry.id);
+    await write(PRIVATE_VAULT, store => store.put({ id: entry.id, envelope }));
+    return true;
+  }
+
+  async function deletePrivateVaultEntry(id) {
+    if (typeof id !== "string" || !id || id === "config") throw new Error("Identificador de entrada no válido.");
+    await write(PRIVATE_VAULT, store => store.delete(id));
+    return true;
+  }
+
   window.MiDiaStorage = Object.freeze({
     saveAttachment, getAttachment, listAttachments, getAllAttachments, replaceAllAttachments,
     deleteAttachment, deleteDocumentAttachments, clearLegacyAttachments,
     saveEncryptedData, getEncryptedData, saveSecurityConfig, getSecurityConfig,
     saveEncryptedAttachment, getEncryptedAttachment, listEncryptedAttachments,
-    getAllEncryptedAttachments, deleteEncryptedAttachment, deleteEncryptedDocumentAttachments, clearEncryptedAttachments, migrateEncryptedAttachmentMetadata, replaceEncryptedSnapshot
+    getAllEncryptedAttachments, deleteEncryptedAttachment, deleteEncryptedDocumentAttachments, clearEncryptedAttachments, migrateEncryptedAttachmentMetadata, replaceEncryptedSnapshot,
+    getPrivateVaultConfig, savePrivateVaultConfig, listPrivateVaultEntries, savePrivateVaultEntry, deletePrivateVaultEntry
   });
 })();
