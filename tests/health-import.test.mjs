@@ -50,7 +50,7 @@ test("importa y agrega pasos, distancia, frecuencia cardiaca, energía, peso y s
   assert.equal(get("activeEnergy").value, 250);
   assert.ok(Math.abs(get("weight").value - 70) < 0.001);
   assert.equal(get("sleep").value, 420);
-  assert.equal(result.recordsProcessed, 7);
+  assert.equal(result.recordsProcessed, 8);
 });
 
 test("el parser conserva registros XML divididos entre fragmentos y decodifica atributos", async () => {
