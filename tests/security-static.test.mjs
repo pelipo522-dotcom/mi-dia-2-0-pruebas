@@ -62,7 +62,7 @@ test("los datos y adjuntos cifrados siguen usando IndexedDB", () => {
 });
 
 test("la caché del service worker corresponde a la versión enlazada", () => {
-  assert.match(sw, /mi-dia-2-0-v31/);
+  assert.match(sw, /mi-dia-2-0-v32/);
   assert.match(html, /styles\.css\?v=15/);
   assert.match(html, /app\.js\?v=26/);
 });
@@ -141,7 +141,7 @@ test("bienestar resume sueño y actividad y documenta el límite de Apple Salud 
 });
 
 test("la versión de prueba y la caché se incrementan al ampliar hábitos", () => {
-  assert.match(sw, /mi-dia-2-0-v31/);
+  assert.match(sw, /mi-dia-2-0-v32/);
   assert.match(html, /app\.js\?v=26/);
 });
 
@@ -156,7 +156,7 @@ test("el módulo Deportes integra fuentes públicas y caché en la configuració
   assert.match(html, /sports\.js\?v=5/);
   assert.match(app, /MiDiaSports\.mount\(sportsRoot/);
   assert.match(app, /function sportsPage\(\)\{return '<div id="sportsHubRoot"><\/div>'\}/);
-  assert.match(sw, /mi-dia-2-0-v31/);
+  assert.match(sw, /mi-dia-2-0-v32/);
   assert.match(sw, /"\.\/sports\.js"/);
   assert.match(sports, /NEWS_FEEDS/);
   assert.doesNotMatch(sports, /proxy\.cors\.dev/);
@@ -191,3 +191,10 @@ test("los calendarios deportivos consultan una ventana de 30 días y todas las l
   assert.match(sports, /years=\[\.\.\.new Set\(\[start\.getFullYear\(\),end\.getFullYear\(\)\]\)\]/);
   assert.match(sports, /Mis eventos guardados/);
 });
+
+
+test("la creación rápida global permite abrir formularios desde cualquier módulo",()=>{assert.match(html,/data-action="global-add"/);assert.match(html,/id="globalQuickAdd"/);assert.match(app,/case"global-add"/);assert.match(app,/case"global-add-close"/)});
+test("los registros admiten etiquetas y favoritos de forma transversal",()=>{assert.match(app,/name="tags"/);assert.match(app,/name="favorite"/);assert.match(app,/x.favorite/)});
+test("las tareas recurrentes generan su siguiente ocurrencia al completarse",()=>{assert.match(app,/x.repeat&&x.repeat!=="No se repite"/);assert.match(app,/next.setDate(next.getDate()+7)/);assert.match(app,/next.setMonth(next.getMonth()+1)/)});
+test("el inicio muestra tareas vencidas o con fecha de hoy",()=>{assert.match(app,/dueTasks=records("tasks")/);assert.match(app,/due-alert-card/)});
+test("se amplían los campos de alumnos, clases, finanzas, recetas, viajes y documentos",()=>{for(const k of ["guardianPhone","topic","paidBy","expiryDate","reservation","prepMinutes"])assert.ok(app.includes(k),k)});
