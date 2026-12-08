@@ -1,0 +1,628 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const read = (path) => readFile(new URL("../" + path, import.meta.url), "utf8");
+const [security, app, html, css, sw, db, sports, scanner] = await Promise.all([
+  read("security.js"), read("app.js"), read("index.html"),
+  read("styles.css"), read("sw.js"), read("db.js"), read("sports.js"), read("document-scanner.js")
+]);
+
+test("el PIN solo acepta entre cuatro y seis cifras", () => {
+  assert.match(security, /\/\^\\d\{4,6\}\$\//);
+});
+
+test("el verificador efímero usa PBKDF2-HMAC-SHA-256", () => {
+  assert.match(security, /name: "PBKDF2", hash: "SHA-256", salt, iterations: 120000/);
+  assert.match(security, /let quickPinVerifier = null;/);
+  assert.match(security, /let quickPinSalt = null;/);
+  assert.doesNotMatch(security, /saveSecurityConfig\([^)]*quickPin/i);
+});
+
+test("el bloqueo criptográfico elimina la clave y el PIN efímero", () => {
+  assert.match(security, /function lock\(\)\s*\{\s*activeKey = null;\s*clearQuickPin\(\);/);
+});
+
+test("cinco intentos fallidos activan una espera temporal", () => {
+  assert.match(security, /quickPinAttempts >= 5/);
+  assert.match(security, /Date\.now\(\) \+ 30000/);
+});
+
+test("la interfaz permite configurar y quitar PIN", () => {
+  assert.match(app, /data-action="save-pin"/);
+  assert.match(app, /data-action="clear-pin"/);
+  assert.match(app, /id="quickPinEntry"/);
+  assert.match(html, /id="sessionLockGate"/);
+});
+
+test("el bloqueo automático ofrece los intervalos previstos", () => {
+  for (const minutes of [0, 1, 5, 10, 15]) {
+    assert.ok(app.includes('value="' + minutes + '"'), "Falta el intervalo " + minutes);
+  }
+  assert.match(app, /setInterval\(checkInactivity,10000\)/);
+});
+
+test("al perder la página se destruye la sesión y al volver se autentica", () => {
+  assert.match(app, /addEventListener\("pagehide",\(\)=>\{needsReauth=true;MiDiaSecurity\.lock\(\);dataKey=null/);
+  assert.match(app, /addEventListener\("pageshow",\(\)=>\{if\(needsReauth\)/);
+  assert.match(app, /if\(needsReauth\)\{needsReauth=false;startApp\(\);return\}/);
+});
+
+test("la pantalla de bloqueo tiene estilos y no tapa controles con una capa oculta", () => {
+  assert.match(css, /#sessionLockGate\{z-index:2100\}/);
+  assert.match(html, /id="securityGate"/);
+  assert.match(html, /id="backupPasswordGate"/);
+});
+
+test("los datos y adjuntos cifrados siguen usando IndexedDB", () => {
+  assert.match(db, /secureData/);
+  assert.match(db, /secureAttachments/);
+  assert.match(app, /MiDiaStorage\.saveEncryptedData\(dataKey,snapshot\)/);
+  assert.match(app, /MiDiaStorage\.saveEncryptedAttachment|MiDiaStorage\.saveEncryptedAttachment/);
+});
+
+test("la caché del service worker corresponde a la versión enlazada", () => {
+  assert.match(sw, /mi-dia-2-0-v120/);
+  assert.ok(html.includes("styles.css?v=38"));
+  assert.ok(html.includes("app.js?v=90"));
+});
+
+
+test("la aplicación incluye los doce módulos acordados", () => {
+  for (const id of ["home","calendar","habits","finance","diary","shopping","classes","projects","space","files","sports","shifts"]) {
+    assert.ok(app.includes('id:"' + id + '"') || app.includes('case"' + id + '"'), "Falta el módulo " + id);
+  }
+  assert.ok(app.includes("function sportsPage()"));
+  assert.ok(app.includes("function shiftsPage()"));
+});
+
+test("los ciclos de turnos validan patrón T/D y limitan la generación a 366 días", () => {
+  assert.ok(app.includes('pattern.some(x=>x!=="T"&&x!=="D")'));
+  assert.ok(app.includes("days>366"));
+  assert.ok(app.includes("data.settings.shiftCycle"));
+  assert.ok(app.includes('kind:isWork?"Trabajo":"Descanso"'));
+});
+
+test("Deportes y Turnos forman parte de colecciones locales exportables", () => {
+  assert.ok(app.includes("sports:[],shifts:[]"));
+  assert.ok(app.includes('sports:"sports",shifts:"shifts"'));
+});
+
+
+test("la exportación de calendario incluye eventos y turnos, también nocturnos", () => {
+  assert.ok(app.includes('records("shifts").forEach(x=>add(x,"shift"))'));
+  assert.ok(app.includes('if(!x.endDate&&x.endTime<=x.startTime)'));
+  assert.ok(app.includes("DTSTART;VALUE=DATE:"));
+  assert.ok(app.includes("escapeIcs"));
+});
+
+test("los resúmenes muestran los datos específicos de deportes y turnos", () => {
+  assert.ok(app.includes('x.homeTeam+" vs "+x.awayTeam'));
+  assert.ok(app.includes('x.startTime+"–"+x.endTime'));
+});
+
+
+test("Hábitos incorpora registros manuales de bienestar y los guarda en una colección local", () => {
+  assert.ok(app.includes('wellbeing:[["title"'));
+  assert.ok(app.includes('wellbeing:"wellbeing"'));
+  assert.ok(app.includes("function wellbeingPage()"));
+  assert.ok(app.includes('if(active==="habits")view.innerHTML+=routinePage()+wellbeingPage()'));
+  assert.ok(app.includes("wellbeing:[]"));
+});
+
+
+test("los registros de bienestar muestran cantidad, unidad y duración", () => {
+  assert.ok(app.includes('String(x.value)+(x.unit?" "+x.unit:"")'));
+  assert.ok(app.includes('x.duration+" min"'));
+});
+
+
+test("las rutinas de mañana y noche se guardan en la colección local cifrada", () => {
+  assert.ok(app.includes('routines:[["title","Nombre de la rutina"'));
+  assert.ok(app.includes('routines:"routines"'));
+  assert.ok(app.includes("routines:[]"));
+  assert.ok(app.includes("routineChecks:{}"));
+  assert.ok(app.includes('data-routine="'));
+  assert.ok(app.includes('section("Mañana")+section("Noche")'));
+});
+
+test("el seguimiento de hábitos muestra rachas y cumplimiento semanal", () => {
+  assert.ok(app.includes("function habitStreak(id)"));
+  assert.ok(app.includes("Cumplimientos · 7 días"));
+  assert.ok(app.includes("Racha: '+streak+' días"));
+});
+
+test("bienestar resume sueño y actividad y documenta el límite de Apple Salud en PWA", () => {
+  assert.ok(app.includes("function wellbeingDuration(x)"));
+  assert.ok(app.includes("Sueño medio"));
+  assert.ok(app.includes("Apple Salud y Apple Watch"));
+  assert.ok(app.includes("Mi Día no accede directamente a HealthKit"));
+  assert.match(css, /\.routine-row/);
+});
+
+test("la versión de prueba y la caché se incrementan al ampliar hábitos", () => {
+  assert.match(sw, /mi-dia-2-0-v120/);
+  assert.ok(html.includes("app.js?v=90"));
+});
+
+
+test("las copias cifradas conservan las comprobaciones diarias de las rutinas", () => {
+  assert.ok(app.includes('key==="settings"||key==="habitChecks"||key==="routineChecks"'));
+  assert.ok(app.includes("clean.routineChecks=candidate.routineChecks"));
+  assert.ok(app.includes("routineChecks:loaded.routineChecks||{}"));
+});
+
+test("el módulo Deportes integra fuentes públicas y caché en la configuración local", () => {
+  assert.match(html, /sports\.js\?v=19/);
+  assert.match(app, /MiDiaSports\.mount\(sportsRoot/);
+  assert.match(app, /function sportsPage\(\)\{return '<div id="sportsHubRoot"><\/div>'\}/);
+  assert.match(sw, /mi-dia-2-0-v120/);
+  assert.match(sw, /"\.\/sports\.js"/);
+  assert.match(sports, /NEWS_FEEDS/);
+  assert.doesNotMatch(sports, /proxy\.cors\.dev/);
+  assert.match(sports, /STANDING_LEAGUES/);
+  assert.match(sports, /lookuptable\.php/);
+  assert.match(sports, /data-status-filter/);
+  assert.match(sports, /teamStats/);
+  assert.match(sports, /Estadísticas del partido/);
+  assert.match(sports, /MARCA/);
+  assert.match(sports, /Mundo Deportivo/);
+  assert.match(sports, /SPORT/);
+  assert.match(sports, /Noticias deportivas/);
+  assert.match(sports, /site\.api\.espn\.com/);
+  assert.match(sports, /api\.openf1\.org\/v1\/meetings/);
+  assert.match(sports, /thesportsdb\.com\/api\/v1\/json\/123\/eventsday/);
+  assert.match(sports, /favoriteTeams/);
+  assert.match(sports, /favoriteCompetitions/);
+  assert.match(sports, /await persistSettings\(mountedSettings\)/);
+});
+test("el centro deportivo conserva los datos manuales y no promete actualizaciones en segundo plano", () => {
+  assert.match(sports, /Mis eventos guardados/);
+  assert.match(sports, /no hay actualización en segundo plano/);
+  assert.match(sports, /Mostrando la última descarga/);
+  assert.match(sports, /rel="noopener noreferrer"/);
+});
+
+
+test("los calendarios deportivos consultan una ventana de 30 días y todas las ligas disponibles", () => {
+  assert.match(sports, /localDate\(offset\+29\)/);
+  assert.match(sports, /Array\.from\(\{length:30\}/);
+  assert.match(sports, /const leagueNames=new Map\(\(sport\.leagues\|\|\[\]\)\.map/);
+  assert.match(sports, /years=\[\.\.\.new Set\(\[start\.getFullYear\(\),end\.getFullYear\(\)\]\)\]/);
+  assert.match(sports, /Mis eventos guardados/);
+});
+
+
+test("la creación rápida global permite abrir formularios desde cualquier módulo",()=>{assert.match(html,/data-action="global-add"/);assert.match(html,/id="globalQuickAdd"/);assert.match(app,/case"global-add"/);assert.match(app,/case"global-add-close"/)});
+test("los registros admiten etiquetas y favoritos de forma transversal",()=>{assert.match(app,/name="tags"/);assert.match(app,/name="favorite"/);assert.match(app,/x.favorite/)});
+test("las tareas recurrentes generan su siguiente ocurrencia al completarse",()=>{assert.match(app,/x.repeat&&x.repeat!=="No se repite"/);assert.ok(app.includes("next.setDate(next.getDate()+7)"));assert.ok(app.includes("next.setMonth(next.getMonth()+1)"))});
+test("el inicio muestra tareas vencidas o con fecha de hoy",()=>{assert.ok(app.includes('dueTasks=records("tasks")'));assert.match(app,/due-alert-card/)});
+test("se amplían los campos de alumnos, clases, finanzas, recetas, viajes y documentos",()=>{for(const k of ["guardianPhone","topic","paidBy","expiryDate","reservation","prepMinutes"])assert.ok(app.includes(k),k)});
+
+test("el calendario ofrece vistas mensual, semanal y diaria con tareas, eventos y turnos",()=>{assert.match(app,/data-calendar-mode="month"/);assert.match(app,/data-calendar-mode="week"/);assert.match(app,/data-calendar-mode="day"/);assert.match(app,/calendar-week-list/);assert.match(app,/records\("shifts"\)\.filter\(x=>x\.date===key\)/)});
+
+test("la meteorología utiliza Open-Meteo y guarda la última consulta en datos locales",()=>{assert.match(app,/geocoding-api\.open-meteo\.com/);assert.match(app,/api\.open-meteo\.com\/v1\/forecast/);assert.match(app,/weatherCache/);assert.match(app,/renderWeather/)});
+test("las noticias se agrupan por Málaga, Andalucía y España y guardan caché local",()=>{assert.match(app,/Málaga y provincia/);assert.match(app,/Andalucía/);assert.match(app,/España/);assert.match(app,/news.google.com\/rss\/search/);assert.match(app,/newsCache/);assert.match(app,/renderNews/);assert.match(app,/id="dailyNews"/)});
+
+test("el calendario permite importar y exportar archivos iCalendar",()=>{assert.match(html,/id="icsPicker"/);assert.match(app,/function importICSFile\(/);assert.match(app,/data-action="import-ics"/);assert.match(app,/function exportICS\(/);assert.match(app,/DTSTART;VALUE=DATE:/)});
+test("los informes pueden imprimirse o guardarse como PDF desde el navegador",()=>{assert.match(app,/data-action="print-report"/);assert.match(app,/case"print-report":window\.print\(\)/);assert.match(css,/@media print/)});
+
+test("Compras incluye despensa, caducidades y generación de lista desde recetas",()=>{assert.match(app,/pantry:\[\]/);assert.match(app,/function generateShoppingList\(/);assert.match(app,/data-action="generate-shopping-list"/);assert.match(app,/expiryDate/);assert.match(app,/recipeName/)});
+test("Clases particulares incluye evaluaciones y cálculo de evolución",()=>{assert.match(app,/evaluations:\[\]/);assert.match(app,/function classesPage\(/);assert.match(app,/Nota media normalizada/);assert.ok(app.includes('addBtn("evaluations"'))});
+
+test("Finanzas calcula presupuestos del mes y compensación de gastos compartidos",()=>{assert.match(app,/function financePage\(/);assert.match(app,/splitPercent/);assert.match(app,/Saldo compartido|Reparto de gastos compartidos/);assert.match(app,/const shared=expenses/);assert.match(app,/b\.month===month/)});
+
+test("la navegación mensual evita saltos por desbordamiento en meses de 28, 30 o 31 días",()=>{assert.match(app,/calendarDate\.setDate\(1\);calendarDate\.setMonth\(calendarDate\.getMonth\(\)-1\)/);assert.match(app,/calendarDate\.setDate\(1\);calendarDate\.setMonth\(calendarDate\.getMonth\(\)\+1\)/)});
+
+test("las plantillas de WhatsApp requieren revisar y confirmar antes de abrir la aplicación",()=>{assert.match(app,/function createWhatsAppTemplate\(/);assert.match(app,/window\.prompt\("Revisa o modifica el mensaje/);assert.match(app,/if\(!confirm\("¿Abrir WhatsApp/);assert.match(app,/https:\/\/wa\.me\/\?text=/)});
+
+test("el calendario incluye festivos oficiales de Andalucía y Marbella 2027 y permite registrar vacaciones por periodo",()=>{assert.match(app,/officialHolidays2027/);assert.match(app,/2027-06-11/);assert.match(app,/2027-10-19/);assert.match(app,/eventCoversDate\(x,key\)/);assert.match(app,/data-action="new-vacation"/);assert.match(app,/function openVacationForm\(/);assert.match(app,/juntadeandalucia\.es\/boja\/2026\/210\/25\.html/)});
+
+test("las tareas y eventos permiten recordatorios y documentan el límite de notificaciones en segundo plano de una PWA",()=>{assert.match(app,/reminderAt/);assert.match(app,/function enableReminders\(/);assert.match(app,/function checkReminders\(/);assert.match(app,/setInterval\(checkReminders,30000\)/);assert.match(app,/no puede garantizar avisos programados cuando está cerrada o suspendida/);assert.match(app,/registration\.showNotification/)});
+
+test("Diario, recuerdos y Galería admiten vídeo y filtros de biblioteca multimedia",()=>{
+  assert.match(app,/name="attachments"/);
+  assert.match(app,/type\?\.startsWith\("video\/"\)/);
+  assert.match(app,/video\.controls=true/);
+  assert.match(app,/attachmentLibraryCache\.filter/);
+  assert.match(app,/function renderMemoryGallery\(/);
+  assert.match(app,/galleryType/);
+  assert.match(app,/video-placeholder/);
+});
+
+test("Viajes y proyectos incluyen etapas fechadas, registro de gastos y control del presupuesto local",()=>{assert.match(app,/function projectsPage\(/);assert.match(app,/data-project-entry-form="stop"/);assert.match(app,/data-project-entry-form="expense"/);assert.match(app,/project\.planItems\.push\(entry\)/);assert.match(app,/const spent=expenses\.reduce/);assert.match(app,/data-project-entry-delete/);assert.match(css,/\.project-budget-track/)});
+
+test("editar los datos generales de un viaje conserva las etapas y gastos que ya tenía asociados",()=>{assert.match(app,/key==="projects"&&existing\?\.planItems\?\{planItems:existing\.planItems\}:\{\}/)});
+
+test("la bóveda de documentos muestra vencimientos, permite buscar y explica el cifrado local y las copias",()=>{assert.match(app,/function filesPage\(/);assert.match(app,/const expired=docs\.filter/);assert.match(app,/soon=docs\.filter/);assert.match(app,/id="documentSearch"/);assert.match(app,/data-doc-search/);assert.match(app,/Bóveda local y privada/);assert.match(app,/No se envían a un servidor/)});
+
+
+test("el asistente local responde consultas con datos guardados en el dispositivo",()=>{assert.match(app,/function askAssistant\(question\)/);assert.match(app,/records\("tasks"\)\.filter/);assert.match(app,/records\("documents"\)/);assert.match(app,/records\("transactions"\)/);assert.match(app,/records\("shifts"\)/);assert.match(app,/aria-live="polite"/);assert.match(app,/data-assistant-prompt/);assert.match(app,/no env[ií]o tus datos a servicios externos/)});
+
+
+test("el cálculo de turnos contempla jornadas nocturnas y valida las horas",()=>{assert.match(app,/function shiftDuration\(item\)/);assert.match(app,/if\(to<from\)to\+=1440/);assert.match(app,/return \(to-from\)\/60/)});
+
+
+test("las copias cifradas validan contraseña, integridad, tamaños e identificadores antes de restaurar",()=>{assert.match(security,/attachments\.length > 5000/);assert.match(security,/MiDiaCrypto\.fromBase64\(item\.data\)/);assert.match(security,/bytes\.byteLength !== item\.size/);assert.match(security,/seen\.has\(item\.id\)/);assert.match(security,/totalBytes > 100 \* 1024 \* 1024/)});
+test("la restauración valida los datos y todos los adjuntos antes de iniciar la transacción IndexedDB",()=>{assert.match(db,/Array\.isArray\(value\)/);assert.match(db,/let totalBytes = 0/);assert.match(db,/store\.clear\(\)/);assert.match(db,/tx\.onabort/)});
+test("la restauración genera una copia cifrada previa y pide comprobar que se guardó",()=>{assert.match(app,/currentSnapshot=JSON\.parse\(JSON\.stringify\(data\)\)/);assert.match(app,/mi-dia-respaldo-previo-/);assert.match(app,/¿Has comprobado que la copia está guardada/);assert.match(app,/const snapshot=JSON\.parse\(JSON\.stringify\(data\)\)/)});
+test("el service worker almacena en caché las rutas versionadas de seguridad para uso sin conexión",()=>{assert.match(html,/db\.js\?v=16/);assert.match(html,/security\.js\?v=5/);assert.match(sw,/\.\/crypto\.js\?v=1/);assert.match(sw,/\.\/db\.js\?v=16/);assert.match(sw,/\.\/security\.js\?v=5/);assert.match(sw,/app\.js\?v=90/)});
+
+
+test("los metadatos de adjuntos (documento, fecha, nombre y tipo) se cifran y migran al desbloquear",()=>{assert.match(db,/documentId: String\(documentId\), createdAt, name, type, size/);assert.match(db,/async function migrateEncryptedAttachmentMetadata\(dataKey\)/);assert.match(db,/MiDiaCrypto\.encryptJson\(dataKey, \{ \.\.\.meta, documentId, createdAt \}/);assert.match(app,/await MiDiaStorage\.migrateEncryptedAttachmentMetadata\(dataKey\)/);assert.match(app,/MiDiaSecurity\.lock\(\);dataKey=null;data=defaults\(\);appLocked=true/)});
+test("las operaciones de listado y borrado de adjuntos consultan metadatos descifrados",()=>{assert.match(db,/async function listEncryptedAttachments\(dataKey, documentId\)/);assert.match(db,/items\.filter\(item => item\.documentId === documentId\)/);assert.match(db,/async function deleteEncryptedDocumentAttachments\(dataKey, documentId\)/);assert.match(app,/deleteEncryptedDocumentAttachments\(dataKey,entry\.item\.id\)/)});
+test("las nuevas restauraciones almacenan los metadatos de adjuntos dentro del sobre cifrado",()=>{assert.match(db,/documentId: item\.documentId,[\s\S]{0,100}createdAt/);assert.match(db,/prepared\.push\(\{ id: item\.id, envelope, metadata \}\)/)});
+
+
+test("la aplicación no continúa si no puede eliminar copias antiguas sin cifrar",()=>{assert.match(security,/no se pudo borrar una copia antigua sin cifrar/i);assert.match(security,/throw new Error\("No se pudo borrar una copia antigua sin cifrar/);assert.match(app,/MiDiaSecurity\.lock\(\);dataKey=null;data=defaults\(\);appLocked=true/)});
+
+
+test("las copias manuales tienen un recordatorio configurable y solo se marcan tras confirmar el archivo",()=>{assert.match(app,/backupReminderDays:30/);assert.match(app,/lastBackupAt:""/);assert.match(app,/data-action="save-backup-reminder"/);assert.match(app,/No mostrar recordatorio/);assert.match(app,/¿Has comprobado que está guardado\?/);assert.match(app,/data\.settings\.lastBackupAt=new Date\(\)\.toISOString\(\)/)});
+
+test("el inicio avisa cuando toca crear una copia manual y ofrece el acceso directo",()=>{assert.match(app,/backupDue\?/);assert.match(app,/Es hora de guardar una copia/);assert.match(app,/data-action="backup"/);assert.match(app,/no se genera ninguna copia automáticamente/)});
+
+test("la restauración permite importar copias antiguas solo tras advertir que no están cifradas",()=>{assert.match(app,/raw\.app==="Mi Día 2\.0 · Copia cifrada"/);assert.match(app,/Esta es una copia antigua SIN CIFRAR/);assert.match(app,/next=prepareBackup\(raw\)/);assert.match(app,/¿Quieres continuar\?/)});
+
+test("la fecha del recordatorio solo se actualiza si se guarda correctamente",()=>{assert.match(app,/const previousBackupAt=data\.settings\.lastBackupAt\|\|""/);assert.match(app,/if\(await save\(\)\)\{toast\("Copia confirmada/);assert.match(app,/data\.settings\.lastBackupAt=previousBackupAt/);assert.match(app,/if\(!await save\(\)\)\{data\.settings\.backupReminderDays=previousDays/)});
+
+test("la bóveda privada usa un object store independiente fuera del snapshot general",()=>{assert.match(db,/const DB_VERSION = 3/);assert.match(db,/const PRIVATE_VAULT = "privateVault"/);assert.match(db,/createObjectStore\(PRIVATE_VAULT/);assert.match(db,/getPrivateVaultConfig/);assert.match(db,/savePrivateVaultEntry/);assert.match(db,/listPrivateVaultEntries/);assert.match(db,/deletePrivateVaultEntry/);assert.doesNotMatch(db,/PRIVATE_VAULT[\s\S]{0,200}replaceEncryptedSnapshot/)});
+test("las entradas y metadatos de la bóveda se cifran con una clave separada",()=>{assert.match(db,/private-vault-entry/);assert.match(app,/MiDiaCrypto\.createDataKey\(\)/);assert.match(app,/MiDiaCrypto\.wrapDataKey\(key,password\)/);assert.match(app,/MiDiaCrypto\.unwrapDataKey\(config\.keyEnvelope,password\)/);assert.match(app,/vaultKey=null/)});
+test("la bóveda queda fuera de búsquedas, informes y copias generales y se bloquea al cerrar sesión",()=>{assert.match(app,/data-action="open-private-vault"/);assert.match(app,/active==="vault"\?vaultPage\(\)/);assert.match(app,/function clearPrivateViews\(\)\{discardVoiceRecording\(\);clearVoiceAudio\(\);lockPrivateVault\(\)/);assert.match(css,/\.private-vault-page,\.private-vault-launch\{display:none!important\}/);assert.match(app,/No incluida en copias generales/)});
+test("la interfaz de bóveda exige contraseña exclusiva y no muestra secretos por defecto",()=>{assert.match(app,/Crear tu bóveda privada/);assert.match(app,/Desbloquear tu bóveda/);assert.match(app,/maxlength="4096"/);assert.match(app,/Contenido secreto oculto/);assert.match(app,/Mostrar secreto/);assert.match(app,/vaultFailedAttempts>=5/)});
+
+test("la configuración de bóveda no revela fecha ni metadatos de alta",()=>{assert.match(db,/store\.put\(\{ id: "config", version: 1, keyEnvelope: config\.keyEnvelope \}\)/);assert.doesNotMatch(db,/PRIVATE_VAULT[\s\S]{0,800}createdAt: config/)});
+test("IndexedDB se puede volver a abrir después de un cambio de versión en otra pestaña",()=>{assert.match(db,/db\.onversionchange = \(\) => \{ db\.close\(\); opening = null; \}/)});
+test("los intentos fallidos no se reinician al salir y volver a abrir la bóveda en la misma sesión",()=>{assert.match(app,/function lockPrivateVault\(\)\{vaultKey=null;vaultEntries=\[\];vaultEditId=null;vaultRevealed\.clear\(\);pendingVaultImport=null\}/);assert.match(app,/vaultFailedAttempts\+\+/);assert.match(app,/vaultBlockedUntil=Date\.now\(\)\+30000/)});
+
+test("la bóveda dispone de exportación y restauración cifrada en su almacén independiente",()=>{assert.match(db,/getPrivateVaultSnapshot/);assert.match(db,/replacePrivateVaultSnapshot/);assert.match(db,/transaction\(PRIVATE_VAULT, "readwrite"\)/);assert.match(app,/Mi Día 2\.0 · Bóveda privada cifrada/);assert.match(app,/getPrivateVaultSnapshot\(\)/);assert.match(app,/replacePrivateVaultSnapshot\(key,pack\.config,pack\.entries\)/);assert.match(app,/data-vault-action="export"/);assert.match(app,/data-vault-action="import"/)});
+test("la restauración privada comprueba contraseña e integridad antes de sustituir y se puede importar sin bóveda previa",()=>{assert.match(app,/MiDiaCrypto\.unwrapDataKey\(pack\.config\.keyEnvelope,password\)/);assert.match(app,/decryptJson\(key,row\.envelope,"private-vault-entry",row\.id\)/);assert.match(app,/vaultConfigured&&!confirm\("La bóveda actual se sustituirá/);assert.match(app,/vaultRestorePicker/);assert.match(app,/pendingVaultImport=null/)});
+
+test("la bóveda se bloquea al navegar a otro módulo o acción general",()=>{assert.match(app,/function setActive\(id\)\{if\(active==="vault"&&id!=="vault"\)lockPrivateVault\(\)/);assert.match(app,/if\(active==="vault"\)\{lockPrivateVault\(\);active="space";nav\(\);render\(\)\}/)});
+test("la importación privada limita intentos de contraseña y limpia el enfriamiento tras éxito",()=>{assert.match(app,/async function submitVaultImport/);assert.match(app,/vaultFailedAttempts\+\+/);assert.match(app,/vaultBlockedUntil=Date\.now\(\)\+30000/);assert.match(app,/vaultFailedAttempts=0;vaultBlockedUntil=0;vaultRevealed\.clear\(\)/)});
+
+test("las acciones generales abandonan la bóveda y limpian el secreto visible del DOM",()=>{assert.match(app,/if\(active==="vault"\)\{lockPrivateVault\(\);active="space";nav\(\);render\(\)\}/)});
+
+test("meteorología y noticias consultan fuentes externas y conservan caché local",()=>{assert.match(app,/function loadWeather\(/);assert.match(app,/function loadNews\(/);assert.match(app,/weatherCache/);assert.match(app,/newsCache/);assert.match(app,/No se ha podido conectar con los periódicos/)});
+
+test("la personalización permite elegir y conservar una paleta de color local",()=>{assert.match(app,/accentColor:"sage"/);assert.match(app,/function applyAccent\(\)/);assert.match(app,/id="profileAccent"/);assert.match(app,/data\.settings\.accentColor=document\.getElementById\("profileAccent"\)/);assert.match(css,/body\[data-accent="ocean"\]/);assert.match(css,/body\[data-accent="lavender"\]/);assert.match(css,/body\[data-accent="terracotta"\]/);assert.match(css,/body\.dark\[data-accent="sage"\]/)});
+
+test("el panel explica que la previsión meteorológica requiere conexión y conserva caché local",()=>{assert.match(app,/Necesitas conexión para actualizarla; se conserva la última consulta en este dispositivo/)});
+
+test("Apple Salud se integra como importación local y queda en los recursos offline",()=>{assert.match(html,/health-import\.js\?v=2/);assert.match(sw,/health-import\.js\?v=2/);assert.match(app,/MiDiaHealthImport\.parseAppleHealthExport/);assert.match(app,/healthMetrics/);assert.match(app,/import-apple-health/);assert.match(app,/clear-apple-health/);assert.match(app,/archivo original no se conserva/)});
+
+test("Apple Salud queda integrado en Bienestar con importación local y persistencia cifrada",()=>{assert.match(html,/health-import\.js\?v=2/);assert.match(sw,/health-import\.js\?v=2/);assert.match(app,/data-action="import-apple-health"/);assert.match(app,/id="healthExportPicker"/);assert.match(app,/if\(e\.target\?\.id!=="healthExportPicker"\)return/);assert.match(app,/MiDiaHealthImport\.parseAppleHealthExport\(file\)/);assert.match(app,/data\.healthMetrics=result\.metrics/);assert.match(app,/Se guardarán resúmenes diarios cifrados/)});
+
+test("Lugares visitados solo solicita geolocalización tras acción expresa y permite alta manual",()=>{assert.match(app,/function placesPage\(\)/);assert.match(app,/data-action="capture-place"/);assert.match(app,/navigator\.geolocation\.getCurrentPosition/);assert.doesNotMatch(app,/navigator\.geolocation\.watchPosition/);assert.match(app,/places:\[\]/);assert.match(app,/places:"places"/);assert.match(app,/href="https:\/\/maps\.apple\.com\/\?ll=/);assert.match(app,/No hay seguimiento en segundo plano/)});
+
+test("las notas de voz se graban con permiso explícito y se guardan como adjuntos cifrados",()=>{assert.match(app,/const defaults=\(\)=>\(\{[^\n]*voiceNotes:\[\]/);assert.match(app,/navigator\.mediaDevices\?\.getUserMedia/);assert.match(app,/dataKey!==sessionKey/);assert.match(app,/active!=="diary"\|\|!sessionKey/);assert.match(app,/new Recorder\(stream/);assert.match(app,/MiDiaStorage\.saveEncryptedAttachment\(dataKey,id,file/);assert.match(app,/data\.voiceNotes\.unshift\(note\)/);assert.match(app,/data-action="toggle-voice-recording"/);assert.match(app,/case"toggle-voice-recording":await toggleVoiceRecording\(\)/);assert.match(app,/blob\.size>25\*1024\*1024/)});
+test("las notas de voz se bloquean al salir, se reproducen localmente y admiten eliminación",()=>{assert.match(app,/function discardVoiceRecording\(\)/);assert.match(app,/function clearPrivateViews\(\)\{discardVoiceRecording\(\);clearVoiceAudio\(\)/);assert.match(app,/function playVoiceNote\(id\)/);assert.match(app,/function deleteVoiceNote\(id\)/);assert.match(app,/item\.type\?\.startsWith\("audio\/"\)/);assert.match(app,/audio\/\*,application\/pdf/)});
+
+test("Inicio permite personalizar widgets locales y evita cargar fuentes ocultas",()=>{assert.match(app,/homeWidgets:\{quote:true,photo:true,weather:true,saint:true,news:true\}/);assert.match(app,/data-home-widget="quote"/);assert.match(app,/data-home-widget="news"/);assert.match(app,/widgets\.quote===false/);assert.match(app,/widgets\.photo===false/);assert.match(app,/widgets\.weather===false/);assert.match(app,/widgets\.saint===false/);assert.match(app,/widgets\.news===false/);assert.match(app,/if\(active==="home"\)\{if\(data\.settings\.homeWidgets\?\.weather!==false\)loadWeather\(\);if\(data\.settings\.homeWidgets\?\.news!==false\)loadNews\(\)\}/)});
+
+test("el santoral es un módulo local consultable por fecha y nombre",()=>{assert.match(app,/id:"saints",name:"Santoral"/);assert.match(app,/const saintsCalendar=\[/);assert.match(app,/function saintsPage\(\)/);assert.match(app,/function saintResults\(\)/);assert.match(app,/case"saints":return saintsPage\(\)/);assert.match(app,/id="saintDate"/);assert.match(app,/id="saintSearch"/);assert.match(app,/normalizeText\(x\.names\)\.includes\(query\)/);assert.match(app,/Calendario local de referencia/)});
+test("el santoral filtra al cambiar fecha o escribir un nombre sin enviar consultas externas",()=>{assert.match(app,/e\.target\?\.id==="saintSearch"/);assert.match(app,/e\.target\?\.id==="saintDate"/);assert.doesNotMatch(app,/fetch\([^)]*saint|fetch\([^)]*santoral/i)});
+
+test("el santoral del panel Inicio utiliza el calendario local y mantiene visible su alcance limitado",()=>{assert.match(app,/function saint\(\)/);assert.match(app,/saintsCalendar\.find\(x=>x\.date===key\)/);assert.match(app,/entry\.names\.split/);assert.match(app,/Celebraciones destacadas; consulta por fecha o nombre en el módulo Santoral/);assert.match(app,/[Nn]o sustituye al calendario litúrgico oficial ni al Martirologio Romano/)});
+
+test("los widgets del Inicio admiten orden configurable y conservan un orden válido",()=>{assert.match(app,/function getHomeWidgetOrder\(\)/);assert.match(app,/function renderHomeWidgets\(quote,photo,info,news\)/);assert.match(app,/getHomeWidgetOrder\(\)\.map\(key=>content\[key\]\|\|""\)/);assert.match(app,/data\.settings\.homeWidgetOrder/)});
+test("Mi espacio muestra controles accesibles para subir y bajar cada bloque del Inicio",()=>{assert.match(app,/function homeWidgetOrderSettings\(\)/);assert.match(app,/data-home-widget-move=/);assert.match(app,/aria-label="Mover /);assert.match(app,/homeWidgetOrderSettings\(\)/);assert.match(css,/home-widget-order-row/)});
+test("el cambio de orden se guarda localmente y vuelve a renderizar el panel",()=>{assert.match(app,/const move=e\.target\.closest\("\[data-home-widget-move\]"\)/);assert.match(app,/data\.settings\.homeWidgetOrder=order/);assert.match(app,/await save\(\)/);assert.match(app,/render\(\);toast\("Orden del Inicio actualizado\."/)});
+
+test("el orden de los bloques del Inicio se puede reorganizar y se conserva localmente",()=>{assert.match(app,/function getHomeWidgetOrder\(\)/);assert.match(app,/function renderHomeWidgets\(quote,photo,info,news\)/);assert.match(app,/function homeWidgetOrderSettings\(\)/);assert.match(app,/data-home-widget-move/);assert.match(app,/data\.settings\.homeWidgetOrder=order/);assert.match(app,/Orden de los bloques del Inicio/);assert.match(app,/renderHomeWidgets\(quoteWidget,photoWidget,infoWidgets,newsWidget\)/)});
+
+test("los lugares visitados registran fecha y hora y muestran resumen",()=>{assert.match(app,/places:\[\["title","Nombre del lugar","text",1\],\["date","Fecha de visita","date",1\],\["time","Hora de visita","time"\]/);assert.match(app,/Visitas este mes/);assert.match(app,/Categorías/)});
+test("los lugares visitados permiten abrir mapa e indicaciones sin seguimiento en segundo plano",()=>{assert.match(app,/maps\.apple\.com\/\?ll=/);assert.match(app,/maps\.apple\.com\/\?daddr=/);assert.match(app,/getCurrentPosition\(/);assert.match(app,/No hay seguimiento en segundo plano/)});
+test("la captura puntual rellena fecha y hora de visita",()=>{assert.match(app,/form\.elements\.date\.value=today\(\)/);assert.match(app,/form\.elements\.time\.value=new Date\(\)\.toTimeString\(\)\.slice\(0,5\)/)});
+
+test("Bienestar muestra tendencias locales de Apple Salud por indicador y últimos registros",()=>{assert.match(app,/function healthTrendChart\(type\)/);assert.match(app,/function healthTrendPanel\(\)/);assert.match(app,/id="healthTrendType"/);assert.match(app,/healthTrendChart\(selected\)/);assert.match(app,/healthTrendChart\(e\.target\.value\)/);assert.match(app,/slice\(-14\)/);assert.match(css,/\.health-trend-plot/)});
+
+test("las funciones principales de Clases particulares y adjuntos no están duplicadas",()=>{assert.equal((app.match(/function classesPage\(/g)||[]).length,1);assert.equal((app.match(/async function downloadAttachment\(/g)||[]).length,1);assert.match(app,/function classesPage\(\)[\s\S]{0,1800}Evaluaciones y evolución/);assert.match(app,/addBtn\("evaluations","Evaluación"\)/)});
+
+test("dietas y pautas se guardan como registros locales con fecha, origen y transcripción",()=>{assert.match(app,/dietPlans:\[\["title","Nombre de la dieta o pauta","text",1\],\["date","Fecha","date",1\]/);assert.match(app,/dietPlans:"dietPlans"/);assert.match(app,/dietPlans:\[\]/);assert.match(app,/Dietas y pautas alimentarias/);assert.match(app,/list\("dietPlans"\)/)});
+test("las fotografías de dietas se guardan como adjuntos cifrados y se pueden previsualizar",()=>{assert.match(app,/data-diet-photo="true"/);assert.match(app,/saveEncryptedAttachment\(dataKey,item\.id,file\)/);assert.match(app,/data-attachment-list/);assert.match(app,/window\.TextDetector/)});
+test("el OCR de dietas solo se intenta con API local disponible y ofrece transcripción manual",()=>{assert.match(app,/window\.TextDetector/);assert.match(app,/createImageBitmap\(file\)/);assert.match(app,/new window\.TextDetector\(\)\.detect\(bitmap\)/);assert.match(app,/no ofrece OCR local compatible; puedes transcribir la pauta manualmente/);assert.match(app,/Texto reconocido localmente\. Revísalo y corrige cantidades antes de guardar/)});
+test("las dietas se incluyen en búsqueda y papelera locales",()=>{assert.match(app,/dietPlans:"Dietas y pautas"/);assert.match(app,/dietPlans:"Dieta o pauta"/);assert.match(app,/x\.dietText/)});
+
+test("los módulos se ordenan con una lista validada y recuperan los apartados omitidos",()=>{assert.ok(app.includes("function getModuleOrder()"));assert.ok(app.includes("saved.filter((id,index)=>defaults.includes(id)&&saved.indexOf(id)===index)"));assert.ok(app.includes("defaults.filter(id=>!valid.includes(id))"))});
+test("el orden personalizado se aplica al menú lateral y a la cuadrícula de inicio",()=>{assert.ok(app.includes("const ordered=[modules[0],...getModuleOrder()]"));assert.ok(app.includes("function moduleGrid(){return")&&app.includes("getModuleOrder().map(m=>"))});
+test("la configuración permite mover y restablecer módulos sin alterar los cuatro accesos inferiores",()=>{assert.match(app,/data-module-move/);assert.match(app,/case"reset-module-order"/);assert.match(app,/Los cuatro accesos de la barra inferior del iPhone se mantienen fijos/);assert.match(app,/data\.settings\.moduleOrder=order/)});
+
+
+test("la API pública no expone operaciones de adjuntos sin cifrar", () => {
+  assert.match(db, /window\.MiDiaMigrationStorage = Object\.freeze\(\{ getAllAttachments, clearLegacyAttachments \}\)/);
+  assert.doesNotMatch(db, /window\.MiDiaStorage = Object\.freeze\(\{[\s\S]{0,300}saveAttachment/);
+  assert.match(security, /MiDiaMigrationStorage\.getAllAttachments\(\)/);
+  assert.match(security, /MiDiaMigrationStorage\.clearLegacyAttachments\(\)/);
+  assert.doesNotMatch(app, /MiDiaStorage\.(?:saveAttachment|getAttachment|listAttachments|replaceAllAttachments|getAllAttachments|clearLegacyAttachments)\b/);
+});
+
+
+test("Deportes conserva datos anteriores cuando falla una fuente externa", () => {
+  assert.match(sports, /failures=fetched\.filter\(e=>e\.error\)/);
+  assert.match(sports, /if\(failures\.length&&existing\?\.events\?\.length&&!fresh\.length\)/);
+  assert.match(sports, /const retained=\(existing\?\.events\|\|\[\]\)\.filter/);
+  assert.match(sports, /se conservan sus últimos datos disponibles/);
+  assert.match(sports, /failures=flat\.filter\(e=>e\.error\)/);
+});
+
+
+test("la restauración valida el tamaño real y los límites de los adjuntos antes de guardarlos", () => {
+  assert.match(app, /rawFiles\.length>5000/);
+  assert.match(app, /A-Za-z0-9\+\//);
+  assert.match(app, /x\.size!==blob\.size/);
+  assert.match(app, /totalBytes>100\*1024\*1024/);
+  assert.match(db, /name\.length > 255 \|\| type\.length > 128/);
+});
+
+test("la restauración comprueba que las notas de voz conservan su adjunto y documento", () => {
+  assert.match(db, /attachmentIds\.get\(note\.attachmentId\) !== note\.id/);
+  assert.match(db, /notas de voz sin un archivo asociado válido/);
+});
+
+test("la restauración comprueba el espacio disponible cuando el navegador ofrece Storage Estimate", () => {
+  assert.match(app, /async function checkRestoreStorageCapacity\(next\)/);
+  assert.match(app, /navigator\.storage/);
+  assert.match(app, /storage\.estimate\(\)/);
+  assert.match(app, /available<required/);
+  assert.ok(app.indexOf("await checkRestoreStorageCapacity(next)") < app.indexOf("Proteger el estado actual"));
+  assert.match(app, /Los datos actuales no se han modificado/);
+});
+
+test("la restauración traduce errores de cuota y conserva los datos anteriores", () => {
+  assert.match(db, /error\?\.name === "QuotaExceededError"/);
+  assert.match(db, /No hay espacio suficiente en el almacenamiento del navegador/);
+  assert.match(db, /tx\.onabort = \(\) => reject\(restoreFailure/);
+});
+
+test("Deportes descarta respuestas obsoletas y evita duplicados ESPN", () => {
+  assert.ok(sports.includes("const generation=++refreshGeneration"));
+  assert.match(sports, /generation!==refreshGeneration\|\|root!==mountedRoot/);
+  assert.match(sports, /new Map\(rows\.map\(event=>\[event\.id,event\]\)\)/);
+});
+
+test("Deportes valida respuestas de API y reintenta calendarios con fallos parciales", () => {
+  assert.ok(sports.includes("!Array.isArray(json.events)"));
+  assert.ok(sports.includes("json.events===null||Array.isArray(json.events)"));
+  assert.ok(sports.includes("const hasFailedEntries=(cache?.events||[]).some(event=>event.error)"));
+  assert.ok(sports.includes("hasFailedEntries||!Number.isFinite(cacheAge)"));
+  assert.ok(sports.includes("(e.strTime||\"12:00:00\")")); 
+  assert.doesNotMatch(sports, /strTime\|\|\"12:00:00\"\)\+\"Z\"/);
+});
+
+test("Deportes limita el calendario a los 30 días seleccionados y reconoce estados de eventos", () => {
+  assert.match(sports, /function filterCalendarWindow\(events,offset\)/);
+  assert.match(sports, /localDay>=first&&localDay<=last/);
+  assert.match(sports, /filterCalendarWindow\(await fetchEvents\(\),current\.dateOffset\)/);
+  assert.match(sports, /abandon\|interrupted/);
+  assert.match(sports, /full time\|after extra time\|after penalties/);
+});
+
+test("ESPN consulta calendarios por mes para evitar rangos no admitidos y agrupa fallos por liga", () => {
+  assert.match(sports, /function monthsInWindow\(offset\)/);
+  assert.match(sports, /scoreboard\?dates=\"\+task\.month\+\"&limit=1000/);
+  assert.match(sports, /codes\.flatMap\(id=>months\.map/);
+  assert.match(sports, /length:4/);
+  assert.match(sports, /Calendario incompleto:/);
+  assert.match(sports, /failedMonths/);
+});
+
+
+test("Deportes amplía ligas ESPN sin aumentar las consultas del selector principal", () => {
+  for (const id of ["esp.2","esp.super_cup","esp.w.1","eng.2","eng.3","eng.4","ger.2","ita.2","ita.coppa_italia","fra.2","sco.1","bel.1","tur.1","ksa.1","jpn.1","aus.1","uefa.wchampions","uefa.euro","conmebol.america","bra.2","arg.copa"]) {
+    assert.ok(sports.includes('["'+id+'"'), "Falta la competición "+id);
+  }
+  assert.match(sports, /const FEATURED_FOOTBALL=\["esp\.1","eng\.1"/);
+  assert.match(sports, /sport\.id==="football"\?FEATURED_FOOTBALL/);
+  assert.match(sports, /const leagueNames=new Map\(\(sport\.leagues\|\|\[\]\)\.map/);
+});
+test("Baloncesto amplía ligas ESPN y limita Principales competiciones a una selección equilibrada", () => {
+  for (const id of ["nba","wnba","mens-college-basketball","womens-college-basketball","euroleague","nba-development","fiba","mens-olympics-basketball","nbl"]) {
+    assert.ok(sports.includes('["'+id+'"'), "Falta la competición "+id);
+  }
+  assert.match(sports, /const FEATURED_BASKETBALL=/);
+  assert.match(sports, /sport\.id==="football"\?FEATURED_FOOTBALL:FEATURED_BASKETBALL/);
+  assert.match(sports, /function monthsInWindow\(offset\)/);
+  assert.match(sports, /scoreboard\?dates=\"\+task\.month\+\"&limit=1000/);
+  assert.match(sports, /current\.sport==="basketball"\)\?"featured"/);
+});
+
+test("Tenis y MotoGP ofrecen ligas verificadas de TheSportsDB y filtran por id de liga",()=>{
+  for(const [id,name] of [["4464","ATP Tour"],["4517","WTA Tour"],["4407","MotoGP"],["4436","Moto2"],["4437","Moto3"],["4454","WorldSBK"]]){
+    assert.ok(sports.includes('["'+id+'","'+name+'"'),"Falta la liga "+name);
+  }
+  assert.match(sports,/TSDB_COMPETITIONS=\{/);
+  assert.match(sports,/selectedLeague="featured"/);
+  assert.match(sports,/leagueFilter\?"&l="\+encodeURIComponent\(leagueFilter\)/);
+  assert.match(sports,/fetchTheSportsDB\(sport,current\.dateOffset,[\s\S]*current\.league\)/);
+  assert.match(sports,/TSDB_COMPETITIONS\[sport\.id\]\?'<div class="field sports-filter"/);
+});
+
+
+test("Otros deportes incluyen competiciones principales verificadas y filtros por liga",()=>{
+  for(const [id,name] of [["4391","NFL"],["4424","MLB"],["4460","Indian Premier League"],["4425","PGA Tour"],["4380","NHL"],["4430","French Top 14"],["5616","CEV Champions League"]]){
+    assert.ok(sports.includes('["'+id+'","'+name+'"'),"Falta la competición "+name);
+  }
+  assert.match(sports,/TSDB_OTHER_COMPETITIONS=\{/);
+  assert.match(sports,/TSDB_OTHER_COMPETITIONS\[apiSport\]/);
+  assert.match(sports,/TSDB_OTHER_COMPETITIONS\[current\.otherSport\]/);
+  assert.match(sports,/leagueFilter\?"&l="\+encodeURIComponent\(leagueFilter\)/);
+});
+
+
+test("TheSportsDB muestra límites de cobertura y cambia correctamente la competición al cambiar de disciplina",()=>{
+  assert.match(sports,/length:2\},async\(\)=>\{/);
+  assert.match(sports,/Cobertura parcial: la modalidad gratuita de TheSportsDB limita los eventos devueltos por consulta diaria/);
+  assert.match(sports,/if\(e\.target\.id==="sportsOther"\)\{current\.otherSport=e\.target\.value;current\.league="featured";redraw\(\);refresh\(true\)\}/);
+  assert.ok(!sports.includes('"Volleyball","Motorsport"'),"Motorsport no debe aparecer como disciplina genérica sin selector propio");
+});
+
+
+test("MLB evita presentar estados CANC conocidos como cancelaciones confirmadas",()=>{
+  assert.match(sports,/e\.competition==="MLB"\|\|e\.sport==="Baseball"\)\&\&s==="canc"\)return "Estado por verificar"/);
+  assert.match(sports,/Aviso MLB: hay incidencias comunicadas en estados y marcadores/);
+});
+
+
+test("Los estados deportivos normalizan abreviaturas y evitan falsos ceros en clasificaciones",()=>{
+  assert.ok(sports.includes("1h|2h|ht|halftime|live|in progress|q[1-4]|[1-4]q|ot|overtime"));
+  assert.match(sports,/function displayStandingValue\(value\)\{return value===null\|\|value===undefined\|\|value===""\?"—":String\(value\)\}/);
+  assert.match(sports,/seenTeams\.has\(name\)/);
+  assert.match(sports,/La fuente no ha devuelto una clasificación válida/);
+});
+test("MLB muestra advertencia junto al marcador cuando la fuente ha comunicado incidencias",()=>{
+  assert.match(sports,/Marcador de TheSportsDB: contrástalo con la fuente oficial/);
+  assert.match(sports,/e\.competition==="MLB"\|\|e\.sport==="Baseball"/);
+});
+test("OpenF1 valida respuestas, limita la concurrencia y conserva reuniones si fallan las sesiones",()=>{
+  assert.match(sports,/for\(const year of years\)/);
+  assert.match(sports,/if\(!Array\.isArray\(meetingRows\)\)/);
+  assert.match(sports,/Sesiones no disponibles para /);
+  assert.match(sports,/m\.is_cancelled===true/);
+});
+test("Calendarios vacíos no se presentan como una actualización con eventos",()=>{
+  assert.match(sports,/La fuente respondió, pero no comunicó eventos en esta ventana de 30 días/);
+});
+
+
+test("ESPN reduce la carga predeterminada de fútbol y respeta estados estructurados",()=>{
+  assert.match(sports,/const FEATURED_FOOTBALL=\["esp\.1","eng\.1","ita\.1","ger\.1","fra\.1","uefa\.champions","uefa\.europa","uefa\.europa\.conf"\]/);
+  assert.match(sports,/length:4\},async\(\)=>\{/);
+  assert.match(sports,/comp\.status\?\.type\?\.state/);
+  assert.match(sports,/Principales competiciones \(8\)/);
+  for(const id of ["esp.2","eng.2","bra.1","arg.1","mex.1","usa.1"])assert.ok(sports.includes('"'+id+'"'),"La competición individual debe seguir disponible: "+id);
+});
+
+
+test("la galería permite importar fotos y vídeos desde la fototeca y los cifra localmente",()=>{assert.match(app,/id="galleryMediaPicker"/);assert.match(app,/data-action="add-gallery-media"/);assert.match(app,/saveEncryptedAttachment\(dataKey,"__gallery__",file\)/);assert.match(app,/function importGalleryMedia\(/);assert.match(app,/populateDocumentAttachments\(\)/);assert.match(app,/Array\.from\(e\.target\.files\|\|\[\]\);e\.target\.value="";await importGalleryMedia\(files\)/)});
+test("las noticias muestran imágenes disponibles y conservan enlaces originales por ámbito",()=>{assert.match(app,/proxy\.cors\.dev/);assert.match(app,/DOMParser/);assert.match(app,/parseFeed/);assert.match(app,/function renderNews\(/);assert.match(app,/news-image/);assert.match(app,/Málaga y provincia/);assert.match(app,/Andalucía/);assert.match(app,/España/);assert.match(app,/newsCache/)});
+
+
+test("la galería es un módulo visible y su selector de iPhone se encuentra realmente en el DOM",()=>{assert.match(app,/id:"gallery",name:"Galería"/);assert.match(app,/case"gallery":return galleryPage\(\)/);assert.match(app,/id="galleryMediaPicker"/);assert.match(app,/data-action="add-gallery-media"/);assert.match(app,/saveEncryptedAttachment\(dataKey,"__gallery__",file\)/);assert.match(app,/populateDocumentAttachments\(\)/)});
+test("las noticias toleran fallos parciales de proveedores RSS y muestran artículos con imágenes cuando existen",()=>{assert.match(app,/Promise\.allSettled\(feed\.sources/);assert.match(app,/diariosur\.es\/rss/);assert.match(app,/laopiniondemalaga\.es\/servicios\/rss/);assert.match(app,/feeds\.elpais\.com/);assert.match(app,/www\.eldiario\.es\/rss/);assert.match(app,/function renderNews\(/);assert.match(app,/news-image/)});
+
+
+test("los recuerdos y entradas del diario pueden vincular fotos ya guardadas en Galería",()=>{assert.match(app,/data-open-gallery-picker=/);assert.match(app,/function openGalleryPhotoPicker\(recordId\)/);assert.match(app,/function linkGalleryPhotoToRecord\(attachmentId,recordId\)/);assert.match(app,/getEncryptedAttachment\(dataKey,attachmentId\)/);assert.match(app,/saveEncryptedAttachment\(dataKey,recordId,file\)/);assert.match(app,/data-link-gallery-photo=/)});
+
+
+test("Inicio muestra fotografías vinculadas a recuerdos y entradas del Diario, no solo fotos sueltas de Galería",()=>{assert.match(app,/const memoryIds=new Set\(\[\.\.\.\(data\.diary\|\|\[\]\),\.\.\.\(data\.memories\|\|\[\]\)\]\.map\(item=>item\.id\)\)/);assert.match(app,/memoryPhotos=all\.filter\(a=>a\.type\?\.startsWith\("image\/"\)&&a\.blob&&memoryIds\.has\(a\.documentId\)\)/);assert.match(app,/Cuando añadas fotografías a tus recuerdos o entradas del Diario, aparecerán aquí/)});
+
+
+test("Agenda representa visualmente turnos, descansos, festivos y vacaciones con colores", () => {
+  for (const token of ["function shiftKindClass(kind)", "shift-dot-work", "shift-dot-rest", "shift-dot-holiday", "shift-dot-vacation", "data-date-shift", 'data-go="shifts"']) assert.ok(app.includes(token), token);
+  for (const token of ["Mañana","Tarde","Noche","Turno partido","isWorkShiftKind"]) assert.ok(app.includes(token), token);
+  for (const token of [".calendar-day.shift-work", ".calendar-day.shift-rest", ".calendar-day.shift-vacation", ".calendar-day.shift-holiday", ".shift-kind-work", ".shift-kind-rest"]) assert.ok(css.includes(token), token);
+});
+
+test("todos los formularios permiten adjuntar archivos e imágenes y capturar documentos con la cámara",()=>{assert.match(app,/universal-attachments/);assert.match(app,/name="attachments"/);assert.match(app,/name="scanCapture"/);assert.match(app,/capture="environment"/);assert.match(app,/saveEncryptedAttachment\(dataKey,item\.id,file\)/);assert.match(app,/_pendingScanFiles/);assert.match(app,/documentScanCapture/);assert.match(app,/data-attachment-list=/);assert.match(css,/\.universal-attachments/)});
+
+test("el escáner documental corrige perspectiva localmente sin servicios externos",()=>{assert.match(html,/document-scanner\.js/);assert.match(sw,/document-scanner\.js/);assert.match(app,/MiDiaScanner\.open\(file\)/);assert.match(app,/_pendingScanFiles/);assert.match(scanner,/function homography\(/);assert.match(scanner,/function warp\(/);assert.match(scanner,/getImageData/);assert.match(scanner,/Corregir y guardar/);assert.match(scanner,/Blanco y negro/);assert.match(scanner,/Mejorar contraste/);assert.doesNotMatch(scanner,/fetch\(|XMLHttpRequest/);});
+
+
+test("el escáner dispone de fallback local para Safari si createImageBitmap falla o no existe",()=>{assert.match(scanner,/if\(typeof createImageBitmap==="function"\)/);assert.match(scanner,/new Image\(\)/);assert.match(scanner,/URL\.createObjectURL\(file\)/);assert.match(scanner,/URL\.revokeObjectURL\(imageUrl\)/);assert.match(scanner,/No se pudo abrir la fotografía/);});
+test("el escáner valida cuadriláteros degenerados y tolera una matriz SVG no disponible",()=>{assert.match(scanner,/area<width\*height\*\.01/);assert.match(scanner,/if\(!matrix\)return/);assert.match(scanner,/sin cruzarse y con una superficie suficiente/);});
+
+
+test("las etapas y gastos de proyectos permiten adjuntar archivos y escaneos cifrados vinculados a cada elemento",()=>{assert.match(app,/data-attachment-list=.*esc\(x\.id\)/);assert.match(app,/data-scan-capture=\"true\"/);assert.match(app,/data-project-entry-form=\"stop\"/);assert.match(app,/data-project-entry-form=\"expense\"/);assert.match(app,/saveEncryptedAttachment\(dataKey,entry\.id,file\)/);assert.match(app,/input\.closest\(\"form\"\)/);});
+
+
+test("las etapas y gastos eliminan sus adjuntos cifrados y el vaciado de papelera limpia los adjuntos anidados",()=>{assert.match(app,/deleteEncryptedDocumentAttachments\(dataKey,entryId\)/);assert.match(app,/row\.collection==="projects"\)for\(const child of row\.item\?\.planItems\|\|\[\]\)/);});
+test("el filtro MIME de adjuntos secundarios admite archivos de texto",()=>{assert.match(app,/text\\\\?\//);});
+
+
+test("ESPN consulta calendarios por mes y no usa rangos de fechas que devuelven error",()=>{
+ assert.match(sports,/function monthsInWindow\(offset\)/);
+ assert.match(sports,/scoreboard\?dates=\"\+task\.month\+\"&limit=1000/);
+ assert.doesNotMatch(sports,/scoreboard\?dates=\"\+dateKey\(start\)\+\"-\"\+dateKey\(localDate\(offset\+29\)\)/);
+ assert.match(sports,/codes\.flatMap\(id=>months\.map/);
+ assert.match(sports,/Array\.from\(\{length:4\}/);
+});
+test("Deportes ofrece calendarios y previas de periódicos gratuitos según la disciplina",()=>{
+ assert.match(sports,/AS · Calendario de LaLiga/);
+ assert.match(sports,/EL PAÍS · Resultados de fútbol/);
+ assert.match(sports,/EL PAÍS · Agenda de fútbol y baloncesto/);
+ assert.match(sports,/Mundo Deportivo · Calendario ACB/);
+ assert.match(sports,/pressCalendarsPanel\(current\.sport\)/);
+ assert.match(sports,/target=\"_blank\" rel=\"noopener noreferrer\"/);
+});
+
+
+test("el generador PDF local está cargado y cacheado sin dependencias externas",async()=>{
+  const pdf=await read("document-pdf.js");
+  assert.ok(html.includes("document-pdf.js?v=2"));
+  assert.ok(sw.includes("document-pdf.js?v=2"));
+  assert.ok(app.includes("MiDiaPDF.open(files)"));
+  assert.ok(app.includes("documentPdfCapture"));
+  assert.ok(!pdf.includes("fetch("));
+  assert.ok(!pdf.includes("XMLHttpRequest"));
+  assert.ok(!pdf.includes("https://"));
+  assert.ok(pdf.includes("MAX_PAGES = 30"));
+  assert.ok(pdf.includes("function makePdf(pages)"));
+  assert.ok(pdf.includes("function makeTextLayer(page"));
+  assert.ok(pdf.includes("3 Tr"));
+  assert.ok(pdf.includes("MiDiaOCR.recognize"));
+});
+
+
+test("OCR usa Tesseract empaquetado localmente y conserva el resultado cifrado",async()=>{
+  const deploy=await read(".github/workflows/deploy-preview.yml");
+  const ocr=await read("document-ocr.js");
+  assert.ok(html.includes("vendor/ocr/tesseract.min.js?v=7"));
+  assert.ok(html.includes("vendor/pdfjs/pdf.min.js?v=3"));
+  assert.ok(sw.includes("vendor/pdfjs/pdf.worker.min.js"));
+  assert.ok(deploy.includes("npm pack pdfjs-dist@3.11.174"));
+  assert.ok(ocr.includes("renderPdfPages"));
+  assert.ok(app.includes('item.type==="application/pdf"'));
+  assert.ok(html.includes("vendor/ocr/tesseract.min.js?v=7"));
+  assert.ok(html.includes("document-ocr.js?v=2"));
+  assert.ok(sw.includes("document-ocr.js?v=2"));
+  assert.ok(sw.includes("spa.traineddata.gz"));
+  assert.ok(sw.includes("tesseract-core-simd-lstm.wasm"));
+  assert.ok(deploy.includes("npm pack tesseract.js@7.0.0"));
+  assert.ok(deploy.includes("npm pack tesseract.js-core@7.0.0"));
+  assert.ok(deploy.includes("spa.traineddata.gz"));
+  assert.ok(app.includes("MiDiaOCR.recognize"));
+  assert.ok(app.includes("updateEncryptedAttachmentMetadata"));
+  assert.ok(db.includes("async function updateEncryptedAttachmentMetadata"));
+  assert.ok(db.includes("ocrText"));
+  assert.ok(!ocr.includes("fetch("));
+});
+
+
+test("la biblioteca de adjuntos permite filtrar, ordenar, etiquetar y marcar favoritos sin sacar metadatos del cifrado",()=>{
+  assert.ok(app.includes("renderMemoryGallery"));
+  assert.ok(app.includes("renderAttachmentLibrary"));
+  assert.ok(app.includes("gallerySearch"));
+  assert.ok(app.includes("attachmentLibrarySearch"));
+  assert.ok(app.includes("data-toggle-attachment-favorite"));
+  assert.ok(app.includes("data-edit-attachment-tags"));
+  assert.ok(app.includes("data-edit-attachment-caption"));
+  assert.ok(db.includes("updateEncryptedAttachmentMetadata"));
+  assert.ok(db.includes('"favorite", "tags", "caption"'));
+});
+
+
+test("el buscador global encuentra texto OCR cifrado de los adjuntos",()=>{
+  assert.match(app,/item\.ocrText/);
+  assert.match(app,/Texto OCR disponible/);
+  assert.match(app,/data-preview-attachment/);
+});
+
+
+test("las noticias muestran la cobertura real de las tres zonas y detallan los fallos parciales",()=>{assert.match(app,/items:items\.slice\(0,3\)/);assert.match(app,/sourcesTotal:feed\.sources\.length/);assert.match(app,/sourceErrors/);assert.match(app,/partial:sections\.some\(section=>section\.items\.length<3\)/);assert.match(app,/Cobertura parcial: faltan titulares en alguna zona/);assert.match(app,/section\.items\.slice\(0,3\)/)});
+test("el santoral declara su cobertura local y enlaza el calendario oficial de la CEE",()=>{assert.match(app,/saintsCalendar\.length/);assert.match(app,/conferenciaepiscopal\.es\/calendario-liturgico-pastoral-2026-2027/);assert.match(app,/[Nn]o sustituye al calendario litúrgico oficial ni al Martirologio Romano/i)});
+
+ 
+test("el Santoral permite recorrer todas las fechas locales y conserva la búsqueda por nombre", () => {
+  assert.ok(app.includes('id="saintView"'));
+  assert.ok(app.includes('value="all"'));
+  assert.ok(app.includes('saintView==="all"||x.date===date'));
+  assert.ok(app.includes('function saintResults(){'));
+  assert.ok(app.includes('Calendario Litúrgico-Pastoral oficial de la CEE 2026–2027'));
+  assert.ok(app.includes('no un calendario exhaustivo ni oficial'));
+});
+
+ 
+test("el selector de vista y la fecha del Santoral actualizan también el resumen de resultados", () => {
+  assert.ok(app.includes('if(e.target?.id==="saintView"){saintView=e.target.value==="all"?"all":"date";if(active==="saints")render();return}'));
+  assert.ok(app.includes('if(e.target?.id==="saintDate"){saintDate=e.target.value||today();saintView="date";saintQuery="";if(active==="saints")render();return}'));
+});
