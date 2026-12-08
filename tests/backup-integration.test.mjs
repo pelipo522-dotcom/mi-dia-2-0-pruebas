@@ -157,17 +157,17 @@ test("una migración interrumpida conserva el origen sin cifrar y permite reinte
   rt.db.failOnWriteTransaction = rt.db.writeTransactionCount + 4;
   const initializing = Security.initialize(), password = "frase de migración segura para prueba 2026";
   await new Promise(resolve => setTimeout(resolve, 0));
-  runtime.document.getElementById("masterPassword").value = password;
+  rt.document.getElementById("masterPassword").value = password;
   rt.document.getElementById("confirmPassword").value = password;
-  await runtime.document.getElementById("securityForm").handlers.submit({ preventDefault() {} });
+  await rt.document.getElementById("securityForm").handlers.submit({ preventDefault() {} });
   assert.equal(localStorage.getItem("midia20_data"), JSON.stringify(legacyData));
   assert.equal((await S.getSecurityConfig()) ?? null, null);
   assert.equal((await S.getAllAttachments()).length, 2);
 
   rt.db.failOnWriteTransaction = 0;
-  runtime.document.getElementById("masterPassword").value = password;
+  rt.document.getElementById("masterPassword").value = password;
   rt.document.getElementById("confirmPassword").value = password;
-  await runtime.document.getElementById("securityForm").handlers.submit({ preventDefault() {} });
+  await rt.document.getElementById("securityForm").handlers.submit({ preventDefault() {} });
   const result = await initializing;
   assert.equal(localStorage.getItem("midia20_data"), null);
   assert.equal((await S.getAllAttachments()).length, 0);
