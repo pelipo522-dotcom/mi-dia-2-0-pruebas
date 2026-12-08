@@ -60,16 +60,25 @@
   }
   function open(file){
     return new Promise(async(resolve,reject)=>{
-      let bitmap=null,overlay=null,settled=false,points=[],mode="original",drag=-1;
-      const finish=value=>{if(settled)return;settled=true;bitmap?.close?.();overlay?.remove();resolve(value)};
+      let bitmap=null,decodedImage=null,imageUrl=null,overlay=null,settled=false,points=[],mode="original",drag=-1;
+      const finish=value=>{if(settled)return;settled=true;bitmap?.close?.();if(imageUrl)URL.revokeObjectURL(imageUrl);overlay?.remove();resolve(value)};
       try{
         if(!file?.type?.startsWith("image/"))throw new Error("Selecciona una fotografía para escanear.");
         if(file.size>35*1024*1024)throw new Error("La fotografía supera el límite de 35 MB.");
-        if(typeof createImageBitmap!=="function")throw new Error("Este navegador no permite procesar la imagen localmente.");
-        bitmap=await createImageBitmap(file);
-        const ratio=Math.min(1,1800/bitmap.width,2400/bitmap.height),width=Math.max(1,Math.round(bitmap.width*ratio)),height=Math.max(1,Math.round(bitmap.height*ratio));
+        let imageWidth,imageHeight,imageSource;
+        if(typeof createImageBitmap==="function"){
+          try{bitmap=await createImageBitmap(file);imageSource=bitmap;imageWidth=bitmap.width;imageHeight=bitmap.height}catch(error){imageSource=null}
+        }
+        if(!imageSource){
+          if(typeof Image!=="function"||typeof URL?.createObjectURL!=="function")throw new Error("Este navegador no permite procesar la imagen localmente.");
+          imageUrl=URL.createObjectURL(file);
+          decodedImage=await new Promise((resolveImage,rejectImage)=>{const img=new Image();img.onload=()=>resolveImage(img);img.onerror=()=>rejectImage(new Error("No se pudo abrir la fotografía. Prueba con otra imagen."));img.src=imageUrl;if(img.decode)img.decode().then(()=>resolveImage(img)).catch(()=>{});});
+          imageSource=decodedImage;imageWidth=decodedImage.naturalWidth||decodedImage.width;imageHeight=decodedImage.naturalHeight||decodedImage.height;
+        }
+        if(!imageWidth||!imageHeight)throw new Error("La fotografía no tiene dimensiones válidas.");
+        const ratio=Math.min(1,1800/imageWidth,2400/imageHeight),width=Math.max(1,Math.round(imageWidth*ratio)),height=Math.max(1,Math.round(imageHeight*ratio));
         const source=document.createElement("canvas");source.width=width;source.height=height;
-        source.getContext("2d").drawImage(bitmap,0,0,width,height);
+        source.getContext("2d").drawImage(imageSource,0,0,width,height);
         points=[{x:width*.04,y:height*.04},{x:width*.96,y:height*.04},{x:width*.96,y:height*.96},{x:width*.04,y:height*.96}];
         overlay=document.createElement("div");overlay.className="md-scan-overlay";overlay.id="documentScanner";
         overlay.innerHTML='<section class="md-scan-panel" role="dialog" aria-modal="true" aria-labelledby="mdScanTitle"><header class="md-scan-header"><div><b id="mdScanTitle">Escanear documento</b><small>Ajusta las cuatro esquinas al borde del papel</small></div><button type="button" class="icon-btn" data-scan-cancel aria-label="Cerrar escáner">×</button></header><div class="md-scan-preview"><canvas id="mdScanCanvas"></canvas><svg id="mdScanSvg" aria-label="Esquinas ajustables"><polygon id="mdScanPolygon"></polygon><g id="mdScanHandles"></g></svg></div><p class="md-scan-tip">Arrastra los círculos de las esquinas. Intenta incluir solo el documento y evita sombras fuertes.</p><div class="md-scan-filters"><button type="button" class="btn secondary active" data-scan-filter="original">Color</button><button type="button" class="btn secondary" data-scan-filter="bw">Blanco y negro</button><button type="button" class="btn secondary" data-scan-filter="enhance">Mejorar contraste</button></div><div class="md-scan-actions"><button type="button" class="btn secondary" data-scan-reset>Restablecer esquinas</button><button type="button" class="btn primary" data-scan-save>Corregir y guardar</button></div><small class="md-scan-status" aria-live="polite">Procesamiento privado en este dispositivo.</small></section>';
@@ -80,7 +89,7 @@
         const draw=()=>{polygon.setAttribute("points",points.map(p=>p.x+","+p.y).join(" "));handles.innerHTML=points.map((p,i)=>'<circle data-corner="'+i+'" cx="'+p.x+'" cy="'+p.y+'" r="'+Math.max(14,Math.min(width,height)*.018)+'"></circle>').join("")};
         draw();
         svg.addEventListener("pointerdown",event=>{const target=event.target.closest("[data-corner]");if(!target)return;drag=Number(target.dataset.corner);svg.setPointerCapture?.(event.pointerId);event.preventDefault()});
-        svg.addEventListener("pointermove",event=>{if(drag<0)return;const p=svg.createSVGPoint();p.x=event.clientX;p.y=event.clientY;const local=p.matrixTransform(svg.getScreenCTM().inverse());points[drag]={x:clamp(local.x,0,width),y:clamp(local.y,0,height)};draw()});
+        svg.addEventListener("pointermove",event=>{if(drag<0)return;const matrix=svg.getScreenCTM();if(!matrix)return;const p=svg.createSVGPoint();p.x=event.clientX;p.y=event.clientY;const local=p.matrixTransform(matrix.inverse());points[drag]={x:clamp(local.x,0,width),y:clamp(local.y,0,height)};draw()});
         const stopDrag=()=>{drag=-1};svg.addEventListener("pointerup",stopDrag);svg.addEventListener("pointercancel",stopDrag);
         overlay.querySelector("[data-scan-cancel]").addEventListener("click",()=>finish(null));
         overlay.addEventListener("keydown",event=>{if(event.key==="Escape")finish(null)});
@@ -90,7 +99,7 @@
           const button=event.currentTarget;button.disabled=true;status.textContent="Corrigiendo perspectiva y preparando el escaneo…";
           try{
             const cross=(a,b,c)=>(b.x-a.x)*(c.y-b.y)-(b.y-a.y)*(c.x-b.x);
-            const turns=points.map((p,i)=>cross(p,points[(i+1)%4],points[(i+2)%4]));if(points.some((p,i)=>distance(p,points[(i+1)%4])<Math.min(width,height)*.05)||turns.some(v=>Math.abs(v)<1)||!(turns.every(v=>v>0)||turns.every(v=>v<0)))throw new Error("Las esquinas deben formar un cuadrilátero. Ajusta los puntos sin cruzarlos.");
+            const turns=points.map((p,i)=>cross(p,points[(i+1)%4],points[(i+2)%4])),area=Math.abs(points.reduce((sum,p,i)=>sum+p.x*points[(i+1)%4].y-p.y*points[(i+1)%4].x,0))/2;if(points.some((p,i)=>distance(p,points[(i+1)%4])<Math.min(width,height)*.05)||turns.some(v=>Math.abs(v)<1)||!(turns.every(v=>v>0)||turns.every(v=>v<0))||area<width*height*.01)throw new Error("Las esquinas deben formar un cuadrilátero válido, sin cruzarse y con una superficie suficiente.");
             const output=warp(source,points);applyFilter(output,mode);const result=await toFile(output,file.name);finish(result);
           }catch(error){status.textContent=error.message||"No se pudo procesar el documento.";button.disabled=false}
         });
