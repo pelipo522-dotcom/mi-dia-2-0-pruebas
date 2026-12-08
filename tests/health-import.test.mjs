@@ -65,3 +65,10 @@ test("rechaza archivos no compatibles y exportaciones excesivamente grandes", as
   await assert.rejects(() => parser.parseAppleHealthExport({ size: 10 }), /archivo XML/);
   await assert.rejects(() => parser.parseAppleHealthExport({ size: 201*1024*1024, stream() {} }), /200 MB/);
 });
+
+test("el importador establece límites de registros y resúmenes para evitar consumo descontrolado", async () => {
+  assert.match(source, /MAX_RECORDS = 1000000/);
+  assert.match(source, /MAX_METRICS = 100000/);
+  assert.match(source, /demasiados registros para importarlo con seguridad/);
+  assert.match(source, /demasiados resúmenes diarios para importarlo con seguridad/);
+});
