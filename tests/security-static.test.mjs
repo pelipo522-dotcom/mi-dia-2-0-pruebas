@@ -62,9 +62,9 @@ test("los datos y adjuntos cifrados siguen usando IndexedDB", () => {
 });
 
 test("la caché del service worker corresponde a la versión enlazada", () => {
-  assert.match(sw, /mi-dia-2-0-v99/);
-  assert.ok(html.includes("styles.css?v=31"));
-  assert.ok(html.includes("app.js?v=76"));
+  assert.match(sw, /mi-dia-2-0-v100/);
+  assert.ok(html.includes("styles.css?v=32"));
+  assert.ok(html.includes("app.js?v=77"));
 });
 
 
@@ -141,8 +141,8 @@ test("bienestar resume sueño y actividad y documenta el límite de Apple Salud 
 });
 
 test("la versión de prueba y la caché se incrementan al ampliar hábitos", () => {
-  assert.match(sw, /mi-dia-2-0-v99/);
-  assert.ok(html.includes("app.js?v=76"));
+  assert.match(sw, /mi-dia-2-0-v100/);
+  assert.ok(html.includes("app.js?v=77"));
 });
 
 
@@ -156,7 +156,7 @@ test("el módulo Deportes integra fuentes públicas y caché en la configuració
   assert.match(html, /sports\.js\?v=18/);
   assert.match(app, /MiDiaSports\.mount\(sportsRoot/);
   assert.match(app, /function sportsPage\(\)\{return '<div id="sportsHubRoot"><\/div>'\}/);
-  assert.match(sw, /mi-dia-2-0-v99/);
+  assert.match(sw, /mi-dia-2-0-v100/);
   assert.match(sw, /"\.\/sports\.js"/);
   assert.match(sports, /NEWS_FEEDS/);
   assert.doesNotMatch(sports, /proxy\.cors\.dev/);
@@ -497,3 +497,20 @@ test("los recuerdos y entradas del diario pueden vincular fotos ya guardadas en 
 
 
 test("Inicio muestra fotografías vinculadas a recuerdos y entradas del Diario, no solo fotos sueltas de Galería",()=>{assert.match(app,/const memoryIds=new Set\(\[\.\.\.\(data\.diary\|\|\[\]\),\.\.\.\(data\.memories\|\|\[\]\)\]\.map\(item=>item\.id\)\)/);assert.match(app,/memoryPhotos=all\.filter\(a=>a\.type\?\.startsWith\("image\/"\)&&a\.blob&&memoryIds\.has\(a\.documentId\)\)/);assert.match(app,/Cuando añadas fotografías a tus recuerdos o entradas del Diario, aparecerán aquí/)});
+
+
+test("Agenda representa visualmente turnos, descansos, festivos y vacaciones con colores", () => {
+  assert.match(app, /function shiftKindClass\\(kind\\)/);
+  assert.match(app, /shift-dot-work/);
+  assert.match(app, /shift-dot-rest/);
+  assert.match(app, /shift-dot-holiday/);
+  assert.match(app, /shift-dot-vacation/);
+  assert.match(app, /data-date-shift/);
+  assert.match(app, /data-go="shifts"/);
+  assert.match(css, /\\.calendar-day\\.shift-work/);
+  assert.match(css, /\\.calendar-day\\.shift-rest/);
+  assert.match(css, /\\.calendar-day\\.shift-vacation/);
+  assert.match(css, /\\.calendar-day\\.shift-holiday/);
+  assert.match(css, /\\.shift-kind-work/);
+  assert.match(css, /\\.shift-kind-rest/);
+});
