@@ -179,14 +179,14 @@ test("la copia general rechaza contraseña errónea, ciphertext manipulado y for
   assert.deepEqual(JSON.parse(JSON.stringify(await rt.S.getEncryptedData(key))), data);
 });
 
-test("la exportación general bloquea adjuntos duplicados y copias que superan 100 MB antes de leer el archivo", async () => {
+test("la exportación general bloquea adjuntos duplicados y copias que superan 50 MB antes de leer el archivo", async () => {
   const rt = await runtime(), password = "frase para validar límites de copia 2026";
   const data = { tasks: [] };
   const key = await unlock(rt, password, data);
   const attachment = { id: "duplicate", documentId: "doc-1", name: "x.txt", type: "text/plain", blob: new Blob(["x"]) };
   await assert.rejects(() => rt.Security.exportEncryptedBackup(password, data, [attachment, attachment]), /duplicados/);
-  const oversized = { id: "huge", documentId: "doc-2", blob: { size: 101 * 1024 * 1024 } };
-  await assert.rejects(() => rt.Security.exportEncryptedBackup(password, data, [oversized]), /100 MB/);
+  const oversized = { id: "huge", documentId: "doc-2", blob: { size: 51 * 1024 * 1024 } };
+  await assert.rejects(() => rt.Security.exportEncryptedBackup(password, data, [oversized]), /50 MB/);
   const restoreDuplicate = { id: "restore-duplicate", documentId: "doc-3", blob: new Blob(["x"]) };
   await assert.rejects(() => rt.S.replaceEncryptedSnapshot(key, data, [restoreDuplicate, restoreDuplicate]), /duplicados/);
   assert.deepEqual(JSON.parse(JSON.stringify(await rt.S.getEncryptedData(key))), data);
