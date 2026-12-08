@@ -289,9 +289,15 @@
         throw new Error("La copia contiene un archivo adjunto inválido o duplicado.");
       }
       seen.add(item.id);
-      const bytes = MiDiaCrypto.fromBase64(item.data);
-      if (bytes.byteLength !== item.size) throw new Error("El tamaño de un archivo adjunto no coincide con su contenido.");
-      totalBytes += bytes.byteLength;
+      if (!/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(item.data) || item.data.length % 4 !== 0) {
+        throw new Error("El contenido Base64 de un archivo adjunto no es válido.");
+      }
+      // Validar el tamaño desde la longitud Base64 evita crear un Uint8Array
+      // temporal que prepareBackup volvería a crear al reconstruir el Blob.
+      const padding = item.data.endsWith("==") ? 2 : item.data.endsWith("=") ? 1 : 0;
+      const decodedSize = item.data.length / 4 * 3 - padding;
+      if (decodedSize !== item.size) throw new Error("El tamaño de un archivo adjunto no coincide con su contenido.");
+      totalBytes += decodedSize;
       if (totalBytes > 50 * 1024 * 1024) throw new Error("La copia supera el límite de 50 MB de archivos adjuntos.");
     }
     return payload;
