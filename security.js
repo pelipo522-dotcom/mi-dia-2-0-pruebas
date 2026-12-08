@@ -62,8 +62,6 @@
       });
       await MiDiaStorage.saveEncryptedAttachment(dataKey, item.documentId, file);
       // Se conserva el identificador original para que las referencias existentes sigan siendo válidas.
-      const encrypted = await MiDiaStorage.getEncryptedAttachment(dataKey, (await MiDiaStorage.listEncryptedAttachments(dataKey, item.documentId)).slice(-1)[0]?.id);
-      if (!encrypted?.blob) throw new Error("No se pudo verificar un archivo migrado. Se conservan los datos originales.");
     }
 
     const checkData = await MiDiaStorage.getEncryptedData(dataKey);
@@ -74,20 +72,23 @@
     if (checkFiles.length !== oldAttachments.length) {
       throw new Error("La cantidad de archivos cifrados no coincide. Se conservan los archivos originales.");
     }
-    for (let i = 0; i < checkFiles.length; i++) {
-      const expected = oldAttachments.find(x => x.id === checkFiles[i].id);
-      if (!expected || expected.blob.size !== checkFiles[i].blob.size ||
-          expected.name !== checkFiles[i].name || expected.type !== checkFiles[i].type) {
-        throw new Error("La verificación de un archivo no coincide. Se conservan los archivos originales.");
-      }
+    const signature = item => [item.documentId, item.name, item.type, String(item.blob.size)].join("|");
+    const expectedSignatures = oldAttachments.map(signature).sort();
+    const actualSignatures = checkFiles.map(signature).sort();
+    if (JSON.stringify(expectedSignatures) !== JSON.stringify(actualSignatures)) {
+      throw new Error("La verificación de los archivos no coincide. Se conservan los archivos originales.");
     }
 
     const keyEnvelope = await MiDiaCrypto.wrapDataKey(dataKey, password);
     await MiDiaStorage.saveSecurityConfig({ keyEnvelope, createdAt: new Date().toISOString() });
 
     // Limpieza del origen solo después de comprobar datos y adjuntos cifrados.
-    localStorage.removeItem(LEGACY_KEY);
-    await MiDiaStorage.clearLegacyAttachments();
+    try {
+      localStorage.removeItem(LEGACY_KEY);
+      await MiDiaStorage.clearLegacyAttachments();
+    } catch (cleanupError) {
+      console.warn("La limpieza de los datos antiguos se completará al volver a desbloquear.", cleanupError);
+    }
     activeKey = dataKey;
     return { data: checkData, dataKey, migrated: true };
   }
@@ -99,6 +100,14 @@
     const data = await MiDiaStorage.getEncryptedData(dataKey);
     if (!data || typeof data !== "object" || Array.isArray(data)) {
       throw new Error("No se han podido recuperar los datos cifrados. No se ha cambiado el almacenamiento.");
+    }
+    // Si una interrupción impidió limpiar los datos antiguos después de una migración verificada,
+    // completar ahora la limpieza tras autenticar correctamente.
+    try {
+      localStorage.removeItem(LEGACY_KEY);
+      await MiDiaStorage.clearLegacyAttachments();
+    } catch (cleanupError) {
+      console.warn("No se pudo completar la limpieza del almacenamiento antiguo.", cleanupError);
     }
     activeKey = dataKey;
     return { data, dataKey, migrated: false };
