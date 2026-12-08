@@ -34,7 +34,8 @@ const modules=[
 {id:"files",name:"Documentos y archivos",icon:"▤",desc:"Documentos organizados"},
 {id:"sports",name:"Deportes",icon:"⚽",desc:"Partidos y competiciones"},
 {id:"shifts",name:"Turnos",icon:"◷",desc:"Jornadas, ciclos y descansos"},
-{id:"places",name:"Lugares visitados",icon:"📍",desc:"Tus sitios guardados en privado"}
+{id:"places",name:"Lugares visitados",icon:"📍",desc:"Tus sitios guardados en privado"},
+{id:"saints",name:"Santoral",icon:"✝",desc:"Santos y onomásticas por fecha"},
 ];
 const schemas={
 tasks:[["title","Tarea","text",1],["date","Fecha límite","date"],["reminderAt","Recordatorio (fecha y hora)","datetime-local"],["priority","Prioridad","select",0,["Baja","Normal","Alta","Urgente"]],["category","Categoría","text"],["assignedTo","Responsable","text"],["estimatedMinutes","Duración estimada (minutos)","number"],["repeat","Repetición","select",0,["No se repite","Diaria","Semanal","Mensual"]],["notes","Notas","textarea"]],
@@ -60,7 +61,7 @@ shifts:[["title","Nombre del turno","text",1],["date","Fecha","date",1],["kind",
 };
 const collections={tasks:"tasks",events:"events",habits:"habits",transactions:"transactions",budgets:"budgets",entries:"diary",memories:"memories",shopping:"shopping",meals:"meals",recipes:"recipes",students:"students",lessons:"lessons",projects:"projects",documents:"documents",sports:"sports",shifts:"shifts",wellbeing:"wellbeing",routines:"routines",pantry:"pantry",evaluations:"evaluations",places:"places"};
 const defaults=()=>({tasks:[],events:[],habits:[],transactions:[],budgets:[],diary:[],memories:[],shopping:[],meals:[],recipes:[],students:[],lessons:[],projects:[],documents:[],sports:[],shifts:[],wellbeing:[],routines:[],pantry:[],evaluations:[],places:[],healthMetrics:[],voiceNotes:[],settings:{name:"",location:"Marbella",theme:"light",accentColor:"sage",homeWidgets:{quote:true,photo:true,weather:true,saint:true,news:true},lockTimeoutMinutes:5,backupReminderDays:30,lastBackupAt:"",shiftCycle:{pattern:"T,T,D,D",days:28,startTime:"22:00",endTime:"08:00"}},habitChecks:{},routineChecks:{},trash:[],favoriteQuotes:[]});
-let data=defaults(),active="home",calendarDate=new Date(),calendarMode="month",searchTerm="",dataKey=null,saveQueue=Promise.resolve(),appLocked=false,lastActivity=Date.now(),hiddenAt=0,needsReauth=false,vaultKey=null,vaultEntries=[],vaultConfigured=false,vaultEditId=null,vaultRevealed=new Set(),vaultFailedAttempts=0,vaultBlockedUntil=0,pendingVaultImport=null,voiceRecorder=null,voiceAudio=null,voiceAudioUrl=null;
+let data=defaults(),active="home",calendarDate=new Date(),calendarMode="month",searchTerm="",saintDate=today(),saintQuery="",dataKey=null,saveQueue=Promise.resolve(),appLocked=false,lastActivity=Date.now(),hiddenAt=0,needsReauth=false,vaultKey=null,vaultEntries=[],vaultConfigured=false,vaultEditId=null,vaultRevealed=new Set(),vaultFailedAttempts=0,vaultBlockedUntil=0,pendingVaultImport=null,voiceRecorder=null,voiceAudio=null,voiceAudioUrl=null;
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||"null");return d&&typeof d==="object"?{...defaults(),...d,settings:{...defaults().settings,...(d.settings||{})},habitChecks:d.habitChecks||{},routineChecks:d.routineChecks||{},trash:d.trash||[]}:defaults()}catch{return defaults()}}
 function save(){if(!dataKey)return Promise.resolve(false);const snapshot=JSON.parse(JSON.stringify(data));saveQueue=saveQueue.then(()=>MiDiaStorage.saveEncryptedData(dataKey,snapshot)).then(()=>true).catch(error=>{console.error("Guardado cifrado:",error);toast("No se pudieron guardar los cambios cifrados.");return false});return saveQueue}
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -157,7 +158,169 @@ function wellbeingPage(){
  const importLabel=data.settings.healthImportAt?"Última importación: "+dateText(data.settings.healthImportAt.slice(0,10)):"Todavía no has importado datos";
  return '<section class="card wellbeing-card" style="margin-top:16px"><div class="section-head"><div><h3>Registros de bienestar</h3><p>Resumen de los últimos 7 días y seguimiento personal</p></div>'+addBtn("wellbeing","Añadir registro")+'</div><div class="stats-grid wellbeing-stats">'+stat("Sueño medio",sleepLabel,"☾")+stat("Actividad",activityLabel,"↗")+stat("Registros de agua",water,"💧")+stat("Último peso",weightLabel,"⚖")+'</div><p class="muted wellbeing-note">Los resúmenes se calculan solo con los registros que añadas. Para obtener una media de sueño, indica la duración o las horas de acostarte y levantarte.</p>'+list("wellbeing",30)+'</section><section class="card health-import-card"><div class="section-head"><div><h3>Apple Salud y Apple Watch</h3><p>Importación local de un archivo export.xml</p></div><span class="pill">Solo en este dispositivo</span></div><p class="muted">Mi Día no accede directamente a HealthKit. Exporta tus datos desde Salud y selecciona aquí el archivo XML. Se guardarán resúmenes diarios cifrados; el archivo original no se conserva ni se envía a servidores.</p><p class="muted">'+esc(importLabel)+' · '+metrics.length+' valores diarios importados</p><div class="toolbar"><button class="btn primary" data-action="import-apple-health">Importar archivo XML</button>'+(metrics.length?'<button class="btn secondary" data-action="clear-apple-health">Eliminar datos importados</button>':'')+'</div><input id="healthExportPicker" type="file" accept=".xml,application/xml,text/xml" hidden>'+(healthRows?'<div class="health-metric-list">'+healthRows+'</div>':'<div class="empty"><b>Sin datos importados</b>Los pasos, la distancia, el pulso, el sueño y otras métricas aparecerán aquí tras importar un archivo compatible.</div>')+'<small class="muted">Métricas compatibles: pasos, distancia, frecuencia cardiaca, frecuencia cardiaca en reposo, energía activa, ejercicio, pisos, peso, saturación de oxígeno, frecuencia respiratoria y sueño. Límite del archivo: 200 MB.</small></section>';
 }
-function modulePage(id){switch(id){case"calendar":return calendarPage();case"habits":return habitsPage();case"finance":return financePage();case"diary":return diaryPage();case"shopping":return shoppingPage();case"classes":return classesPage();case"projects":return projectsPage();case"space":return spacePage();case"files":return filesPage();case"sports":return sportsPage();case"shifts":return shiftsPage();case"places":return placesPage();default:return home()}}
+const saintsCalendar=[
+["01-01","Santa María, Madre de Dios; San Manuel; San Basilio"],
+["01-02","San Basilio Magno; San Gregorio Nacianceno"],
+["01-03","Santísimo Nombre de Jesús; Santa Genoveva"],
+["01-04","Santa Isabel Ana Seton; San Rigoberto"],
+["01-05","San Juan Nepomuceno Neumann; San Simeón Estilita"],
+["01-06","Epifanía del Señor; Santos Reyes Magos"],
+["01-07","San Raimundo de Peñafort"],
+["01-08","San Severino de Nórico"],
+["01-09","San Eulogio de Córdoba; San Adrián de Canterbury"],
+["01-10","San Gregorio de Nisa"],
+["01-11","San Higinio"],
+["01-12","San Arcadio"],
+["01-13","San Hilario de Poitiers"],
+["01-14","San Félix de Nola"],
+["01-15","San Mauro Abad"],
+["01-16","San Marcelo I"],
+["01-17","San Antonio Abad"],
+["01-18","Santa Prisca"],
+["01-19","San Mario; Santa Marta; San Canuto"],
+["01-20","San Sebastián; San Fabián"],
+["01-21","Santa Inés"],
+["01-22","San Vicente; San Anastasio"],
+["01-23","San Ildefonso"],
+["01-24","San Francisco de Sales"],
+["01-25","Conversión de San Pablo"],
+["01-26","Santos Timoteo y Tito"],
+["01-27","Santa Ángela de Mérici"],
+["01-28","Santo Tomás de Aquino"],
+["01-29","San Valero de Zaragoza"],
+["01-31","San Juan Bosco"],
+["02-02","Presentación del Señor"],
+["02-03","San Blas; San Óscar"],
+["02-05","Santa Águeda"],
+["02-06","San Pablo Miki y compañeros mártires"],
+["02-08","San Jerónimo Emiliani; Santa Josefina Bakhita"],
+["02-10","Santa Escolástica"],
+["02-11","Nuestra Señora de Lourdes"],
+["02-14","San Valentín; Santos Cirilo y Metodio"],
+["02-17","Siete Santos Fundadores"],
+["02-21","San Pedro Damián"],
+["02-22","Cátedra de San Pedro"],
+["02-23","San Policarpo"],
+["03-04","San Casimiro"],
+["03-07","Santas Perpetua y Felicidad"],
+["03-08","San Juan de Dios"],
+["03-09","Santa Francisca Romana"],
+["03-17","San Patricio"],
+["03-18","San Cirilo de Jerusalén"],
+["03-19","San José"],
+["03-23","Santo Toribio de Mogrovejo"],
+["03-25","Anunciación del Señor"],
+["04-02","San Francisco de Paula"],
+["04-04","San Isidoro de Sevilla"],
+["04-07","San Juan Bautista de la Salle"],
+["04-11","San Estanislao"],
+["04-23","San Jorge; San Adalberto"],
+["04-25","San Marcos Evangelista"],
+["04-27","Nuestra Señora de Montserrat"],
+["04-29","Santa Catalina de Siena"],
+["05-01","San José Obrero"],
+["05-02","San Atanasio"],
+["05-03","Santos Felipe y Santiago"],
+["05-10","San Juan de Ávila"],
+["05-12","Santos Nereo y Aquileo"],
+["05-13","Nuestra Señora de Fátima"],
+["05-14","San Matías Apóstol"],
+["05-15","San Isidro Labrador"],
+["05-22","Santa Rita de Casia"],
+["05-26","San Felipe Neri"],
+["05-30","San Fernando"],
+["05-31","Visitación de la Virgen María"],
+["06-03","San Carlos Lwanga y compañeros"],
+["06-05","San Bonifacio"],
+["06-11","San Bernabé"],
+["06-13","San Antonio de Padua"],
+["06-21","San Luis Gonzaga"],
+["06-24","Natividad de San Juan Bautista"],
+["06-29","Santos Pedro y Pablo"],
+["07-03","Santo Tomás Apóstol"],
+["07-11","San Benito"],
+["07-13","San Enrique"],
+["07-15","San Buenaventura"],
+["07-16","Nuestra Señora del Carmen"],
+["07-22","Santa María Magdalena"],
+["07-23","Santa Brígida"],
+["07-25","Santiago Apóstol"],
+["07-26","San Joaquín y Santa Ana"],
+["07-29","Santa Marta"],
+["07-31","San Ignacio de Loyola"],
+["08-04","San Juan María Vianney"],
+["08-06","Transfiguración del Señor"],
+["08-08","Santo Domingo de Guzmán"],
+["08-10","San Lorenzo"],
+["08-11","Santa Clara"],
+["08-14","San Maximiliano Kolbe"],
+["08-15","Asunción de la Virgen María"],
+["08-20","San Bernardo"],
+["08-21","San Pío X"],
+["08-22","Santa María Reina"],
+["08-24","San Bartolomé Apóstol"],
+["08-27","Santa Mónica"],
+["08-28","San Agustín"],
+["08-29","Martirio de San Juan Bautista"],
+["09-03","San Gregorio Magno"],
+["09-08","Natividad de la Virgen María"],
+["09-13","San Juan Crisóstomo"],
+["09-14","Exaltación de la Santa Cruz"],
+["09-15","Nuestra Señora de los Dolores"],
+["09-16","San Cornelio y San Cipriano"],
+["09-21","San Mateo Apóstol"],
+["09-23","San Pío de Pietrelcina"],
+["09-27","San Vicente de Paúl"],
+["09-29","Santos Arcángeles Miguel, Gabriel y Rafael"],
+["09-30","San Jerónimo"],
+["10-01","Santa Teresa del Niño Jesús"],
+["10-02","Santos Ángeles Custodios"],
+["10-04","San Francisco de Asís"],
+["10-07","Nuestra Señora del Rosario"],
+["10-12","Nuestra Señora del Pilar"],
+["10-15","Santa Teresa de Jesús"],
+["10-17","San Ignacio de Antioquía"],
+["10-18","San Lucas Evangelista"],
+["10-19","San Pedro de Alcántara"],
+["10-23","San Juan de Capistrano"],
+["10-28","Santos Simón y Judas"],
+["11-01","Todos los Santos"],
+["11-02","Conmemoración de los Fieles Difuntos"],
+["11-03","San Martín de Porres"],
+["11-04","San Carlos Borromeo"],
+["11-09","Dedicación de la Basílica de Letrán"],
+["11-10","San León Magno"],
+["11-11","San Martín de Tours"],
+["11-12","San Josafat"],
+["11-15","San Alberto Magno"],
+["11-17","Santa Isabel de Hungría"],
+["11-21","Presentación de la Virgen María"],
+["11-22","Santa Cecilia"],
+["11-23","San Clemente I"],
+["11-24","San Andrés Dung-Lac y compañeros"],
+["11-30","San Andrés Apóstol"],
+["12-03","San Francisco Javier"],
+["12-04","San Juan Damasceno"],
+["12-06","San Nicolás"],
+["12-07","San Ambrosio"],
+["12-08","Inmaculada Concepción"],
+["12-10","Nuestra Señora de Loreto"],
+["12-11","San Dámaso I"],
+["12-12","Nuestra Señora de Guadalupe"],
+["12-13","Santa Lucía"],
+["12-14","San Juan de la Cruz"],
+["12-21","San Pedro Canisio"],
+["12-24","San Gregorio de Spoleto"],
+["12-25","Natividad del Señor"],
+["12-26","San Esteban, primer mártir"],
+["12-27","San Juan Apóstol y Evangelista"],
+["12-28","Santos Inocentes"],
+["12-29","Santo Tomás Becket"],
+["12-31","San Silvestre I"]
+].map(([date,names])=>({date,names}));
+function saintResults(){const query=normalizeText(saintQuery),date=String(saintDate||today()).slice(5);const rows=saintsCalendar.filter(x=>query?normalizeText(x.names).includes(query):x.date===date);return rows.length?'<div class="list">'+rows.map(x=>'<article class="item"><div class="item-main"><b>'+esc(x.names)+'</b><small>'+esc(x.date.split('-').reverse().join('/'))+' · Calendario tradicional de santos y celebraciones</small></div></article>').join('')+'</div>':'<div class="empty">No hay coincidencias en esta selección. Prueba otro nombre o fecha.</div>'}
+function saintsPage(){const selected=saintsCalendar.find(x=>x.date===String(saintDate||today()).slice(5));return heading("Santoral","Consulta las principales celebraciones y busca onomásticas por nombre")+'<section class="card"><div class="form-grid"><div class="field"><label for="saintDate">Consultar fecha</label><input id="saintDate" type="date" value="'+esc(saintDate||today())+'"></div><div class="field"><label for="saintSearch">Buscar por nombre</label><input id="saintSearch" type="search" value="'+esc(saintQuery)+'" placeholder="Ej. María, José, Antonio"></div></div><p class="muted">'+(selected&&!saintQuery?'Celebraciones destacadas de la fecha seleccionada.':'Resultados de búsqueda en el calendario local.')+'</p><div id="saintResults">'+saintResults()+'</div><small class="muted">Calendario local de referencia con celebraciones destacadas. No sustituye al calendario litúrgico oficial: las fiestas propias de diócesis, órdenes y países pueden variar, y esta primera selección no incluye todos los santos del Martirologio.</small></section>'}
+function modulePage(id){switch(id){case"calendar":return calendarPage();case"habits":return habitsPage();case"finance":return financePage();case"diary":return diaryPage();case"shopping":return shoppingPage();case"classes":return classesPage();case"projects":return projectsPage();case"space":return spacePage();case"files":return filesPage();case"sports":return sportsPage();case"shifts":return shiftsPage();case"places":return placesPage();case"saints":return saintsPage();default:return home()}}
 function searchResults(){const q=searchTerm.trim().toLowerCase();if(!q)return "<div class='empty'><b>Busca en toda tu información</b>Escribe un nombre, palabra, fecha, categoría o nota para encontrar coincidencias.</div>";const names={tasks:"Tareas",events:"Eventos",habits:"Hábitos",transactions:"Movimientos",budgets:"Presupuestos",diary:"Diario",memories:"Recuerdos",shopping:"Compras",meals:"Comidas",recipes:"Recetas",students:"Alumnos",lessons:"Clases",projects:"Viajes y proyectos",documents:"Documentos",sports:"Deportes",shifts:"Turnos",wellbeing:"Bienestar",routines:"Rutinas",pantry:"Despensa",evaluations:"Evaluaciones",places:"Lugares visitados"};const found=[];Object.entries(collections).forEach(([key,col])=>records(col).forEach(x=>{if(normalizeText(JSON.stringify(x)).includes(normalizeText(q)))found.push({key,col,item:x})}));found.sort((a,b)=>(b.item.date||b.item.start||"").localeCompare(a.item.date||a.item.start||""));return found.length?"<div class='search-results'>"+found.slice(0,60).map(r=>"<article class='card search-result'><div><span class='pill'>"+esc(names[r.col]||r.col)+"</span><b>"+esc(r.item.title||"Sin título")+"</b><small>"+esc([r.item.date?dateText(r.item.date):"",r.item.category||r.item.subject||"",r.item.status||""].filter(Boolean).join(" · "))+"</small></div><button class='btn secondary' data-edit='"+r.col+":"+r.item.id+"'>Abrir</button></article>").join("")+"</div>":empty("No hay coincidencias. Prueba con otra palabra.")}
 function searchPage(){return heading("Buscar en Mi Día","Encuentra tareas, notas, documentos, alumnos y proyectos") +"<section class='card'><label class='field'><span>Buscar en todos tus módulos</span><input class='search-input global-search' id='globalSearch' type='search' value='"+esc(searchTerm)+"' placeholder='¿Qué necesitas encontrar?' autocomplete='off'></label><div id='searchResults'>"+searchResults()+"</div></section>"}
 function trashPage(){const names={tasks:"Tarea",events:"Evento",habits:"Hábito",transactions:"Movimiento",budgets:"Presupuesto",diary:"Entrada del diario",memories:"Recuerdo",shopping:"Producto",meals:"Comida",recipes:"Receta",students:"Alumno",lessons:"Clase",projects:"Proyecto",documents:"Documento",sports:"Evento deportivo",shifts:"Turno",wellbeing:"Registro de bienestar",routines:"Rutina",pantry:"Producto de despensa",evaluations:"Evaluación"};const rows=records("trash");return heading("Papelera","Elementos eliminados de este dispositivo","<button class='btn secondary' data-action='settings'>Volver a ajustes</button>") +"<section class='card'><p class='muted'>Los elementos permanecen aquí hasta que los recuperes o los elimines definitivamente.</p>"+(rows.length?"<div class='list'>"+rows.map((r,i)=>"<article class='item'><div class='item-main'><b>"+esc(r.item?.title||"Elemento sin título")+"</b><small>"+esc(names[r.collection]||r.collection)+" · Eliminado "+esc(new Date(r.deletedAt).toLocaleDateString("es-ES"))+"</small></div><div class='item-controls'><button class='item-action' data-restore-trash='"+i+"'>Recuperar</button><button class='item-action' data-purge-trash='"+i+"'>Eliminar</button></div></article>").join("")+"</div><button class='btn secondary' data-action='empty-trash' style='margin-top:14px'>Vaciar papelera</button>":empty("La papelera está vacía."))+"</section>"}
@@ -357,7 +520,7 @@ function askAssistant(question){
  return "Puedo ayudarte a localizar tareas de hoy, próximos eventos, documentos que vencen, gastos del mes, alumnos o tu próximo turno. Prueba una de esas consultas; la respuesta se calcula localmente con tus datos.";
 }
 document.addEventListener("click",async e=>{const playVoice=e.target.closest("[data-play-voice-note]");if(playVoice){await playVoiceNote(playVoice.dataset.playVoiceNote);return}const deleteVoice=e.target.closest("[data-delete-voice-note]");if(deleteVoice){await deleteVoiceNote(deleteVoice.dataset.deleteVoiceNote);return}const vaultAction=e.target.closest("[data-vault-action]");if(vaultAction){const action=vaultAction.dataset.vaultAction,id=vaultAction.dataset.id;try{if(action==="back"){lockPrivateVault();active="space";nav();render()}else if(action==="lock"){lockPrivateVault();active="space";nav();render();toast("Bóveda bloqueada.")}else if(action==="new"){vaultEditId=null;render()}else if(action==="import"){document.getElementById("vaultRestorePicker")?.click()}else if(action==="cancel-import"){pendingVaultImport=null;render()}else if(action==="export"){await exportPrivateVault()}else if(action==="edit"){vaultEditId=id;render()}else if(action==="cancel-edit"){vaultEditId=null;render()}else if(action==="reveal"){vaultRevealed.has(id)?vaultRevealed.delete(id):vaultRevealed.add(id);render()}else if(action==="copy"){const entry=vaultEntries.find(x=>x.id===id);if(!entry)throw new Error("No se encuentra la entrada.");if(!navigator.clipboard?.writeText)throw new Error("El navegador no permite copiar al portapapeles en este contexto.");await navigator.clipboard.writeText(entry.secret);toast("Secreto copiado. Recuerda borrar el portapapeles cuando termines.")}else if(action==="delete"){if(confirm("¿Eliminar definitivamente esta entrada de la bóveda?")){await MiDiaStorage.deletePrivateVaultEntry(id);vaultEntries=vaultEntries.filter(x=>x.id!==id);vaultRevealed.delete(id);render();toast("Entrada eliminada.")}}else if(action==="toggle-entry-secret"){const input=document.getElementById("vaultSecret");if(input)input.type=input.type==="password"?"text":"password"}}catch(error){toast(error?.message||"No se pudo completar la operación.")}return}const projectDelete=e.target.closest("[data-project-entry-delete]");if(projectDelete){const [projectId,entryId]=projectDelete.dataset.projectEntryDelete.split(":");const project=records("projects").find(x=>x.id===projectId);if(project&&confirm("¿Eliminar esta etapa o gasto del proyecto?")){project.planItems=(project.planItems||[]).filter(x=>x.id!==entryId);await save();render()}return}const closePreview=e.target.closest("[data-close-preview]");if(closePreview||e.target.id==="attachmentViewer"){closeAttachmentViewer();return}const previewFile=e.target.closest("[data-preview-attachment]");if(previewFile){await previewAttachment(previewFile.dataset.previewAttachment);return}const downloadFile=e.target.closest("[data-download-attachment]");if(downloadFile){await downloadAttachment(downloadFile.dataset.downloadAttachment);return}const deleteFile=e.target.closest("[data-delete-attachment]");if(deleteFile){if(confirm("¿Eliminar este archivo adjunto definitivamente?")){try{await MiDiaStorage.deleteEncryptedAttachment(deleteFile.dataset.deleteAttachment);render();toast("Archivo eliminado.")}catch(error){toast("No se pudo eliminar el archivo.")}}return}const favoriteQuote=e.target.closest("[data-favorite-quote]");if(favoriteQuote){const quote=favoriteQuote.dataset.favoriteQuote;data.favoriteQuotes=data.favoriteQuotes||[];const exists=data.favoriteQuotes.includes(quote);data.favoriteQuotes=exists?data.favoriteQuotes.filter(x=>x!==quote):[...data.favoriteQuotes,quote];await save();render();toast(exists?"Frase eliminada de favoritos.":"Frase guardada en favoritos.");return}const go=e.target.closest("[data-go]");if(go){setActive(go.dataset.go);return}const nw=e.target.closest("[data-new]");if(nw){const panel=document.getElementById("globalQuickAdd");if(panel)panel.hidden=true;openForm(nw.dataset.new);return}const edit=e.target.closest("[data-edit]");if(edit){const [k,id]=edit.dataset.edit.split(":");const key=Object.keys(collections).find(x=>collections[x]===k);if(key)openForm(key,id);return}const del=e.target.closest("[data-delete]");if(del){const [k,id]=del.dataset.delete.split(":");removeItem(k,id);return}const tog=e.target.closest("[data-toggle]");if(tog){const [k,id]=tog.dataset.toggle.split(":");const x=records(k).find(z=>z.id===id);if(x){x.done=tog.checked;if(k==="tasks"&&x.done&&x.repeat&&x.repeat!=="No se repite"){const next=new Date((x.date||today())+"T12:00:00");if(x.repeat==="Diaria")next.setDate(next.getDate()+1);else if(x.repeat==="Semanal")next.setDate(next.getDate()+7);else if(x.repeat==="Mensual")next.setMonth(next.getMonth()+1);const nextDate=keyDate(next);if(!records("tasks").some(t=>t.title===x.title&&t.date===nextDate&&!t.done)){records("tasks").push({...x,id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),createdAt:new Date().toISOString(),date:nextDate,done:false})}}await save();render()}return}const rt=e.target.closest("[data-routine]");if(rt){const id=rt.dataset.routine;data.routineChecks=data.routineChecks||{};data.routineChecks[id]=data.routineChecks[id]||{};data.routineChecks[id][today()]=!data.routineChecks[id][today()];await save();render();return}const hb=e.target.closest("[data-habit]");if(hb){const id=hb.dataset.habit;data.habitChecks[id]=data.habitChecks[id]||{};data.habitChecks[id][today()]=!data.habitChecks[id][today()];await save();render();return}const mode=e.target.closest("[data-calendar-mode]");if(mode){calendarMode=mode.dataset.calendarMode;render();return}const dt=e.target.closest("[data-date]");if(dt){openForm("events");document.querySelector('[name="date"]').value=dt.dataset.date;return}const a=e.target.closest("[data-action]");if(!a)return;if(active==="vault"){lockPrivateVault();active="space";nav();render()}if(active==="diary"&&a.dataset.action!=="toggle-voice-recording")discardVoiceRecording();switch(a.dataset.action){case"toggle-voice-recording":await toggleVoiceRecording();break;case"global-add":{const panel=document.getElementById("globalQuickAdd");if(panel)panel.hidden=!panel.hidden;break}case"global-add-close":{const panel=document.getElementById("globalQuickAdd");if(panel)panel.hidden=true;break}case"home":setActive("home");break;case"settings":active="settings";nav();render();break;case"open-private-vault":await openPrivateVault();break;case"search":searchTerm="";active="search";nav();render();document.getElementById("globalSearch")?.focus();break;case"trash":active="trash";nav();render();break;case"empty-trash":if(confirm("¿Eliminar definitivamente todos los elementos y sus archivos adjuntos de la papelera?")){try{for(const row of data.trash){if(["documents","diary","memories","projects","lessons"].includes(row.collection)&&row.item?.id)await MiDiaStorage.deleteEncryptedDocumentAttachments(dataKey,row.item.id)}data.trash=[];await save();render();toast("Papelera vaciada.")}catch(error){toast("No se pudieron eliminar todos los archivos de la papelera.")}}break;case"theme":document.body.classList.toggle("dark");data.settings.theme=document.body.classList.contains("dark")?"dark":"light";await save();break;case"close-modal":closeModal();break;case"save-pin":{const pin=document.getElementById("quickPinNew")?.value||"",confirmPin=document.getElementById("quickPinConfirm")?.value||"";if(pin!==confirmPin){toast("Los dos PIN no coinciden.");break}try{await MiDiaSecurity.configureQuickPin(pin);document.getElementById("quickPinNew").value="";document.getElementById("quickPinConfirm").value="";toast("PIN configurado para esta sesión.");render()}catch(error){toast(error.message||"No se pudo configurar el PIN.")}break}case"clear-pin":MiDiaSecurity.clearQuickPin();render();toast("PIN eliminado de esta sesión.");break;case"save-lock-timeout":{const value=Number(document.getElementById("lockTimeout")?.value);if(![0,1,5,10,15].includes(value)){toast("Selecciona un tiempo válido.");break}data.settings.lockTimeoutMinutes=value;await save();lastActivity=Date.now();render();toast(value?"Bloqueo automático actualizado.":"Bloqueo automático desactivado.");break}case"lock-now":showSessionLock();break;case"master-unlock":requireMasterUnlock();break;case"backup":await backup();break;case"restore":document.getElementById("restorePicker").click();break;case"export":exportICS();break;case"import-ics":document.getElementById("icsPicker")?.click();break;case"print-report":window.print();break;case"generate-shift-cycle":{const start=document.getElementById("cycleStartDate")?.value||"",days=Number(document.getElementById("cycleDays")?.value),patternRaw=document.getElementById("cyclePattern")?.value||"",startTime=document.getElementById("cycleStartTime")?.value||"22:00",endTime=document.getElementById("cycleEndTime")?.value||"08:00",pattern=patternRaw.split(/[\s,;]+/).map(x=>x.trim().toUpperCase()).filter(Boolean);if(!/^\d{4}-\d{2}-\d{2}$/.test(start)||!Number.isInteger(days)||days<1||days>366||!pattern.length||pattern.some(x=>x!=="T"&&x!=="D")){toast("Revisa la fecha, los días y el patrón. Solo se admiten T y D.");break}data.settings.shiftCycle={pattern:pattern.join(","),days,startTime,endTime};const base=new Date(start+"T12:00:00");let added=0,skipped=0;for(let i=0;i<days;i++){const date=new Date(base);date.setDate(base.getDate()+i);const key=keyDate(date);if(records("shifts").some(x=>x.date===key)){skipped++;continue}const isWork=pattern[i%pattern.length]==="T";records("shifts").push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()+i),createdAt:new Date().toISOString(),title:isWork?"Turno de trabajo":"Día de descanso",date:key,kind:isWork?"Trabajo":"Descanso",startTime:isWork?startTime:"",endTime:isWork?endTime:"",notes:"Generado automáticamente desde el ciclo "+pattern.join(",")}) ;added++}await save();render();toast("Ciclo generado: "+added+" días añadidos"+(skipped?", "+skipped+" ya existentes omitidos":"")+".");break}case"save-backup-reminder":{const days=Number(document.getElementById("backupReminderDays")?.value);if(![0,7,14,30,60,90].includes(days)){toast("Selecciona un intervalo válido.");break}const previousDays=data.settings.backupReminderDays;data.settings.backupReminderDays=days;if(!await save()){data.settings.backupReminderDays=previousDays;toast("No se pudo guardar el recordatorio.");break}render();toast(days?"Recordatorio de copias actualizado.":"Recordatorio de copias desactivado.");break}case"capture-place":if(!navigator.geolocation){toast("Este navegador no permite consultar la ubicación. Puedes añadir el lugar manualmente.");openForm("places");break}navigator.geolocation.getCurrentPosition(position=>{openForm("places");const form=document.getElementById("itemForm");if(form?.elements.latitude)form.elements.latitude.value=position.coords.latitude.toFixed(6);if(form?.elements.longitude)form.elements.longitude.value=position.coords.longitude.toFixed(6);toast("Ubicación capturada. Añade el nombre y guarda el lugar.")},error=>{toast(error.code===1?"Has denegado el permiso de ubicación. Puedes añadir el lugar manualmente.":"No se pudo obtener la ubicación. Puedes añadir el lugar manualmente.");openForm("places")},{enableHighAccuracy:false,timeout:12000,maximumAge:60000});break;case"import-apple-health":document.getElementById("healthExportPicker")?.click();break;case"clear-apple-health":{if(!confirm("¿Eliminar todos los resúmenes importados de Apple Salud de esta instalación?"))break;const oldMetrics=data.healthMetrics,oldAt=data.settings.healthImportAt,oldCount=data.settings.healthImportCount;data.healthMetrics=[];delete data.settings.healthImportAt;delete data.settings.healthImportCount;if(!await save()){data.healthMetrics=oldMetrics;data.settings.healthImportAt=oldAt;data.settings.healthImportCount=oldCount;toast("No se pudieron eliminar los datos importados.");break}render();toast("Datos importados eliminados.");break}case"enable-reminders":await enableReminders();break;case"new-vacation":openVacationForm();break;case"weather":await loadWeather(true);break;case"news":await loadNews(true);break;case"whatsapp-template":createWhatsAppTemplate();break;case"generate-shopping-list":{const n=generateShoppingList();if(n){await save();render();toast(n+" ingredientes añadidos a la lista.")}else toast("No hay ingredientes nuevos. Vincula las comidas con recetas guardadas.");break}case"save-profile":data.settings.name=document.getElementById("profileName")?.value||"";data.settings.location=document.getElementById("profileLocation")?.value||"Marbella";data.settings.accentColor=document.getElementById("profileAccent")?.value||"sage";applyAccent();await save();render();toast("Perfil guardado en este dispositivo.");break;case"prev-month":if(calendarMode==="month"){calendarDate.setDate(1);calendarDate.setMonth(calendarDate.getMonth()-1)}else calendarDate.setDate(calendarDate.getDate()-(calendarMode==="day"?1:7));render();break;case"next-month":if(calendarMode==="month"){calendarDate.setDate(1);calendarDate.setMonth(calendarDate.getMonth()+1)}else calendarDate.setDate(calendarDate.getDate()+(calendarMode==="day"?1:7));render();break;case"today-month":calendarDate=new Date();render();break;case"import-file":openForm("documents");break;case"all-modules":if(active!=="home"){active="home";nav();render()}document.getElementById("allModules")?.scrollIntoView({behavior:"smooth",block:"start"});break}});
-document.addEventListener("input",e=>{if(e.target?.id==="globalSearch"){searchTerm=e.target.value;const box=document.getElementById("searchResults");if(box)box.innerHTML=searchResults()}});document.addEventListener("input",e=>{if(e.target?.id==="documentSearch"){const q=normalizeText(e.target.value);document.querySelectorAll("[data-doc-row]").forEach(row=>{row.hidden=!!q&&!row.dataset.docSearch.includes(q)})}});
+document.addEventListener("input",e=>{if(e.target?.id==="saintSearch"){saintQuery=e.target.value;const box=document.getElementById("saintResults");if(box)box.innerHTML=saintResults()}if(e.target?.id==="globalSearch"){searchTerm=e.target.value;const box=document.getElementById("searchResults");if(box)box.innerHTML=searchResults()}});document.addEventListener("input",e=>{if(e.target?.id==="documentSearch"){const q=normalizeText(e.target.value);document.querySelectorAll("[data-doc-row]").forEach(row=>{row.hidden=!!q&&!row.dataset.docSearch.includes(q)})}});
 document.addEventListener("pointerdown",registerActivity,{passive:true});
 document.addEventListener("keydown",registerActivity);
 document.addEventListener("touchstart",registerActivity,{passive:true});
@@ -368,7 +531,7 @@ setInterval(checkInactivity,10000);setInterval(checkReminders,30000);
 document.addEventListener("click",async e=>{const restore=e.target.closest("[data-restore-trash]");if(restore){const i=Number(restore.dataset.restoreTrash),entry=data.trash[i];if(entry?.item&&Array.isArray(data[entry.collection])){if(!data[entry.collection].some(x=>x.id===entry.item.id))data[entry.collection].push(entry.item);data.trash.splice(i,1);await save();render();toast("Elemento recuperado.")}return}const purge=e.target.closest("[data-purge-trash]");if(purge){const i=Number(purge.dataset.purgeTrash);if(confirm("¿Eliminar este elemento y sus archivos adjuntos definitivamente?")){try{const entry=data.trash[i];if(entry&&["documents","diary","memories","projects","lessons"].includes(entry.collection)&&entry.item?.id)await MiDiaStorage.deleteEncryptedDocumentAttachments(dataKey,entry.item.id);data.trash.splice(i,1);await save();render();toast("Elemento eliminado definitivamente.")}catch(error){toast("No se pudo completar la eliminación definitiva.")}}return}});
 document.addEventListener("submit",async e=>{const vaultForm=e.target.closest("[data-vault-form]");if(vaultForm){e.preventDefault();try{if(vaultForm.dataset.vaultForm==="access")await submitVaultAccess(vaultForm);else if(vaultForm.dataset.vaultForm==="entry")await submitVaultEntry(vaultForm);else if(vaultForm.dataset.vaultForm==="import")await submitVaultImport(vaultForm)}catch(error){toast(error?.message||"No se pudo guardar la entrada privada.")}return}const form=e.target.closest("[data-project-entry-form]");if(!form)return;e.preventDefault();const project=records("projects").find(x=>x.id===form.elements.projectId.value);if(!project){toast("No se encuentra el viaje o proyecto.");return}const fd=new FormData(form),type=form.dataset.projectEntryForm,title=String(fd.get("title")||"").trim();if(!title){toast("Escribe un nombre para el elemento.");return}const entry={id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),type,title,date:String(fd.get("date")||""),notes:String(fd.get("notes")||"")};if(type==="stop"){entry.time=String(fd.get("time")||"");entry.place=String(fd.get("place")||"")}else{entry.amount=Number(fd.get("amount")||0);entry.category=String(fd.get("category")||"");entry.status=String(fd.get("status")||"Pendiente");if(!Number.isFinite(entry.amount)||entry.amount<=0){toast("Introduce un importe válido.");return}}project.planItems=Array.isArray(project.planItems)?project.planItems:[];project.planItems.push(entry);if(!await save()){project.planItems.pop();toast("No se pudo guardar el elemento.");return}render();toast(type==="stop"?"Etapa añadida al itinerario.":"Gasto añadido al presupuesto.")});document.getElementById("itemForm").addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget,key=f.dataset.key,col=collections[key],id=f.dataset.id,fd=new FormData(f),existing=id?records(col).find(x=>x.id===id):null,item={id:id||(crypto.randomUUID?crypto.randomUUID():String(Date.now())),createdAt:existing?.createdAt||new Date().toISOString(),...(key==="projects"&&existing?.planItems?{planItems:existing.planItems}:{})};for(const [k,v] of fd.entries())if(k!=="attachments")item[k]=v;if(!col)return;if(id)data[col]=records(col).map(x=>x.id===id?item:x);else records(col).push(item);if(!await save()){toast("No se pudieron guardar los datos del documento.");return}const files=["documents","entries","memories","projects","lessons"].includes(key)?Array.from(f.querySelector('[name="attachments"]')?.files||[]):[];let saved=0;try{for(const file of files){await MiDiaStorage.saveEncryptedAttachment(dataKey,item.id,file);saved++}}catch(error){console.error("Adjunto:",error);toast("El documento se guardó, pero no se pudo adjuntar algún archivo.")}closeModal();render();if(saved)toast(saved+" archivo(s) guardado(s) en este dispositivo.");else toast(id?"Cambios guardados.":"Guardado en este dispositivo.")});
 document.addEventListener("change",async e=>{const toggle=e.target.closest("[data-home-widget]");if(toggle){const key=toggle.dataset.homeWidget,previous={...(data.settings.homeWidgets||{})};data.settings.homeWidgets={quote:true,photo:true,weather:true,saint:true,news:true,...previous,[key]:toggle.checked};if(!await save()){data.settings.homeWidgets=previous;toggle.checked=previous[key]!==false;return}if(active==="home")render();toast("Panel de Inicio actualizado.");return}});
-document.addEventListener("change",async e=>{if(e.target?.id!=="healthExportPicker")return;const file=e.target.files?.[0];e.target.value="";if(!file)return;try{if(!window.MiDiaHealthImport)throw new Error("No se ha podido cargar el importador de Apple Salud.");const result=await window.MiDiaHealthImport.parseAppleHealthExport(file);if(!result.metrics.length)throw new Error("No se han encontrado métricas compatibles en el archivo.");const oldMetrics=data.healthMetrics,oldAt=data.settings.healthImportAt,oldCount=data.settings.healthImportCount;data.healthMetrics=result.metrics;data.settings.healthImportAt=new Date().toISOString();data.settings.healthImportCount=result.recordsProcessed;if(!await save()){data.healthMetrics=oldMetrics;data.settings.healthImportAt=oldAt;data.settings.healthImportCount=oldCount;throw new Error("No se pudieron guardar los resúmenes cifrados.")}render();toast("Importación completada: "+result.recordsProcessed+" registros agrupados en "+result.metrics.length+" valores diarios.")}catch(error){toast(error?.message||"No se pudo importar el archivo de Apple Salud.")}});
+document.addEventListener("change",async e=>{if(e.target?.id==="saintDate"){saintDate=e.target.value||today();const box=document.getElementById("saintResults");if(box){saintQuery="";const input=document.getElementById("saintSearch");if(input)input.value="";box.innerHTML=saintResults()}return}if(e.target?.id!=="healthExportPicker")return;const file=e.target.files?.[0];e.target.value="";if(!file)return;try{if(!window.MiDiaHealthImport)throw new Error("No se ha podido cargar el importador de Apple Salud.");const result=await window.MiDiaHealthImport.parseAppleHealthExport(file);if(!result.metrics.length)throw new Error("No se han encontrado métricas compatibles en el archivo.");const oldMetrics=data.healthMetrics,oldAt=data.settings.healthImportAt,oldCount=data.settings.healthImportCount;data.healthMetrics=result.metrics;data.settings.healthImportAt=new Date().toISOString();data.settings.healthImportCount=result.recordsProcessed;if(!await save()){data.healthMetrics=oldMetrics;data.settings.healthImportAt=oldAt;data.settings.healthImportCount=oldCount;throw new Error("No se pudieron guardar los resúmenes cifrados.")}render();toast("Importación completada: "+result.recordsProcessed+" registros agrupados en "+result.metrics.length+" valores diarios.")}catch(error){toast(error?.message||"No se pudo importar el archivo de Apple Salud.")}});
 document.getElementById("icsPicker").addEventListener("change",async e=>{const file=e.target.files?.[0];e.target.value="";if(!file)return;try{const count=await importICSFile(file);render();toast(count+" evento(s) importado(s) desde Apple Calendar.")}catch(error){toast(error?.message||"No se pudo importar el calendario.")}});
 document.getElementById("vaultRestorePicker").addEventListener("change",async e=>{const file=e.target.files?.[0];e.target.value="";if(!file)return;try{if(file.size>10*1024*1024)throw new Error("La copia privada supera el límite de 10 MB.");const pack=JSON.parse(await file.text());if(pack.app!=="Mi Día 2.0 · Bóveda privada cifrada"||pack.formatVersion!==1||!pack.config?.keyEnvelope||!Array.isArray(pack.entries)||pack.entries.length>1000)throw new Error("El archivo no es una copia privada compatible.");pendingVaultImport=pack;active="vault";nav();render()}catch(error){toast(error?.message||"No se pudo leer la copia privada.")}});
 document.getElementById("restorePicker").addEventListener("change",async e=>{
