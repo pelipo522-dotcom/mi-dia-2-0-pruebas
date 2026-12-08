@@ -62,9 +62,9 @@ test("los datos y adjuntos cifrados siguen usando IndexedDB", () => {
 });
 
 test("la caché del service worker corresponde a la versión enlazada", () => {
-  assert.match(sw, /mi-dia-2-0-v101/);
-  assert.ok(html.includes("styles.css?v=33"));
-  assert.ok(html.includes("app.js?v=78"));
+  assert.match(sw, /mi-dia-2-0-v102/);
+  assert.ok(html.includes("styles.css?v=34"));
+  assert.ok(html.includes("app.js?v=79"));
 });
 
 
@@ -141,8 +141,8 @@ test("bienestar resume sueño y actividad y documenta el límite de Apple Salud 
 });
 
 test("la versión de prueba y la caché se incrementan al ampliar hábitos", () => {
-  assert.match(sw, /mi-dia-2-0-v101/);
-  assert.ok(html.includes("app.js?v=78"));
+  assert.match(sw, /mi-dia-2-0-v102/);
+  assert.ok(html.includes("app.js?v=79"));
 });
 
 
@@ -156,7 +156,7 @@ test("el módulo Deportes integra fuentes públicas y caché en la configuració
   assert.match(html, /sports\.js\?v=18/);
   assert.match(app, /MiDiaSports\.mount\(sportsRoot/);
   assert.match(app, /function sportsPage\(\)\{return '<div id="sportsHubRoot"><\/div>'\}/);
-  assert.match(sw, /mi-dia-2-0-v101/);
+  assert.match(sw, /mi-dia-2-0-v102/);
   assert.match(sw, /"\.\/sports\.js"/);
   assert.match(sports, /NEWS_FEEDS/);
   assert.doesNotMatch(sports, /proxy\.cors\.dev/);
@@ -504,3 +504,5 @@ test("Agenda representa visualmente turnos, descansos, festivos y vacaciones con
   for (const token of ["Mañana","Tarde","Noche","Turno partido","isWorkShiftKind"]) assert.ok(app.includes(token), token);
   for (const token of [".calendar-day.shift-work", ".calendar-day.shift-rest", ".calendar-day.shift-vacation", ".calendar-day.shift-holiday", ".shift-kind-work", ".shift-kind-rest"]) assert.ok(css.includes(token), token);
 });
+
+test("todos los formularios permiten adjuntar archivos e imágenes y capturar documentos con la cámara",()=>{assert.match(app,/universal-attachments/);assert.match(app,/name="attachments"/);assert.match(app,/name="scanCapture"/);assert.match(app,/capture="environment"/);assert.match(app,/saveEncryptedAttachment\(dataKey,item\.id,file\)/);assert.match(app,/querySelectorAll\(.*scanCapture/);assert.match(app,/data-attachment-list=/);assert.match(css,/\.universal-attachments/)});
