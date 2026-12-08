@@ -910,3 +910,24 @@ test("la agenda semanal y diaria resume tareas, eventos y turnos con diseño ada
   assert.match(css,/@media\(max-width:650px\)[\s\S]*\.calendar-agenda-day \.content-grid\{grid-template-columns:1fr\}/);
   assert.match(css,/\.calendar-toolbar\{display:flex/);
 });
+
+
+test("los registros de todos los módulos pueden vincular fotografías desde la Galería privada", () => {
+  const start=app.indexOf("async function linkGalleryPhotoToRecord");
+  const end=app.indexOf("async function downloadAttachment",start);
+  const fn=app.slice(start,end);
+  assert.ok(start>=0&&end>start);
+  assert.match(fn,/new Set\(Object\.values\(collections\)\)/);
+  assert.match(fn,/MiDiaStorage\.saveEncryptedAttachment\(dataKey,recordId,file\)/);
+  assert.match(app,/attachment-gallery-trigger" data-open-gallery-picker=/);
+  assert.match(app,/data-open-gallery-picker=.*target\.dataset\.attachmentList/);
+});
+
+test("los formularios muestran los archivos seleccionados antes de guardarlos", () => {
+  assert.match(app,/function renderPendingAttachmentSummary\(form\)/);
+  assert.match(app,/data-pending-attachments aria-live="polite"/);
+  assert.match(app,/renderPendingAttachmentSummary\(e\.target\.closest\("form"\)\)/);
+  assert.match(app,/renderPendingAttachmentSummary\(form\)/);
+  assert.match(css,/\.pending-attachment-chips/);
+  assert.match(css,/\.universal-attachments \.attachment-input-actions/);
+});
