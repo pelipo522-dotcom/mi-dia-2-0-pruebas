@@ -87,7 +87,8 @@
       localStorage.removeItem(LEGACY_KEY);
       await MiDiaStorage.clearLegacyAttachments();
     } catch (cleanupError) {
-      console.warn("La limpieza de los datos antiguos se completará al volver a desbloquear.", cleanupError);
+      console.error("No se pudo borrar el almacenamiento antiguo sin cifrar.", cleanupError);
+      throw new Error("Los datos cifrados se han verificado, pero no se pudo borrar una copia antigua sin cifrar. Cierra otras pestañas de Mi Día y vuelve a intentarlo antes de continuar.");
     }
     activeKey = dataKey;
     return { data: checkData, dataKey, migrated: true };
@@ -107,7 +108,8 @@
       localStorage.removeItem(LEGACY_KEY);
       await MiDiaStorage.clearLegacyAttachments();
     } catch (cleanupError) {
-      console.warn("No se pudo completar la limpieza del almacenamiento antiguo.", cleanupError);
+      console.error("No se pudo borrar el almacenamiento antiguo sin cifrar.", cleanupError);
+      throw new Error("No se pudo borrar una copia antigua sin cifrar. Los datos cifrados no se han modificado; cierra otras pestañas de Mi Día y vuelve a intentarlo.");
     }
     activeKey = dataKey;
     return { data, dataKey, migrated: false };
