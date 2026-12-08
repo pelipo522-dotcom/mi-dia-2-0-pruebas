@@ -43,7 +43,7 @@ const sportFor=id=>SPORTS.find(s=>s.id===id)||SPORTS[0];
 const cacheKey=(sport,league,offset,other)=>sport+":"+league+":"+offset+":"+((other)||"");
 const cacheFor=(settings,key)=>settings?.cache?.[key]||null;
 const favFor=(settings,key)=>Array.isArray(settings?.[key])?settings[key]:[];
-function statusLabel(e){const s=(e.status||"").toLowerCase().trim();if((e.competition==="MLB"||e.sport==="Baseball")&&s==="canc")return "Estado por verificar";if(/live|in progress|half|quarter|period|en directo|\b1st half\b|\b2nd half\b/.test(s))return "En directo";if(/final|finished|ended|completed|full time|after extra time|after penalties|\baet\b/.test(s))return "Finalizado";if(/postpon|cancel|suspend|abandon|interrupted/.test(s))return "Aplazado / cancelado";if(/scheduled|pre.?game|not started|programad|upcoming/.test(s))return "Programado";return e.status||"Programado"}
+function statusLabel(e){const s=(e.status||"").toLowerCase().trim();if((e.competition==="MLB"||e.sport==="Baseball")&&s==="canc")return "Estado por verificar";if(/^(1h|2h|ht|halftime|live|in progress|q[1-4]|[1-4]q|ot|overtime)$/.test(s)||/live|in progress|half|quarter|period|en directo|\b1st half\b|\b2nd half\b/.test(s))return "En directo";if(/^(ft|aet|pen|final|finished)$/.test(s)||/final|finished|ended|completed|full time|after extra time|after penalties|\baet\b/.test(s))return "Finalizado";if(/postpon|cancel|suspend|abandon|interrupted|delayed/.test(s))return "Aplazado / cancelado";if(/^(ns|tbd|scheduled)$/.test(s)||/scheduled|pre.?game|not started|programad|upcoming/.test(s))return "Programado";return e.status||"Estado por confirmar"}
 function filterCalendarWindow(events,offset){
  const first=dayISO(localDate(offset)),last=dayISO(localDate(offset+29));
  return (events||[]).filter(event=>{
@@ -131,17 +131,19 @@ async function fetchTheSportsDB(sport,offset,otherSport,selectedLeague="featured
  return [...unique,...failures].sort((a,b)=>String(a.date||"").localeCompare(String(b.date||"")));
 }
 async function fetchOpenF1(offset=0){
- const start=localDate(offset),end=localDate(offset+29),years=[...new Set([start.getFullYear(),end.getFullYear()])];
- const yearly=await Promise.all(years.map(async year=>{
-  const [meetings,sessions]=await Promise.all([fetchJSON("https://api.openf1.org/v1/meetings?year="+year),fetchJSON("https://api.openf1.org/v1/sessions?year="+year)]);
-  return {meetings:meetings||[],sessions:sessions||[]};
- }));
- const meetings=yearly.flatMap(x=>x.meetings),sessions=yearly.flatMap(x=>x.sessions);
- return meetings.filter(m=>new Date(m.date_end)>=start&&new Date(m.date_start)<=end).map(m=>{
-  const related=sessions.filter(s=>s.meeting_key===m.meeting_key&&new Date(s.date_start)>=start&&new Date(s.date_start)<=end).sort((a,b)=>String(a.date_start).localeCompare(String(b.date_start)));
+ const start=localDate(offset),end=localDate(offset+29),years=[...new Set([start.getFullYear(),end.getFullYear()])],meetings=[],sessions=[],warnings=[];
+ for(const year of years){
+  const meetingRows=await fetchJSON("https://api.openf1.org/v1/meetings?year="+year,12000);
+  if(!Array.isArray(meetingRows))throw new Error("OpenF1 devolvió un calendario de Grandes Premios no válido.");
+  meetings.push(...meetingRows);
+  try{const sessionRows=await fetchJSON("https://api.openf1.org/v1/sessions?year="+year,12000);if(!Array.isArray(sessionRows))throw new Error("Respuesta de sesiones no válida");sessions.push(...sessionRows)}catch(error){warnings.push({id:"openf1-sessions-"+year,title:"Sesiones no disponibles para "+year,competition:"Fórmula 1",date:"",status:"Fuente no disponible",source:"OpenF1",error:true})}
+ }
+ const events=meetings.filter(m=>m&&m.meeting_key!==null&&m.meeting_key!==undefined&&Number.isFinite(new Date(m.date_start).getTime())&&Number.isFinite(new Date(m.date_end).getTime())&&new Date(m.date_end)>=start&&new Date(m.date_start)<=end).map(m=>{
+  const related=sessions.filter(session=>session&&session.meeting_key===m.meeting_key&&Number.isFinite(new Date(session.date_start).getTime())&&new Date(session.date_start)>=start&&new Date(session.date_start)<=end).sort((a,b)=>String(a.date_start).localeCompare(String(b.date_start)));
   const year=new Date(m.date_start).getFullYear();
-  return {id:"openf1-"+m.meeting_key,title:m.meeting_official_name||m.meeting_name||"Gran Premio",home:"",away:"",date:m.date_start,status:m.is_cancelled?"Cancelado":(new Date(m.date_end)<new Date()?"Finalizado":"Programado"),result:"",competition:"Campeonato del Mundo de Fórmula 1",venue:m.circuit_short_name||m.location||"",city:m.country_name||"",url:"https://www.formula1.com/en/racing/"+year+".html",source:"OpenF1",sport:"Fórmula 1",sessions:related.map(s=>({name:s.session_name,date:s.date_start}))};
+  return {id:"openf1-"+m.meeting_key,title:m.meeting_official_name||m.meeting_name||"Gran Premio",home:"",away:"",date:m.date_start,status:m.is_cancelled===true?"Cancelado":(new Date(m.date_end)<new Date()?"Finalizado":"Programado"),result:"",competition:"Campeonato del Mundo de Fórmula 1",venue:m.circuit_short_name||m.location||"",city:m.country_name||"",url:"https://www.formula1.com/en/racing/"+year+".html",source:"OpenF1",sport:"Fórmula 1",sessions:related.map(session=>({name:session.session_name||"Sesión",date:session.date_start}))};
  });
+ return [...events,...warnings];
 }
 async function fetchEvents(){
  const sport=sportFor(current.sport);
@@ -156,15 +158,16 @@ function eventCard(e,settings){
  const comp=e.competition?'<button class="sports-fav sports-comp-fav '+(favComps.includes(e.competition)?"is-favorite":"")+'" data-fav-comp="'+safe(e.competition)+'" title="Guardar competición favorita">'+(favComps.includes(e.competition)?"♥":"♡")+' '+safe(e.competition)+'</button>':"";
  const stats=e.teamStats?.length?'<details class="sports-event-details"><summary>Estadísticas del partido</summary><div class="sports-stat-grid">'+e.teamStats.map(t=>'<div class="sports-stat-team"><b>'+safe(t.team)+'</b>'+t.stats.map(x=>'<span>'+safe(x.name)+': <strong>'+safe(x.value)+'</strong></span>').join("")+'</div>').join("")+'</div></details>':"";
  const leaders=e.leaders?.length?'<details class="sports-event-details"><summary>Jugadores destacados</summary><div class="sports-leaders">'+e.leaders.map(g=>'<div><b>'+safe(g.name)+'</b>'+g.leaders.map(x=>'<span>'+safe(x.name)+' · '+safe(x.value)+'</span>').join("")+'</div>').join("")+'</div></details>':"";
- return '<article class="sports-event"><div class="sports-event-date">'+safe(formatDate(e.date))+'</div><div class="sports-event-main"><div class="sports-event-comp">'+comp+'</div><b>'+safe(e.title)+'</b>'+(e.result?'<div class="sports-score">'+safe(e.result)+'</div>':"")+'<div class="sports-team-favs">'+teamButtons+'</div><small>'+safe([e.venue,e.city].filter(Boolean).join(" · ")||e.source||"")+'</small>'+(e.sessions?.length?'<div class="sports-sessions">'+e.sessions.map(x=>'<span>'+safe(x.name)+': '+safe(formatDate(x.date))+'</span>').join("")+'</div>':"")+stats+leaders+'</div><div class="sports-event-side"><span class="sports-state '+(live?"is-live":"")+'">'+safe(status)+'</span><a href="'+safe(e.url||"#")+'" target="_blank" rel="noopener noreferrer">Fuente ↗</a></div></article>';
+ return '<article class="sports-event"><div class="sports-event-date">'+safe(formatDate(e.date))+'</div><div class="sports-event-main"><div class="sports-event-comp">'+comp+'</div><b>'+safe(e.title)+'</b>'+(e.result?'<div class="sports-score">'+safe(e.result)+'</div>'+(e.competition==="MLB"||e.sport==="Baseball"?'<small class="sports-data-warning">Marcador de TheSportsDB: contrástalo con la fuente oficial</small>':""):"")+'<div class="sports-team-favs">'+teamButtons+'</div><small>'+safe([e.venue,e.city].filter(Boolean).join(" · ")||e.source||"")+'</small>'+(e.sessions?.length?'<div class="sports-sessions">'+e.sessions.map(x=>'<span>'+safe(x.name)+': '+safe(formatDate(x.date))+'</span>').join("")+'</div>':"")+stats+leaders+'</div><div class="sports-event-side"><span class="sports-state '+(live?"is-live":"")+'">'+safe(status)+'</span><a href="'+safe(e.url||"#")+'" target="_blank" rel="noopener noreferrer">Fuente ↗</a></div></article>';
 }
 const STANDING_LEAGUES=[
  {id:"4335",name:"LaLiga"},{id:"4328",name:"Premier League"},{id:"4331",name:"Bundesliga"},{id:"4332",name:"Serie A"},{id:"4334",name:"Ligue 1"}
 ];
+function displayStandingValue(value){return value===null||value===undefined||value===""?"—":String(value)}
 function standingsTableHTML(entry){
- const rows=entry?.table||[];
+ const rows=(entry?.table||[]).filter(r=>r&&typeof r==="object"&&String(r.strTeam||"").trim()).sort((a,b)=>(Number(a.intRank)||999)-(Number(b.intRank)||999));
  if(!rows.length)return '<div class="empty">Todavía no hay clasificación guardada. Pulsa «Consultar clasificación» para descargarla.</div>';
- return '<div class="sports-table-wrap"><table class="sports-table"><thead><tr><th>#</th><th>Equipo</th><th>PJ</th><th>G</th><th>E</th><th>P</th><th>DG</th><th>Pts</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+safe(r.intRank||"—")+'</td><td><span class="sports-table-team">'+(isHttpUrl(r.strBadge)?'<img src="'+safe(r.strBadge)+'" alt="" loading="lazy">':"")+'<b>'+safe(r.strTeam||"—")+'</b></span></td><td>'+safe(r.intPlayed||"0")+'</td><td>'+safe(r.intWin||"0")+'</td><td>'+safe(r.intDraw||"0")+'</td><td>'+safe(r.intLoss||"0")+'</td><td>'+safe(r.intGoalDifference||"0")+'</td><td><b>'+safe(r.intPoints||"0")+'</b></td></tr>').join("")+'</tbody></table></div><p class="sports-table-updated">TheSportsDB · '+safe(entry.fetchedAt?new Date(entry.fetchedAt).toLocaleString("es-ES"):"")+'</p>';
+ return '<div class="sports-table-wrap"><table class="sports-table"><thead><tr><th>#</th><th>Equipo</th><th>PJ</th><th>G</th><th>E</th><th>P</th><th>DG</th><th>Pts</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+safe(displayStandingValue(r.intRank))+'</td><td><span class="sports-table-team">'+(isHttpUrl(r.strBadge)?'<img src="'+safe(r.strBadge)+'" alt="" loading="lazy">':"")+'<b>'+safe(r.strTeam||"—")+'</b></span></td><td>'+safe(displayStandingValue(r.intPlayed))+'</td><td>'+safe(displayStandingValue(r.intWin))+'</td><td>'+safe(displayStandingValue(r.intDraw))+'</td><td>'+safe(displayStandingValue(r.intLoss))+'</td><td>'+safe(displayStandingValue(r.intGoalDifference))+'</td><td><b>'+safe(displayStandingValue(r.intPoints))+'</b></td></tr>').join("")+'</tbody></table></div><p class="sports-table-updated">TheSportsDB · '+safe(entry.fetchedAt?new Date(entry.fetchedAt).toLocaleString("es-ES"):"")+'</p>';
 }
 function standingsPanel(settings){
  const selected=STANDING_LEAGUES.find(x=>x.id===current.standingsLeague)||STANDING_LEAGUES[0],cache=settings?.standingsCache?.[selected.id];
@@ -180,9 +183,10 @@ async function refreshStandings(force){
  mountedSettings={...mountedSettings,standingsQuota:{date:today,count:used+1}};await saveSettings();
  if(status)status.textContent="Consultando la clasificación de "+selected.name+"…";
  try{
-  const json=await fetchJSON("https://www.thesportsdb.com/api/v1/json/123/lookuptable.php?l="+selected.id,16000),table=Array.isArray(json.table)?json.table:[];
-  if(!table.length)throw new Error("La fuente no ha publicado una tabla para esta liga.");
-  const entry={fetchedAt:new Date().toISOString(),season:table[0].strSeason||"Actual",table:table.slice(0,30)};
+  const json=await fetchJSON("https://www.thesportsdb.com/api/v1/json/123/lookuptable.php?l="+selected.id,16000),rawTable=Array.isArray(json?.table)?json.table:[];
+  const seenTeams=new Set(),table=rawTable.filter(row=>{if(!row||typeof row!=="object"||!String(row.strTeam||"").trim())return false;const name=String(row.strTeam).trim().toLowerCase();if(seenTeams.has(name))return false;seenTeams.add(name);return true}).sort((a,b)=>(Number(a.intRank)||999)-(Number(b.intRank)||999));
+  if(!table.length)throw new Error("La fuente no ha devuelto una clasificación válida. Se conserva la tabla anterior.");
+  const entry={fetchedAt:new Date().toISOString(),season:table[0].strSeason||"Temporada comunicada por la fuente",table:table.slice(0,30)};
   mountedSettings={...mountedSettings,standingsCache:{...(mountedSettings.standingsCache||{}),[selected.id]:entry}};await saveSettings();
   if(content)content.innerHTML=standingsTableHTML(entry);if(status)status.textContent="Clasificación actualizada correctamente.";
  }catch(error){if(status)status.textContent=(existing?.table?.length?"No se pudo actualizar. Se conserva la última tabla. ":"No se pudo consultar esta clasificación. ")+(error?.message||"Comprueba la conexión e inténtalo más tarde.")}
@@ -307,7 +311,7 @@ async function refresh(force){
   for(const k of keys.slice(12))delete cache[k];
   mountedSettings={...mountedSettings,cache};await saveSettings();
   renderFilteredEvents();
-  status.textContent="Actualizado: "+new Date(fetchedAt).toLocaleString("es-ES")+" · "+(failures.length?"Algunas fechas o competiciones no respondieron; se conservan sus últimos datos disponibles.":"Calendario de 30 días consultado correctamente.");
+  status.textContent="Actualizado: "+new Date(fetchedAt).toLocaleString("es-ES")+" · "+(failures.length?"Algunas fechas o competiciones no respondieron; se conservan sus últimos datos disponibles.":fresh.length?"Calendario de 30 días consultado correctamente.":"La fuente respondió, pero no comunicó eventos en esta ventana de 30 días.");
   count.textContent=filterEvents(events).length+" eventos";
   const pill=root.querySelector(".sports-toolbar-top .pill");if(pill)pill.textContent="Última consulta: "+new Date(fetchedAt).toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"});
  }catch(error){
