@@ -101,3 +101,5 @@ Se añade un icono PNG de 180 × 180 específico para Apple Touch Icon, además 
 
 La rama de pruebas incorpora un escáner documental local y un generador de PDF multipágina que no necesita servicios externos. La documentación de alcance, límites y arquitectura prevista para OCR completamente offline está en [DOCUMENTOS_OCR_LOCAL.md](./DOCUMENTOS_OCR_LOCAL.md). El OCR completo sigue pendiente de empaquetar el motor WebAssembly y sus modelos de idioma dentro de la PWA; no se considera resuelto por la API experimental del navegador.
 
+
+La primera integración de OCR local ya está preparada con Tesseract.js 7, WebAssembly y modelo español empaquetados en la publicación. El resultado se revisa y se guarda cifrado junto al adjunto. La validación offline en Safari iOS sigue pendiente de la publicación y de las pruebas en ambos iPhone.
