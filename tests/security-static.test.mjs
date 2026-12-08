@@ -64,7 +64,7 @@ test("los datos y adjuntos cifrados siguen usando IndexedDB", () => {
 test("la caché del service worker corresponde a la versión enlazada", () => {
   assert.match(sw, /mi-dia-2-0-v73/);
   assert.ok(html.includes("styles.css?v=29"));
-  assert.ok(html.includes("app.js?v=66"));
+  assert.ok(html.includes("app.js?v=67"));
 });
 
 
@@ -142,7 +142,7 @@ test("bienestar resume sueño y actividad y documenta el límite de Apple Salud 
 
 test("la versión de prueba y la caché se incrementan al ampliar hábitos", () => {
   assert.match(sw, /mi-dia-2-0-v73/);
-  assert.ok(html.includes("app.js?v=66"));
+  assert.ok(html.includes("app.js?v=67"));
 });
 
 
@@ -314,3 +314,7 @@ test("dietas y pautas se guardan como registros locales con fecha, origen y tran
 test("las fotografías de dietas se guardan como adjuntos cifrados y se pueden previsualizar",()=>{assert.match(app,/key==="dietPlans"\?"image\/\*"/);assert.match(app,/data-diet-photo="true"/);assert.match(app,/saveEncryptedAttachment\(dataKey,item\.id,file\)/);assert.match(app,/\["diary","memories","lessons","dietPlans"\]\.includes\(k\)/);assert.match(app,/dietPlans\]\)\?Array\.from/);assert.match(app,/data-attachment-list/)});
 test("el OCR de dietas solo se intenta con API local disponible y ofrece transcripción manual",()=>{assert.match(app,/window\.TextDetector/);assert.match(app,/createImageBitmap\(file\)/);assert.match(app,/new window\.TextDetector\(\)\.detect\(bitmap\)/);assert.match(app,/no ofrece OCR local compatible; puedes transcribir la pauta manualmente/);assert.match(app,/Texto reconocido localmente\. Revísalo y corrige cantidades antes de guardar/)});
 test("las dietas se incluyen en búsqueda y papelera locales",()=>{assert.match(app,/dietPlans:"Dietas y pautas"/);assert.match(app,/dietPlans:"Dieta o pauta"/);assert.match(app,/x\.dietText/)});
+
+test("los módulos se ordenan con una lista validada y recuperan los apartados omitidos",()=>{assert.match(app,/function getModuleOrder\(\)/);assert.match(app,/saved\.filter\(\(id,index\)=>defaults\.includes\(id\)&&saved\.indexOf\(id\)===index\)/);assert.match(app,/defaults\.filter\(id=>!valid\.includes\(id\))/)});
+test("el orden personalizado se aplica al menú lateral y a la cuadrícula de inicio",()=>{assert.match(app,/const ordered=\[modules\[0\],\.\.\.getModuleOrder\(\)\]/);assert.match(app,/function moduleGrid\(\)[\s\S]{0,180}getModuleOrder\(\)/)});
+test("la configuración permite mover y restablecer módulos sin alterar los cuatro accesos inferiores",()=>{assert.match(app,/data-module-move/);assert.match(app,/case"reset-module-order"/);assert.match(app,/Los cuatro accesos de la barra inferior del iPhone se mantienen fijos/);assert.match(app,/data\.settings\.moduleOrder=order/)});
