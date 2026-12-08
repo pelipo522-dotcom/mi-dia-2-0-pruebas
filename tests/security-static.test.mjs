@@ -62,9 +62,9 @@ test("los datos y adjuntos cifrados siguen usando IndexedDB", () => {
 });
 
 test("la caché del service worker corresponde a la versión enlazada", () => {
-  assert.match(sw, /mi-dia-2-0-v70/);
+  assert.match(sw, /mi-dia-2-0-v71/);
   assert.ok(html.includes("styles.css?v=29"));
-  assert.ok(html.includes("app.js?v=63"));
+  assert.ok(html.includes("app.js?v=64"));
 });
 
 
@@ -141,8 +141,8 @@ test("bienestar resume sueño y actividad y documenta el límite de Apple Salud 
 });
 
 test("la versión de prueba y la caché se incrementan al ampliar hábitos", () => {
-  assert.match(sw, /mi-dia-2-0-v70/);
-  assert.ok(html.includes("app.js?v=63"));
+  assert.match(sw, /mi-dia-2-0-v71/);
+  assert.ok(html.includes("app.js?v=64"));
 });
 
 
@@ -156,7 +156,7 @@ test("el módulo Deportes integra fuentes públicas y caché en la configuració
   assert.match(html, /sports\.js\?v=5/);
   assert.match(app, /MiDiaSports\.mount\(sportsRoot/);
   assert.match(app, /function sportsPage\(\)\{return '<div id="sportsHubRoot"><\/div>'\}/);
-  assert.match(sw, /mi-dia-2-0-v70/);
+  assert.match(sw, /mi-dia-2-0-v71/);
   assert.match(sw, /"\.\/sports\.js"/);
   assert.match(sports, /NEWS_FEEDS/);
   assert.doesNotMatch(sports, /proxy\.cors\.dev/);
@@ -238,7 +238,7 @@ test("el cálculo de turnos contempla jornadas nocturnas y valida las horas",()=
 test("las copias cifradas validan contraseña, integridad, tamaños e identificadores antes de restaurar",()=>{assert.match(security,/attachments\.length > 5000/);assert.match(security,/MiDiaCrypto\.fromBase64\(item\.data\)/);assert.match(security,/bytes\.byteLength !== item\.size/);assert.match(security,/seen\.has\(item\.id\)/);assert.match(security,/totalBytes > 100 \* 1024 \* 1024/)});
 test("la restauración valida los datos y todos los adjuntos antes de iniciar la transacción IndexedDB",()=>{assert.match(db,/Array\.isArray\(value\)/);assert.match(db,/let totalBytes = 0/);assert.match(db,/store\.clear\(\)/);assert.match(db,/tx\.onabort/)});
 test("la restauración genera una copia cifrada previa y pide comprobar que se guardó",()=>{assert.match(app,/currentSnapshot=JSON\.parse\(JSON\.stringify\(data\)\)/);assert.match(app,/mi-dia-respaldo-previo-/);assert.match(app,/¿Has comprobado que la copia está guardada/);assert.match(app,/const snapshot=JSON\.parse\(JSON\.stringify\(data\)\)/)});
-test("el service worker almacena en caché las rutas versionadas de seguridad para uso sin conexión",()=>{assert.match(html,/db\.js\?v=10/);assert.match(html,/security\.js\?v=4/);assert.match(sw,/\.\/crypto\.js\?v=1/);assert.match(sw,/\.\/db\.js\?v=10/);assert.match(sw,/\.\/security\.js\?v=4/);assert.match(sw,/app\.js\?v=63/)});
+test("el service worker almacena en caché las rutas versionadas de seguridad para uso sin conexión",()=>{assert.match(html,/db\.js\?v=10/);assert.match(html,/security\.js\?v=4/);assert.match(sw,/\.\/crypto\.js\?v=1/);assert.match(sw,/\.\/db\.js\?v=10/);assert.match(sw,/\.\/security\.js\?v=4/);assert.match(sw,/app\.js\?v=64/)});
 
 
 test("los metadatos de adjuntos (documento, fecha, nombre y tipo) se cifran y migran al desbloquear",()=>{assert.match(db,/documentId: String\(documentId\), createdAt, name, type, size/);assert.match(db,/async function migrateEncryptedAttachmentMetadata\(dataKey\)/);assert.match(db,/MiDiaCrypto\.encryptJson\(dataKey, \{ \.\.\.meta, documentId, createdAt \}/);assert.match(app,/await MiDiaStorage\.migrateEncryptedAttachmentMetadata\(dataKey\)/);assert.match(app,/MiDiaSecurity\.lock\(\);dataKey=null;data=defaults\(\);appLocked=true/)});
@@ -301,3 +301,7 @@ test("Mi espacio muestra controles accesibles para subir y bajar cada bloque del
 test("el cambio de orden se guarda localmente y vuelve a renderizar el panel",()=>{assert.match(app,/const move=e\.target\.closest\("\[data-home-widget-move\]"\)/);assert.match(app,/data\.settings\.homeWidgetOrder=order/);assert.match(app,/await save\(\)/);assert.match(app,/render\(\);toast\("Orden del Inicio actualizado\."/)});
 
 test("el orden de los bloques del Inicio se puede reorganizar y se conserva localmente",()=>{assert.match(app,/function getHomeWidgetOrder\(\)/);assert.match(app,/function renderHomeWidgets\(quote,photo,info,news\)/);assert.match(app,/function homeWidgetOrderSettings\(\)/);assert.match(app,/data-home-widget-move/);assert.match(app,/data\.settings\.homeWidgetOrder=order/);assert.match(app,/Orden de los bloques del Inicio/);assert.match(app,/renderHomeWidgets\(quoteWidget,photoWidget,infoWidgets,newsWidget\)/)});
+
+test("los lugares visitados registran fecha y hora y muestran resumen",()=>{assert.match(app,/places:\[\["title","Nombre del lugar","text",1\],\["date","Fecha de visita","date",1\],\["time","Hora de visita","time"\]/);assert.match(app,/Visitas este mes/);assert.match(app,/Categorías/)});
+test("los lugares visitados permiten abrir mapa e indicaciones sin seguimiento en segundo plano",()=>{assert.match(app,/maps\.apple\.com\/\?ll=/);assert.match(app,/maps\.apple\.com\/\?daddr=/);assert.match(app,/getCurrentPosition\(/);assert.match(app,/No hay seguimiento en segundo plano/)});
+test("la captura puntual rellena fecha y hora de visita",()=>{assert.match(app,/form\.elements\.date\.value=today\(\)/);assert.match(app,/form\.elements\.time\.value=new Date\(\)\.toTimeString\(\)\.slice\(0,5\)/)});
