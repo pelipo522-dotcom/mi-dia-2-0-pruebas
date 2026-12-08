@@ -790,8 +790,8 @@ function renderNews(root,record,stale=false){
  }
 async function importGalleryMedia(files){
  const selected=Array.from(files||[]);if(!selected.length)return;
- const valid=selected.filter(file=>(file.type.startsWith("image/")||file.type.startsWith("video/"))&&file.size<=50*1024*1024);
- if(!valid.length){toast("Selecciona fotos o vídeos de hasta 50 MB.");return}
+ const valid=selected.filter(file=>(file.type.startsWith("image/")||file.type.startsWith("video/"))&&file.size<=40*1024*1024);
+ if(!valid.length){toast("Selecciona fotos o vídeos de hasta 40 MB.");return}
  let saved=0;
  for(const file of valid){try{await MiDiaStorage.saveEncryptedAttachment(dataKey,"__gallery__",file);saved++}catch(error){console.warn("Galería:",error)}}
  await populateDocumentAttachments();if(saved)toast(saved+" archivo(s) añadidos a tu galería privada.");if(saved<valid.length)toast("Algunos archivos no se pudieron guardar. Comprueba el espacio disponible.");
