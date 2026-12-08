@@ -235,7 +235,7 @@ La grabación de voz comprueba que la sesión y el módulo Diario siguen activos
 Santoral: módulo local con búsqueda por fecha y nombre y celebraciones destacadas de 158 fechas. No pretende ser un Martirologio completo ni sustituye los calendarios litúrgicos propios de cada diócesis o país.
 
 
-Estado histórico — 2.0.0-test.64: 115/115 pruebas automatizadas superadas. Incluye la consulta local del santoral por fecha y nombre y la conexión del bloque Santoral del Inicio al mismo calendario local. La selección contiene celebraciones destacadas de 158 fechas; no equivale a un Martirologio completo. Los widgets del Inicio pueden mostrarse u ocultarse por separado y sus preferencias quedan guardadas localmente. Pendiente ampliar la base de santoral y validar todos los módulos en Safari/iPhone.
+Estado histórico — 2.0.0-test.64: 115/115 pruebas automatizadas superadas. Incluye la consulta local del santoral por fecha y nombre y la conexión del bloque Santoral del Inicio al mismo calendario local. La selección contiene celebraciones destacadas de 158 fechas; no equivale a un Martirologio completo. Los widgets del Inicio pueden mostrarse, ocultarse y reordenarse; los módulos del menú y la cuadrícula también pueden ordenarse, manteniendo fijos los cuatro accesos inferiores del iPhone. Pendiente ampliar la base de santoral y validar todos los módulos en Safari/iPhone.
 
 
 ### Lugares visitados — test 62
@@ -264,3 +264,10 @@ Estado vigente — 2.0.0-test.64: 123/123 pruebas automatizadas superadas (run 4
 
 ### Dietas y organización de módulos — test 64
 Se añade una colección local de dietas y pautas con fecha, origen, texto transcrito y fotografías guardadas como adjuntos cifrados. Si el navegador ofrece `TextDetector`, se intenta extraer texto localmente de la imagen; el usuario debe revisar y corregir el resultado antes de guardarlo. Si no existe esa API, la aplicación ofrece transcripción manual, sin enviar la fotografía a servicios externos. También se puede ordenar el menú lateral y la cuadrícula de Inicio desde Ajustes, con opción de restablecer el orden; los cuatro accesos inferiores permanecen fijos.
+
+
+### Dietas y pautas — test 64
+En Compras y menús se pueden guardar pautas alimentarias con fecha, origen, texto editable y notas, junto con la fotografía original como adjunto cifrado local. El OCR se intenta solo si el navegador dispone de las APIs locales `TextDetector` y `createImageBitmap`; no se envía la imagen a servidores. En navegadores sin esa API se conserva la imagen y se ofrece transcripción manual. El OCR no se considera validado ni disponible en Safari/iPhone hasta probarlo en dispositivo real.
+
+### Validación — test 64
+123/123 pruebas automatizadas superadas (run 48103075625), incluidas pruebas de copia/restauración con adjuntos, migración interrumpida y reintento, Web Crypto, bóveda privada, Apple Salud, lugares visitados, dietas y ordenación de módulos. No sustituye la ronda funcional en Safari/iPhone.
