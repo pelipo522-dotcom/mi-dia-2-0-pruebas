@@ -64,7 +64,7 @@ test("los datos y adjuntos cifrados siguen usando IndexedDB", () => {
 test("la caché del service worker corresponde a la versión enlazada", () => {
   assert.match(sw, /mi-dia-2-0-v77/);
   assert.ok(html.includes("styles.css?v=29"));
-  assert.ok(html.includes("app.js?v=67"));
+  assert.ok(html.includes("app.js?v=68"));
 });
 
 
@@ -142,7 +142,7 @@ test("bienestar resume sueño y actividad y documenta el límite de Apple Salud 
 
 test("la versión de prueba y la caché se incrementan al ampliar hábitos", () => {
   assert.match(sw, /mi-dia-2-0-v77/);
-  assert.ok(html.includes("app.js?v=67"));
+  assert.ok(html.includes("app.js?v=68"));
 });
 
 
