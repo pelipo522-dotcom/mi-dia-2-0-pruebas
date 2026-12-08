@@ -208,4 +208,4 @@ test("el calendario permite importar y exportar archivos iCalendar",()=>{assert.
 test("los informes pueden imprimirse o guardarse como PDF desde el navegador",()=>{assert.match(app,/data-action="print-report"/);assert.match(app,/case"print-report":window\.print\(\)/);assert.match(css,/@media print/)});
 
 test("Compras incluye despensa, caducidades y generación de lista desde recetas",()=>{assert.match(app,/pantry:\[\]/);assert.match(app,/function generateShoppingList\(/);assert.match(app,/data-action="generate-shopping-list"/);assert.match(app,/expiryDate/);assert.match(app,/recipeName/)});
-test("Clases particulares incluye evaluaciones y cálculo de evolución",()=>{assert.match(app,/evaluations:\[\]/);assert.match(app,/function classesPage\(/);assert.match(app,/Nota media normalizada/);assert.match(app,/data-new="evaluations"/)});
+test("Clases particulares incluye evaluaciones y cálculo de evolución",()=>{assert.match(app,/evaluations:\[\]/);assert.match(app,/function classesPage\(/);assert.match(app,/Nota media normalizada/);assert.ok(app.includes('addBtn("evaluations"'))});
