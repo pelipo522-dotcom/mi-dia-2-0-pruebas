@@ -8,6 +8,30 @@
   const SECURITY = "security";
   const PRIVATE_VAULT = "privateVault";
   let opening = null;
+  const metadataQueues = new Map();
+
+  function storageError(error, fallback = "No se pudo completar la operación de almacenamiento.") {
+    if (error?.name === "QuotaExceededError" || /quota|storage full|disk full/i.test(error?.message || "")) {
+      return new Error("El almacenamiento del iPhone o del navegador está lleno. Libera espacio o elimina archivos que ya no necesites y vuelve a intentarlo. No cierres la aplicación mientras se recupera.");
+    }
+    return error instanceof Error ? error : new Error(fallback);
+  }
+
+  async function getStorageStatus() {
+    const storage = navigator.storage;
+    if (!storage || typeof storage.estimate !== "function") return { supported: false, persisted: null, quota: null, usage: null, available: null };
+    let estimate = null, persisted = null;
+    try { estimate = await storage.estimate(); } catch {}
+    try { if (typeof storage.persisted === "function") persisted = await storage.persisted(); } catch {}
+    const quota = Number(estimate?.quota), usage = Number(estimate?.usage);
+    const valid = Number.isFinite(quota) && quota > 0 && Number.isFinite(usage) && usage >= 0;
+    return { supported: true, persisted, quota: valid ? quota : null, usage: valid ? usage : null, available: valid ? Math.max(0, quota - usage) : null };
+  }
+
+  async function requestStoragePersistence() {
+    if (!navigator.storage || typeof navigator.storage.persist !== "function") return false;
+    try { return await navigator.storage.persist(); } catch { return false; }
+  }
 
   function openDatabase() {
     if (!("indexedDB" in window)) return Promise.reject(new Error("Este navegador no admite IndexedDB."));
@@ -30,26 +54,41 @@
         if (!db.objectStoreNames.contains(SECURITY)) db.createObjectStore(SECURITY, { keyPath: "id" });
         if (!db.objectStoreNames.contains(PRIVATE_VAULT)) db.createObjectStore(PRIVATE_VAULT, { keyPath: "id" });
       };
+      let wasBlocked = false;
       request.onsuccess = () => {
         const db = request.result;
+        if (wasBlocked) { db.close(); return; }
         db.onversionchange = () => { db.close(); opening = null; };
         resolve(db);
       };
       request.onerror = () => { opening = null; reject(request.error || new Error("No se pudo abrir el almacenamiento local.")); };
-      request.onblocked = () => { opening = null; reject(new Error("Cierra otras pestañas de Mi Día y vuelve a intentarlo.")); };
+      request.onblocked = () => { wasBlocked = true; opening = null; reject(new Error("Cierra otras pestañas de Mi Día y vuelve a intentarlo. El navegador ha bloqueado la actualización del almacenamiento.")); };
     });
     return opening;
   }
 
   function write(storeName, action) {
     return openDatabase().then(db => new Promise((resolve, reject) => {
-      const tx = db.transaction(storeName, "readwrite");
-      let request;
-      try { request = action(tx.objectStore(storeName)); }
-      catch (error) { reject(error); return; }
-      tx.oncomplete = () => resolve(request && request.result);
-      tx.onerror = () => reject(tx.error || new Error("No se pudo completar la operación."));
-      tx.onabort = () => reject(tx.error || new Error("La operación fue cancelada."));
+      let tx, request, settled = false;
+      const fail = error => {
+        if (settled) return;
+        settled = true;
+        reject(storageError(error));
+      };
+      try {
+        tx = db.transaction(storeName, "readwrite");
+        tx.oncomplete = () => {
+          if (settled) return;
+          settled = true;
+          resolve(request && request.result);
+        };
+        tx.onerror = () => fail(tx.error);
+        tx.onabort = () => fail(tx.error || new Error("La operación fue cancelada."));
+        request = action(tx.objectStore(storeName));
+      } catch (error) {
+        try { tx?.abort(); } catch {}
+        fail(error);
+      }
     }));
   }
 
