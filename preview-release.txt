@@ -114,3 +114,6 @@ Validación consolidada test 64: 123/123 pruebas superadas, 0 fallos (run 481030
 
 
 Build 2.0.0-test.64 — 123/123: se añade el módulo Dietas y pautas con fecha, origen, transcripción y fotografías cifradas. El OCR es local y opcional mediante `TextDetector`; si la API no está disponible, se ofrece transcripción manual, sin servicios externos. Se incorpora orden personalizable del menú lateral y cuadrícula de Inicio, con restablecimiento; los cuatro accesos inferiores permanecen fijos. Recursos activos: index.html app.js?v=67, styles.css?v=29, health-import.js?v=2, caché mi-dia-2-0-v74. Validación estática e integración: 123/123 pruebas superadas, 0 fallos (run 48103075625). Pendiente: probar el OCR y resto de interacciones en Safari/iPhone, ampliar santoral y revisar mapas/rutas avanzados.
+
+
+Compatibilidad iPhone — test 84: se incorpora apple-touch-icon.png de 180 × 180 px y se declara en index.html y manifest.json. El service worker v94 lo precarga y la publicación de GitHub Pages lo incluye. Se añaden pruebas automáticas de configuración PWA y diseño móvil. Validación estática: pendiente de ejecutar en Safari/iPhone real.
