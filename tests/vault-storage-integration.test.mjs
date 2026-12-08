@@ -111,9 +111,11 @@ test("IndexedDB privada cifra, lista, exporta y restaura la bóveda sin mezclarl
   const nextEnvelope = await C.wrapDataKey(nextKey, "otra frase de acceso privada de prueba 2026");
   const nextEntry = { id: "vault-b", title: "Servidor", username: "admin", website: "https://server.example.test", secret: "otro secreto", notes: "", updatedAt: "2026-12-08T13:00:00.000Z" };
   const nextRows = [{ id: nextEntry.id, envelope: await C.encryptJson(nextKey, nextEntry, "private-vault-entry", nextEntry.id) }];
-  await assert.rejects(() => S.replacePrivateVaultSnapshot({ keyEnvelope: nextEnvelope }, [...nextRows, ...nextRows]));
+  await assert.rejects(() => S.replacePrivateVaultSnapshot(nextKey, { keyEnvelope: nextEnvelope }, [...nextRows, ...nextRows]));
+  const corruptRows = [{ id: nextEntry.id, envelope: { ...nextRows[0].envelope, ciphertext: nextRows[0].envelope.ciphertext.slice(0, -4) + "AAAA" } }];
+  await assert.rejects(() => S.replacePrivateVaultSnapshot(nextKey, { keyEnvelope: nextEnvelope }, corruptRows));
   assert.equal((await S.listPrivateVaultEntries(key)).length, 1);
-  await S.replacePrivateVaultSnapshot({ keyEnvelope: nextEnvelope }, nextRows);
+  await S.replacePrivateVaultSnapshot(nextKey, { keyEnvelope: nextEnvelope }, nextRows);
   const restoredConfig = await S.getPrivateVaultConfig();
   const restoredKey = await C.unwrapDataKey(restoredConfig.keyEnvelope, "otra frase de acceso privada de prueba 2026");
   const restored = await S.listPrivateVaultEntries(restoredKey);
