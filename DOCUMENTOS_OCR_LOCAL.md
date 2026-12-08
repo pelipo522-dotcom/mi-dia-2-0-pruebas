@@ -40,11 +40,12 @@ Motor principal: Tesseract.js 7.0.0 con WebAssembly y modelo español `spa`.
 - Cada imagen se optimiza en memoria y se compone en una página A4.
 - Límite inicial de 30 páginas, 60 MB de entrada y 100 MB para el PDF resultante.
 - El PDF se añade a la cola de adjuntos del registro y se cifra al guardar.
-- El generador actual crea PDF de imagen: el texto no es seleccionable por sí mismo.
+- Opción activada por defecto para añadir una capa de texto OCR invisible y alineada con las palabras reconocidas; permite buscar y seleccionar texto sin alterar visualmente la imagen original.
+- La capa usa los cuadros de palabra del OCR local y una fuente PDF estándar con codificación WinAnsi para caracteres habituales del español. Los caracteres fuera de esa codificación se sustituyen de forma segura.
 
 ## Límites y siguientes mejoras
 
-- El OCR reconoce texto y permite buscarlo, pero todavía no inserta una capa de texto invisible en el PDF para producir un PDF buscable.
+- La capa OCR de PDF generado depende de que Tesseract local esté disponible y reconozca texto; puede haber errores de precisión, palabras omitidas o posiciones aproximadas. Se puede desactivar al crear el PDF.
 - La creación de PDF aún no ofrece rotación de página, recorte manual por página ni reordenación mediante arrastre.
 - No se promete PDF/A, firma digital, compresión avanzada ni accesibilidad PDF hasta implementar y probar esas capacidades.
 - La publicación y las pruebas automatizadas no sustituyen la comprobación en Safari iOS real: hay que validar uso offline, memoria, velocidad y calidad OCR en ambos iPhone.
