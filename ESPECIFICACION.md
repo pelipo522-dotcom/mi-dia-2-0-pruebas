@@ -235,4 +235,8 @@ La grabación de voz comprueba que la sesión y el módulo Diario siguen activos
 Santoral: módulo local con búsqueda por fecha y nombre y celebraciones destacadas de 158 fechas. No pretende ser un Martirologio completo ni sustituye los calendarios litúrgicos propios de cada diócesis o país.
 
 
-Estado vigente — 2.0.0-test.61: 106/106 pruebas automatizadas superadas. Incluye la consulta local del santoral por fecha y nombre y la conexión del bloque Santoral del Inicio al mismo calendario local. La selección contiene celebraciones destacadas de 158 fechas; no equivale a un Martirologio completo. Los widgets del Inicio pueden mostrarse u ocultarse por separado y sus preferencias quedan guardadas localmente. Pendiente ampliar la base de santoral y validar todos los módulos en Safari/iPhone.
+Estado vigente — 2.0.0-test.62: 106/106 pruebas automatizadas superadas. Incluye la consulta local del santoral por fecha y nombre y la conexión del bloque Santoral del Inicio al mismo calendario local. La selección contiene celebraciones destacadas de 158 fechas; no equivale a un Martirologio completo. Los widgets del Inicio pueden mostrarse u ocultarse por separado y sus preferencias quedan guardadas localmente. Pendiente ampliar la base de santoral y validar todos los módulos en Safari/iPhone.
+
+
+### Lugares visitados — test 62
+El registro permite fecha y hora, categoría, dirección o zona, coordenadas y notas. Incluye resumen de lugares guardados, visitas del mes y categorías, además de enlaces a mapa y a indicaciones de Apple Maps cuando hay coordenadas. La geolocalización solo se solicita tras una acción expresa y permiso del usuario; no se realiza seguimiento en segundo plano. Pendiente comprobar permisos y navegación en Safari/iPhone.
