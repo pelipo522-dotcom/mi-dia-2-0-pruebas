@@ -354,3 +354,13 @@ Calendario y agenda — 9 diciembre 2026:
 - Los controles Mes/Semana/Día y la navegación de fechas se reorganizan para pantallas móviles estrechas.
 - Recursos: app.js?v=109, styles.css?v=42 y Service Worker mi-dia-2-0-v146.
 - Validación estática completada: 222/222 pruebas superadas, 0 fallos (workflow 48188780891).\n- Vista previa publicada correctamente (workflow 48188780907).
+
+
+Experiencia de uso — navegación, sistema visual y calendario — 9 diciembre 2026:
+- El acceso Módulos de la barra inferior abre un directorio con los módulos disponibles y sus descripciones; el estado activo se refleja también al navegar por secciones secundarias.
+- Se unifican alturas de botones, radios de controles, tarjetas, campos, estados de foco y comportamiento de modales.
+- El calendario identifica con claridad el intervalo visible en las vistas Mes, Semana y Día; los controles anterior/siguiente avanzan el intervalo adecuado.
+- Las agendas diaria y semanal resumen tareas pendientes y completadas, eventos y turnos. Las acciones de crear evento y seleccionar un día mantienen comportamientos separados.
+- Los controles del calendario y las agendas se reorganizan para pantallas móviles; se respetan las preferencias de movimiento reducido.
+- Recursos publicados en esta revisión: app.js?v=109, styles.css?v=42 y Service Worker mi-dia-2-0-v146.
+- Validación de seguridad y pruebas automatizadas de esta revisión: en ejecución; publicación pendiente.
