@@ -427,6 +427,7 @@ let attachmentLibraryCache=[];
 let lazyAttachmentObserver=null;
 const lazyAttachmentStores=new WeakMap();
 let attachmentLoadGeneration=0;
+let galleryVisibleCount=60;
 function clearAttachmentObjectUrls(){
  if(lazyAttachmentObserver){lazyAttachmentObserver.disconnect();lazyAttachmentObserver=null}
  attachmentObjectUrls.forEach(url=>URL.revokeObjectURL(url));attachmentObjectUrls=[];
@@ -463,6 +464,7 @@ function renderMemoryGallery(){
  if(type==="favorites")media=media.filter(a=>a.favorite);
  if(q)media=media.filter(a=>normalizeText([a.name,attachmentLabel(a.documentId),a.tags,a.caption].join(" ")).includes(q));
  media.sort((a,b)=>sort==="name"?(a.name||"").localeCompare(b.name||"","es"):(sort==="oldest"?attachmentDateValue(a)-attachmentDateValue(b):sort==="favorites"?Number(!!b.favorite)-Number(!!a.favorite)||attachmentDateValue(b)-attachmentDateValue(a):attachmentDateValue(b)-attachmentDateValue(a)));
+ const total=media.length;media=media.slice(0,galleryVisibleCount);
  gallery.innerHTML=media.length?'<div class="photo-gallery-grid">'+media.map(a=>{const fav=a.favorite?'<span class="attachment-favorite-mark" aria-label="Favorito">★</span>':"";if(a.type?.startsWith("video/"))return '<button class="photo-card video-card" data-preview-attachment="'+esc(a.id)+'"><span class="video-placeholder">▶ Vídeo</span><span>'+fav+esc(a.name)+' · '+esc(attachmentLabel(a.documentId))+'</span></button>';return '<button class="photo-card" data-preview-attachment="'+esc(a.id)+'"><span class="photo-card-image"><img data-lazy-attachment="'+esc(a.id)+'" loading="lazy" alt="'+esc(a.name)+'">'+fav+'</span><span>'+esc(a.name)+' · '+esc(attachmentLabel(a.documentId))+(a.tags?' · '+esc(a.tags):"")+'</span></button>'}).join("")+'</div>':'<div class="empty">'+(q||type!=="all"?"No hay archivos que coincidan con esos filtros.":"Todavía no hay fotos ni vídeos. Añade archivos desde un diario, recuerdo, viaje, clase o documento.")+'</div>';
  hydrateLazyAttachmentImages(gallery);
 }
