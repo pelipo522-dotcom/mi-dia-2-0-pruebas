@@ -1,8 +1,11 @@
 "use strict";
 (() => {
   const DB_NAME = "mi-dia-2-0-local";
-  const DB_VERSION = 1;
+  const DB_VERSION = 2;
   const STORE = "attachments";
+  const SECURE_DATA = "secureData";
+  const SECURE_ATTACHMENTS = "secureAttachments";
+  const SECURITY = "security";
   let opening = null;
 
   function openDatabase() {
@@ -17,6 +20,13 @@
           store.createIndex("documentId", "documentId", { unique: false });
           store.createIndex("createdAt", "createdAt", { unique: false });
         }
+        if (!db.objectStoreNames.contains(SECURE_DATA)) db.createObjectStore(SECURE_DATA, { keyPath: "id" });
+        if (!db.objectStoreNames.contains(SECURE_ATTACHMENTS)) {
+          const store = db.createObjectStore(SECURE_ATTACHMENTS, { keyPath: "id" });
+          store.createIndex("documentId", "documentId", { unique: false });
+          store.createIndex("createdAt", "createdAt", { unique: false });
+        }
+        if (!db.objectStoreNames.contains(SECURITY)) db.createObjectStore(SECURITY, { keyPath: "id" });
       };
       request.onsuccess = () => {
         const db = request.result;
@@ -29,11 +39,11 @@
     return opening;
   }
 
-  function write(action) {
+  function write(storeName, action) {
     return openDatabase().then(db => new Promise((resolve, reject) => {
-      const tx = db.transaction(STORE, "readwrite");
+      const tx = db.transaction(storeName, "readwrite");
       let request;
-      try { request = action(tx.objectStore(STORE)); }
+      try { request = action(tx.objectStore(storeName)); }
       catch (error) { reject(error); return; }
       tx.oncomplete = () => resolve(request && request.result);
       tx.onerror = () => reject(tx.error || new Error("No se pudo completar la operación."));
@@ -48,16 +58,23 @@
     });
   }
 
+  function makeId() {
+    if (!window.crypto?.randomUUID) throw new Error("Este navegador no permite generar identificadores seguros.");
+    return crypto.randomUUID();
+  }
+
+  // Almacenamiento legado. Se conserva para que la versión actual siga funcionando
+  // mientras se desarrolla y verifica la migración cifrada.
   async function saveAttachment(documentId, file) {
     if (!documentId || !file) throw new Error("Falta el documento o el archivo.");
-    const id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : "file-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+    const id = makeId();
     const record = {
       id, documentId, name: String(file.name || "archivo"),
       type: String(file.type || "application/octet-stream"),
       size: Number(file.size || 0), blob: file,
       createdAt: new Date().toISOString()
     };
-    await write(store => store.put(record));
+    await write(STORE, store => store.put(record));
     return { id, documentId, name: record.name, type: record.type, size: record.size, createdAt: record.createdAt };
   }
 
@@ -74,9 +91,7 @@
     return rows.map(({ blob, ...meta }) => meta);
   }
 
-  async function deleteAttachment(id) {
-    await write(store => store.delete(id));
-  }
+  async function deleteAttachment(id) { await write(STORE, store => store.delete(id)); }
 
   async function deleteDocumentAttachments(documentId) {
     const db = await openDatabase();
@@ -93,7 +108,123 @@
     });
   }
 
-  async function getAllAttachments(){const db=await openDatabase(),tx=db.transaction(STORE,"readonly");return read(tx.objectStore(STORE).getAll())}
-  async function replaceAllAttachments(items){if(!Array.isArray(items))throw new Error("Lista de adjuntos no válida.");const db=await openDatabase();await new Promise((resolve,reject)=>{const tx=db.transaction(STORE,"readwrite"),store=tx.objectStore(STORE);store.clear();for(const item of items){if(!item||!item.id||!item.documentId||!item.blob)throw new Error("Adjunto no válido.");store.put(item)}tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||new Error("No se pudieron restaurar los adjuntos."));tx.onabort=()=>reject(tx.error||new Error("La restauración de adjuntos se canceló."))})}
-  window.MiDiaStorage = Object.freeze({ saveAttachment, getAttachment, listAttachments, getAllAttachments, replaceAllAttachments, deleteAttachment, deleteDocumentAttachments });
+  async function getAllAttachments() {
+    const db = await openDatabase(), tx = db.transaction(STORE, "readonly");
+    return read(tx.objectStore(STORE).getAll());
+  }
+
+  async function replaceAllAttachments(items) {
+    if (!Array.isArray(items)) throw new Error("Lista de adjuntos no válida.");
+    const db = await openDatabase();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE, "readwrite"), store = tx.objectStore(STORE);
+      store.clear();
+      for (const item of items) {
+        if (!item || !item.id || !item.documentId || !item.blob) throw new Error("Adjunto no válido.");
+        store.put(item);
+      }
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error || new Error("No se pudieron restaurar los adjuntos."));
+      tx.onabort = () => reject(tx.error || new Error("La restauración de adjuntos se canceló."));
+    });
+  }
+
+  // Nuevo almacenamiento cifrado. Requiere una CryptoKey AES-GCM activa
+  // proporcionada por crypto.js; nunca recibe ni persiste la contraseña.
+  async function saveEncryptedData(dataKey, value) {
+    if (!window.MiDiaCrypto || !dataKey) throw new Error("El sistema criptográfico no está disponible.");
+    const envelope = await MiDiaCrypto.encryptJson(dataKey, value, "main-data", "root");
+    await write(SECURE_DATA, store => store.put({ id: "root", envelope, updatedAt: new Date().toISOString() }));
+    return true;
+  }
+
+  async function getEncryptedData(dataKey) {
+    if (!window.MiDiaCrypto || !dataKey) throw new Error("El sistema criptográfico no está disponible.");
+    const db = await openDatabase(), tx = db.transaction(SECURE_DATA, "readonly");
+    const record = await read(tx.objectStore(SECURE_DATA).get("root"));
+    return record ? MiDiaCrypto.decryptJson(dataKey, record.envelope, "main-data", "root") : null;
+  }
+
+  async function saveSecurityConfig(config) {
+    if (!config || typeof config !== "object" || !config.keyEnvelope) throw new Error("Configuración de seguridad no válida.");
+    await write(SECURITY, store => store.put({ id: "auth", version: 1, keyEnvelope: config.keyEnvelope, createdAt: config.createdAt || new Date().toISOString() }));
+    return true;
+  }
+
+  async function getSecurityConfig() {
+    const db = await openDatabase(), tx = db.transaction(SECURITY, "readonly");
+    return read(tx.objectStore(SECURITY).get("auth"));
+  }
+
+  async function saveEncryptedAttachment(dataKey, documentId, file) {
+    if (!window.MiDiaCrypto || !dataKey || !documentId || !file) throw new Error("Falta la clave, el documento o el archivo.");
+    const id = makeId();
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const envelope = await MiDiaCrypto.encryptBytes(dataKey, bytes, "attachment-bytes", id);
+    const metadata = await MiDiaCrypto.encryptJson(dataKey, {
+      name: String(file.name || "archivo"),
+      type: String(file.type || "application/octet-stream"),
+      size: bytes.byteLength
+    }, "attachment-meta", id);
+    const record = { id, documentId, createdAt: new Date().toISOString(), envelope, metadata };
+    await write(SECURE_ATTACHMENTS, store => store.put(record));
+    return { id, documentId, createdAt: record.createdAt, name: String(file.name || "archivo"), type: String(file.type || "application/octet-stream"), size: bytes.byteLength };
+  }
+
+  async function getEncryptedAttachment(dataKey, id) {
+    if (!window.MiDiaCrypto || !dataKey) throw new Error("El sistema criptográfico no está disponible.");
+    const db = await openDatabase(), tx = db.transaction(SECURE_ATTACHMENTS, "readonly");
+    const record = await read(tx.objectStore(SECURE_ATTACHMENTS).get(id));
+    if (!record) return null;
+    const [bytes, meta] = await Promise.all([
+      MiDiaCrypto.decryptBytes(dataKey, record.envelope, "attachment-bytes", id),
+      MiDiaCrypto.decryptJson(dataKey, record.metadata, "attachment-meta", id)
+    ]);
+    return { id, documentId: record.documentId, createdAt: record.createdAt, ...meta, blob: new Blob([bytes], { type: meta.type || "application/octet-stream" }) };
+  }
+
+  async function listEncryptedAttachments(dataKey, documentId) {
+    if (!window.MiDiaCrypto || !dataKey) throw new Error("El sistema criptográfico no está disponible.");
+    const db = await openDatabase(), tx = db.transaction(SECURE_ATTACHMENTS, "readonly");
+    const rows = await read(tx.objectStore(SECURE_ATTACHMENTS).index("documentId").getAll(documentId));
+    return Promise.all(rows.map(async record => ({
+      id: record.id, documentId: record.documentId, createdAt: record.createdAt,
+      ...(await MiDiaCrypto.decryptJson(dataKey, record.metadata, "attachment-meta", record.id))
+    })));
+  }
+
+  async function deleteEncryptedAttachment(id) { await write(SECURE_ATTACHMENTS, store => store.delete(id)); }
+
+  async function deleteEncryptedDocumentAttachments(documentId) {
+    const db = await openDatabase();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(SECURE_ATTACHMENTS, "readwrite");
+      const request = tx.objectStore(SECURE_ATTACHMENTS).index("documentId").openCursor(IDBKeyRange.only(documentId));
+      request.onsuccess = () => { const cursor = request.result; if (cursor) { cursor.delete(); cursor.continue(); } };
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error || new Error("No se pudieron eliminar los archivos cifrados."));
+      tx.onabort = () => reject(tx.error || new Error("La operación fue cancelada."));
+    });
+  }
+
+  async function getAllEncryptedAttachments(dataKey) {
+    if (!window.MiDiaCrypto || !dataKey) throw new Error("El sistema criptográfico no está disponible.");
+    const db = await openDatabase(), tx = db.transaction(SECURE_ATTACHMENTS, "readonly");
+    const rows = await read(tx.objectStore(SECURE_ATTACHMENTS).getAll());
+    return Promise.all(rows.map(async record => {
+      const [bytes, meta] = await Promise.all([
+        MiDiaCrypto.decryptBytes(dataKey, record.envelope, "attachment-bytes", record.id),
+        MiDiaCrypto.decryptJson(dataKey, record.metadata, "attachment-meta", record.id)
+      ]);
+      return { id: record.id, documentId: record.documentId, createdAt: record.createdAt, ...meta, blob: new Blob([bytes], { type: meta.type || "application/octet-stream" }) };
+    }));
+  }
+
+  window.MiDiaStorage = Object.freeze({
+    saveAttachment, getAttachment, listAttachments, getAllAttachments, replaceAllAttachments,
+    deleteAttachment, deleteDocumentAttachments,
+    saveEncryptedData, getEncryptedData, saveSecurityConfig, getSecurityConfig,
+    saveEncryptedAttachment, getEncryptedAttachment, listEncryptedAttachments,
+    getAllEncryptedAttachments, deleteEncryptedAttachment, deleteEncryptedDocumentAttachments
+  });
 })();
