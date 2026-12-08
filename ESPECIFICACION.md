@@ -179,7 +179,7 @@ Este resumen refleja la rama de pruebas, no una declaración de producto termina
 - Noticias RSS requieren revisar cobertura exacta, imágenes, fecha/hora y calidad de las fuentes para cumplir los nueve titulares diarios.
 - Apple Salud/Watch no se conecta directamente desde una PWA; la importación voluntaria local del XML exportado está implementada, con límites de procesamiento y pendiente de pruebas Safari/iPhone.
 - Historial de lugares visitados, mapas y rutas no está implementado. No se realizará seguimiento oculto ni en segundo plano.
-- OCR local de dietas fotografiadas sigue pendiente; las notas de voz ya se graban y guardan como adjuntos cifrados locales.
+- Dietas: registro local con fotografías cifradas y OCR local opcional mediante `TextDetector`; si no está disponible, se transcribe manualmente. Pendiente comprobar disponibilidad y UX real en Safari/iOS.
 - La visibilidad de los widgets del Inicio se puede personalizar; siguen pendientes su ordenación avanzada, gráficos históricos completos e historial de cambios.
 - Las notificaciones PWA no garantizan avisos con la app cerrada o suspendida; Apple Calendar es una vía complementaria, no una sincronización automática completa.
 - No se ha validado visual ni funcionalmente en Safari/iPhone.
@@ -235,7 +235,7 @@ La grabación de voz comprueba que la sesión y el módulo Diario siguen activos
 Santoral: módulo local con búsqueda por fecha y nombre y celebraciones destacadas de 158 fechas. No pretende ser un Martirologio completo ni sustituye los calendarios litúrgicos propios de cada diócesis o país.
 
 
-Estado histórico — 2.0.0-test.63: 115/115 pruebas automatizadas superadas. Incluye la consulta local del santoral por fecha y nombre y la conexión del bloque Santoral del Inicio al mismo calendario local. La selección contiene celebraciones destacadas de 158 fechas; no equivale a un Martirologio completo. Los widgets del Inicio pueden mostrarse u ocultarse por separado y sus preferencias quedan guardadas localmente. Pendiente ampliar la base de santoral y validar todos los módulos en Safari/iPhone.
+Estado histórico — 2.0.0-test.64: 115/115 pruebas automatizadas superadas. Incluye la consulta local del santoral por fecha y nombre y la conexión del bloque Santoral del Inicio al mismo calendario local. La selección contiene celebraciones destacadas de 158 fechas; no equivale a un Martirologio completo. Los widgets del Inicio pueden mostrarse u ocultarse por separado y sus preferencias quedan guardadas localmente. Pendiente ampliar la base de santoral y validar todos los módulos en Safari/iPhone.
 
 
 ### Lugares visitados — test 62
@@ -260,3 +260,7 @@ El usuario puede reordenar los módulos desde Ajustes. El orden afecta al menú 
 
 
 Estado vigente — 2.0.0-test.64: 123/123 pruebas automatizadas superadas (run 48103075625). Se incorpora la ordenación local de módulos en el menú lateral y la cuadrícula de Inicio, con restablecimiento y accesos inferiores móviles fijos. Pendiente completar pruebas reales en Safari/iPhone, ampliar la cobertura del santoral y validar los límites del OCR local de dietas.
+
+
+### Dietas y organización de módulos — test 64
+Se añade una colección local de dietas y pautas con fecha, origen, texto transcrito y fotografías guardadas como adjuntos cifrados. Si el navegador ofrece `TextDetector`, se intenta extraer texto localmente de la imagen; el usuario debe revisar y corregir el resultado antes de guardarlo. Si no existe esa API, la aplicación ofrece transcripción manual, sin enviar la fotografía a servicios externos. También se puede ordenar el menú lateral y la cuadrícula de Inicio desde Ajustes, con opción de restablecer el orden; los cuatro accesos inferiores permanecen fijos.
