@@ -22,16 +22,20 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 22
-      - name: Comprobar sintaxis JavaScript
+      - name: Comprobar sintaxis de componentes base
         run: |
           node --check crypto.js
           node --check db.js
           node --check security.js
-          node --check app.js
           node --check sports.js
           node --check health-import.js
-          node --check document-scanner.js
-          node --check document-pdf.js
-          node --check sw.js
+      - name: Comprobar sintaxis de la aplicación
+        run: node --check app.js
+      - name: Comprobar sintaxis del escáner
+        run: node --check document-scanner.js
+      - name: Comprobar sintaxis del generador PDF
+        run: node --check document-pdf.js
+      - name: Comprobar sintaxis del Service Worker
+        run: node --check sw.js
       - name: Ejecutar comprobaciones de seguridad estáticas
         run: node --test tests/*.test.mjs
