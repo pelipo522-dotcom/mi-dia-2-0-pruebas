@@ -81,10 +81,15 @@ async function fetchTheSportsDB(sport,offset,otherSport){
  return unique.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
 }
 async function fetchOpenF1(offset=0){
- const start=localDate(offset),end=localDate(offset+29),year=start.getFullYear();
- const [meetings,sessions]=await Promise.all([fetchJSON("https://api.openf1.org/v1/meetings?year="+year),fetchJSON("https://api.openf1.org/v1/sessions?year="+year)]);
- return (meetings||[]).filter(m=>new Date(m.date_end)>=start&&new Date(m.date_start)<=end).map(m=>{
-  const related=(sessions||[]).filter(s=>s.meeting_key===m.meeting_key&&new Date(s.date_start)>=start&&new Date(s.date_start)<=end).sort((a,b)=>String(a.date_start).localeCompare(String(b.date_start)));
+ const start=localDate(offset),end=localDate(offset+29),years=[...new Set([start.getFullYear(),end.getFullYear()])];
+ const yearly=await Promise.all(years.map(async year=>{
+  const [meetings,sessions]=await Promise.all([fetchJSON("https://api.openf1.org/v1/meetings?year="+year),fetchJSON("https://api.openf1.org/v1/sessions?year="+year)]);
+  return {meetings:meetings||[],sessions:sessions||[]};
+ }));
+ const meetings=yearly.flatMap(x=>x.meetings),sessions=yearly.flatMap(x=>x.sessions);
+ return meetings.filter(m=>new Date(m.date_end)>=start&&new Date(m.date_start)<=end).map(m=>{
+  const related=sessions.filter(s=>s.meeting_key===m.meeting_key&&new Date(s.date_start)>=start&&new Date(s.date_start)<=end).sort((a,b)=>String(a.date_start).localeCompare(String(b.date_start)));
+  const year=new Date(m.date_start).getFullYear();
   return {id:"openf1-"+m.meeting_key,title:m.meeting_official_name||m.meeting_name||"Gran Premio",home:"",away:"",date:m.date_start,status:m.is_cancelled?"Cancelado":(new Date(m.date_end)<new Date()?"Finalizado":"Programado"),result:"",competition:"Campeonato del Mundo de Fórmula 1",venue:m.circuit_short_name||m.location||"",city:m.country_name||"",url:"https://www.formula1.com/en/racing/"+year+".html",source:"OpenF1",sport:"Fórmula 1",sessions:related.map(s=>({name:s.session_name,date:s.date_start}))};
  });
 }
