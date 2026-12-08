@@ -259,13 +259,16 @@
     if (!window.MiDiaCrypto || !dataKey) throw new Error("El sistema criptográfico no está disponible.");
     const db = await openDatabase(), tx = db.transaction(SECURE_ATTACHMENTS, "readonly");
     const rows = await read(tx.objectStore(SECURE_ATTACHMENTS).getAll());
-    return Promise.all(rows.map(async record => {
+    const items = [];
+    // Descifrar secuencialmente reduce los picos de memoria al crear copias grandes en iPhone.
+    for (const record of rows) {
       const [bytes, meta] = await Promise.all([
         MiDiaCrypto.decryptBytes(dataKey, record.envelope, "attachment-bytes", record.id),
         MiDiaCrypto.decryptJson(dataKey, record.metadata, "attachment-meta", record.id)
       ]);
-      return { id: record.id, ...meta, documentId: meta.documentId || record.documentId, createdAt: meta.createdAt || record.createdAt, blob: new Blob([bytes], { type: meta.type || "application/octet-stream" }) };
-    }));
+      items.push({ id: record.id, ...meta, documentId: meta.documentId || record.documentId, createdAt: meta.createdAt || record.createdAt, blob: new Blob([bytes], { type: meta.type || "application/octet-stream" }) });
+    }
+    return items;
   }
 
   async function migrateEncryptedAttachmentMetadata(dataKey) {
