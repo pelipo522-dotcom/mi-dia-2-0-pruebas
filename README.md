@@ -31,7 +31,7 @@ La vista previa es pública para quien tenga el enlace. La etiqueta `noindex` no
 
 ## Validación automatizada
 
-La última batería automatizada ejecutó 94 pruebas con éxito, incluidas pruebas de Web Crypto con Node.js: cifrado/descifrado, envoltura de claves, contraseña errónea, manipulación del ciphertext, AAD e IV aleatorios. Estas pruebas no equivalen a una auditoría de seguridad ni validan Safari/iOS o el comportamiento real de IndexedDB.
+La última batería automatizada ejecutó 96 pruebas con éxito, incluidas pruebas de Web Crypto con Node.js: cifrado/descifrado, envoltura de claves, contraseña errónea, manipulación del ciphertext, AAD e IV aleatorios. Estas pruebas no equivalen a una auditoría de seguridad ni validan Safari/iOS o el comportamiento real de IndexedDB.
 
 ## Pendiente antes de considerar la app terminada
 
@@ -39,7 +39,7 @@ La última batería automatizada ejecutó 94 pruebas con éxito, incluidas prueb
 2. Ampliar las pruebas de integración de IndexedDB para migración interrumpida, restauración correcta y rollback ante cuota/errores; la bóveda ya tiene una primera prueba automatizada con IndexedDB simulada y Web Crypto.
 3. Pruebas manuales de creación de contraseña, PIN, bloqueo, reanudación, adjuntos, copia y restauración en Safari/iPhone.
 4. Instalación PWA real, persistencia offline, comportamiento de notificaciones y descarga/selección de archivos desde Archivos en iOS.
-5. Funciones avanzadas aún pendientes o parciales: OCR local de dietas, notas de voz, santoral completo y consultable, personalización avanzada y widgets internos.
+5. Funciones avanzadas aún pendientes o parciales: OCR local de dietas, santoral completo y consultable, personalización avanzada y widgets internos.
 6. Revisar la cobertura exacta y la calidad de imágenes/fechas/fuentes de las noticias y los datos deportivos.
 
 ## Reglas de trabajo
