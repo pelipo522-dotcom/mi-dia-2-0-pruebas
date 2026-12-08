@@ -215,3 +215,12 @@ PDF buscable con OCR local — actualización 8 diciembre 2026:
 - Recursos activos: app.js?v=86, styles.css?v=38, document-pdf.js?v=2, document-ocr.js?v=2, db.js?v=16, caché PWA mi-dia-2-0-v116.
 - Validación automatizada completa: 179/179 pruebas superadas, 0 fallos (workflow 48166823667). Sintaxis de la aplicación, generador PDF, OCR local y Service Worker comprobadas.
 - Pendiente de validación física: Safari/iOS en ambos teléfonos, especialmente calidad OCR, selección/búsqueda del texto en el PDF, consumo de memoria y uso offline tras actualizar la PWA. No se afirma que estas pruebas se hayan realizado.
+
+
+Mejora de noticias y santoral — test 85:
+- Noticias agrupadas en Málaga y provincia, Andalucía y España: máximo de tres titulares por zona, deduplicación y orden cronológico conservados.
+- Se mantienen visibles las tres secciones aunque una fuente no responda; se informa de cuántas fuentes contestaron y cuáles fallaron.
+- La aplicación marca explícitamente la cobertura parcial si alguna zona no alcanza tres titulares y reduce a 30 minutos la validez de una caché incompleta para reintentar antes.
+- El santoral informa del número de fechas de su selección local y ofrece acceso al Calendario Litúrgico-Pastoral oficial 2026–2027 de la Conferencia Episcopal Española. Se mantiene la advertencia de que no equivale al Martirologio Romano ni a calendarios diocesanos completos.
+- Recursos: app.js?v=87, styles.css?v=38, db.js?v=16, Service Worker mi-dia-2-0-v117.
+- Validación automática de sintaxis y pruebas de seguridad completada; despliegue de Pages solicitado con este cambio.
