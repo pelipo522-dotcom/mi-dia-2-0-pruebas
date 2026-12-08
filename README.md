@@ -35,3 +35,5 @@ Inicio; calendario y tareas; hábitos; gastos y presupuestos; diario y recuerdos
 - Pruebas funcionales en Safari iOS, instalación PWA, modo sin conexión y restauración de copias.
 
 **Aviso:** esta rama es una base de desarrollo. No se debe presentar como versión final ni almacenar información sensible hasta implementar y probar las medidas de seguridad pendientes.
+
+- [Arquitectura de seguridad y migración](./ARQUITECTURA_SEGURIDAD.md)
