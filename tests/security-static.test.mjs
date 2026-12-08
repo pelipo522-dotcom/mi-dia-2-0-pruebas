@@ -393,7 +393,7 @@ test("ESPN consulta fútbol día a día para evitar rangos no admitidos y agrupa
   assert.match(sports, /if\(sport\.path===\"soccer\"\|\|codes\.some\(id=>DAILY_SCOREBOARD_LEAGUES\.has\(id\)\)\)/);
   assert.match(sports, /Array\.from\(\{length:30\}/);
   assert.match(sports, /scoreboard\?dates=\"\+dateKey\(new Date\(task\.date\+\"T12:00:00\"\)\)/);
-  assert.match(sports, /length:8/);
+  assert.match(sports, /length:4/);
   assert.match(sports, /Calendario incompleto:/);
   assert.match(sports, /failedDays/);
 });
