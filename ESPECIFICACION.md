@@ -189,7 +189,7 @@ Este resumen refleja la rama de pruebas, no una declaración de producto termina
 - Datos principales, adjuntos y metadatos de adjuntos se cifran con AES-256-GCM; PBKDF2-HMAC-SHA-256 usa 310.000 iteraciones en el núcleo criptográfico.
 - Las copias v3 son manuales y cifradas; restauración con validación, respaldo previo y transacción IndexedDB.
 - El PIN solo es temporal y no sustituye a la contraseña maestra.
-- La última batería automatizada registrada ejecutó 107 pruebas con éxito, incluidas pruebas de Web Crypto en Node.js. No es una auditoría independiente ni sustituye las pruebas en iPhone.
+- La última batería automatizada registrada ejecutó 114 pruebas con éxito, incluidas pruebas de Web Crypto en Node.js. No es una auditoría independiente ni sustituye las pruebas en iPhone.
 
 
 ## 9. Bóveda privada — implementación test 52
@@ -235,7 +235,7 @@ La grabación de voz comprueba que la sesión y el módulo Diario siguen activos
 Santoral: módulo local con búsqueda por fecha y nombre y celebraciones destacadas de 158 fechas. No pretende ser un Martirologio completo ni sustituye los calendarios litúrgicos propios de cada diócesis o país.
 
 
-Estado vigente — 2.0.0-test.62: 106/106 pruebas automatizadas superadas. Incluye la consulta local del santoral por fecha y nombre y la conexión del bloque Santoral del Inicio al mismo calendario local. La selección contiene celebraciones destacadas de 158 fechas; no equivale a un Martirologio completo. Los widgets del Inicio pueden mostrarse u ocultarse por separado y sus preferencias quedan guardadas localmente. Pendiente ampliar la base de santoral y validar todos los módulos en Safari/iPhone.
+Estado vigente — 2.0.0-test.63: 106/106 pruebas automatizadas superadas. Incluye la consulta local del santoral por fecha y nombre y la conexión del bloque Santoral del Inicio al mismo calendario local. La selección contiene celebraciones destacadas de 158 fechas; no equivale a un Martirologio completo. Los widgets del Inicio pueden mostrarse u ocultarse por separado y sus preferencias quedan guardadas localmente. Pendiente ampliar la base de santoral y validar todos los módulos en Safari/iPhone.
 
 
 ### Lugares visitados — test 62
