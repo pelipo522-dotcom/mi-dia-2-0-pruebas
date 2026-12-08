@@ -205,3 +205,13 @@ Cierre de la tanda OCR y biblioteca documental — 8 diciembre 2026:
 - Vista de pruebas: https://pelipo522-dotcom.github.io/mi-dia-2-0-pruebas/
 - Pendiente antes de considerar cerrado: prueba real en Safari iOS en ambos teléfonos, especialmente instalación/actualización offline, importación de fotos y archivos, memoria en PDF grandes y calidad OCR español. No se afirma que estas pruebas físicas estén hechas.
 - Mejoras futuras separadas: PDF con capa de texto OCR seleccionable, rotación/recorte visual por página, gestión explícita de cuota de almacenamiento y compresión avanzada. No se incluyen como capacidades actuales.
+
+
+PDF buscable con OCR local — actualización 8 diciembre 2026:
+- El generador multipágina ofrece una opción activada por defecto para incorporar una capa de texto OCR invisible y posicionada sobre la imagen de cada página.
+- El OCR se ejecuta en el propio dispositivo con Tesseract.js y el modelo español empaquetado; no se envían imágenes ni texto a servicios externos. La opción puede desactivarse antes de crear el documento.
+- Se conserva la imagen original de cada página. El texto se añade con modo de renderizado invisible y codificación WinAnsi para caracteres habituales del español; la precisión y alineación dependen de la calidad de la fotografía y del reconocimiento.
+- Se amplía la validación para revisar los cuadros de palabra del OCR, la capa invisible del PDF y la carga/precarga de los módulos actualizados.
+- Recursos activos: app.js?v=86, styles.css?v=38, document-pdf.js?v=2, document-ocr.js?v=2, db.js?v=16, caché PWA mi-dia-2-0-v116.
+- Validación automatizada completa: 179/179 pruebas superadas, 0 fallos (workflow 48166823667). Sintaxis de la aplicación, generador PDF, OCR local y Service Worker comprobadas.
+- Pendiente de validación física: Safari/iOS en ambos teléfonos, especialmente calidad OCR, selección/búsqueda del texto en el PDF, consumo de memoria y uso offline tras actualizar la PWA. No se afirma que estas pruebas se hayan realizado.
