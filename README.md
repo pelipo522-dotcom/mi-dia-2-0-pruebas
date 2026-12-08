@@ -39,7 +39,7 @@ La última batería automatizada ejecutó 123 pruebas con éxito, incluidas prue
 2. Ampliar las pruebas de integración de IndexedDB para migración interrumpida, restauración correcta y rollback ante cuota/errores; la bóveda ya tiene una primera prueba automatizada con IndexedDB simulada y Web Crypto.
 3. Pruebas manuales de creación de contraseña, PIN, bloqueo, reanudación, adjuntos, copia y restauración en Safari/iPhone.
 4. Instalación PWA real, persistencia offline, comportamiento de notificaciones y descarga/selección de archivos desde Archivos en iOS.
-5. Funciones avanzadas aún pendientes o parciales: OCR local de dietas, ampliación del santoral hasta una cobertura más exhaustiva, ordenación avanzada de accesos.
+5. Funciones avanzadas aún pendientes o parciales: OCR automático sujeto a soporte del navegador (con transcripción manual alternativa), ampliación del santoral y ordenación avanzada de accesos.
 6. Revisar la cobertura exacta y la calidad de imágenes/fechas/fuentes de las noticias y los datos deportivos.
 
 ## Reglas de trabajo
