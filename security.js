@@ -2,6 +2,11 @@
 (() => {
   const LEGACY_KEY = "midia20_data";
   let activeKey = null;
+  let sessionGeneration = 0;
+
+  function assertSessionCurrent(generation) {
+    if (generation !== sessionGeneration) throw new Error("La operación se interrumpió al bloquear la sesión. Vuelve a desbloquear Mi Día.");
+  }
 
   function gate() {
     const node = document.getElementById("securityGate");
@@ -44,13 +49,15 @@
     return value;
   }
 
-  async function migrateAndCreate(password) {
+  async function migrateAndCreate(password, generation) {
     const oldData = readLegacyData();
     const oldAttachments = await MiDiaMigrationStorage.getAllAttachments();
+    assertSessionCurrent(generation);
     const dataKey = await MiDiaCrypto.createDataKey();
 
     // Los datos de origen se conservan hasta verificar todo el contenido cifrado.
     await MiDiaStorage.clearEncryptedAttachments();
+    assertSessionCurrent(generation);
     await MiDiaStorage.saveEncryptedData(dataKey, oldData);
     for (const item of oldAttachments) {
       if (!item || !item.id || !item.documentId || !item.blob) {
@@ -61,6 +68,7 @@
         lastModified: Date.parse(item.createdAt || "") || Date.now()
       });
       await MiDiaStorage.saveEncryptedAttachment(dataKey, item.documentId, file, { id: item.id, createdAt: item.createdAt });
+      assertSessionCurrent(generation);
       // Se conserva el identificador original para que las referencias existentes sigan siendo válidas.
     }
 
@@ -80,6 +88,7 @@
     }
 
     const keyEnvelope = await MiDiaCrypto.wrapDataKey(dataKey, password);
+    assertSessionCurrent(generation);
     await MiDiaStorage.saveSecurityConfig({ keyEnvelope, createdAt: new Date().toISOString() });
 
     // Limpieza del origen solo después de comprobar datos y adjuntos cifrados.
@@ -94,11 +103,14 @@
     return { data: checkData, dataKey, migrated: true };
   }
 
-  async function unlock(password) {
+  async function unlock(password, generation) {
     const config = await MiDiaStorage.getSecurityConfig();
+    assertSessionCurrent(generation);
     if (!config?.keyEnvelope) throw new Error("No se encuentra la configuración de seguridad.");
     const dataKey = await MiDiaCrypto.unwrapDataKey(config.keyEnvelope, password);
+    assertSessionCurrent(generation);
     const data = await MiDiaStorage.getEncryptedData(dataKey);
+    assertSessionCurrent(generation);
     if (!data || typeof data !== "object" || Array.isArray(data)) {
       throw new Error("No se han podido recuperar los datos cifrados. No se ha cambiado el almacenamiento.");
     }
@@ -116,7 +128,9 @@
   }
 
   async function initialize() {
+    const generation = ++sessionGeneration;
     const config = await MiDiaStorage.getSecurityConfig();
+    assertSessionCurrent(generation);
     const mode = config?.keyEnvelope ? "unlock" : "setup";
     return new Promise((resolve, reject) => {
       let busy = false;
@@ -141,11 +155,13 @@
           button.disabled = true;
           button.textContent = mode === "setup" ? "Protegiendo y verificando…" : "Descifrando…";
           try {
-            const result = mode === "setup" ? await migrateAndCreate(password) : await unlock(password);
+            const result = mode === "setup" ? await migrateAndCreate(password, generation) : await unlock(password, generation);
+            assertSessionCurrent(generation);
             gate().hidden = true;
             gate().replaceChildren();
             resolve(result);
           } catch (error) {
+            if (generation !== sessionGeneration) { reject(error); return; }
             busy = false;
             show(error?.message || "No se pudo completar la operación.");
           }
@@ -156,6 +172,7 @@
   }
 
   function lock() {
+    sessionGeneration++;
     activeKey = null;
     clearQuickPin();
   }
@@ -167,6 +184,7 @@
   let quickPinSalt = null;
   let quickPinAttempts = 0;
   let quickPinBlockedUntil = 0;
+  let quickPinGeneration = 0;
 
   async function deriveEphemeralPinVerifier(pin, salt) {
     const material = await crypto.subtle.importKey("raw", new TextEncoder().encode(pin), "PBKDF2", false, ["deriveBits"]);
@@ -179,8 +197,12 @@
   async function configureQuickPin(pin) {
     if (!activeKey) throw new Error("Desbloquea primero la aplicación con tu contraseña maestra.");
     if (!/^\d{4,6}$/.test(String(pin))) throw new Error("El PIN debe tener entre 4 y 6 cifras.");
+    const sessionKey = activeKey;
+    const generation = ++quickPinGeneration;
     const salt = crypto.getRandomValues(new Uint8Array(16));
-    quickPinVerifier = await deriveEphemeralPinVerifier(String(pin), salt);
+    const verifier = await deriveEphemeralPinVerifier(String(pin), salt);
+    if (activeKey !== sessionKey || generation !== quickPinGeneration) throw new Error("La sesión se ha bloqueado. Desbloquea Mi Día antes de configurar el PIN.");
+    quickPinVerifier = verifier;
     quickPinSalt = salt;
     quickPinAttempts = 0;
     quickPinBlockedUntil = 0;
@@ -190,6 +212,7 @@
   function hasQuickPin() { return !!(activeKey && quickPinVerifier && quickPinSalt); }
 
   function clearQuickPin() {
+    quickPinGeneration++;
     quickPinVerifier = null;
     quickPinSalt = null;
     quickPinAttempts = 0;
@@ -201,9 +224,11 @@
     const now = Date.now();
     if (now < quickPinBlockedUntil) return { ok: false, retryAfter: Math.ceil((quickPinBlockedUntil - now) / 1000) };
     if (!/^\d{4,6}$/.test(String(pin))) return { ok: false, retryAfter: 0 };
-    const candidate = await deriveEphemeralPinVerifier(String(pin), quickPinSalt);
-    let diff = candidate.length ^ quickPinVerifier.length;
-    for (let i = 0; i < Math.min(candidate.length, quickPinVerifier.length); i++) diff |= candidate[i] ^ quickPinVerifier[i];
+    const sessionKey = activeKey, verifier = quickPinVerifier, salt = quickPinSalt, generation = quickPinGeneration;
+    const candidate = await deriveEphemeralPinVerifier(String(pin), salt);
+    if (activeKey !== sessionKey || generation !== quickPinGeneration || verifier !== quickPinVerifier || salt !== quickPinSalt) return { ok: false, retryAfter: 0 };
+    let diff = candidate.length ^ verifier.length;
+    for (let i = 0; i < Math.min(candidate.length, verifier.length); i++) diff |= candidate[i] ^ verifier[i];
     if (diff === 0) {
       quickPinAttempts = 0;
       quickPinBlockedUntil = 0;
