@@ -142,6 +142,37 @@
     return items.filter(item => item.documentId === documentId);
   }
 
+  async function updateEncryptedAttachmentMetadata(dataKey, id, patch) {
+    if (!window.MiDiaCrypto || !dataKey || typeof id !== "string" || !id ||
+        !patch || typeof patch !== "object" || Array.isArray(patch)) {
+      throw new Error("Los metadatos del archivo no son válidos.");
+    }
+    const allowed = new Set(["favorite", "tags", "caption", "ocrText", "ocrConfidence", "ocrLanguage", "ocrUpdatedAt"]);
+    for (const key of Object.keys(patch)) if (!allowed.has(key)) throw new Error("Campo de metadatos no permitido: " + key);
+    if (Object.hasOwn(patch, "favorite") && typeof patch.favorite !== "boolean") throw new Error("El favorito debe ser verdadero o falso.");
+    if (Object.hasOwn(patch, "tags") && (typeof patch.tags !== "string" || patch.tags.length > 200)) throw new Error("Las etiquetas no pueden superar 200 caracteres.");
+    if (Object.hasOwn(patch, "caption") && (typeof patch.caption !== "string" || patch.caption.length > 500)) throw new Error("El comentario no puede superar 500 caracteres.");
+    if (Object.hasOwn(patch, "ocrText") && (typeof patch.ocrText !== "string" || patch.ocrText.length > 100000)) throw new Error("El texto OCR no puede superar 100.000 caracteres.");
+    if (Object.hasOwn(patch, "ocrConfidence") && patch.ocrConfidence !== null &&
+        (typeof patch.ocrConfidence !== "number" || !Number.isFinite(patch.ocrConfidence) || patch.ocrConfidence < 0 || patch.ocrConfidence > 100)) {
+      throw new Error("El nivel de confianza OCR no es válido.");
+    }
+    if (Object.hasOwn(patch, "ocrLanguage") && (typeof patch.ocrLanguage !== "string" || !["spa", "eng"].includes(patch.ocrLanguage))) {
+      throw new Error("El idioma OCR no es válido.");
+    }
+    if (Object.hasOwn(patch, "ocrUpdatedAt") && (typeof patch.ocrUpdatedAt !== "string" || patch.ocrUpdatedAt.length > 64)) {
+      throw new Error("La fecha OCR no es válida.");
+    }
+    const db = await openDatabase(), tx = db.transaction(SECURE_ATTACHMENTS, "readonly");
+    const record = await read(tx.objectStore(SECURE_ATTACHMENTS).get(id));
+    if (!record) throw new Error("No se encuentra el archivo adjunto.");
+    const current = await MiDiaCrypto.decryptJson(dataKey, record.metadata, "attachment-meta", id);
+    const updated = { ...current, ...patch };
+    const metadata = await MiDiaCrypto.encryptJson(dataKey, updated, "attachment-meta", id);
+    await write(SECURE_ATTACHMENTS, store => store.put({ id, envelope: record.envelope, metadata }));
+    return updated;
+  }
+
   async function deleteEncryptedAttachment(id) { await write(SECURE_ATTACHMENTS, store => store.delete(id)); }
 
   async function clearEncryptedAttachments() { await write(SECURE_ATTACHMENTS, store => store.clear()); return true; }
@@ -363,7 +394,7 @@
   window.MiDiaStorage = Object.freeze({
     saveEncryptedData, getEncryptedData, saveSecurityConfig, getSecurityConfig,
     saveEncryptedAttachment, getEncryptedAttachment, listEncryptedAttachments,
-    getAllEncryptedAttachments, deleteEncryptedAttachment, deleteEncryptedDocumentAttachments, clearEncryptedAttachments, migrateEncryptedAttachmentMetadata, replaceEncryptedSnapshot,
+    getAllEncryptedAttachments, updateEncryptedAttachmentMetadata, deleteEncryptedAttachment, deleteEncryptedDocumentAttachments, clearEncryptedAttachments, migrateEncryptedAttachmentMetadata, replaceEncryptedSnapshot,
     getPrivateVaultConfig, savePrivateVaultConfig, listPrivateVaultEntries, savePrivateVaultEntry, deletePrivateVaultEntry, getPrivateVaultSnapshot, replacePrivateVaultSnapshot
   });
 
