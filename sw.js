@@ -1,5 +1,5 @@
-const CACHE_NAME = "mi-dia-2-0-v109";
-const FILES = ["./", "./index.html", "./styles.css?v=35", "./app.js", "./sports.js", "./app.js?v=82", "./sports.js?v=19", "./health-import.js?v=2", "./document-scanner.js?v=2", "./document-pdf.js?v=1", "./crypto.js", "./db.js", "./crypto.js?v=1", "./db.js?v=15", "./security.js?v=5", "./security.js", "./manifest.json", "./icon.svg", "./apple-touch-icon.png"];
+const CACHE_NAME = "mi-dia-2-0-v110";
+const FILES = ["./", "./index.html", "./styles.css?v=35", "./app.js", "./sports.js", "./app.js?v=82", "./sports.js?v=19", "./health-import.js?v=2", "./document-scanner.js?v=2", "./document-pdf.js?v=1", "./document-ocr.js?v=1", "./vendor/ocr/tesseract.min.js?v=7", "./vendor/ocr/worker.min.js", "./vendor/ocr/core/tesseract-core-lstm.wasm.js", "./vendor/ocr/core/tesseract-core-lstm.wasm", "./vendor/ocr/core/tesseract-core-simd-lstm.wasm.js", "./vendor/ocr/core/tesseract-core-simd-lstm.wasm", "./vendor/ocr/lang/spa.traineddata.gz", "./crypto.js", "./db.js", "./crypto.js?v=1", "./db.js?v=15", "./security.js?v=5", "./security.js", "./manifest.json", "./icon.svg", "./apple-touch-icon.png"];
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
