@@ -163,3 +163,6 @@ Corrección de test 75: la expresión regular de la prueba de caché también se
 
 
 Corrección test 76: se corrigen atributos HTML de los selectores de archivo y cámara de las etapas y gastos de proyectos, que tenían una comilla de cierre ausente. Se actualiza la caché PWA a v106. Se mantiene la vinculación cifrada de adjuntos a cada etapa/gasto. Validación y despliegue pendientes.
+
+
+Gestión segura de adjuntos de etapas y gastos — test 77: se corrige el filtro MIME para aceptar archivos de texto, se eliminan los adjuntos cifrados asociados al borrar una etapa o gasto y el vaciado definitivo de la papelera limpia también los adjuntos anidados en proyectos. Se incrementa app.js a v82 y caché PWA a v107. Validación y despliegue pendientes.
