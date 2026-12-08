@@ -150,7 +150,7 @@ Este documento es la referencia de alcance del proyecto. Distingue requisitos ac
  
 ---
 
-## 8. Estado de implementación — test 45 (8 de diciembre de 2026)
+## 8. Estado de implementación — test 46 (8 de diciembre de 2026)
 
 Este resumen refleja la rama de pruebas, no una declaración de producto terminado.
 
@@ -192,7 +192,7 @@ Este resumen refleja la rama de pruebas, no una declaración de producto termina
 - La última batería automatizada registrada ejecutó 70 pruebas con éxito, incluidas pruebas de Web Crypto en Node.js. No es una auditoría independiente ni sustituye las pruebas en iPhone.
 
 
-## 9. Bóveda privada — implementación test 45
+## 9. Bóveda privada — implementación test 46
 
 - Object store IndexedDB `privateVault` independiente (DB versión 3), separado de datos principales y adjuntos.
 - Contraseña propia de al menos 12 caracteres, distinta de la contraseña maestra; clave AES-GCM independiente envuelta mediante PBKDF2.
