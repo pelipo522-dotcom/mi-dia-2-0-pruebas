@@ -229,3 +229,5 @@ Build: 2.0.0-test.65
 Changes: mejora de cobertura de noticias por zonas, avisos transparentes de fuentes RSS y alcance del santoral con enlace al calendario oficial de la CEE; actualización de caché offline a v118.
 
 Santoral: vista anual de las fechas locales, búsqueda por nombre y aviso explícito de alcance orientativo; referencia al calendario oficial CEE.
+
+Santoral: se actualiza el resumen al cambiar la vista o la fecha; caché PWA v120 y app.js v90.
