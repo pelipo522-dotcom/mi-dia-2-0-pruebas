@@ -158,7 +158,13 @@ test("el módulo Deportes integra fuentes públicas y caché en la configuració
   assert.match(app, /function sportsPage\(\)\{return '<div id="sportsHubRoot"><\/div>'\}/);
   assert.match(sw, /mi-dia-2-0-v28/);
   assert.match(sw, /"\.\/sports\.js"/);
-  assert.match(sports, /NEWS_FEEDS/);\n  assert.match(sports, /proxy\.cors\.dev/);\n  assert.match(sports, /MARCA/);\n  assert.match(sports, /Mundo Deportivo/);\n  assert.match(sports, /SPORT/);\n  assert.match(sports, /Noticias deportivas/);\n  assert.match(sports, /site\.api\.espn\.com/);
+  assert.match(sports, /NEWS_FEEDS/);
+  assert.match(sports, /proxy\.cors\.dev/);
+  assert.match(sports, /MARCA/);
+  assert.match(sports, /Mundo Deportivo/);
+  assert.match(sports, /SPORT/);
+  assert.match(sports, /Noticias deportivas/);
+  assert.match(sports, /site\.api\.espn\.com/);
   assert.match(sports, /api\.openf1\.org\/v1\/meetings/);
   assert.match(sports, /thesportsdb\.com\/api\/v1\/json\/123\/eventsday/);
   assert.match(sports, /favoriteTeams/);
