@@ -62,7 +62,7 @@ test("los datos y adjuntos cifrados siguen usando IndexedDB", () => {
 });
 
 test("la caché del service worker corresponde a la versión enlazada", () => {
-  assert.match(sw, /mi-dia-2-0-v89/);
+  assert.match(sw, /mi-dia-2-0-v90/);
   assert.ok(html.includes("styles.css?v=29"));
   assert.ok(html.includes("app.js?v=71"));
 });
@@ -141,7 +141,7 @@ test("bienestar resume sueño y actividad y documenta el límite de Apple Salud 
 });
 
 test("la versión de prueba y la caché se incrementan al ampliar hábitos", () => {
-  assert.match(sw, /mi-dia-2-0-v89/);
+  assert.match(sw, /mi-dia-2-0-v90/);
   assert.ok(html.includes("app.js?v=71"));
 });
 
@@ -153,10 +153,10 @@ test("las copias cifradas conservan las comprobaciones diarias de las rutinas", 
 });
 
 test("el módulo Deportes integra fuentes públicas y caché en la configuración local", () => {
-  assert.match(html, /sports\.js\?v=14/);
+  assert.match(html, /sports\.js\?v=15/);
   assert.match(app, /MiDiaSports\.mount\(sportsRoot/);
   assert.match(app, /function sportsPage\(\)\{return '<div id="sportsHubRoot"><\/div>'\}/);
-  assert.match(sw, /mi-dia-2-0-v89/);
+  assert.match(sw, /mi-dia-2-0-v90/);
   assert.match(sw, /"\.\/sports\.js"/);
   assert.match(sports, /NEWS_FEEDS/);
   assert.doesNotMatch(sports, /proxy\.cors\.dev/);
@@ -438,4 +438,12 @@ test("Otros deportes incluyen competiciones principales verificadas y filtros po
   assert.match(sports,/TSDB_OTHER_COMPETITIONS\[apiSport\]/);
   assert.match(sports,/TSDB_OTHER_COMPETITIONS\[current\.otherSport\]/);
   assert.match(sports,/leagueFilter\?"&l="\+encodeURIComponent\(leagueFilter\)/);
+});
+
+
+test("TheSportsDB muestra límites de cobertura y cambia correctamente la competición al cambiar de disciplina",()=>{
+  assert.match(sports,/length:2\},async\(\)=>\{/);
+  assert.match(sports,/Cobertura parcial: la modalidad gratuita de TheSportsDB limita los eventos devueltos por consulta diaria/);
+  assert.match(sports,/if\(e\.target\.id==="sportsOther"\)\{current\.otherSport=e\.target\.value;current\.league="featured";redraw\(\);refresh\(true\)\}/);
+  assert.ok(!sports.includes('"Volleyball","Motorsport"'),"Motorsport no debe aparecer como disciplina genérica sin selector propio");
 });
