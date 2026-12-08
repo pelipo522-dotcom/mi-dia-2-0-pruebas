@@ -1,5 +1,5 @@
-const CACHE_NAME = "mi-dia-2-0-v83";
-const FILES = ["./", "./index.html", "./styles.css?v=29", "./app.js", "./sports.js", "./app.js?v=71", "./sports.js?v=8", "./health-import.js?v=2", "./crypto.js", "./db.js", "./crypto.js?v=1", "./db.js?v=15", "./security.js?v=5", "./security.js", "./manifest.json", "./icon.svg"];
+const CACHE_NAME = "mi-dia-2-0-v84";
+const FILES = ["./", "./index.html", "./styles.css?v=29", "./app.js", "./sports.js", "./app.js?v=71", "./sports.js?v=9", "./health-import.js?v=2", "./crypto.js", "./db.js", "./crypto.js?v=1", "./db.js?v=15", "./security.js?v=5", "./security.js", "./manifest.json", "./icon.svg"];
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
