@@ -224,3 +224,6 @@ Mejora de noticias y santoral — test 85:
 - El santoral informa del número de fechas de su selección local y ofrece acceso al Calendario Litúrgico-Pastoral oficial 2026–2027 de la Conferencia Episcopal Española. Se mantiene la advertencia de que no equivale al Martirologio Romano ni a calendarios diocesanos completos.
 - Recursos: app.js?v=87, styles.css?v=38, db.js?v=16, Service Worker mi-dia-2-0-v117.
 - Validación automática de sintaxis y pruebas de seguridad completada; despliegue de Pages solicitado con este cambio.
+
+Build: 2.0.0-test.65
+Changes: mejora de cobertura de noticias por zonas, avisos transparentes de fuentes RSS y alcance del santoral con enlace al calendario oficial de la CEE; actualización de caché offline a v118.
