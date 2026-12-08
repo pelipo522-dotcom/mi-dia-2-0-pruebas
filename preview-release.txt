@@ -1,4 +1,4 @@
 Preview deployment trigger — 2026-12-08
-Build: 2.0.0-test.11
-Changes: módulo Deportes ampliado con tablas de clasificación bajo demanda para cinco ligas destacadas, filtros Próximos/En directo/Finalizados, estadísticas y jugadores destacados cuando la fuente los facilita; noticias RSS directas sin proxy externo; acciones de validación y despliegue actualizadas a Node 24.
-Validation: JavaScript syntax and 24 comprobaciones estáticas superadas; módulo deportivo y publicación corregidos, pendientes de prueba real en iPhone.
+Build: 2.0.0-test.12
+Changes: calendarios deportivos automáticos ampliados a 30 días; consulta de todas las competiciones incluidas en los selectores de fútbol y baloncesto; TheSportsDB consulta los próximos 30 días con concurrencia limitada; OpenF1 contempla ventanas que cruzan de año; se mantiene la introducción manual y la caché local cifrada.
+Validation: sintaxis JavaScript correcta y pruebas estáticas de seguridad superadas, incluidas comprobaciones de ventana de 30 días y cobertura de competiciones. Pendiente validación funcional real en Safari/iPhone.
