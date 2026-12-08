@@ -166,3 +166,6 @@ Corrección test 76: se corrigen atributos HTML de los selectores de archivo y c
 
 
 Gestión segura de adjuntos de etapas y gastos — test 77: se corrige el filtro MIME para aceptar archivos de texto, se eliminan los adjuntos cifrados asociados al borrar una etapa o gasto y el vaciado definitivo de la papelera limpia también los adjuntos anidados en proyectos. Se incrementa app.js a v82 y caché PWA a v107. Validación y despliegue pendientes.
+
+
+Calendarios deportivos y prensa abierta — test 78: se corrige la consulta de calendarios ESPN. El endpoint de marcador no admite rangos YYYYMMDD-YYYYMMDD y respondía con error en las ligas de baloncesto; ahora se consultan meses YYYYMM, que reduce el volumen de peticiones frente a 30 consultas diarias por liga y permite abarcar correctamente la ventana móvil de 30 días incluso cuando cruza de mes/año. Se añade un bloque de enlaces públicos a AS (calendario LaLiga), EL PAÍS (resultados fútbol, agenda fútbol/baloncesto y deportes) y Mundo Deportivo (calendario ACB). Los enlaces abren las páginas originales; no se extrae ni se redistribuye contenido editorial. Recursos: sports.js?v=19, caché PWA mi-dia-2-0-v108. Validación y despliegue pendientes.
