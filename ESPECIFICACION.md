@@ -281,3 +281,6 @@ El módulo valida la estructura de las respuestas de ESPN y TheSportsDB antes de
 
 ### Ventana temporal y estados de eventos — test 74
 Antes de guardar los resultados, Deportes filtra los eventos por la fecha local del dispositivo y mantiene únicamente los que estén dentro de los 30 días seleccionados. Los avisos de error se conservan para no ocultar incidencias de la fuente. La clasificación de estados reconoce también encuentros abandonados, interrumpidos y finalizados tras prórroga o penaltis.
+
+### Compatibilidad de calendarios ESPN — test 75
+El calendario de fútbol consulta ESPN por día y competición dentro de la ventana de 30 días, con concurrencia global limitada y errores agrupados por competición. Esto evita depender de rangos de fechas que algunas ligas de fútbol no aceptan. Baloncesto conserva la consulta por rango. Las incidencias parciales quedan visibles sin presentar la consulta como totalmente correcta.
