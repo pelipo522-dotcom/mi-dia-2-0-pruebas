@@ -228,8 +228,9 @@ async function backup(){
     if(await saveQueue===false)throw new Error("Hay cambios que no se han podido guardar. No se creará una copia incompleta.");
     const password=await requestBackupPassword("Crear una copia cifrada","Confirma tu contraseña maestra para proteger el archivo de copia.","Crear copia");
     if(password===null)return;
+    const snapshot=JSON.parse(JSON.stringify(data));
     const attachments=await MiDiaStorage.getAllEncryptedAttachments(dataKey);
-    const pack=await MiDiaSecurity.exportEncryptedBackup(password,data,attachments);
+    const pack=await MiDiaSecurity.exportEncryptedBackup(password,snapshot,attachments);
     downloadBackupPack(pack,"mi-dia-copia-cifrada-"+today()+".json");
     toast("Copia cifrada creada. Guárdala en un lugar seguro.");
   }catch(error){
@@ -314,10 +315,11 @@ document.getElementById("restorePicker").addEventListener("change",async e=>{
     const next=prepareBackup(payload);
     const currentPassword=await requestBackupPassword("Proteger el estado actual","Antes de restaurar, vamos a crear una copia cifrada de los datos que tienes ahora. Introduce la contraseña maestra de esta instalación.","Continuar");
     if(currentPassword===null)return;
+    const currentSnapshot=JSON.parse(JSON.stringify(data));
     const currentAttachments=await MiDiaStorage.getAllEncryptedAttachments(dataKey);
-    const safetyPack=await MiDiaSecurity.exportEncryptedBackup(currentPassword,data,currentAttachments);
+    const safetyPack=await MiDiaSecurity.exportEncryptedBackup(currentPassword,currentSnapshot,currentAttachments);
     downloadBackupPack(safetyPack,"mi-dia-respaldo-previo-"+today()+".json");
-    if(!confirm("Se ha iniciado la descarga del respaldo cifrado del estado actual. Comprueba que lo has guardado en Archivos antes de continuar. ¿Quieres sustituir ahora los datos y adjuntos?"))return;
+    if(!confirm("Se ha preparado y descargado una copia cifrada del estado actual. Comprueba que el archivo «mi-dia-respaldo-previo-"+today()+".json» aparece en Archivos y que puedes conservarlo. Si no encuentras ese archivo, cancela la restauración. ¿Has comprobado que la copia está guardada y quieres sustituir los datos?"))return;
     const result=await MiDiaStorage.replaceEncryptedSnapshot(dataKey,next.data,next.attachments);
     data=next.data;
     nav();
