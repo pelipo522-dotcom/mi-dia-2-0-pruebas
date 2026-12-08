@@ -1,4 +1,4 @@
 Preview deployment trigger — 2026-12-08
-Build: 2.0.0-test.10
-Changes: clasificación bajo demanda para cinco ligas destacadas, filtros de eventos por estado y estadísticas de partido/jugadores cuando ESPN las facilita; RSS consultado directamente sin proxy; acciones CI actualizadas a runtimes Node 24.
+Build: 2.0.0-test.11
+Changes: módulo Deportes ampliado con tablas de clasificación bajo demanda para cinco ligas destacadas, filtros Próximos/En directo/Finalizados, estadísticas y jugadores destacados cuando la fuente los facilita; noticias RSS directas sin proxy externo; acciones de validación y despliegue actualizadas a Node 24.
 Validation: JavaScript syntax and 24 comprobaciones estáticas superadas; módulo deportivo y publicación corregidos, pendientes de prueba real en iPhone.
