@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4f5ef">
+<meta name="description" content="Mi Día 2.0, tu espacio personal y privado.">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./styles.css">
+<title>Mi Día 2.0</title>
+</head>
+<body>
+<div id="app">
+<header class="topbar">
+  <button class="brand" data-action="home" aria-label="Ir al inicio"><span class="brand-mark">m</span><span><b>mi día</b><small>tu espacio personal</small></span></button>
+  <div class="top-actions"><button class="icon-btn" data-action="search" aria-label="Buscar">⌕</button><button class="icon-btn" data-action="theme" aria-label="Cambiar tema">◐</button><button class="avatar" data-action="profile" aria-label="Perfil">M</button></div>
+</header>
+<div class="layout">
+<aside class="sidebar">
+  <div class="side-label">MENÚ PRINCIPAL</div>
+  <nav id="navigation" aria-label="Navegación principal"></nav>
+  <div class="side-bottom"><div class="local-status"><span class="status-dot"></span><span>Datos guardados en este dispositivo</span></div><button class="nav-link" data-action="settings"><span>⚙</span> Ajustes y seguridad</button></div>
+</aside>
+<main id="main" tabindex="-1">
+  <section class="welcome-strip"><div><p class="eyebrow" id="todayLabel">TU DÍA, A TU MANERA</p><h1 id="greeting">Buenos días</h1><p class="muted" id="dateLabel"></p></div><div class="welcome-orb">✦</div></section>
+  <section id="view" aria-live="polite"></section>
+</main>
+</div>
+<nav class="mobile-nav" id="mobileNav" aria-label="Navegación móvil"></nav>
+</div>
+<div class="modal-backdrop" id="modal" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><header class="modal-head"><div><p class="eyebrow">MI DÍA 2.0</p><h2 id="modalTitle">Nuevo elemento</h2></div><button class="icon-btn" data-action="close-modal" aria-label="Cerrar">×</button></header><form id="itemForm"><div id="formFields" class="form-grid"></div><footer class="modal-foot"><button type="button" class="btn secondary" data-action="close-modal">Cancelar</button><button class="btn primary" type="submit">Guardar</button></footer></form></section></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="./app.js" defer></script>
+</body></html>
