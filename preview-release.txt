@@ -259,3 +259,12 @@ Refuerzo adicional de autenticación: se comprueba de nuevo la generación de se
 Privacidad al cambiar de aplicación: al pasar Mi Día a segundo plano se muestra una pantalla neutra que oculta el contenido personal en la vista previa de iOS; al volver, desaparece si no se ha superado el tiempo de bloqueo. Si se supera el intervalo configurado, se exige PIN o contraseña maestra. Recursos: styles.css?v=39, app.js?v=101, Service Worker mi-dia-2-0-v136. Pruebas automatizadas ampliadas; validación y despliegue pendientes.
 
 Validación offline y almacenamiento · 2026-12-08: pruebas automatizadas ampliadas para verificar que todos los recursos locales referenciados por index.html figuran en la precarga esencial u opcional, que la publicación empaqueta los módulos locales y motores OCR/PDF, que el Service Worker limita la caché a GET del mismo origen y recupera el shell desde caché al fallar la red. Se alineó el límite máximo por adjunto en almacenamiento y galería a 40 MB para que ningún archivo individual supere el límite total de una copia cifrada. GitHub Actions: 209/209 pruebas superadas. Pendiente comprobar modo avión, OCR/PDF, restauración y rendimiento en Safari/iPhone real.
+
+Resistencia de almacenamiento y adjuntos — 8 diciembre 2026:
+- Prueba de integración con archivo de 12 MiB: cifrado, recuperación byte a byte y borrado verificados.
+- Corregido un desbordamiento de pila al validar Base64 de adjuntos grandes; la comprobación ahora recorre los caracteres sin una expresión regular masiva.
+- La validación Base64 de las copias antiguas sin cifrar también usa el validador seguro.
+- Unificados a 40 MB los límites de los adjuntos en almacenamiento, galería, formularios generales y etapas/gastos de proyectos.
+- Se mantienen pruebas de restauración atómica, rollback ante abortos y recuperación ante errores de cuota.
+- GitHub Actions: 212/212 pruebas superadas, 0 fallos (workflow 48184159213).
+- Pendiente: pruebas físicas en Safari/iPhone con archivos grandes, cuota real y modo avión; las simulaciones automatizadas no sustituyen esa comprobación.
