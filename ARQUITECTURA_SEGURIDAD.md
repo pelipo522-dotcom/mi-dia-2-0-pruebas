@@ -1,13 +1,13 @@
 # Arquitectura de seguridad — Mi Día 2.0
 
-## Estado vigente — versión 2.0.0-test.48 (8 de diciembre de 2026)
+## Estado vigente — versión 2.0.0-test.53 (8 de diciembre de 2026)
 
 Este bloque describe el código actual. Las secciones posteriores que llevan el título «fase técnica» son el historial de implementación y pueden contener estados antiguos; no deben interpretarse como descripción del estado actual.
 
 ### Implementado en el código de pruebas
 
 - `crypto.js`: AES-256-GCM, IV de 96 bits aleatorios, AAD por finalidad e identificador, PBKDF2-HMAC-SHA-256 con 310.000 iteraciones y salt de 128 bits; clave de datos aleatoria envuelta con contraseña maestra.
-- `db.js`: IndexedDB v2 conserva los almacenes heredados y usa `secureData`, `secureAttachments` y `security`. Los datos principales, bytes de adjuntos y metadatos de asociación/fecha/nombre/tipo/tamaño se almacenan cifrados.
+- `db.js`: IndexedDB v3 conserva los almacenes heredados y usa `secureData`, `secureAttachments` y `security`. Los datos principales, bytes de adjuntos y metadatos de asociación/fecha/nombre/tipo/tamaño se almacenan cifrados.
 - `security.js`: contraseña maestra obligatoria al iniciar una sesión nueva; PIN de 4–6 cifras opcional y efímero, válido solo mientras la clave permanezca en memoria; bloqueo por inactividad y limpieza de estado de sesión.
 - Migración inicial: conserva el origen antiguo hasta verificar los datos y adjuntos cifrados; si no puede eliminar copias antiguas en claro, bloquea el inicio y permite reintentar la limpieza tras autenticarse.
 - Copia v3: exportación manual cifrada de datos y adjuntos, contraseña comprobada, validación de formato/integridad/tamaños/IDs y límite de 100 MB de adjuntos.
@@ -32,7 +32,7 @@ Este bloque describe el código actual. Las secciones posteriores que llevan el 
 3. Probar adjuntos grandes, metadatos cifrados, migración interrumpida y recuperación.
 4. Probar copia v3, contraseña errónea, archivo manipulado, importación JSON antigua con advertencia, restauración correcta y fallo de almacenamiento.
 5. Verificar que la restauración fallida conserva el estado anterior y que los adjuntos mantienen su asociación.
-6. Implementar la bóveda privada separada y definir expresamente su exportación/restauración independiente.
+6. Completar auditoría de la gestión de secretos y pruebas reales de la bóveda privada en Safari/iOS.
 
 ---
 
