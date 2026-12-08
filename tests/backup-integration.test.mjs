@@ -179,7 +179,7 @@ test("una migración interrumpida conserva el origen sin cifrar y permite reinte
   await rt.document.getElementById("securityForm").handlers.submit({ preventDefault() {} });
   const result = await initializing;
   assert.equal(localStorage.getItem("midia20_data"), null);
-  assert.equal((await S.getAllAttachments()).length, 0);
+  assert.equal((await Migration.getAllAttachments()).length, 0);
   assert.deepEqual(JSON.parse(JSON.stringify(await S.getEncryptedData(result.dataKey))), legacyData);
   const restored = await S.getAllEncryptedAttachments(result.dataKey);
   assert.equal(restored.length, 2);
