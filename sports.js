@@ -47,35 +47,47 @@ function normalizeESPN(event,leagueName){
  return {id:"espn-"+event.id,title:h+" vs "+a,home:h,away:a,date:event.date||comp.date||"",status:state,result:score(home)!==""||score(away)!==""?score(home)+" - "+score(away):"",competition:leagueName,venue:comp.venue?.fullName||"",city:comp.venue?.address?.city||"",url:comp.links?.find(x=>x.href)?.href||event.links?.find(x=>x.href)?.href||"https://www.espn.com/",source:"ESPN (fuente no oficial)",sport:"",teamStats,leaders};
 }
 async function fetchESPN(sport,league,offset){
- const start=localDate(offset),end=localDate(offset+6);
+ const start=localDate(offset),end=localDate(offset+29);
  const codes=league==="featured"?(sport.id==="football"?["esp.1","eng.1","uefa.champions","ita.1"]:["nba"]):[league];
  const all=[];
  for(const id of codes){
   const name=sport.leagues.find(x=>x[0]===id)?.[1]||id;
-  const url="https://site.api.espn.com/apis/site/v2/sports/"+sport.path+"/"+id+"/scoreboard?dates="+dateKey(start)+"-"+dateKey(end)+"&limit=100";
+  const url="https://site.api.espn.com/apis/site/v2/sports/"+sport.path+"/"+id+"/scoreboard?dates="+dateKey(start)+"-"+dateKey(end)+"&limit=500";
   try{const json=await fetchJSON(url);for(const ev of json.events||[])all.push(normalizeESPN(ev,name))}
   catch(error){all.push({id:"notice-"+id,title:"No se pudo consultar "+name,competition:name,date:"",status:"Fuente no disponible",result:"",url:"https://www.espn.com/",source:"ESPN (fuente no oficial)",error:true})}
  }
  return all;
 }
 async function fetchTheSportsDB(sport,offset,otherSport){
- const d=dayISO(localDate(offset)),apiSport=otherSport||sport.api;
- const url="https://www.thesportsdb.com/api/v1/json/123/eventsday.php?d="+encodeURIComponent(d)+(apiSport&&apiSport!=="All"?"&s="+encodeURIComponent(apiSport):"");
- const json=await fetchJSON(url),events=json.events||[];
- return events.map(e=>({id:"tsdb-"+(e.idEvent||e.strEvent),title:e.strEvent||"Evento deportivo",home:e.strHomeTeam||"",away:e.strAwayTeam||"",date:e.strTimestamp||((e.dateEvent||d)+"T"+(e.strTime||"12:00:00")+"Z"),status:e.strStatus||"Programado",result:[e.intHomeScore,e.intAwayScore].filter(x=>x!==null&&x!==undefined&&x!=="").join(" - "),competition:e.strLeague||apiSport,venue:e.strVenue||"",city:e.strCity||"",url:e.idEvent?"https://www.thesportsdb.com/event/"+e.idEvent:"https://www.thesportsdb.com/",source:"TheSportsDB",sport:apiSport}));
+ const apiSport=otherSport||sport.api,days=Array.from({length:30},(_,i)=>dayISO(localDate(offset+i)));
+ let cursor=0;
+ const workers=Array.from({length:4},async()=>{
+  const rows=[];
+  while(cursor<days.length){
+   const d=days[cursor++],url="https://www.thesportsdb.com/api/v1/json/123/eventsday.php?d="+encodeURIComponent(d)+(apiSport&&apiSport!=="All"?"&s="+encodeURIComponent(apiSport):"");
+   try{
+    const json=await fetchJSON(url,10000);
+    rows.push(...(json.events||[]).map(e=>({id:"tsdb-"+(e.idEvent||e.strEvent),title:e.strEvent||"Evento deportivo",home:e.strHomeTeam||"",away:e.strAwayTeam||"",date:e.strTimestamp||((e.dateEvent||d)+"T"+(e.strTime||"12:00:00")+"Z"),status:e.strStatus||"Programado",result:[e.intHomeScore,e.intAwayScore].filter(x=>x!==null&&x!==undefined&&x!=="").join(" - "),competition:e.strLeague||apiSport,venue:e.strVenue||"",city:e.strCity||"",url:e.idEvent?"https://www.thesportsdb.com/event/"+e.idEvent:"https://www.thesportsdb.com/",source:"TheSportsDB",sport:apiSport})));
+   }catch(error){rows.push({id:"tsdb-error-"+d,title:"No se pudo consultar el calendario del "+d,competition:apiSport||sport.label,date:d,status:"Fuente no disponible",source:"TheSportsDB",error:true})}
+  }
+  return rows;
+ });
+ const groups=await Promise.all(workers),flat=groups.flat(),events=flat.filter(e=>!e.error),unique=[...new Map(events.map(e=>[e.id,e])).values()];
+ if(!unique.length&&flat.some(e=>e.error))return [{id:"tsdb-unavailable",title:"No se pudo consultar el calendario de los próximos 30 días",competition:apiSport||sport.label,date:"",status:"Fuente no disponible",source:"TheSportsDB",error:true}];
+ return unique.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
 }
-async function fetchOpenF1(){
- const year=new Date().getFullYear();
+async function fetchOpenF1(offset=0){
+ const start=localDate(offset),end=localDate(offset+29),year=start.getFullYear();
  const [meetings,sessions]=await Promise.all([fetchJSON("https://api.openf1.org/v1/meetings?year="+year),fetchJSON("https://api.openf1.org/v1/sessions?year="+year)]);
- return (meetings||[]).map(m=>{
-  const related=(sessions||[]).filter(s=>s.meeting_key===m.meeting_key).sort((a,b)=>String(a.date_start).localeCompare(String(b.date_start)));
+ return (meetings||[]).filter(m=>new Date(m.date_end)>=start&&new Date(m.date_start)<=end).map(m=>{
+  const related=(sessions||[]).filter(s=>s.meeting_key===m.meeting_key&&new Date(s.date_start)>=start&&new Date(s.date_start)<=end).sort((a,b)=>String(a.date_start).localeCompare(String(b.date_start)));
   return {id:"openf1-"+m.meeting_key,title:m.meeting_official_name||m.meeting_name||"Gran Premio",home:"",away:"",date:m.date_start,status:m.is_cancelled?"Cancelado":(new Date(m.date_end)<new Date()?"Finalizado":"Programado"),result:"",competition:"Campeonato del Mundo de Fórmula 1",venue:m.circuit_short_name||m.location||"",city:m.country_name||"",url:"https://www.formula1.com/en/racing/"+year+".html",source:"OpenF1",sport:"Fórmula 1",sessions:related.map(s=>({name:s.session_name,date:s.date_start}))};
  });
 }
 async function fetchEvents(){
  const sport=sportFor(current.sport);
  if(sport.kind==="espn")return fetchESPN(sport,current.league,current.dateOffset);
- if(sport.kind==="openf1")return fetchOpenF1();
+ if(sport.kind==="openf1")return fetchOpenF1(current.dateOffset);
  return fetchTheSportsDB(sport,current.dateOffset,current.sport==="other"?current.otherSport:sport.api);
 }
 function eventCard(e,settings){
@@ -197,10 +209,10 @@ function render(settings,manual){
  const favs=[...favFor(settings,"favoriteTeams"),...favFor(settings,"favoriteCompetitions")];
  const manualRows=(manual||[]).filter(e=>!current.query||JSON.stringify(e).toLowerCase().includes(current.query.toLowerCase()));
  return '<section class="section-head"><div><h2>Deportes</h2><p>Calendarios, marcadores y competiciones de todo el mundo</p></div><button class="btn primary" data-sports-refresh>↻ Actualizar</button></section>'+
- '<div class="sports-tabs">'+tabs+'</div><section class="card sports-toolbar"><div class="sports-toolbar-top"><div><b>'+sport.emoji+' '+safe(sport.label)+'</b><small>Fechas en horario local del dispositivo</small></div><span class="pill">'+(cache?.fetchedAt?"Última consulta: "+safe(new Date(cache.fetchedAt).toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"})):"Aún sin consultar")+'</span></div><div class="sports-filters">'+selected+other+'<div class="field sports-filter"><label for="sportsDate">Día de inicio</label><input id="sportsDate" type="date" value="'+dayISO(localDate(current.dateOffset))+'"></div><div class="field sports-filter"><label for="sportsSearch">Buscar equipo o evento</label><input id="sportsSearch" type="search" placeholder="Ej. Real Madrid" value="'+safe(current.query)+'"></div></div><div class="sports-toolbar-bottom"><button class="btn secondary" data-sports-day="-1">‹ Día anterior</button><button class="btn secondary" data-sports-day="0">Hoy</button><button class="btn secondary" data-sports-day="1">Día siguiente ›</button><span class="muted">Consulta manual; no hay actualización en segundo plano.</span></div></section>'+
+ '<div class="sports-tabs">'+tabs+'</div><section class="card sports-toolbar"><div class="sports-toolbar-top"><div><b>'+sport.emoji+' '+safe(sport.label)+'</b><small>Fechas en horario local del dispositivo</small></div><span class="pill">'+(cache?.fetchedAt?"Última consulta: "+safe(new Date(cache.fetchedAt).toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"})):"Aún sin consultar")+'</span></div><div class="sports-filters">'+selected+other+'<div class="field sports-filter"><label for="sportsDate">Día de inicio</label><input id="sportsDate" type="date" value="'+dayISO(localDate(current.dateOffset))+'"></div><div class="field sports-filter"><label for="sportsSearch">Buscar equipo o evento</label><input id="sportsSearch" type="search" placeholder="Ej. Real Madrid" value="'+safe(current.query)+'"></div></div><div class="sports-toolbar-bottom"><button class="btn secondary" data-sports-day="-1">‹ Día anterior</button><button class="btn secondary" data-sports-day="0">Hoy</button><button class="btn secondary" data-sports-day="1">Día siguiente ›</button><span class="muted">Consulta manual de una ventana de 30 días; no hay actualización en segundo plano.</span></div></section>'+
  (favs.length?'<section class="card sports-favorites"><h3>Mis favoritos</h3><div class="sports-favorite-list">'+favs.map(x=>'<span class="pill">'+safe(x)+'</span>').join("")+'</div></section>':"")+
  newsPanel(settings)+(current.sport==="football"?standingsPanel(settings):"")+
- '<section class="card sports-results"><div class="sports-results-head"><div><h3>Eventos y partidos</h3><p class="muted">Próximos siete días o calendario de temporada, según la fuente</p></div><span class="pill" id="sportsCount">'+(cache?.events?.length||0)+' eventos guardados</span></div>'+statusFilterHTML()+'<div id="sportsLiveStatus" class="sports-live-status">'+(cache?"Mostrando los últimos datos guardados.":"Pulsa Actualizar para consultar las fuentes públicas.")+'</div><div id="sportsEventList">'+(cache?.events?.length?cache.events.filter(e=>!current.query||JSON.stringify(e).toLowerCase().includes(current.query.toLowerCase())).map(e=>eventCard(e,settings)).join(""):'<div class="empty"><b>Aún no hay datos descargados</b>Conéctate a Internet y pulsa Actualizar. Los calendarios manuales siguen disponibles.</div>')+'</div></section>'+
+ '<section class="card sports-results"><div class="sports-results-head"><div><h3>Eventos y partidos</h3><p class="muted">Todos los eventos disponibles durante los próximos 30 días</p></div><span class="pill" id="sportsCount">'+(cache?.events?.length||0)+' eventos guardados</span></div>'+statusFilterHTML()+'<div id="sportsLiveStatus" class="sports-live-status">'+(cache?"Mostrando los últimos datos guardados.":"Pulsa Actualizar para consultar las fuentes públicas.")+'</div><div id="sportsEventList">'+(cache?.events?.length?cache.events.filter(e=>!current.query||JSON.stringify(e).toLowerCase().includes(current.query.toLowerCase())).map(e=>eventCard(e,settings)).join(""):'<div class="empty"><b>Aún no hay datos descargados</b>Conéctate a Internet y pulsa Actualizar. Los calendarios manuales siguen disponibles.</div>')+'</div></section>'+
  '<section class="card sports-manual"><div class="sports-results-head"><div><h3>Mis eventos guardados</h3><p class="muted">Registros manuales de esta instalación</p></div><button class="btn secondary" data-new="sports">Añadir evento</button></div>'+(manualRows.length?manualRows.map(e=>'<article class="sports-event"><div class="sports-event-date">'+safe(e.date||"")+'</div><div class="sports-event-main"><b>'+safe(e.title||"Evento")+'</b><small>'+safe([e.sport,e.competition,e.homeTeam,e.awayTeam,e.time].filter(Boolean).join(" · "))+'</small></div><span class="pill">'+safe(e.status||"Guardado")+'</span></article>').join(""):'<p class="muted">Todavía no tienes eventos manuales.</p>')+'</section>'+
  '<p class="sports-disclaimer">Las fuentes externas son independientes y pueden ofrecer coberturas distintas. ESPN es una interfaz pública no oficial; TheSportsDB tiene límites en su modalidad gratuita; las clasificaciones se consultan bajo demanda y se limitan a cinco intentos diarios. Los RSS se consultan directamente, sin proxy, por lo que algunos medios pueden bloquear la lectura desde Safari. OpenF1 ofrece datos históricos desde 2023 y reserva el directo para planes de pago. La aplicación no garantiza marcadores en directo ni actualizaciones en segundo plano.</p>';
 }
@@ -221,7 +233,7 @@ async function refresh(force){
   for(const k of keys.slice(12))delete cache[k];
   mountedSettings={...mountedSettings,cache};await saveSettings();
   renderFilteredEvents();
-  status.textContent="Actualizado: "+new Date(fetchedAt).toLocaleString("es-ES")+" · "+(events.some(e=>e.error)?"Algunas competiciones no respondieron.":"Fuente consultada correctamente.");
+  status.textContent="Actualizado: "+new Date(fetchedAt).toLocaleString("es-ES")+" · "+(events.some(e=>e.error)?"Algunas fechas o competiciones no respondieron.":"Calendario de 30 días consultado correctamente.");
   count.textContent=filterEvents(events).length+" eventos";
   const pill=root.querySelector(".sports-toolbar-top .pill");if(pill)pill.textContent="Última consulta: "+new Date(fetchedAt).toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"});
  }catch(error){
