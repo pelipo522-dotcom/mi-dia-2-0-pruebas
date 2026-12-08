@@ -44,3 +44,6 @@ Las secciones siguientes documentan fases anteriores del desarrollo. Sus frases 
 
 
 Validación estática consolidada test 60: 114 pruebas superadas y 0 fallos. La batería incluye comprobaciones de sintaxis para el importador Apple Salud, pruebas criptográficas Web Crypto y pruebas de parser XML por fragmentos. No sustituye una auditoría independiente ni pruebas reales de Safari/iOS, permisos, almacenamiento y restauración en dispositivo.
+
+
+Test 63: la exportación cifrada general se prueba mediante integración con Web Crypto y almacenamiento IndexedDB simulado, incluyendo contraseña incorrecta, alteración de ciphertext, adjuntos y límites. No se ha probado aún el comportamiento real de cuota, transacciones abortadas ni recuperación en Safari/iOS.
