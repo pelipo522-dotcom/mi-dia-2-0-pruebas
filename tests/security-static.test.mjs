@@ -62,7 +62,7 @@ test("los datos y adjuntos cifrados siguen usando IndexedDB", () => {
 });
 
 test("la caché del service worker corresponde a la versión enlazada", () => {
-  assert.match(sw, /mi-dia-2-0-v91/);
+  assert.match(sw, /mi-dia-2-0-v92/);
   assert.ok(html.includes("styles.css?v=29"));
   assert.ok(html.includes("app.js?v=71"));
 });
@@ -141,7 +141,7 @@ test("bienestar resume sueño y actividad y documenta el límite de Apple Salud 
 });
 
 test("la versión de prueba y la caché se incrementan al ampliar hábitos", () => {
-  assert.match(sw, /mi-dia-2-0-v91/);
+  assert.match(sw, /mi-dia-2-0-v92/);
   assert.ok(html.includes("app.js?v=71"));
 });
 
@@ -153,10 +153,10 @@ test("las copias cifradas conservan las comprobaciones diarias de las rutinas", 
 });
 
 test("el módulo Deportes integra fuentes públicas y caché en la configuración local", () => {
-  assert.match(html, /sports\.js\?v=16/);
+  assert.match(html, /sports\.js\?v=17/);
   assert.match(app, /MiDiaSports\.mount\(sportsRoot/);
   assert.match(app, /function sportsPage\(\)\{return '<div id="sportsHubRoot"><\/div>'\}/);
-  assert.match(sw, /mi-dia-2-0-v91/);
+  assert.match(sw, /mi-dia-2-0-v92/);
   assert.match(sw, /"\.\/sports\.js"/);
   assert.match(sports, /NEWS_FEEDS/);
   assert.doesNotMatch(sports, /proxy\.cors\.dev/);
@@ -452,4 +452,25 @@ test("TheSportsDB muestra límites de cobertura y cambia correctamente la compet
 test("MLB evita presentar estados CANC conocidos como cancelaciones confirmadas",()=>{
   assert.match(sports,/e\.competition==="MLB"\|\|e\.sport==="Baseball"\)\&\&s==="canc"\)return "Estado por verificar"/);
   assert.match(sports,/Aviso MLB: hay incidencias comunicadas en estados y marcadores/);
+});
+
+
+test("Los estados deportivos normalizan abreviaturas y evitan falsos ceros en clasificaciones",()=>{
+  assert.match(sports,/^(1h|2h|ht|halftime|live|in progress|q[1-4]|[1-4]q|ot|overtime)$/);
+  assert.match(sports,/function displayStandingValue\(value\)\{return value===null\|\|value===undefined\|\|value===""\?"—":String\(value\)\}/);
+  assert.match(sports,/seenTeams\.has\(name\)/);
+  assert.match(sports,/La fuente no ha devuelto una clasificación válida/);
+});
+test("MLB muestra advertencia junto al marcador cuando la fuente ha comunicado incidencias",()=>{
+  assert.match(sports,/Marcador de TheSportsDB: contrástalo con la fuente oficial/);
+  assert.match(sports,/e\.competition==="MLB"\|\|e\.sport==="Baseball"/);
+});
+test("OpenF1 valida respuestas, limita la concurrencia y conserva reuniones si fallan las sesiones",()=>{
+  assert.match(sports,/for\(const year of years\)/);
+  assert.match(sports,/if\(!Array\.isArray\(meetingRows\)\)/);
+  assert.match(sports,/Sesiones no disponibles para /);
+  assert.match(sports,/m\.is_cancelled===true/);
+});
+test("Calendarios vacíos no se presentan como una actualización con eventos",()=>{
+  assert.match(sports,/La fuente respondió, pero no comunicó eventos en esta ventana de 30 días/);
 });
