@@ -359,3 +359,9 @@ test("la restauración comprueba el espacio disponible cuando el navegador ofrec
   assert.ok(app.indexOf("await checkRestoreStorageCapacity(next)") < app.indexOf("Proteger el estado actual"));
   assert.match(app, /Los datos actuales no se han modificado/);
 });
+
+test("la restauración traduce errores de cuota y conserva los datos anteriores", () => {
+  assert.match(db, /error\?\.name === "QuotaExceededError"/);
+  assert.match(db, /No hay espacio suficiente en el almacenamiento del navegador/);
+  assert.match(db, /tx\.onabort = \(\) => reject\(restoreFailure/);
+});
