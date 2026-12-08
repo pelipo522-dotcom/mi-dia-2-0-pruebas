@@ -57,3 +57,6 @@ La batería también simula un aborto de transacción al restaurar la copia gene
 
 ## Organización de accesos — test 64
 El orden de módulos se guarda en `data.settings.moduleOrder`, cifrado junto con el resto de datos locales. La lista se valida contra los módulos conocidos, elimina duplicados y añade automáticamente los módulos nuevos u omitidos. El menú lateral y la cuadrícula de Inicio comparten el orden; la navegación inferior móvil mantiene Inicio, Agenda, Hábitos y Gastos para conservar una referencia estable.
+
+
+Validación test 64: 123/123 pruebas superadas (run 48103075625). Se incluyen pruebas de migración interrumpida y reintento, restauración cifrada con adjuntos, gráficos locales de bienestar, dietas con fotografías cifradas y OCR experimental opcional, además de pruebas de ordenación de módulos. El OCR depende de una API no estándar y no se considera disponible en Safari/iPhone sin comprobación real.
