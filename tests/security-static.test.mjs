@@ -62,9 +62,9 @@ test("los datos y adjuntos cifrados siguen usando IndexedDB", () => {
 });
 
 test("la caché del service worker corresponde a la versión enlazada", () => {
-  assert.match(sw, /mi-dia-2-0-v36/);
+  assert.match(sw, /mi-dia-2-0-v37/);
   assert.ok(html.includes("styles.css?v=19"));
-  assert.ok(html.includes("app.js?v=31"));
+  assert.ok(html.includes("app.js?v=32"));
 });
 
 
@@ -141,8 +141,8 @@ test("bienestar resume sueño y actividad y documenta el límite de Apple Salud 
 });
 
 test("la versión de prueba y la caché se incrementan al ampliar hábitos", () => {
-  assert.match(sw, /mi-dia-2-0-v36/);
-  assert.ok(html.includes("app.js?v=31"));
+  assert.match(sw, /mi-dia-2-0-v37/);
+  assert.ok(html.includes("app.js?v=32"));
 });
 
 
@@ -156,7 +156,7 @@ test("el módulo Deportes integra fuentes públicas y caché en la configuració
   assert.match(html, /sports\.js\?v=5/);
   assert.match(app, /MiDiaSports\.mount\(sportsRoot/);
   assert.match(app, /function sportsPage\(\)\{return '<div id="sportsHubRoot"><\/div>'\}/);
-  assert.match(sw, /mi-dia-2-0-v36/);
+  assert.match(sw, /mi-dia-2-0-v37/);
   assert.match(sw, /"\.\/sports\.js"/);
   assert.match(sports, /NEWS_FEEDS/);
   assert.doesNotMatch(sports, /proxy\.cors\.dev/);
@@ -209,4 +209,7 @@ test("los informes pueden imprimirse o guardarse como PDF desde el navegador",()
 
 test("Compras incluye despensa, caducidades y generación de lista desde recetas",()=>{assert.match(app,/pantry:\[\]/);assert.match(app,/function generateShoppingList\(/);assert.match(app,/data-action="generate-shopping-list"/);assert.match(app,/expiryDate/);assert.match(app,/recipeName/)});
 test("Clases particulares incluye evaluaciones y cálculo de evolución",()=>{assert.match(app,/evaluations:\[\]/);assert.match(app,/function classesPage\(/);assert.match(app,/Nota media normalizada/);assert.ok(app.includes('addBtn("evaluations"'))});
-\ntest("Finanzas calcula presupuestos del mes y compensación de gastos compartidos",()=>{assert.match(app,/function financePage\(/);assert.match(app,/splitPercent/);assert.match(app,/Saldo compartido|Reparto de gastos compartidos/);assert.match(app,/const shared=expenses/);assert.match(app,/b\.month===month/)});\n
+
+test("Finanzas calcula presupuestos del mes y compensación de gastos compartidos",()=>{assert.match(app,/function financePage\(/);assert.match(app,/splitPercent/);assert.match(app,/Saldo compartido|Reparto de gastos compartidos/);assert.match(app,/const shared=expenses/);assert.match(app,/b\.month===month/)});
+
+test("la navegación mensual evita saltos por desbordamiento en meses de 28, 30 o 31 días",()=>{assert.match(app,/calendarDate\.setDate\(1\);calendarDate\.setMonth\(calendarDate\.getMonth\(\)-1\)/);assert.match(app,/calendarDate\.setDate\(1\);calendarDate\.setMonth\(calendarDate\.getMonth\(\)\+1\)/)});
