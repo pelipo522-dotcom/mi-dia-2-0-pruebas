@@ -550,7 +550,7 @@ async function loadNews(force=false){
  }catch(error){
   console.warn("Noticias:",error);
   if(cache)renderNews(root,cache,true);
-  else root.innerHTML='<p class="muted">No se han podido actualizar los periódicos. Comprueba la conexión. Puedes volver a intentarlo más tarde.</p><button class="btn secondary" data-action="news">Reintentar</button>';
+  else root.innerHTML='<p class="muted">No se han podido consultar las noticias. Comprueba la conexión y vuelve a intentarlo. Puedes volver a intentarlo más tarde.</p><button class="btn secondary" data-action="news">Reintentar</button>';
  }
 }
 function renderNews(root,record,stale=false){
