@@ -345,3 +345,12 @@ Experiencia de uso — navegación y sistema visual — 9 diciembre 2026:
 - El directorio se adapta a escritorio, tablet y pantallas estrechas de iPhone.
 - Recursos: app.js?v=108, styles.css?v=41 y Service Worker mi-dia-2-0-v145.
 - Validación automatizada y publicación de esta revisión pendientes.
+
+
+Calendario y agenda — 9 diciembre 2026:
+- Al tocar un día del calendario mensual se abre su vista diaria con tareas, eventos, vacaciones y turnos de esa fecha; ya no se abre por error el formulario de evento.
+- La acción «＋ Evento» de cada agenda diaria conserva su función de crear un evento en esa fecha.
+- El día seleccionado queda marcado visualmente y expone su estado a tecnologías de asistencia mediante aria-pressed.
+- Los controles Mes/Semana/Día y la navegación de fechas se reorganizan para pantallas móviles estrechas.
+- Recursos: app.js?v=109, styles.css?v=42 y Service Worker mi-dia-2-0-v146.
+- Validación y publicación de esta iteración de calendario pendientes.
