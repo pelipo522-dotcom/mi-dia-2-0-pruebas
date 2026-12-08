@@ -50,3 +50,5 @@ La última batería automatizada ejecutó 114 pruebas con éxito, incluidas prue
 - No prometer IA generativa offline: el asistente actual usa reglas y consultas locales, no un modelo generativo completo.
 - No prometer notificaciones programadas si la PWA está cerrada o suspendida; iOS/Safari impone limitaciones.
 - No declarar terminada la seguridad hasta completar las pruebas funcionales reales en iPhone.
+
+La validación de copia y restauración incluye una integración automatizada con Web Crypto y una simulación de IndexedDB. Es más completa que las pruebas estáticas, pero no sustituye la comprobación en Safari/iPhone ni una auditoría de seguridad independiente.
