@@ -626,3 +626,36 @@ test("el selector de vista y la fecha del Santoral actualizan también el resume
   assert.ok(app.includes('if(e.target?.id==="saintView"){saintView=e.target.value==="all"?"all":"date";if(active==="saints")render();return}'));
   assert.ok(app.includes('if(e.target?.id==="saintDate"){saintDate=e.target.value||today();saintView="date";saintQuery="";if(active==="saints")render();return}'));
 });
+
+
+test("IndexedDB informa de cuota y permite solicitar persistencia local", () => {
+  assert.match(db, /async function getStorageStatus\(\)/);
+  assert.match(db, /storage\.estimate\(\)/);
+  assert.match(db, /storage\.persisted\(\)/);
+  assert.match(db, /async function requestStoragePersistence\(\)/);
+  assert.match(db, /storage\.persist\(\)/);
+  assert.match(db, /getStorageStatus, requestStoragePersistence/);
+  assert.match(app, /data-action="refresh-storage"/);
+  assert.match(app, /data-action="request-storage-persistence"/);
+  assert.match(app, /navigator no ofrece información de cuota/);
+});
+
+test("IndexedDB convierte errores de cuota en mensajes recuperables y aborta escrituras fallidas", () => {
+  assert.match(db, /function storageError\(error/);
+  assert.match(db, /QuotaExceededError/);
+  assert.match(db, /tx\?\.abort\(\)/);
+  assert.match(db, /No cierres la aplicación mientras se recupera/);
+});
+
+test("los adjuntos tienen límites defensivos en la capa de almacenamiento", () => {
+  assert.match(db, /file\.size > 50 \* 1024 \* 1024/);
+  assert.match(db, /normalizedDocumentId\.length > 256/);
+  assert.match(db, /name\.length > 255 \|\| type\.length > 128/);
+});
+
+test("las actualizaciones concurrentes de metadatos de un mismo adjunto se serializan", () => {
+  assert.match(db, /const metadataQueues = new Map\(\)/);
+  assert.match(db, /function updateEncryptedAttachmentMetadata\(dataKey, id, patch\)/);
+  assert.match(db, /const previous = metadataQueues\.get\(id\) \|\| Promise\.resolve\(\)/);
+  assert.match(db, /performEncryptedAttachmentMetadataUpdate\(dataKey, id, patch\)/);
+});
