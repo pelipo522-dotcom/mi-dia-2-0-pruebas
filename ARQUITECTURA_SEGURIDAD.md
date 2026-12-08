@@ -217,6 +217,6 @@ Se ha preparado una publicación manual y aislada desde la rama `mi-dia-2-0` med
 
 La interfaz muestra una franja persistente **VERSIÓN DE PRUEBAS** y recomienda utilizar datos ficticios. Se añade `noindex,nofollow` como indicación a buscadores, pero esto no hace privado el sitio ni impide que alguien con el enlace lo abra.
 
-**Activación manual pendiente del propietario:** en el repositorio de pruebas, abrir Settings → Pages → Build and deployment → Source y elegir **GitHub Actions**. Después, abrir Actions → Deploy preview to GitHub Pages → Run workflow, seleccionar la rama `mi-dia-2-0` y ejecutar. La URL prevista es `https://pelipo522-dotcom.github.io/mi-dia-2-0-pruebas/`; solo debe considerarse publicada cuando el flujo termine correctamente y se compruebe la página desde el iPhone.
+**Activación pendiente del propietario:** en el repositorio de pruebas, abrir Settings → Pages → Build and deployment → Source y elegir **GitHub Actions**. Cuando esté configurado, avisarme: haré un pequeño commit marcador en la rama `mi-dia-2-0` que disparará automáticamente el despliegue. El flujo solo se activa cuando cambia `preview-release.txt`. La URL prevista es `https://pelipo522-dotcom.github.io/mi-dia-2-0-pruebas/`; solo debe considerarse publicada cuando el flujo termine correctamente y se compruebe la página desde el iPhone.
 
 No se ha cambiado el origen actual de GitHub Pages porque la integración disponible no permite modificar la configuración de Pages del repositorio. La vista previa no se ha desplegado todavía.
