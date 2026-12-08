@@ -1,4 +1,4 @@
 Preview deployment trigger — 2026-12-08
-Build: 2.0.0-test.9
-Changes: noticias deportivas mediante RSS de MARCA, AS, Mundo Deportivo y SPORT; filtros por deporte, enlaces a artículos, caché local cifrada y actualización al entrar si la descarga supera 30 minutos.
+Build: 2.0.0-test.10
+Changes: clasificación bajo demanda para cinco ligas destacadas, filtros de eventos por estado y estadísticas de partido/jugadores cuando ESPN las facilita; RSS consultado directamente sin proxy; acciones CI actualizadas a runtimes Node 24.
 Validation: JavaScript syntax and 24 comprobaciones estáticas superadas; módulo deportivo y publicación corregidos, pendientes de prueba real en iPhone.
