@@ -41,7 +41,7 @@ Este documento es la referencia de alcance del proyecto. Distingue requisitos ac
 - Hábitos y rutinas configurables, frecuencia, objetivos, registro manual, cumplimiento, rachas, porcentajes, gráficos y evolución.
 - Rutinas de mañana/noche y seguimiento diario/semanal.
 - Registros manuales de sueño (hora de acostarse y levantarse), descanso, deporte (tipo, duración), caminatas, agua, peso y otros indicadores definidos por el usuario.
-- Importación de datos de Apple Salud/Apple Watch, como pasos, distancia, frecuencia cardiaca y otras métricas disponibles, con gráficos e informes PDF.
+- Importación local del XML exportado desde Apple Salud, con agregados diarios de pasos, distancia, frecuencia cardiaca, sueño y otras métricas compatibles.
 - La PWA no tiene acceso directo a HealthKit como una app nativa: plantear importación explícita desde un archivo/atajo compatible o una futura integración nativa. No prometer sincronización automática directa desde Safari.
 - Ubicaciones visitadas: historial con fecha/hora, mapa, ciudad/país, rutas y favoritos; controles para pausar, excluir o borrar registros. Solicitar permiso y usar ubicación solo mientras se utiliza la aplicación, según lo acordado. No realizar seguimiento oculto ni en segundo plano desde la PWA.
 
@@ -177,7 +177,7 @@ Este resumen refleja la rama de pruebas, no una declaración de producto termina
 - La bóveda privada separada ya está implementada en la rama de pruebas, con contraseña independiente, clave y almacén IndexedDB separados; ya dispone de exportación/restauración independiente; faltan pruebas funcionales reales.
 - El santoral tiene cobertura básica fija, no una base completa ni consulta fiable de cualquier fecha.
 - Noticias RSS requieren revisar cobertura exacta, imágenes, fecha/hora y calidad de las fuentes para cumplir los nueve titulares diarios.
-- Apple Salud/Watch no se puede conectar directamente desde una PWA web estándar; queda pendiente diseñar importación explícita de archivos compatibles.
+- Apple Salud/Watch no se conecta directamente desde una PWA; la importación voluntaria local del XML exportado está implementada, pendiente de pruebas Safari/iPhone.
 - Historial de lugares visitados, mapas y rutas no está implementado. No se realizará seguimiento oculto ni en segundo plano.
 - OCR local de dietas fotografiadas y notas de voz no están implementados.
 - Personalización avanzada de widgets/accesos, gráficos históricos completos e historial de cambios requieren ampliación.
