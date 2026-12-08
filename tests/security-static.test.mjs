@@ -659,3 +659,15 @@ test("las actualizaciones concurrentes de metadatos de un mismo adjunto se seria
   assert.match(db, /const previous = metadataQueues\.get\(id\) \|\| Promise\.resolve\(\)/);
   assert.match(db, /performEncryptedAttachmentMetadataUpdate\(dataKey, id, patch\)/);
 });
+
+
+test("la galería usa metadatos cifrados sin descifrar todos los binarios en cada render", () => {
+  assert.match(db, /async function listAllEncryptedAttachments\(dataKey\)/);
+  assert.match(db, /listAllEncryptedAttachments, updateEncryptedAttachmentMetadata/);
+  assert.match(app, /MiDiaStorage\.listAllEncryptedAttachments\(dataKey\)/);
+  assert.match(app, /function hydrateLazyAttachmentImages\(root/);
+  assert.match(app, /new IntersectionObserver/);
+  assert.match(app, /data-lazy-attachment/);
+  assert.match(app, /MiDiaStorage\.getEncryptedAttachment\(dataKey,id\)/);
+  assert.match(app, /MiDiaStorage\.getAllEncryptedAttachments\(dataKey\)/);
+});
