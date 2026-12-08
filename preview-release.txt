@@ -145,3 +145,5 @@ Turnos diferenciados test 71: además del turno genérico, se pueden clasificar 
 Cobertura añadida para la leyenda, colores de días y acceso directo a la configuración de ciclos. Validación test 70 sobre el último commit de la rama.
 
 Revalidación test 71: se actualiza la expectativa estática del service worker a app.js?v=78.
+
+Adjuntos universales test 72: todos los formularios de registros permiten añadir fotografías, vídeos y documentos desde Fotos/Archivos, o capturar una imagen con la cámara trasera para escanear documentos. Los adjuntos quedan vinculados al registro existente, se muestran en su ficha y se cifran localmente en IndexedDB; editar el texto no elimina los archivos ya asociados. Límite por archivo: 50 MB. No se envían imágenes ni documentos a servidores. Recursos: app.js?v=79, styles.css?v=34, caché PWA mi-dia-2-0-v102. Pendiente de validación y publicación.
