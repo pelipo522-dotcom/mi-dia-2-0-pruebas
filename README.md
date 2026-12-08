@@ -1,48 +1,50 @@
-# Mi Día 2.0
+# Mi Día 2.0 — versión de pruebas
 
-Aplicación web progresiva (PWA) personal, con almacenamiento local por instalación.
+PWA personal local-first, desarrollada prioritariamente para iPhone. Cada instalación mantiene sus propios datos: no hay cuentas, sincronización entre móviles ni servidor de datos.
 
-## Desarrollo
-- La rama de trabajo es `mi-dia-2-0`; la rama `main` se mantiene separada.
-- Archivos principales: `index.html`, `styles.css`, `app.js`, `manifest.json` y `sw.js`.
-- El contenido personal se guarda en el almacenamiento local del navegador de cada dispositivo. No existe sincronización entre móviles.
+**Estado actual:** `2.0.0-test.43` · rama `mi-dia-2-0` · repositorio de pruebas independiente.
 
-## Especificación completa
-El alcance funcional acordado, incluidos los requisitos generales, los 12 apartados, las funciones transversales, la privacidad, la seguridad y las limitaciones técnicas, está documentado en [ESPECIFICACION.md](./ESPECIFICACION.md). Este documento es la referencia para completar el producto; no significa que todas esas funciones estén implementadas todavía.
+- [Abrir vista previa](https://pelipo522-dotcom.github.io/mi-dia-2-0-pruebas/)
+- [Validación estática y criptográfica](https://github.com/pelipo522-dotcom/mi-dia-2-0-pruebas/actions/runs/48071987493)
 
-## Módulos incluidos en esta base
-Inicio; calendario y tareas; hábitos; gastos y presupuestos; diario y recuerdos; compras y menús; clases particulares; viajes y proyectos; Mi espacio; documentos y archivos.
+La vista previa es pública para quien tenga el enlace. La etiqueta `noindex` no la convierte en privada. Utiliza únicamente datos ficticios hasta completar las pruebas en Safari/iOS.
 
-## Funciones disponibles en esta fase
-- Crear y consultar registros básicos de los módulos.
-- Marcar tareas como completadas y registrar el cumplimiento diario de hábitos.
-- Resumen inicial de tareas, eventos, hábitos y balance.
-- Calendario mensual con eventos y tareas.
-- Exportación de eventos en formato iCalendar (.ics).
-- Exportación e importación manual de copias JSON.
-- Preferencia de tema claro/oscuro.
-- Consulta meteorológica mediante Open-Meteo cuando hay conexión.
-- Diseño adaptable a móvil y escritorio.
+## Arquitectura y módulos
 
-## Pendiente antes de considerar la versión completa
-- Cifrado integral de los datos, contraseña maestra, PIN y bloqueo automático.
-- Cifrado de copias de seguridad y bóveda privada.
-- Almacenamiento y gestión real de fotografías y archivos binarios con IndexedDB.
-- Sincronización/recordatorios de notificaciones locales con las limitaciones de iOS.
-- Fuente de noticias verificada para nueve noticias diarias (3 Málaga, 3 Andalucía y 3 nacionales).
-- Ampliación y verificación del santoral.
-- Funciones avanzadas: recurrencias, estadísticas históricas, menús/recetas detallados, seguimiento académico, etapas de proyectos e informes.
-- Pruebas funcionales en Safari iOS, instalación PWA, modo sin conexión y restauración de copias.
+- PWA con caché offline, diseño responsive, tema claro/oscuro y almacenamiento IndexedDB.
+- Inicio; calendario y tareas; hábitos y rutinas; gastos y presupuestos; diario y recuerdos; compras y menús; clases particulares; viajes y proyectos; Mi espacio; documentos y archivos; deportes; turnos.
+- Funciones transversales: buscador local, altas rápidas, etiquetas, favoritos, papelera, recurrencias, calendario mensual/semanal/diario, importación/exportación iCalendar, informes imprimibles, plantillas de WhatsApp con confirmación y recordatorios en primer plano.
+- Tiempo y noticias RSS requieren conexión y conservan la última consulta disponible. Deportes consulta fuentes externas cuando hay conexión y mantiene eventos manuales y datos en caché.
+- Los datos de usuario no se envían a GitHub Pages ni a servicios de almacenamiento externos.
 
-**Aviso:** esta rama es una base de desarrollo. No se debe presentar como versión final ni almacenar información sensible hasta implementar y probar las medidas de seguridad pendientes.
+## Seguridad incorporada
 
-- [Arquitectura de seguridad y migración](./ARQUITECTURA_SEGURIDAD.md)
+- Datos principales, bytes de adjuntos y metadatos de adjuntos cifrados localmente con AES-256-GCM.
+- Derivación de contraseña mediante PBKDF2-HMAC-SHA-256 (310.000 iteraciones en el módulo criptográfico) y clave de datos independiente envuelta con contraseña.
+- Contraseña maestra obligatoria al iniciar sesión; PIN opcional de 4–6 cifras únicamente como desbloqueo rápido mientras la clave siga en memoria. El PIN no sustituye a la contraseña ni ofrece protección equivalente a Face ID.
+- Copias manuales formato v3 cifradas, con validación de integridad, estructura, identificadores y límites; restauración preparada antes de sustituir y transacción IndexedDB conjunta para datos y adjuntos.
+- Antes de restaurar se descarga una copia cifrada del estado actual y se exige confirmar que se ha comprobado en Archivos.
+- Las copias antiguas JSON sin cifrar solo se importan tras una advertencia explícita.
+- Recordatorio local configurable de copias manuales; nunca se crea una copia automáticamente.
 
+## Validación automatizada
 
-## Vista previa en iPhone
+La última batería completada antes de esta actualización documental ejecutó 63 pruebas con éxito, incluidas pruebas de Web Crypto con Node.js: cifrado/descifrado, envoltura de claves, contraseña errónea, manipulación del ciphertext, AAD e IV aleatorios. Estas pruebas no equivalen a una auditoría de seguridad ni validan Safari/iOS o el comportamiento real de IndexedDB.
 
-Esta rama se publica como una **vista previa de pruebas**, separada de la aplicación original. Antes de probarla:
-- Utiliza datos ficticios; no introduzcas información personal ni documentos reales.
-- La validación automática no sustituye las pruebas funcionales en Safari/iOS.
-- Para publicar la vista previa, configura GitHub Pages con origen **GitHub Actions** en Settings → Pages. Después, avísanos para activar el despliegue desde la rama `mi-dia-2-0`.
-- El sitio es público: el aviso de pruebas y la etiqueta noindex no son mecanismos de privacidad. El código del repositorio también es público.
+## Pendiente antes de considerar la app terminada
+
+1. Bóveda privada separada para contraseñas y secretos, con exclusión de búsquedas, informes y copias generales.
+2. Pruebas de integración de IndexedDB, migración interrumpida, restauración correcta y rollback ante cuota/errores.
+3. Pruebas manuales de creación de contraseña, PIN, bloqueo, reanudación, adjuntos, copia y restauración en Safari/iPhone.
+4. Instalación PWA real, persistencia offline, comportamiento de notificaciones y descarga/selección de archivos desde Archivos en iOS.
+5. Funciones avanzadas aún pendientes o parciales: importación de datos de Apple Salud mediante archivo, historial de lugares visitados (sin rastreo oculto en segundo plano), OCR local de dietas, notas de voz, santoral completo y consultable, personalización avanzada y widgets internos.
+6. Revisar la cobertura exacta y la calidad de imágenes/fechas/fuentes de las noticias y los datos deportivos.
+
+## Reglas de trabajo
+
+- Desarrollar y validar exclusivamente en `mi-dia-2-0` de este repositorio.
+- No modificar el repositorio original ni la rama principal hasta que el usuario valide la versión final.
+- No introducir datos personales reales en la vista previa.
+- No prometer IA generativa offline: el asistente actual usa reglas y consultas locales, no un modelo generativo completo.
+- No prometer notificaciones programadas si la PWA está cerrada o suspendida; iOS/Safari impone limitaciones.
+- No declarar terminada la seguridad hasta completar las pruebas funcionales reales en iPhone.
