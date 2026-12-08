@@ -1,1 +1,3 @@
 Preview deployment trigger — 2026-12-08
+Build: 2.0.0-test.2
+Changes: deportes, turnos configurables, exportación de turnos a .ics y registros de bienestar.
