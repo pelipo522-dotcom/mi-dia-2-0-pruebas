@@ -13,6 +13,15 @@ const BASKETBALL=[["nba","NBA"],["wnba","WNBA"],["mens-college-basketball","NCAA
 const FEATURED_BASKETBALL=["nba","wnba","euroleague","mens-college-basketball","womens-college-basketball"];
 const DAILY_SCOREBOARD_LEAGUES=new Set(["fiba","mens-olympics-basketball"]);
 const TSDB_COMPETITIONS={tennis:[["4464","ATP Tour"],["4517","WTA Tour"]],motogp:[["4407","MotoGP"],["4436","Moto2"],["4437","Moto3"],["4454","WorldSBK"]]};
+const TSDB_OTHER_COMPETITIONS={
+ "American Football":[["4391","NFL"]],
+ "Baseball":[["4424","MLB"]],
+ "Cricket":[["4460","Indian Premier League"]],
+ "Golf":[["4425","PGA Tour"]],
+ "Ice Hockey":[["4380","NHL"]],
+ "Rugby":[["4430","French Top 14"]],
+ "Volleyball":[["5616","CEV Champions League"]]
+};
 const OTHER_SPORTS=["American Football","Baseball","Cricket","Golf","Ice Hockey","Rugby","Volleyball","Motorsport"];
 const SPORTS=[
  {id:"football",label:"Fútbol",emoji:"⚽",kind:"espn",path:"soccer",leagues:FOOTBALL},
@@ -103,7 +112,7 @@ async function fetchESPN(sport,league,offset){
  return [...new Map(rows.map(event=>[event.id,event])).values()].sort((a,b)=>String(a.date||"").localeCompare(String(b.date||"")));
 }
 async function fetchTheSportsDB(sport,offset,otherSport,selectedLeague="featured"){
- const apiSport=otherSport||sport.api,leagueOptions=TSDB_COMPETITIONS[sport.id]||[],selected=leagueOptions.find(x=>x[0]===selectedLeague),leagueFilter=selected?.[0]||"",leagueName=selected?.[1]||"",days=Array.from({length:30},(_,i)=>dayISO(localDate(offset+i)));
+ const apiSport=otherSport||sport.api,leagueOptions=TSDB_COMPETITIONS[sport.id]||(sport.id==="other"?(TSDB_OTHER_COMPETITIONS[apiSport]||[]):[]),selected=leagueOptions.find(x=>x[0]===selectedLeague),leagueFilter=selected?.[0]||"",leagueName=selected?.[1]||"",days=Array.from({length:30},(_,i)=>dayISO(localDate(offset+i)));
  let cursor=0;
  const workers=Array.from({length:4},async()=>{
   const rows=[];
@@ -253,7 +262,7 @@ function newsPanel(settings){
 function render(settings,manual){
  const sport=sportFor(current.sport),leagueOptions=sport.leagues||[];
   const selected=sport.id==="football"||sport.id==="basketball"?'<div class="field sports-filter"><label for="sportsLeague">Competición</label><select id="sportsLeague"><option value="featured" '+(current.league==="featured"?"selected":"")+'>Principales competiciones</option>'+leagueOptions.map(([id,name])=>'<option value="'+safe(id)+'" '+(current.league===id?"selected":"")+'>'+safe(name)+'</option>').join("")+'</select></div>':(TSDB_COMPETITIONS[sport.id]?'<div class="field sports-filter"><label for="sportsLeague">Competición</label><select id="sportsLeague"><option value="featured" '+(current.league==="featured"?"selected":"")+'>Todas las competiciones disponibles</option>'+TSDB_COMPETITIONS[sport.id].map(([id,name])=>'<option value="'+id+'" '+(current.league===id?"selected":"")+'>'+safe(name)+'</option>').join("")+'</select></div>':"");
- const other=sport.id==="other"?'<div class="field sports-filter"><label for="sportsOther">Disciplina</label><select id="sportsOther">'+OTHER_SPORTS.map(x=>'<option '+(current.otherSport===x?"selected":"")+'>'+safe(x)+'</option>').join("")+'</select></div>':"";
+  const other=sport.id==="other"?'<div class="field sports-filter"><label for="sportsOther">Disciplina</label><select id="sportsOther">'+OTHER_SPORTS.map(x=>'<option '+(current.otherSport===x?"selected":"")+'>'+safe(x)+'</option>').join("")+'</select></div>'+(TSDB_OTHER_COMPETITIONS[current.otherSport]?'<div class="field sports-filter"><label for="sportsLeague">Competición</label><select id="sportsLeague"><option value="featured" '+(current.league==="featured"?"selected":"")+' >Todas las competiciones disponibles</option>'+TSDB_OTHER_COMPETITIONS[current.otherSport].map(([id,name])=>'<option value="'+id+'" '+(current.league===id?"selected":"")+'>'+safe(name)+'</option>').join("")+'</select></div>':""):"";
  const tabs=SPORTS.map(s=>'<button class="sports-tab '+(current.sport===s.id?"active":"")+'" data-sport="'+s.id+'"><span>'+s.emoji+'</span>'+safe(s.label)+'</button>').join("");
  const key=cacheKey(current.sport,current.league,current.dateOffset,current.otherSport),cache=cacheFor(settings,key);
  const favs=[...favFor(settings,"favoriteTeams"),...favFor(settings,"favoriteCompetitions")];
