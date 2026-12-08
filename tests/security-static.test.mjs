@@ -85,7 +85,7 @@ test("los datos y adjuntos cifrados siguen usando IndexedDB", () => {
 
 test("la caché del service worker corresponde a la versión enlazada", () => {
   assert.match(sw, /mi-dia-2-0-v144/);
-  assert.ok(html.includes("styles.css?v=39"));
+  assert.ok(html.includes("styles.css?v=40"));
   assert.ok(html.includes("app.js?v=107"));
 });
 
