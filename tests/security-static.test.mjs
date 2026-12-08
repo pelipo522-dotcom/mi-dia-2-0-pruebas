@@ -62,9 +62,9 @@ test("los datos y adjuntos cifrados siguen usando IndexedDB", () => {
 });
 
 test("la caché del service worker corresponde a la versión enlazada", () => {
-  assert.match(sw, /mi-dia-2-0-v45/);
+  assert.match(sw, /mi-dia-2-0-v46/);
   assert.ok(html.includes("styles.css?v=24"));
-  assert.ok(html.includes("app.js?v=40"));
+  assert.ok(html.includes("app.js?v=41"));
 });
 
 
@@ -141,8 +141,8 @@ test("bienestar resume sueño y actividad y documenta el límite de Apple Salud 
 });
 
 test("la versión de prueba y la caché se incrementan al ampliar hábitos", () => {
-  assert.match(sw, /mi-dia-2-0-v45/);
-  assert.ok(html.includes("app.js?v=40"));
+  assert.match(sw, /mi-dia-2-0-v46/);
+  assert.ok(html.includes("app.js?v=41"));
 });
 
 
@@ -156,7 +156,7 @@ test("el módulo Deportes integra fuentes públicas y caché en la configuració
   assert.match(html, /sports\.js\?v=5/);
   assert.match(app, /MiDiaSports\.mount\(sportsRoot/);
   assert.match(app, /function sportsPage\(\)\{return '<div id="sportsHubRoot"><\/div>'\}/);
-  assert.match(sw, /mi-dia-2-0-v45/);
+  assert.match(sw, /mi-dia-2-0-v46/);
   assert.match(sw, /"\.\/sports\.js"/);
   assert.match(sports, /NEWS_FEEDS/);
   assert.doesNotMatch(sports, /proxy\.cors\.dev/);
@@ -230,3 +230,6 @@ test("la bóveda de documentos muestra vencimientos, permite buscar y explica el
 
 
 test("el asistente local responde consultas con datos guardados en el dispositivo",()=>{assert.match(app,/function askAssistant\(question\)/);assert.match(app,/records\("tasks"\)\.filter/);assert.match(app,/records\("documents"\)/);assert.match(app,/records\("transactions"\)/);assert.match(app,/records\("shifts"\)/);assert.match(app,/aria-live="polite"/);assert.match(app,/data-assistant-prompt/);assert.match(app,/no env[ií]o tus datos a servicios externos/)});
+
+
+test("el cálculo de turnos contempla jornadas nocturnas y valida las horas",()=>{assert.match(app,/function shiftDuration\(item\)/);assert.match(app,/if\(to<from\)to\+=1440/);assert.match(app,/return \(to-from\)\/60/)});
