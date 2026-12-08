@@ -2,7 +2,7 @@
 
 PWA personal local-first, desarrollada prioritariamente para iPhone. Cada instalación mantiene sus propios datos: no hay cuentas, sincronización entre móviles ni servidor de datos.
 
-**Estado actual:** `2.0.0-test.63` · rama `mi-dia-2-0` · repositorio de pruebas independiente.
+**Estado actual:** `2.0.0-test.64` · rama `mi-dia-2-0` · repositorio de pruebas independiente.
 
 - [Abrir vista previa](https://pelipo522-dotcom.github.io/mi-dia-2-0-pruebas/)
 - [Validación estática y criptográfica](https://github.com/pelipo522-dotcom/mi-dia-2-0-pruebas/actions/runs/48101698417)
@@ -52,3 +52,6 @@ La última batería automatizada ejecutó 115 pruebas con éxito, incluidas prue
 - No declarar terminada la seguridad hasta completar las pruebas funcionales reales en iPhone.
 
 La validación de copia y restauración incluye una integración automatizada con Web Crypto y una simulación de IndexedDB. Es más completa que las pruebas estáticas, pero no sustituye la comprobación en Safari/iPhone ni una auditoría de seguridad independiente.
+
+
+La versión test 64 permite ordenar los módulos del menú lateral y de la cuadrícula de Inicio desde Ajustes, guardando el orden localmente y permitiendo restablecerlo. La barra inferior del iPhone conserva sus cuatro accesos principales.
