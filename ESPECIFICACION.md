@@ -246,3 +246,7 @@ El registro permite fecha y hora, categoría, dirección o zona, coordenadas y n
 El módulo de Bienestar permite elegir una métrica importada de Apple Salud y visualizar una tendencia de los últimos 14 registros guardados localmente. Los gráficos no implican acceso directo a HealthKit ni seguimiento continuo; dependen de la importación manual del XML exportado.
 
 La restauración de copias generales cuenta con pruebas de integración de cifrado y descifrado del paquete, contraseña incorrecta, manipulación del ciphertext, formato incompatible, adjuntos cifrados, duplicados y límite de 100 MB. La restauración del almacén se prueba con IndexedDB simulado; falta validación real de cuota/transacción y Safari/iPhone.
+
+
+### Validación integrada — test 63
+La batería automatizada alcanza 114/114 pruebas. Incluye copia y restauración cifrada con Web Crypto y simulación de IndexedDB, gráficos locales de Apple Salud y ampliaciones de lugares visitados. Sigue pendiente la validación real en Safari/iPhone, así como la cobertura exhaustiva del santoral, OCR local de dietas y mapas/rutas más avanzados.
