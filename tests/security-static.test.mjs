@@ -397,3 +397,13 @@ test("ESPN consulta fútbol día a día para evitar rangos no admitidos y agrupa
   assert.match(sports, /Calendario incompleto:/);
   assert.match(sports, /failedDays/);
 });
+
+
+test("Deportes amplía ligas ESPN sin aumentar las consultas del selector principal", () => {
+  for (const id of ["esp.2","esp.super_cup","esp.w.1","eng.2","eng.3","eng.4","ger.2","ita.2","ita.coppa_italia","fra.2","sco.1","bel.1","tur.1","ksa.1","jpn.1","aus.1","uefa.wchampions","uefa.euro","conmebol.america","bra.2","arg.copa"]) {
+    assert.ok(sports.includes('["'+id+'"'), "Falta la competición "+id);
+  }
+  assert.match(sports, /const FEATURED_FOOTBALL=\["esp\.1","eng\.1"/);
+  assert.match(sports, /sport\.id==="football"\?FEATURED_FOOTBALL/);
+  assert.match(sports, /const leagueNames=new Map\(\(sport\.leagues\|\|\[\]\)\.map/);
+});
