@@ -90,6 +90,7 @@ function blobToBase64(blob){return new Promise((resolve,reject)=>{const reader=n
 function base64ToBlob(value,type){const binary=atob(value),bytes=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);return new Blob([bytes],{type:type||"application/octet-stream"})}
 async function backup(){
   try{
+    if(await saveQueue===false)throw new Error("Hay cambios que no se han podido guardar. No se creará una copia incompleta.");
     const password=window.prompt("Introduce tu contraseña maestra para cifrar la copia.");
     if(password===null||password==="")return;
     const attachments=await MiDiaStorage.getAllEncryptedAttachments(dataKey);
@@ -121,6 +122,7 @@ document.getElementById("restorePicker").addEventListener("change",async e=>{
   try{
     if(file.size>150*1024*1024)throw new Error("El archivo supera el límite de lectura de 150 MB.");
     const raw=JSON.parse(await file.text());
+    if(await saveQueue===false)throw new Error("Hay cambios pendientes que no se han podido guardar. No se restaurará la copia.");
     const backupPassword=window.prompt("Introduce la contraseña con la que se creó esta copia.");
     if(backupPassword===null||backupPassword==="")return;
     const payload=await MiDiaSecurity.decryptEncryptedBackup(raw,backupPassword);
