@@ -43,10 +43,13 @@ Las secciones siguientes documentan fases anteriores del desarrollo. Sus frases 
 - Notas de voz: grabación local con permiso explícito de micrófono, archivo de audio cifrado como adjunto y reproducción desde el dispositivo. Pendiente comprobar MediaRecorder y permisos en Safari/iPhone.
 
 
-Validación estática consolidada test 60: 114 pruebas superadas y 0 fallos. La batería incluye comprobaciones de sintaxis para el importador Apple Salud, pruebas criptográficas Web Crypto y pruebas de parser XML por fragmentos. No sustituye una auditoría independiente ni pruebas reales de Safari/iOS, permisos, almacenamiento y restauración en dispositivo.
+Validación estática consolidada test 60: 115 pruebas superadas y 0 fallos. La batería incluye comprobaciones de sintaxis para el importador Apple Salud, pruebas criptográficas Web Crypto y pruebas de parser XML por fragmentos. No sustituye una auditoría independiente ni pruebas reales de Safari/iOS, permisos, almacenamiento y restauración en dispositivo.
 
 
 Test 63: la exportación cifrada general se prueba mediante integración con Web Crypto y almacenamiento IndexedDB simulado, incluyendo contraseña incorrecta, alteración de ciphertext, adjuntos y límites. No se ha probado aún el comportamiento real de cuota, transacciones abortadas ni recuperación en Safari/iOS.
 
 
 Validación test 63: 114/114 pruebas automatizadas superadas (run 48101652799). Se incluye una integración automatizada de copia/restauración con Web Crypto y almacenamiento IndexedDB simulado. No equivale a una prueba real de persistencia/rollback en Safari/iOS.
+
+
+La batería también simula un aborto de transacción al restaurar la copia general y comprueba que el snapshot anterior y sus adjuntos siguen disponibles. No sustituye una prueba de IndexedDB real en Safari/iOS.
