@@ -832,3 +832,15 @@ test("la biblioteca de adjuntos identifica correctamente el módulo de origen y 
   assert.match(label,/row\.collection==="projects"[\s\S]*row\.item\?\.planItems/);
   assert.match(label,/return "Archivo adjunto"/);
 });
+
+
+test("mover un registro a la papelera revierte el cambio si falla el guardado cifrado", () => {
+  const start=app.indexOf("async function removeItem(k,id)");
+  const end=app.indexOf("async function deleteTrashEntryAttachments",start);
+  const fn=app.slice(start,end);
+  assert.ok(start>=0&&end>start);
+  assert.match(fn,/const previousTrash=data\.trash\.slice\(\)/);
+  assert.ok(fn.indexOf("if(!await save())")<fn.indexOf("render()"));
+  assert.match(fn,/data\[k\]=a;data\.trash=previousTrash/);
+  assert.match(fn,/El elemento y sus adjuntos siguen conservados/);
+});
