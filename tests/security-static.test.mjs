@@ -540,11 +540,13 @@ test("Deportes ofrece calendarios y previas de periódicos gratuitos según la d
 
 test("el generador PDF local está cargado y cacheado sin dependencias externas",async()=>{
   const pdf=await read("document-pdf.js");
-  assert.match(html,/document-pdf\\.js\\?v=1/);
-  assert.match(sw,/document-pdf\\.js\\?v=1/);
-  assert.match(app,/MiDiaPDF\\.open\\(files\\)/);
-  assert.match(app,/documentPdfCapture/);
-  assert.doesNotMatch(pdf,/fetch\\(|XMLHttpRequest|https?:\\/\\//);
-  assert.match(pdf,/MAX_PAGES = 30/);
-  assert.match(pdf,/function makePdf\\(pages\\)/);
+  assert.ok(html.includes("document-pdf.js?v=1"));
+  assert.ok(sw.includes("document-pdf.js?v=1"));
+  assert.ok(app.includes("MiDiaPDF.open(files)"));
+  assert.ok(app.includes("documentPdfCapture"));
+  assert.ok(!pdf.includes("fetch("));
+  assert.ok(!pdf.includes("XMLHttpRequest"));
+  assert.ok(!pdf.includes("https://"));
+  assert.ok(pdf.includes("MAX_PAGES = 30"));
+  assert.ok(pdf.includes("function makePdf(pages)"));
 });
