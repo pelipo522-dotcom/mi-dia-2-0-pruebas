@@ -2,16 +2,16 @@
 
 PWA personal local-first, desarrollada prioritariamente para iPhone. Cada instalación mantiene sus propios datos: no hay cuentas, sincronización entre móviles ni servidor de datos.
 
-**Estado actual:** `2.0.0-test.76` · rama `mi-dia-2-0` · repositorio de pruebas independiente.
+**Estado actual:** `2.0.0-test.78` · rama `mi-dia-2-0` · repositorio de pruebas independiente.
 
 - [Abrir vista previa](https://pelipo522-dotcom.github.io/mi-dia-2-0-pruebas/)
-- [Validación estática y criptográfica](https://github.com/pelipo522-dotcom/mi-dia-2-0-pruebas/actions/runs/48168547903)
+- [Validación estática y criptográfica](https://github.com/pelipo522-dotcom/mi-dia-2-0-pruebas/actions/runs/48183188199)
 
 La vista previa es pública para quien tenga el enlace. La etiqueta `noindex` no la convierte en privada. Utiliza únicamente datos ficticios hasta completar las pruebas en Safari/iOS.
 
 ## Arquitectura y módulos
 
-- PWA con caché offline, diseño responsive, tema claro/oscuro y almacenamiento IndexedDB.
+- PWA con caché offline resiliente, diseño responsive, tema claro/oscuro y almacenamiento IndexedDB. El shell, los módulos locales y los recursos OCR/PDF se precargan desde el mismo origen; la validación automatizada comprueba el fallback offline del Service Worker.
 - Inicio con widgets configurables; calendario y tareas; hábitos y rutinas; gastos y presupuestos; diario y recuerdos con notas de voz; compras y menús; clases particulares; viajes y proyectos; Mi espacio; documentos y archivos; deportes; turnos; lugares visitados; santoral local consultable por fecha y nombre (158 fechas con celebraciones destacadas, selección orientativa no exhaustiva ni sustitutiva del calendario litúrgico oficial).
 - Funciones transversales: buscador local, altas rápidas, etiquetas, favoritos, papelera, recurrencias, calendario mensual/semanal/diario, importación/exportación iCalendar, informes imprimibles, plantillas de WhatsApp con confirmación y recordatorios en primer plano.
 - Tiempo y noticias RSS requieren conexión y conservan la última consulta disponible. Deportes consulta fuentes externas cuando hay conexión y mantiene eventos manuales y datos en caché.
