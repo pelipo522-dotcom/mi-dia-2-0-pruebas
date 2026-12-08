@@ -60,7 +60,7 @@
         type: item.type || "application/octet-stream",
         lastModified: Date.parse(item.createdAt || "") || Date.now()
       });
-      await MiDiaStorage.saveEncryptedAttachment(dataKey, item.documentId, file);
+      await MiDiaStorage.saveEncryptedAttachment(dataKey, item.documentId, file, { id: item.id, createdAt: item.createdAt });
       // Se conserva el identificador original para que las referencias existentes sigan siendo válidas.
     }
 
@@ -72,7 +72,7 @@
     if (checkFiles.length !== oldAttachments.length) {
       throw new Error("La cantidad de archivos cifrados no coincide. Se conservan los archivos originales.");
     }
-    const signature = item => [item.documentId, item.name, item.type, String(item.blob.size)].join("|");
+    const signature = item => [item.id, item.documentId, item.name, item.type, String(item.blob.size)].join("|");
     const expectedSignatures = oldAttachments.map(signature).sort();
     const actualSignatures = checkFiles.map(signature).sort();
     if (JSON.stringify(expectedSignatures) !== JSON.stringify(actualSignatures)) {
@@ -159,5 +159,56 @@
 
   function getActiveKey() { return activeKey; }
 
-  window.MiDiaSecurity = Object.freeze({ initialize, lock, getActiveKey });
+  async function exportEncryptedBackup(password, data, attachments) {
+    if (!activeKey || !Array.isArray(attachments)) throw new Error("La sesión no está desbloqueada o los archivos no son válidos.");
+    const config = await MiDiaStorage.getSecurityConfig();
+    if (!config?.keyEnvelope) throw new Error("No se encuentra la configuración de seguridad.");
+    await MiDiaCrypto.unwrapDataKey(config.keyEnvelope, password);
+    const totalBytes = attachments.reduce((sum, item) => sum + Number(item.size || item.blob?.size || 0), 0);
+    if (totalBytes > 100 * 1024 * 1024) {
+      throw new Error("La copia supera 100 MB. Para evitar problemas de memoria en iPhone, reduce los archivos o exporta por partes.");
+    }
+    const packed = [];
+    for (const item of attachments) {
+      if (!item?.blob || !item.id || !item.documentId) throw new Error("Hay un adjunto incompleto; no se ha creado la copia.");
+      packed.push({
+        id: item.id, documentId: item.documentId, name: item.name || "archivo",
+        type: item.type || "application/octet-stream", size: item.blob.size,
+        createdAt: item.createdAt || new Date().toISOString(),
+        data: MiDiaCrypto.toBase64(new Uint8Array(await item.blob.arrayBuffer()))
+      });
+    }
+    const backupKey = await MiDiaCrypto.createDataKey();
+    const keyEnvelope = await MiDiaCrypto.wrapDataKey(backupKey, password);
+    const payload = {
+      app: "Mi Día 2.0",
+      formatVersion: 3,
+      exportedAt: new Date().toISOString(),
+      data,
+      attachments: packed
+    };
+    const encryptedPayload = await MiDiaCrypto.encryptJson(backupKey, payload, "backup-payload", "mi-dia-backup-v3");
+    return {
+      app: "Mi Día 2.0 · Copia cifrada",
+      formatVersion: 3,
+      crypto: { keyEnvelope },
+      payload: encryptedPayload
+    };
+  }
+
+  async function decryptEncryptedBackup(raw, password) {
+    if (!raw || typeof raw !== "object" || raw.app !== "Mi Día 2.0 · Copia cifrada" ||
+        raw.formatVersion !== 3 || !raw.crypto?.keyEnvelope || !raw.payload) {
+      throw new Error("El archivo no es una copia cifrada compatible de Mi Día 2.0.");
+    }
+    const backupKey = await MiDiaCrypto.unwrapDataKey(raw.crypto.keyEnvelope, password);
+    const payload = await MiDiaCrypto.decryptJson(backupKey, raw.payload, "backup-payload", "mi-dia-backup-v3");
+    if (!payload || payload.app !== "Mi Día 2.0" || payload.formatVersion !== 3 ||
+        !payload.data || typeof payload.data !== "object" || !Array.isArray(payload.attachments)) {
+      throw new Error("El contenido de la copia está incompleto o no es válido.");
+    }
+    return payload;
+  }
+
+  window.MiDiaSecurity = Object.freeze({ initialize, lock, getActiveKey, exportEncryptedBackup, decryptEncryptedBackup });
 })();
