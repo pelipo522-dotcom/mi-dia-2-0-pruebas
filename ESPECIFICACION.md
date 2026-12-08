@@ -253,3 +253,7 @@ La batería automatizada alcanza 114/115 pruebas. Incluye copia y restauración 
 
 
 La restauración del snapshot cifrado incluye una prueba simulada de aborto de la transacción IndexedDB: el contenido previo y sus adjuntos permanecen intactos si la sustitución no se completa. Es una comprobación de la lógica transaccional simulada; la cuota y el aborto real deben validarse en Safari/iPhone.
+
+
+### Orden de módulos y accesos
+El usuario puede reordenar los módulos desde Ajustes. El orden afecta al menú lateral y a la cuadrícula de Inicio, se guarda localmente y puede restablecerse. La navegación inferior del iPhone conserva los cuatro accesos principales.
