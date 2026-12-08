@@ -62,7 +62,7 @@ test("los datos y adjuntos cifrados siguen usando IndexedDB", () => {
 });
 
 test("la caché del service worker corresponde a la versión enlazada", () => {
-  assert.match(sw, /mi-dia-2-0-v109/);
+  assert.match(sw, /mi-dia-2-0-v110/);
   assert.ok(html.includes("styles.css?v=35"));
   assert.ok(html.includes("app.js?v=82"));
 });
@@ -141,7 +141,7 @@ test("bienestar resume sueño y actividad y documenta el límite de Apple Salud 
 });
 
 test("la versión de prueba y la caché se incrementan al ampliar hábitos", () => {
-  assert.match(sw, /mi-dia-2-0-v109/);
+  assert.match(sw, /mi-dia-2-0-v110/);
   assert.ok(html.includes("app.js?v=82"));
 });
 
@@ -156,7 +156,7 @@ test("el módulo Deportes integra fuentes públicas y caché en la configuració
   assert.match(html, /sports\.js\?v=19/);
   assert.match(app, /MiDiaSports\.mount\(sportsRoot/);
   assert.match(app, /function sportsPage\(\)\{return '<div id="sportsHubRoot"><\/div>'\}/);
-  assert.match(sw, /mi-dia-2-0-v109/);
+  assert.match(sw, /mi-dia-2-0-v110/);
   assert.match(sw, /"\.\/sports\.js"/);
   assert.match(sports, /NEWS_FEEDS/);
   assert.doesNotMatch(sports, /proxy\.cors\.dev/);
@@ -549,4 +549,23 @@ test("el generador PDF local está cargado y cacheado sin dependencias externas"
   assert.ok(!pdf.includes("https://"));
   assert.ok(pdf.includes("MAX_PAGES = 30"));
   assert.ok(pdf.includes("function makePdf(pages)"));
+});
+
+
+test("OCR usa Tesseract empaquetado localmente y conserva el resultado cifrado",async()=>{
+  const deploy=await read(".github/workflows/deploy-preview.yml");
+  const ocr=await read("document-ocr.js");
+  assert.ok(html.includes("vendor/ocr/tesseract.min.js?v=7"));
+  assert.ok(html.includes("document-ocr.js?v=1"));
+  assert.ok(sw.includes("document-ocr.js?v=1"));
+  assert.ok(sw.includes("spa.traineddata.gz"));
+  assert.ok(sw.includes("tesseract-core-simd-lstm.wasm"));
+  assert.ok(deploy.includes("npm pack tesseract.js@7.0.0"));
+  assert.ok(deploy.includes("npm pack tesseract.js-core@7.0.0"));
+  assert.ok(deploy.includes("spa.traineddata.gz"));
+  assert.ok(app.includes("MiDiaOCR.recognize"));
+  assert.ok(app.includes("updateEncryptedAttachmentMetadata"));
+  assert.ok(db.includes("async function updateEncryptedAttachmentMetadata"));
+  assert.ok(db.includes("ocrText"));
+  assert.ok(!ocr.includes("fetch("));
 });
