@@ -70,7 +70,6 @@ function loadOcr({ detector = false, pages = 2, tesseract = true } = {}) {
 
 test("no afirma que haya OCR disponible si faltan motor y API nativa", () => {
   const { tool } = loadOcr({ tesseract: false });
-  tool.availability = tool.availability;
   assert.equal(tool.availability().available, false);
   assert.match(tool.availability().note, /no ofrece actualmente un motor OCR local compatible/);
 });
@@ -86,7 +85,7 @@ test("usa TextDetector solo como alternativa local cuando el navegador la ofrece
 test("reconoce un PDF página por página con PDF.js y Tesseract locales", async () => {
   const { tool, calls, window } = loadOcr({ pages: 2 });
   const result = await tool.recognize(new File(["pdf"], "factura.pdf", { type: "application/pdf" }));
-  assert.equal(result.text, "[Página 1]\\nPágina reconocida 1\\n\\n[Página 2]\\nPágina reconocida 2");
+  assert.deepEqual(result.text.split("\n"), ["[Página 1]", "Página reconocida 1", "", "[Página 2]", "Página reconocida 2"]);
   assert.equal(result.pages, 2);
   assert.equal(result.confidence, 90);
   assert.equal(result.engine, "Tesseract.js local");
@@ -110,7 +109,6 @@ test("rechaza PDF con más de 30 páginas antes de renderizar", async () => {
 
 test("rechaza PDF cuando el renderizador local no está instalado", async () => {
   const { tool } = loadOcr();
-  tool.availability;
   const noPdf = loadOcr({ tesseract: true });
   noPdf.window.pdfjsLib = null;
   await assert.rejects(
