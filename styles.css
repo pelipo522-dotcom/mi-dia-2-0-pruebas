@@ -291,3 +291,56 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .sports-stat-team>span,.sports-leaders span{display:flex;justify-content:space-between;gap:8px;color:var(--muted)}
 .sports-leaders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
 @media(max-width:420px){.sports-stat-grid,.sports-leaders{grid-template-columns:1fr}}
+
+
+/* Diseño adaptable iPhone · test.12 */
+:root{--app-safe-top:env(safe-area-inset-top,0px);--app-safe-bottom:env(safe-area-inset-bottom,0px)}
+html{width:100%;max-width:100%;overflow-x:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body,#app{width:100%;max-width:100%;min-width:0;overflow-x:clip}
+img,video,iframe,canvas,svg{max-width:100%}
+button,input,select,textarea{max-width:100%;min-width:0}
+main,.layout,.card,.section-head,.toolbar,.content-grid,.module-grid{min-width:0}
+@media(max-width:650px){
+  html{scroll-padding-top:calc(64px + var(--app-safe-top))}
+  body{padding-top:0;padding-bottom:calc(70px + var(--app-safe-bottom))}
+  .topbar{position:sticky;top:0;height:calc(62px + var(--app-safe-top));padding:var(--app-safe-top) 14px 0}
+  .layout{width:100%;max-width:100%;display:block}
+  main{width:100%;max-width:100%;padding:16px 13px calc(26px + var(--app-safe-bottom));overflow-x:clip}
+  .welcome-strip{width:100%;gap:10px}
+  .welcome-strip>div:first-child{min-width:0}
+  .welcome-strip h1{overflow-wrap:anywhere}
+  .stats-grid,.module-grid,.content-grid,.project-grid{width:100%;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .content-grid,.project-grid{grid-template-columns:minmax(0,1fr)}
+  .card,.stat-card,.module-card{min-width:0;max-width:100%}
+  .section-head{flex-wrap:wrap}
+  .section-head>div{min-width:0}
+  .toolbar,.sports-toolbar-top,.sports-toolbar-bottom,.sports-filters{max-width:100%}
+  .search-input{width:100%;min-width:0}
+  .form-grid{grid-template-columns:minmax(0,1fr)}
+  .field,.field.full{min-width:0;grid-column:auto}
+  .field input,.field select,.field textarea{font-size:16px}
+  .mobile-nav{bottom:0;padding-bottom:var(--app-safe-bottom);min-height:calc(62px + var(--app-safe-bottom))}
+  .mobile-nav .nav-link{min-height:46px;touch-action:manipulation}
+  .modal-backdrop{padding:0;align-items:flex-end}
+  .modal{width:100%;max-width:100%;max-height:calc(92dvh - var(--app-safe-top));padding:18px 16px calc(18px + var(--app-safe-bottom));border-radius:22px 22px 0 0;overscroll-behavior:contain}
+  .modal-foot{flex-wrap:wrap}
+  .modal-foot .btn{flex:1;min-height:44px}
+  .calendar-grid{gap:3px}
+  .calendar-day{min-width:0;overflow:hidden}
+  .sports-table-wrap{width:100%;max-width:100%;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+  .sports-event{min-width:0}
+  .sports-event-main,.sports-news-copy{min-width:0;overflow-wrap:anywhere}
+}
+@media(max-width:380px){
+  main{padding-left:10px;padding-right:10px}
+  .topbar{padding-left:11px;padding-right:11px}
+  .top-actions{gap:5px}
+  .icon-btn,.avatar{width:34px;height:34px}
+  .welcome-strip{padding:16px 14px}
+  .welcome-strip h1{font-size:25px}
+  .stats-grid,.module-grid{gap:7px}
+  .stat-card{padding:10px}
+  .module-card{padding:11px}
+  .mobile-nav .nav-link small{font-size:8px}
+}
+@supports(height:100dvh){.modal{max-height:calc(92dvh - var(--app-safe-top))}}
