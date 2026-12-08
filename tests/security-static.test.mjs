@@ -62,7 +62,7 @@ test("los datos y adjuntos cifrados siguen usando IndexedDB", () => {
 });
 
 test("la caché del service worker corresponde a la versión enlazada", () => {
-  assert.match(sw, /mi-dia-2-0-v48/);
+  assert.match(sw, /mi-dia-2-0-v49/);
   assert.ok(html.includes("styles.css?v=24"));
   assert.ok(html.includes("app.js?v=43"));
 });
@@ -141,7 +141,7 @@ test("bienestar resume sueño y actividad y documenta el límite de Apple Salud 
 });
 
 test("la versión de prueba y la caché se incrementan al ampliar hábitos", () => {
-  assert.match(sw, /mi-dia-2-0-v48/);
+  assert.match(sw, /mi-dia-2-0-v49/);
   assert.ok(html.includes("app.js?v=43"));
 });
 
@@ -156,7 +156,7 @@ test("el módulo Deportes integra fuentes públicas y caché en la configuració
   assert.match(html, /sports\.js\?v=5/);
   assert.match(app, /MiDiaSports\.mount\(sportsRoot/);
   assert.match(app, /function sportsPage\(\)\{return '<div id="sportsHubRoot"><\/div>'\}/);
-  assert.match(sw, /mi-dia-2-0-v48/);
+  assert.match(sw, /mi-dia-2-0-v49/);
   assert.match(sw, /"\.\/sports\.js"/);
   assert.match(sports, /NEWS_FEEDS/);
   assert.doesNotMatch(sports, /proxy\.cors\.dev/);
@@ -238,9 +238,12 @@ test("el cálculo de turnos contempla jornadas nocturnas y valida las horas",()=
 test("las copias cifradas validan contraseña, integridad, tamaños e identificadores antes de restaurar",()=>{assert.match(security,/attachments\.length > 5000/);assert.match(security,/MiDiaCrypto\.fromBase64\(item\.data\)/);assert.match(security,/bytes\.byteLength !== item\.size/);assert.match(security,/seen\.has\(item\.id\)/);assert.match(security,/totalBytes > 100 \* 1024 \* 1024/)});
 test("la restauración valida los datos y todos los adjuntos antes de iniciar la transacción IndexedDB",()=>{assert.match(db,/Array\.isArray\(value\)/);assert.match(db,/let totalBytes = 0/);assert.match(db,/store\.clear\(\)/);assert.match(db,/tx\.onabort/)});
 test("la restauración genera una copia cifrada previa y pide comprobar que se guardó",()=>{assert.match(app,/currentSnapshot=JSON\.parse\(JSON\.stringify\(data\)\)/);assert.match(app,/mi-dia-respaldo-previo-/);assert.match(app,/¿Has comprobado que la copia está guardada/);assert.match(app,/const snapshot=JSON\.parse\(JSON\.stringify\(data\)\)/)});
-test("el service worker almacena en caché las rutas versionadas de seguridad para uso sin conexión",()=>{assert.match(html,/db\.js\?v=7/);assert.match(html,/security\.js\?v=3/);assert.match(sw,/\.\/crypto\.js\?v=1/);assert.match(sw,/\.\/db\.js\?v=7/);assert.match(sw,/\.\/security\.js\?v=3/);assert.match(sw,/app\.js\?v=43/)});
+test("el service worker almacena en caché las rutas versionadas de seguridad para uso sin conexión",()=>{assert.match(html,/db\.js\?v=7/);assert.match(html,/security\.js\?v=4/);assert.match(sw,/\.\/crypto\.js\?v=1/);assert.match(sw,/\.\/db\.js\?v=7/);assert.match(sw,/\.\/security\.js\?v=4/);assert.match(sw,/app\.js\?v=43/)});
 
 
 test("los metadatos de adjuntos (documento, fecha, nombre y tipo) se cifran y migran al desbloquear",()=>{assert.match(db,/documentId: String\(documentId\), createdAt, name, type, size/);assert.match(db,/async function migrateEncryptedAttachmentMetadata\(dataKey\)/);assert.match(db,/MiDiaCrypto\.encryptJson\(dataKey, \{ \.\.\.meta, documentId, createdAt \}/);assert.match(app,/await MiDiaStorage\.migrateEncryptedAttachmentMetadata\(dataKey\)/);assert.match(app,/MiDiaSecurity\.lock\(\);dataKey=null;data=defaults\(\);appLocked=true/)});
 test("las operaciones de listado y borrado de adjuntos consultan metadatos descifrados",()=>{assert.match(db,/async function listEncryptedAttachments\(dataKey, documentId\)/);assert.match(db,/items\.filter\(item => item\.documentId === documentId\)/);assert.match(db,/async function deleteEncryptedDocumentAttachments\(dataKey, documentId\)/);assert.match(app,/deleteEncryptedDocumentAttachments\(dataKey,entry\.item\.id\)/)});
 test("las nuevas restauraciones almacenan los metadatos de adjuntos dentro del sobre cifrado",()=>{assert.match(db,/documentId: item\.documentId,[\s\S]{0,100}createdAt: item\.createdAt/);assert.match(db,/prepared\.push\(\{ id: item\.id, envelope, metadata \}\)/)});
+
+
+test("la aplicación no continúa si no puede eliminar copias antiguas sin cifrar",()=>{assert.match(security,/no se pudo borrar una copia antigua sin cifrar/i);assert.match(security,/throw new Error\("No se pudo borrar una copia antigua sin cifrar/);assert.match(app,/MiDiaSecurity\.lock\(\);dataKey=null;data=defaults\(\);appLocked=true/)});
