@@ -62,7 +62,7 @@ test("los datos y adjuntos cifrados siguen usando IndexedDB", () => {
 });
 
 test("la caché del service worker corresponde a la versión enlazada", () => {
-  assert.match(sw, /mi-dia-2-0-v107/);
+  assert.match(sw, /mi-dia-2-0-v108/);
   assert.ok(html.includes("styles.css?v=35"));
   assert.ok(html.includes("app.js?v=82"));
 });
@@ -141,7 +141,7 @@ test("bienestar resume sueño y actividad y documenta el límite de Apple Salud 
 });
 
 test("la versión de prueba y la caché se incrementan al ampliar hábitos", () => {
-  assert.match(sw, /mi-dia-2-0-v107/);
+  assert.match(sw, /mi-dia-2-0-v108/);
   assert.ok(html.includes("app.js?v=82"));
 });
 
@@ -156,7 +156,7 @@ test("el módulo Deportes integra fuentes públicas y caché en la configuració
   assert.match(html, /sports\.js\?v=18/);
   assert.match(app, /MiDiaSports\.mount\(sportsRoot/);
   assert.match(app, /function sportsPage\(\)\{return '<div id="sportsHubRoot"><\/div>'\}/);
-  assert.match(sw, /mi-dia-2-0-v107/);
+  assert.match(sw, /mi-dia-2-0-v108/);
   assert.match(sw, /"\.\/sports\.js"/);
   assert.match(sports, /NEWS_FEEDS/);
   assert.doesNotMatch(sports, /proxy\.cors\.dev/);
@@ -519,3 +519,20 @@ test("las etapas y gastos de proyectos permiten adjuntar archivos y escaneos cif
 
 test("las etapas y gastos eliminan sus adjuntos cifrados y el vaciado de papelera limpia los adjuntos anidados",()=>{assert.match(app,/deleteEncryptedDocumentAttachments\(dataKey,entryId\)/);assert.match(app,/row\.collection==="projects"\)for\(const child of row\.item\?\.planItems\|\|\[\]\)/);});
 test("el filtro MIME de adjuntos secundarios admite archivos de texto",()=>{assert.match(app,/text\\\\?\//);});
+
+
+test("ESPN consulta calendarios por mes y no usa rangos de fechas que devuelven error",()=>{
+ assert.match(sports,/function monthsInWindow\(offset\)/);
+ assert.match(sports,/scoreboard\?dates=\"\+task\.month\+\"&limit=1000/);
+ assert.doesNotMatch(sports,/scoreboard\?dates=\"\+dateKey\(start\)\+\"-\"\+dateKey\(localDate\(offset\+29\)\)/);
+ assert.match(sports,/const tasks=codes\.flatMap\(id=>months\.map/);
+ assert.match(sports,/Array\.from\(\{length:4\}/);
+});
+test("Deportes ofrece calendarios y previas de periódicos gratuitos según la disciplina",()=>{
+ assert.match(sports,/AS · Calendario de LaLiga/);
+ assert.match(sports,/EL PAÍS · Resultados de fútbol/);
+ assert.match(sports,/EL PAÍS · Agenda de fútbol y baloncesto/);
+ assert.match(sports,/Mundo Deportivo · Calendario ACB/);
+ assert.match(sports,/pressCalendarsPanel\(current\.sport\)/);
+ assert.match(sports,/target=\"_blank\" rel=\"noopener noreferrer\"/);
+});
