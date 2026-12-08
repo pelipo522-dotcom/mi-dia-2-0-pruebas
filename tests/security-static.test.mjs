@@ -62,9 +62,9 @@ test("los datos y adjuntos cifrados siguen usando IndexedDB", () => {
 });
 
 test("la caché del service worker corresponde a la versión enlazada", () => {
-  assert.match(sw, /mi-dia-2-0-v104/);
+  assert.match(sw, /mi-dia-2-0-v105/);
   assert.ok(html.includes("styles.css?v=35"));
-  assert.ok(html.includes("app.js?v=80"));
+  assert.ok(html.includes("app.js?v=81"));
 });
 
 
@@ -141,8 +141,8 @@ test("bienestar resume sueño y actividad y documenta el límite de Apple Salud 
 });
 
 test("la versión de prueba y la caché se incrementan al ampliar hábitos", () => {
-  assert.match(sw, /mi-dia-2-0-v104/);
-  assert.ok(html.includes("app.js?v=80"));
+  assert.match(sw, /mi-dia-2-0-v105/);
+  assert.ok(html.includes("app.js?v=81"));
 });
 
 
@@ -156,7 +156,7 @@ test("el módulo Deportes integra fuentes públicas y caché en la configuració
   assert.match(html, /sports\.js\?v=18/);
   assert.match(app, /MiDiaSports\.mount\(sportsRoot/);
   assert.match(app, /function sportsPage\(\)\{return '<div id="sportsHubRoot"><\/div>'\}/);
-  assert.match(sw, /mi-dia-2-0-v104/);
+  assert.match(sw, /mi-dia-2-0-v105/);
   assert.match(sw, /"\.\/sports\.js"/);
   assert.match(sports, /NEWS_FEEDS/);
   assert.doesNotMatch(sports, /proxy\.cors\.dev/);
@@ -512,3 +512,6 @@ test("el escáner documental corrige perspectiva localmente sin servicios extern
 
 test("el escáner dispone de fallback local para Safari si createImageBitmap falla o no existe",()=>{assert.match(scanner,/if\(typeof createImageBitmap==="function"\)/);assert.match(scanner,/new Image\(\)/);assert.match(scanner,/URL\.createObjectURL\(file\)/);assert.match(scanner,/URL\.revokeObjectURL\(imageUrl\)/);assert.match(scanner,/No se pudo abrir la fotografía/);});
 test("el escáner valida cuadriláteros degenerados y tolera una matriz SVG no disponible",()=>{assert.match(scanner,/area<width\*height\*\.01/);assert.match(scanner,/if\(!matrix\)return/);assert.match(scanner,/sin cruzarse y con una superficie suficiente/);});
+
+
+test("las etapas y gastos de proyectos permiten adjuntar archivos y escaneos cifrados vinculados a cada elemento",()=>{assert.match(app,/data-attachment-list=.*esc\(x\.id\)/);assert.match(app,/data-scan-capture=\"true\"/);assert.match(app,/data-project-entry-form=\"stop\"/);assert.match(app,/data-project-entry-form=\"expense\"/);assert.match(app,/saveEncryptedAttachment\(dataKey,entry\.id,file\)/);assert.match(app,/input\.closest\(\"form\"\)/);});
