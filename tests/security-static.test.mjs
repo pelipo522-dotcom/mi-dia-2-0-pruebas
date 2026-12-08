@@ -187,7 +187,7 @@ test("el centro deportivo conserva los datos manuales y no promete actualizacion
 test("los calendarios deportivos consultan una ventana de 30 días y todas las ligas disponibles", () => {
   assert.match(sports, /localDate\(offset\+29\)/);
   assert.match(sports, /Array\.from\(\{length:30\}/);
-  assert.match(sports, /\(sport\.leagues\|\|\[\]\)\.map\(x=>x\[0\]\)/);
+  assert.match(sports, /const leagueNames=new Map\(\(sport\.leagues\|\|\[\]\)\.map/);
   assert.match(sports, /years=\[\.\.\.new Set\(\[start\.getFullYear\(\),end\.getFullYear\(\)\]\)\]/);
   assert.match(sports, /Mis eventos guardados/);
 });
@@ -390,7 +390,7 @@ test("Deportes limita el calendario a los 30 días seleccionados y reconoce esta
 });
 
 test("ESPN consulta fútbol día a día para evitar rangos no admitidos y agrupa fallos por liga", () => {
-  assert.match(sports, /if\(sport\.path===\"soccer\"\)/);
+  assert.match(sports, /if\(sport\.path===\"soccer\"\|\|codes\.some\(id=>DAILY_SCOREBOARD_LEAGUES\.has\(id\)\)\)/);
   assert.match(sports, /Array\.from\(\{length:30\}/);
   assert.match(sports, /scoreboard\?dates=\"\+dateKey\(new Date\(task\.date\+\"T12:00:00\"\)\)/);
   assert.match(sports, /length:8/);
