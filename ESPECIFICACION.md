@@ -235,7 +235,7 @@ La grabación de voz comprueba que la sesión y el módulo Diario siguen activos
 Santoral: módulo local con búsqueda por fecha y nombre y celebraciones destacadas de 158 fechas. No pretende ser un Martirologio completo ni sustituye los calendarios litúrgicos propios de cada diócesis o país.
 
 
-Estado vigente — 2.0.0-test.63: 114/114 pruebas automatizadas superadas. Incluye la consulta local del santoral por fecha y nombre y la conexión del bloque Santoral del Inicio al mismo calendario local. La selección contiene celebraciones destacadas de 158 fechas; no equivale a un Martirologio completo. Los widgets del Inicio pueden mostrarse u ocultarse por separado y sus preferencias quedan guardadas localmente. Pendiente ampliar la base de santoral y validar todos los módulos en Safari/iPhone.
+Estado vigente — 2.0.0-test.63: 115/115 pruebas automatizadas superadas. Incluye la consulta local del santoral por fecha y nombre y la conexión del bloque Santoral del Inicio al mismo calendario local. La selección contiene celebraciones destacadas de 158 fechas; no equivale a un Martirologio completo. Los widgets del Inicio pueden mostrarse u ocultarse por separado y sus preferencias quedan guardadas localmente. Pendiente ampliar la base de santoral y validar todos los módulos en Safari/iPhone.
 
 
 ### Lugares visitados — test 62
@@ -250,3 +250,6 @@ La restauración de copias generales cuenta con pruebas de integración de cifra
 
 ### Validación integrada — test 63
 La batería automatizada alcanza 114/114 pruebas. Incluye copia y restauración cifrada con Web Crypto y simulación de IndexedDB, gráficos locales de Apple Salud y ampliaciones de lugares visitados. Sigue pendiente la validación real en Safari/iPhone, así como la cobertura exhaustiva del santoral, OCR local de dietas y mapas/rutas más avanzados.
+
+
+La restauración del snapshot cifrado incluye una prueba simulada de aborto de la transacción IndexedDB: el contenido previo y sus adjuntos permanecen intactos si la sustitución no se completa. Es una comprobación de la lógica transaccional simulada; la cuota y el aborto real deben validarse en Safari/iPhone.
