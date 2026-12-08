@@ -182,3 +182,30 @@ Se ha añadido un PIN rápido opcional de 4–6 cifras y un bloqueo por inactivi
 **Limitaciones importantes:** el PIN rápido no equivale a Face ID ni a una protección respaldada por hardware. Un atacante con control del dispositivo desbloqueado o del contexto JavaScript de la app podría eludir una pantalla de bloqueo visual. La disponibilidad del PIN durante el retorno desde segundo plano depende del ciclo de vida real de Safari/iOS. No se ha probado aún en un iPhone; la fase sigue siendo una implementación estática pendiente de validación en dispositivo.
 
 Comprobaciones previstas antes de considerar esta fase terminada: configuración/cambio/eliminación del PIN; PIN correcto e incorrecto; límite de intentos; bloqueo por inactividad; reanudación tras segundo plano; cierre, recarga y pérdida de sesión; contraseña maestra obligatoria después de perder la clave; y funcionamiento de copias cifradas tras bloquear y desbloquear.
+
+
+## Validación automatizada de la quinta fase (8 de diciembre de 2026)
+
+Se incorporó el flujo de GitHub Actions `.github/workflows/validate-security.yml` y la batería `tests/security-static.test.mjs`.
+
+**Resultado del primer flujo:** correcto (GitHub Actions, ejecución `48023318074`, commit `754906ae0ec378a2a03c64ec938a7ddb56816543`). El trabajo ejecutó correctamente:
+- `node --check` sobre `crypto.js`, `db.js`, `security.js`, `app.js` y `sw.js`.
+- 10 pruebas automáticas estáticas de PIN, bloqueo, limpieza de sesión, presencia de interfaces, persistencia cifrada y versión de caché.
+
+Este resultado confirma sintaxis y condiciones estáticas del código, **no** el comportamiento funcional en un navegador real. No prueba WebCrypto con claves reales, IndexedDB, descargas/restauraciones, ciclo de vida de Safari, suspensión de iOS, accesibilidad ni resistencia ante manipulación del navegador.
+
+### Lista de pruebas manuales pendiente en iPhone
+
+1. Abrir la versión de pruebas en Safari y crear una contraseña maestra.
+2. Cerrar y volver a abrir: confirmar que pide la contraseña maestra.
+3. Configurar un PIN de cuatro cifras; comprobar que acepta y que rechaza PIN no coincidentes o fuera de rango.
+4. Usar «Bloquear ahora» y desbloquear con el PIN correcto.
+5. Probar un PIN incorrecto y verificar el mensaje; tras cinco intentos, comprobar la espera temporal.
+6. Seleccionar un minuto de inactividad, dejar la app sin tocar y comprobar el bloqueo.
+7. Mandar la app a segundo plano y volver antes y después del tiempo configurado.
+8. Recargar y cerrar/reabrir la pestaña o PWA; comprobar que exige contraseña maestra y que el PIN ya no está configurado.
+9. Crear un registro y adjuntar una imagen; comprobar que siguen disponibles después de cerrar y volver a autenticar.
+10. Crear una copia cifrada, restaurarla y verificar que se recuperan datos y adjuntos.
+11. Interrumpir una restauración antes de confirmar; comprobar que los datos actuales siguen intactos.
+
+La versión de pruebas no se ha publicado ni desplegado en GitHub Pages. No se debe introducir información personal importante hasta completar estas pruebas en el dispositivo.
