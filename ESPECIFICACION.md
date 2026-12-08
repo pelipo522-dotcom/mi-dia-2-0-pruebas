@@ -288,3 +288,7 @@ El calendario de fútbol consulta ESPN por día y competición dentro de la vent
 
 ### Cobertura del selector de fútbol — test 76
 Se amplía el catálogo seleccionable con LaLiga Hypermotion, Supercopa de España, Liga F, Championship/League One/League Two, 2. Bundesliga, DFB-Pokal, Serie B, Coppa Italia, Ligue 2, Premiership escocesa, Pro League belga, Süper Lig turca, Saudi Pro League, J1 League, A-League australiana, Champions League femenina, Eurocopa, Copa América, Serie B brasileña y Copa Argentina. El acceso «Principales competiciones» mantiene la lista anterior para no aumentar por defecto la carga de red; las ligas añadidas se descargan al elegirlas. Los slugs se basan en documentación comunitaria de ESPN y no constituyen una garantía oficial de disponibilidad.
+
+
+### Cobertura de baloncesto — test 77
+El selector ESPN incorpora NBA G League (nba-development), FIBA, baloncesto masculino olímpico y NBL australiana. Se conservan NBA, WNBA, NCAA masculina/femenina y EuroLeague. La vista «Principales competiciones» se limita a NBA, WNBA, EuroLeague y NCAA masculina/femenina; las ligas añadidas se descargan al seleccionarlas. Para FIBA y baloncesto olímpico se consulta el calendario por día, evitando rangos que el endpoint FIBA no admite. La disponibilidad de cada slug puede variar porque se utiliza una API pública no oficial.
