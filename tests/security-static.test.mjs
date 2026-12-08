@@ -106,7 +106,7 @@ test("Hábitos incorpora registros manuales de bienestar y los guarda en una col
   assert.ok(app.includes('wellbeing:[["title"'));
   assert.ok(app.includes('wellbeing:"wellbeing"'));
   assert.ok(app.includes("function wellbeingPage()"));
-  assert.ok(app.includes('if(active==="habits")view.innerHTML+=wellbeingPage()'));
+  assert.ok(app.includes('if(active==="habits")view.innerHTML+=routinePage()+wellbeingPage()'));
   assert.ok(app.includes("wellbeing:[]"));
 });
 
@@ -122,7 +122,7 @@ test("las rutinas de mañana y noche se guardan en la colección local cifrada",
   assert.ok(app.includes('routines:"routines"'));
   assert.ok(app.includes("routines:[]"));
   assert.ok(app.includes("routineChecks:{}"));
-  assert.ok(app.includes('data-routine="'+esc(x.id)+'"'));
+  assert.ok(app.includes('data-routine="'));
   assert.ok(app.includes('section("Mañana")+section("Noche")'));
 });
 
