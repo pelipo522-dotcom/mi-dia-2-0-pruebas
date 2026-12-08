@@ -596,3 +596,10 @@ test("la biblioteca de adjuntos permite filtrar, ordenar, etiquetar y marcar fav
   assert.ok(db.includes("updateEncryptedAttachmentMetadata"));
   assert.ok(db.includes('"favorite", "tags", "caption"'));
 });
+
+
+test("el buscador global encuentra texto OCR cifrado de los adjuntos",()=>{
+  assert.match(app,/item\.ocrText/);
+  assert.match(app,/Texto OCR disponible/);
+  assert.match(app,/data-preview-attachment/);
+});
