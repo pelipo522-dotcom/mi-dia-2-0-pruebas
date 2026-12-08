@@ -33,11 +33,25 @@ class FakeDatabase {
   transaction(names, mode = "readonly") {
     const db = this;
     let fail = false;
-    if (mode === "readwrite") { db.writeTransactionCount++; fail = db.writeTransactionCount === db.failOnWriteTransaction; }
+    const snapshots = new Map();
+    if (mode === "readwrite") {
+      db.writeTransactionCount++;
+      fail = db.writeTransactionCount === db.failOnWriteTransaction;
+      for (const name of names) {
+        const rows = db.stores.get(name);
+        if (rows) snapshots.set(name, new Map([...rows].map(([key, value]) => [key, structuredClone(value)])));
+      }
+    }
     const tx = { oncomplete: null, onerror: null, onabort: null, error: null,
       objectStore(name) { if (!db.stores.has(name)) throw new Error("Missing store " + name); return new FakeStore(db.stores.get(name)); }
     };
-    setTimeout(() => { if (fail) { tx.error = new Error("Interrupción simulada durante migración"); tx.onabort?.({ target: tx }); } else tx.oncomplete?.({ target: tx }); }, 0);
+    setTimeout(() => {
+      if (fail) {
+        for (const [name, rows] of snapshots) db.stores.set(name, rows);
+        tx.error = new Error("Interrupción simulada durante transacción");
+        tx.onabort?.({ target: tx });
+      } else tx.oncomplete?.({ target: tx });
+    }, 0);
     return tx;
   }
   close() {}
@@ -121,6 +135,16 @@ test("la copia general cifra datos y adjuntos, y restaura el contenido íntegro 
   const filesAfterRestore = await rt.S.getAllEncryptedAttachments(restoredKey);
   assert.equal(filesAfterRestore.length, 1);
   assert.equal(await filesAfterRestore[0].blob.text(), "audio privado de prueba");
+  rt.db.failOnWriteTransaction = rt.db.writeTransactionCount + 1;
+  await assert.rejects(() => rt.S.replaceEncryptedSnapshot(restoredKey,
+    { tasks: [{ id: "replacement", title: "No debe sustituir" }] },
+    [{ id: "replacement-file", documentId: "replacement", blob: new Blob(["nuevo adjunto"]) }]),
+    /Interrupción simulada durante transacción/);
+  assert.deepEqual(JSON.parse(JSON.stringify(await rt.S.getEncryptedData(restoredKey))), data);
+  const filesAfterAbort = await rt.S.getAllEncryptedAttachments(restoredKey);
+  assert.equal(filesAfterAbort.length, 1);
+  assert.equal(await filesAfterAbort[0].blob.text(), "audio privado de prueba");
+  rt.db.failOnWriteTransaction = 0;
   await assert.rejects(() => rt.S.replaceEncryptedSnapshot(restoredKey,
     { voiceNotes: [{ id: "voice-note-missing", attachmentId: "absent-file" }] }, []),
     /notas de voz sin un archivo asociado válido/);
