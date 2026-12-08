@@ -803,7 +803,8 @@ test("los formularios y proyectos respetan el límite de 40 MB y las copias gran
 
 
 test("la papelera elimina los adjuntos de cualquier tipo de registro solo al purgarlo", () => {
-  assert.match(app, /if\\(entry\\?\\.item\\?\\.id\\)await MiDiaStorage\\.deleteEncryptedDocumentAttachments\\(dataKey,entry\\.item\\.id\\)/);
-  assert.match(app, /if\\(row\\?\\.item\\?\\.id\\)await MiDiaStorage\\.deleteEncryptedDocumentAttachments\\(dataKey,row\\.item\\.id\\)/);
-  assert.match(app, /async function removeItem\\(k,id\\)[\\s\\S]*?data\\.trash\\.push\\(\\{collection:k,item:x,deletedAt:/);
+  assert.ok(app.includes("if(entry?.item?.id)await MiDiaStorage.deleteEncryptedDocumentAttachments(dataKey,entry.item.id)"));
+  assert.ok(app.includes("if(row?.item?.id)await MiDiaStorage.deleteEncryptedDocumentAttachments(dataKey,row.item.id)"));
+  assert.ok(app.includes("data.trash.push({collection:k,item:x,deletedAt:"));
+  assert.ok(app.includes("data.trash=[]"));
 });
