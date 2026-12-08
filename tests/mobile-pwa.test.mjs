@@ -15,7 +15,7 @@ test("la instalación en iPhone declara un icono Apple Touch PNG de 180 px", () 
 
 test("el service worker precarga el icono iOS y versiona la caché", () => {
   assert.match(sw, /mi-dia-2-0-v122/);
-  assert.match(sw, /"\.\/apple-touch-icon\.png"/);
+  assert.match(sw, /"\.\/apple-touch-icon\.png"/);\n  assert.match(sw, /"\.\/app\.js\?v=91"/);\n  assert.match(sw, /"\.\/db\.js\?v=17"/);
 });
 
 test("la publicación de GitHub Pages incluye el icono iOS", () => {
