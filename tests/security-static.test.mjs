@@ -500,17 +500,6 @@ test("Inicio muestra fotografías vinculadas a recuerdos y entradas del Diario, 
 
 
 test("Agenda representa visualmente turnos, descansos, festivos y vacaciones con colores", () => {
-  assert.match(app, /function shiftKindClass\\(kind\\)/);
-  assert.match(app, /shift-dot-work/);
-  assert.match(app, /shift-dot-rest/);
-  assert.match(app, /shift-dot-holiday/);
-  assert.match(app, /shift-dot-vacation/);
-  assert.match(app, /data-date-shift/);
-  assert.match(app, /data-go="shifts"/);
-  assert.match(css, /\\.calendar-day\\.shift-work/);
-  assert.match(css, /\\.calendar-day\\.shift-rest/);
-  assert.match(css, /\\.calendar-day\\.shift-vacation/);
-  assert.match(css, /\\.calendar-day\\.shift-holiday/);
-  assert.match(css, /\\.shift-kind-work/);
-  assert.match(css, /\\.shift-kind-rest/);
+  for (const token of ["function shiftKindClass(kind)", "shift-dot-work", "shift-dot-rest", "shift-dot-holiday", "shift-dot-vacation", "data-date-shift", 'data-go="shifts"']) assert.ok(app.includes(token), token);
+  for (const token of [".calendar-day.shift-work", ".calendar-day.shift-rest", ".calendar-day.shift-vacation", ".calendar-day.shift-holiday", ".shift-kind-work", ".shift-kind-rest"]) assert.ok(css.includes(token), token);
 });
