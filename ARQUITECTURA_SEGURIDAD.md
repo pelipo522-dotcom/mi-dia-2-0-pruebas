@@ -2,6 +2,12 @@
 
 Estado: diseño previo a implementación. Este documento no afirma que las medidas estén implementadas.
 
+## Estado de implementación (8 de diciembre de 2026)
+
+Se ha añadido `crypto.js` como núcleo criptográfico aislado. Incluye derivación PBKDF2-HMAC-SHA-256, generación de clave AES-256-GCM, envoltura y desenvoltura de la clave de datos, cifrado/descifrado de bytes y JSON, IV/salt aleatorios y datos autenticados adicionales (AAD). Se validó la sintaxis JavaScript y varios invariantes estáticos.
+
+**Este módulo todavía no está conectado a la aplicación ni cifra datos existentes.** No se ha modificado el arranque, la persistencia, IndexedDB, los adjuntos, la bóveda ni el sistema de copias. No se debe activar ni desplegar como seguridad terminada. Falta medir el coste de PBKDF2 en Safari/iPhone, realizar pruebas criptográficas de ida y vuelta y manipulación, y diseñar e implementar la migración recuperable.
+
 ## 1. Auditoría del estado actual
 
 - Los datos de negocio se leen y escriben en `localStorage` bajo la clave `midia20_data` como JSON legible.
