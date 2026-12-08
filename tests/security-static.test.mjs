@@ -637,7 +637,7 @@ test("IndexedDB informa de cuota y permite solicitar persistencia local", () => 
   assert.match(db, /getStorageStatus, requestStoragePersistence/);
   assert.match(app, /data-action="refresh-storage"/);
   assert.match(app, /data-action="request-storage-persistence"/);
-  assert.match(app, /navigator no ofrece información de cuota/);
+  assert.match(app, /navegador no ofrece información de cuota/);
 });
 
 test("IndexedDB convierte errores de cuota en mensajes recuperables y aborta escrituras fallidas", () => {
