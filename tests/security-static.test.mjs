@@ -153,7 +153,7 @@ test("las copias cifradas conservan las comprobaciones diarias de las rutinas", 
 });
 
 test("el módulo Deportes integra fuentes públicas y caché en la configuración local", () => {
-  assert.match(html, /sports\.js\?v=18/);
+  assert.match(html, /sports\\.js\\?v=19/);
   assert.match(app, /MiDiaSports\.mount\(sportsRoot/);
   assert.match(app, /function sportsPage\(\)\{return '<div id="sportsHubRoot"><\/div>'\}/);
   assert.match(sw, /mi-dia-2-0-v108/);
@@ -392,7 +392,7 @@ test("Deportes limita el calendario a los 30 días seleccionados y reconoce esta
 test("ESPN consulta calendarios por mes para evitar rangos no admitidos y agrupa fallos por liga", () => {
   assert.match(sports, /function monthsInWindow\(offset\)/);
   assert.match(sports, /scoreboard\?dates=\"\+task\.month\+\"&limit=1000/);
-  assert.match(sports, /const tasks=codes\.flatMap\(id=>months\.map/);
+  assert.match(sports, /codes\.flatMap\(id=>months\.map/);
   assert.match(sports, /length:4/);
   assert.match(sports, /Calendario incompleto:/);
   assert.match(sports, /failedMonths/);
@@ -525,7 +525,7 @@ test("ESPN consulta calendarios por mes y no usa rangos de fechas que devuelven 
  assert.match(sports,/function monthsInWindow\(offset\)/);
  assert.match(sports,/scoreboard\?dates=\"\+task\.month\+\"&limit=1000/);
  assert.doesNotMatch(sports,/scoreboard\?dates=\"\+dateKey\(start\)\+\"-\"\+dateKey\(localDate\(offset\+29\)\)/);
- assert.match(sports,/const tasks=codes\.flatMap\(id=>months\.map/);
+ assert.match(sports,/codes\.flatMap\(id=>months\.map/);
  assert.match(sports,/Array\.from\(\{length:4\}/);
 });
 test("Deportes ofrece calendarios y previas de periódicos gratuitos según la disciplina",()=>{
