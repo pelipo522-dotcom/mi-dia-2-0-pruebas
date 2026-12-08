@@ -8,6 +8,20 @@ Se ha añadido `crypto.js` como núcleo criptográfico aislado. Incluye derivaci
 
 **Este módulo todavía no está conectado a la aplicación ni cifra datos existentes.** No se ha modificado el arranque, la persistencia, IndexedDB, los adjuntos, la bóveda ni el sistema de copias. No se debe activar ni desplegar como seguridad terminada. Falta medir el coste de PBKDF2 en Safari/iPhone, realizar pruebas criptográficas de ida y vuelta y manipulación, y diseñar e implementar la migración recuperable.
 
+## Segunda fase técnica: almacenamiento cifrado preparado (8 de diciembre de 2026)
+
+Se ha actualizado `db.js` a IndexedDB versión 2. La actualización conserva el almacén legado `attachments` y crea tres almacenes nuevos, sin borrar ni transformar los registros existentes:
+
+- `secureData`: registro raíz con el sobre cifrado de los datos principales.
+- `secureAttachments`: bytes y metadatos de adjuntos cifrados por separado con AES-GCM; el identificador de documento y fechas técnicas quedan como metadatos de índice.
+- `security`: configuración de autenticación y sobre de la clave de datos, nunca la contraseña.
+
+Se añadieron APIs separadas para guardar/leer datos cifrados y adjuntos cifrados. El módulo criptográfico se carga antes de `db.js` y ambos quedan incluidos en la caché del Service Worker versión 15.
+
+**Límite importante:** la aplicación todavía utiliza `localStorage` y el almacén legado para su funcionamiento normal. Las APIs cifradas son una vía paralela de preparación; aún no existe flujo de alta de contraseña, desbloqueo, migración, ni cifrado integral activo. No desplegar ni considerar protegidos los datos por estos cambios.
+
+Comprobaciones realizadas: sintaxis de `crypto.js`, `db.js` y `app.js`; presencia de los almacenes y APIs nuevas; conservación del almacén anterior; orden de carga de scripts y presencia del nuevo módulo en la caché PWA. No se ha ejecutado todavía una prueba real de IndexedDB/WebCrypto en Safari iOS.
+
 ## 1. Auditoría del estado actual
 
 - Los datos de negocio se leen y escriben en `localStorage` bajo la clave `midia20_data` como JSON legible.
