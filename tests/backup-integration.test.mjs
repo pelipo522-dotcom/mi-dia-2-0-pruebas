@@ -100,7 +100,7 @@ async function unlock(runtime, password, data) {
 
 test("la copia general cifra datos y adjuntos, y restaura el contenido íntegro con la contraseña correcta", async () => {
   const rt = await runtime(), password = "frase maestra de respaldo para pruebas 2026";
-  const data = { tasks: [{ id: "task-1", title: "Comprar leche" }], voiceNotes: [{ id: "voice-1", title: "Nota privada" }] };
+  const data = { tasks: [{ id: "task-1", title: "Comprar leche" }], voiceNotes: [{ id: "voice-1", title: "Nota privada", attachmentId: "attachment-voice" }] };
   const key = await unlock(rt, password, data);
   await rt.S.saveEncryptedAttachment(key, "voice-1", new FakeFile(["audio privado de prueba"], "nota.m4a", { type: "audio/mp4" }), { id: "attachment-voice" });
   const attachments = await rt.S.getAllEncryptedAttachments(key);
