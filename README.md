@@ -2,7 +2,7 @@
 
 PWA personal local-first, desarrollada prioritariamente para iPhone. Cada instalación mantiene sus propios datos: no hay cuentas, sincronización entre móviles ni servidor de datos.
 
-**Estado actual:** `2.0.0-test.66` · rama `mi-dia-2-0` · repositorio de pruebas independiente.
+**Estado actual:** `2.0.0-test.67` · rama `mi-dia-2-0` · repositorio de pruebas independiente.
 
 - [Abrir vista previa](https://pelipo522-dotcom.github.io/mi-dia-2-0-pruebas/)
 - [Validación estática y criptográfica](https://github.com/pelipo522-dotcom/mi-dia-2-0-pruebas/actions/runs/48103075625)
@@ -19,7 +19,7 @@ La vista previa es pública para quien tenga el enlace. La etiqueta `noindex` no
 
 ## Seguridad incorporada
 
-- Bóveda privada en object store IndexedDB independiente, con contraseña y clave AES-GCM separadas; entradas y metadatos cifrados, excluidos de copias generales, búsquedas e impresión. La bóveda dispone de exportación/restauración cifrada independiente; su funcionamiento real debe probarse en Safari/iPhone.
+- Bóveda privada en object store IndexedDB independiente, con contraseña y clave AES-GCM separadas; entradas y metadatos cifrados, excluidos de copias generales, búsquedas e impresión. La bóveda dispone de exportación/restauración cifrada independiente; antes de sustituir el almacén, cada entrada se descifra y valida con la clave de bóveda, y la sustitución se realiza en una única transacción IndexedDB. Las pruebas cubren ciphertext manipulado y rollback ante fallo transaccional; su funcionamiento real debe probarse en Safari/iPhone.
 
 - Datos principales, bytes de adjuntos y metadatos de adjuntos cifrados localmente con AES-256-GCM.
 - Derivación de contraseña mediante PBKDF2-HMAC-SHA-256 (310.000 iteraciones en el módulo criptográfico) y clave de datos independiente envuelta con contraseña.
@@ -31,12 +31,12 @@ La vista previa es pública para quien tenga el enlace. La etiqueta `noindex` no
 
 ## Validación automatizada
 
-La última batería automatizada ejecutó 125 pruebas con éxito, incluidas pruebas de Web Crypto con Node.js: cifrado/descifrado, envoltura de claves, contraseña errónea, manipulación del ciphertext, AAD e IV aleatorios. Estas pruebas no equivalen a una auditoría de seguridad ni validan Safari/iOS o el comportamiento real de IndexedDB.
+La última batería automatizada ejecutó 126 pruebas con éxito, incluidas pruebas de Web Crypto con Node.js: cifrado/descifrado, envoltura de claves, contraseña errónea, manipulación del ciphertext, AAD e IV aleatorios. Estas pruebas no equivalen a una auditoría de seguridad ni validan Safari/iOS o el comportamiento real de IndexedDB.
 
 ## Pendiente antes de considerar la app terminada
 
 1. Pruebas reales de Safari/iOS, migración interrumpida y fallo de cuota/rollback en el dispositivo.
-2. Ampliar las pruebas de integración de IndexedDB para migración interrumpida, restauración correcta y rollback ante cuota/errores; la bóveda ya tiene una primera prueba automatizada con IndexedDB simulada y Web Crypto.
+2. Ampliar las pruebas de integración de IndexedDB para migración interrumpida, restauración correcta y rollback ante cuota/errores; la bóveda ya prueba descifrado/verificación previa y rollback ante fallo transaccional con IndexedDB simulada y Web Crypto.
 3. Pruebas manuales de creación de contraseña, PIN, bloqueo, reanudación, adjuntos, copia y restauración en Safari/iPhone.
 4. Instalación PWA real, persistencia offline, comportamiento de notificaciones y descarga/selección de archivos desde Archivos en iOS.
 5. Funciones avanzadas aún pendientes o parciales: OCR automático sujeto a soporte del navegador (con transcripción manual alternativa), ampliación del santoral y ordenación avanzada de accesos.
