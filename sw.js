@@ -1,32 +1,105 @@
-const CACHE_NAME = "mi-dia-2-0-v120";
-const FILES = ["./", "./index.html", "./styles.css?v=38", "./app.js", "./sports.js", "./app.js?v=90", "./sports.js?v=19", "./health-import.js?v=2", "./document-scanner.js?v=2", "./document-pdf.js?v=2", "./document-ocr.js?v=2", "./vendor/pdfjs/pdf.min.js?v=3", "./vendor/pdfjs/pdf.worker.min.js", "./vendor/ocr/tesseract.min.js?v=7", "./vendor/ocr/worker.min.js", "./vendor/ocr/core/tesseract-core-lstm.wasm.js", "./vendor/ocr/core/tesseract-core-lstm.wasm", "./vendor/ocr/core/tesseract-core-simd-lstm.wasm.js", "./vendor/ocr/core/tesseract-core-simd-lstm.wasm", "./vendor/ocr/lang/spa.traineddata.gz", "./crypto.js", "./db.js", "./crypto.js?v=1", "./db.js?v=16", "./security.js?v=5", "./security.js", "./manifest.json", "./icon.svg", "./apple-touch-icon.png"];
+"use strict";
+
+// Mi Día 2.0 · caché resiliente para iPhone y uso sin conexión.
+// Los recursos esenciales deben estar disponibles para activar la PWA.
+// OCR/PDF y otros recursos pesados son opcionales: un fallo en ellos no
+// debe impedir instalar ni actualizar la aplicación principal.
+const CACHE_NAME = "mi-dia-2-0-v121";
+
+const CORE_FILES = [
+  "./",
+  "./index.html",
+  "./styles.css?v=38",
+  "./app.js?v=90",
+  "./crypto.js?v=1",
+  "./db.js?v=16",
+  "./security.js?v=5",
+  "./sports.js?v=19",
+  "./manifest.json",
+  "./icon.svg"
+];
+
+const OPTIONAL_FILES = [
+  "./app.js",
+  "./styles.css",
+  "./crypto.js",
+  "./db.js",
+  "./security.js",
+  "./sports.js",
+  "./health-import.js?v=2",
+  "./document-scanner.js?v=2",
+  "./document-pdf.js?v=2",
+  "./document-ocr.js?v=2",
+  "./vendor/pdfjs/pdf.min.js?v=3",
+  "./vendor/pdfjs/pdf.worker.min.js",
+  "./vendor/ocr/tesseract.min.js?v=7",
+  "./vendor/ocr/worker.min.js",
+  "./vendor/ocr/core/tesseract-core-lstm.wasm.js",
+  "./vendor/ocr/core/tesseract-core-lstm.wasm",
+  "./vendor/ocr/core/tesseract-core-simd-lstm.wasm.js",
+  "./vendor/ocr/core/tesseract-core-simd-lstm.wasm",
+  "./vendor/ocr/lang/spa.traineddata.gz",
+  "./apple-touch-icon.png"
+];
+
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
-    await cache.addAll(FILES);
+    // Fallar aquí es deliberado: sin el shell y los módulos básicos no
+    // podemos afirmar que la instalación offline sea utilizable.
+    await cache.addAll(CORE_FILES);
+    // Los extras no bloquean la actualización si falta un recurso opcional.
+    await Promise.allSettled(OPTIONAL_FILES.map(async path => {
+      try { await cache.add(path); } catch (error) {
+        console.warn("Mi Día: recurso opcional no almacenado en caché:", path, error);
+      }
+    }));
     await self.skipWaiting();
   })());
 });
+
 self.addEventListener("activate", event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter(key => key.startsWith("mi-dia-2-0-") && key !== CACHE_NAME).map(key => caches.delete(key)));
+    await Promise.all(keys
+      .filter(key => key.startsWith("mi-dia-2-0-") && key !== CACHE_NAME)
+      .map(key => caches.delete(key)));
     await self.clients.claim();
   })());
 });
+
 self.addEventListener("fetch", event => {
   const request = event.request;
   if (request.method !== "GET") return;
+
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);
     try {
       const fresh = await fetch(request);
-      if (fresh && fresh.ok) await cache.put(request, fresh.clone());
+      if (fresh && fresh.ok) {
+        // Un fallo de cuota/caché no debe convertir una respuesta de red
+        // válida en un error visible para la persona usuaria.
+        try { await cache.put(request, fresh.clone()); }
+        catch (cacheError) {
+          console.warn("Mi Día: no se pudo actualizar la caché local.", cacheError);
+        }
+      }
       return fresh;
-    } catch (error) {
-      return (await cache.match(request)) || (request.mode === "navigate" ? await cache.match("./index.html") : Response.error());
+    } catch (networkError) {
+      const cached = await cache.match(request);
+      if (cached) return cached;
+      if (request.mode === "navigate") {
+        const shell = await cache.match("./index.html");
+        if (shell) return shell;
+      }
+      return new Response("Este recurso no está disponible sin conexión.", {
+        status: 503,
+        statusText: "Offline",
+        headers: { "Content-Type": "text/plain; charset=utf-8" }
+      });
     }
   })());
 });
