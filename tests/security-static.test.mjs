@@ -62,7 +62,7 @@ test("los datos y adjuntos cifrados siguen usando IndexedDB", () => {
 });
 
 test("la caché del service worker corresponde a la versión enlazada", () => {
-  assert.match(sw, /mi-dia-2-0-v28/);
+  assert.match(sw, /mi-dia-2-0-v29/);
   assert.match(html, /styles\.css\?v=14/);
   assert.match(html, /app\.js\?v=26/);
 });
@@ -153,13 +153,13 @@ test("las copias cifradas conservan las comprobaciones diarias de las rutinas", 
 });
 
 test("el módulo Deportes integra fuentes públicas y caché en la configuración local", () => {
-  assert.match(html, /sports\.js\?v=3/);
+  assert.match(html, /sports\.js\?v=4/);
   assert.match(app, /MiDiaSports\.mount\(sportsRoot/);
   assert.match(app, /function sportsPage\(\)\{return '<div id="sportsHubRoot"><\/div>'\}/);
   assert.match(sw, /mi-dia-2-0-v28/);
   assert.match(sw, /"\.\/sports\.js"/);
   assert.match(sports, /NEWS_FEEDS/);
-  assert.match(sports, /proxy\.cors\.dev/);
+  assert.doesNotMatch(sports, /proxy\.cors\.dev/);\n  assert.match(sports, /STANDING_LEAGUES/);\n  assert.match(sports, /lookuptable\\.php/);\n  assert.match(sports, /data-status-filter/);\n  assert.match(sports, /teamStats/);\n  assert.match(sports, /Estadísticas del partido/);
   assert.match(sports, /MARCA/);
   assert.match(sports, /Mundo Deportivo/);
   assert.match(sports, /SPORT/);
