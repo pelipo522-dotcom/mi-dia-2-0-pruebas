@@ -62,9 +62,9 @@ test("los datos y adjuntos cifrados siguen usando IndexedDB", () => {
 });
 
 test("la caché del service worker corresponde a la versión enlazada", () => {
-  assert.match(sw, /mi-dia-2-0-v116/);
+  assert.match(sw, /mi-dia-2-0-v117/);
   assert.ok(html.includes("styles.css?v=38"));
-  assert.ok(html.includes("app.js?v=86"));
+  assert.ok(html.includes("app.js?v=87"));
 });
 
 
@@ -141,8 +141,8 @@ test("bienestar resume sueño y actividad y documenta el límite de Apple Salud 
 });
 
 test("la versión de prueba y la caché se incrementan al ampliar hábitos", () => {
-  assert.match(sw, /mi-dia-2-0-v116/);
-  assert.ok(html.includes("app.js?v=86"));
+  assert.match(sw, /mi-dia-2-0-v117/);
+  assert.ok(html.includes("app.js?v=87"));
 });
 
 
@@ -156,7 +156,7 @@ test("el módulo Deportes integra fuentes públicas y caché en la configuració
   assert.match(html, /sports\.js\?v=19/);
   assert.match(app, /MiDiaSports\.mount\(sportsRoot/);
   assert.match(app, /function sportsPage\(\)\{return '<div id="sportsHubRoot"><\/div>'\}/);
-  assert.match(sw, /mi-dia-2-0-v116/);
+  assert.match(sw, /mi-dia-2-0-v117/);
   assert.match(sw, /"\.\/sports\.js"/);
   assert.match(sports, /NEWS_FEEDS/);
   assert.doesNotMatch(sports, /proxy\.cors\.dev/);
@@ -606,3 +606,7 @@ test("el buscador global encuentra texto OCR cifrado de los adjuntos",()=>{
   assert.match(app,/Texto OCR disponible/);
   assert.match(app,/data-preview-attachment/);
 });
+
+
+test("las noticias muestran la cobertura real de las tres zonas y detallan los fallos parciales",()=>{assert.match(app,/items:items\.slice\(0,3\)/);assert.match(app,/sourcesTotal:feed\.sources\.length/);assert.match(app,/sourceErrors/);assert.match(app,/partial:sections\.some\(section=>section\.items\.length<3\)/);assert.match(app,/Cobertura parcial: faltan titulares en alguna zona/);assert.match(app,/section\.items\.slice\(0,3\)/)});
+test("el santoral declara su cobertura local y enlaza el calendario oficial de la CEE",()=>{assert.match(app,/saintsCalendar\.length/);assert.match(app,/conferenciaepiscopal\.es\/calendario-liturgico-pastoral-2026-2027/);assert.match(app,/no sustituye al calendario litúrgico oficial ni al Martirologio Romano/i)});
