@@ -167,3 +167,18 @@ La migración debe ser idempotente: recargar o interrumpir el proceso no puede d
 ## 12. Criterio de aceptación
 
 La seguridad no se considerará terminada hasta que datos principales, adjuntos y copias estén cifrados y autenticados, la migración sea recuperable, el bloqueo destruya el estado de sesión razonablemente y las pruebas reales en iPhone hayan pasado. Hasta entonces, la app debe describirse como almacenamiento local sin cifrado completo.
+
+
+## Quinta fase técnica: PIN rápido y bloqueo por inactividad (8 de diciembre de 2026)
+
+Se ha añadido un PIN rápido opcional de 4–6 cifras y un bloqueo por inactividad configurable (desactivado, 1, 5, 10 o 15 minutos; valor inicial de 5 minutos).
+
+- El PIN se deriva con PBKDF2-HMAC-SHA-256 (120.000 iteraciones) y una sal aleatoria, pero **el verificador y la sal solo permanecen en memoria**. No se guardan en IndexedDB, LocalStorage ni en una copia.
+- El PIN no cifra ni envuelve la clave de datos. Solo permite retirar la pantalla de bloqueo visual mientras la clave de la sesión sigue viva en memoria.
+- Después de recargar, cerrar, reiniciar o perder la sesión, la app vuelve a pedir la contraseña maestra. El PIN debe configurarse de nuevo tras ese acceso.
+- Tras cinco intentos fallidos se aplica una espera temporal de 30 segundos en la sesión actual. Este control no es una defensa frente a alguien que controla el navegador o el código en ejecución.
+- La app comprueba la inactividad y el tiempo que ha permanecido en segundo plano. También intenta destruir la sesión al recibir `pagehide`; el comportamiento exacto depende de Safari/iOS y de si el sistema suspende o termina la PWA.
+
+**Limitaciones importantes:** el PIN rápido no equivale a Face ID ni a una protección respaldada por hardware. Un atacante con control del dispositivo desbloqueado o del contexto JavaScript de la app podría eludir una pantalla de bloqueo visual. La disponibilidad del PIN durante el retorno desde segundo plano depende del ciclo de vida real de Safari/iOS. No se ha probado aún en un iPhone; la fase sigue siendo una implementación estática pendiente de validación en dispositivo.
+
+Comprobaciones previstas antes de considerar esta fase terminada: configuración/cambio/eliminación del PIN; PIN correcto e incorrecto; límite de intentos; bloqueo por inactividad; reanudación tras segundo plano; cierre, recarga y pérdida de sesión; contraseña maestra obligatoria después de perder la clave; y funcionamiento de copias cifradas tras bloquear y desbloquear.
