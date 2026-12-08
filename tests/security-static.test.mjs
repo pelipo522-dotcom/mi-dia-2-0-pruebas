@@ -60,7 +60,7 @@ test("el inicio de aplicación descarta resultados de una sesión anterior", () 
 });
 
 test("al perder la página se destruye la sesión y al volver se autentica", () => {
-  assert.match(app, /addEventListener\("pagehide",\(\)=>\{needsReauth=true;MiDiaSecurity\.lock\(\);dataKey=null/);
+  assert.match(app, /addEventListener\("pagehide",\(\)=>\{appLifecycle\+\+;needsReauth=true;MiDiaSecurity\.lock\(\);dataKey=null/);
   assert.match(app, /addEventListener\("pageshow",\(\)=>\{if\(needsReauth\)/);
   assert.match(app, /if\(needsReauth\)\{needsReauth=false;startApp\(\);return\}/);
 });
@@ -714,7 +714,7 @@ test("la galería pagina los resultados para limitar el DOM y la carga inicial e
 
 test("la cola de guardado captura la clave activa antes de que iOS suspenda la página", () => {
   assert.match(app, /function save\(\)\{if\(!dataKey\)return Promise\.resolve\(false\);const key=dataKey,snapshot=JSON\.parse\(JSON\.stringify\(data\)\);saveQueue=saveQueue\.then\(\(\)=>MiDiaStorage\.saveEncryptedData\(key,snapshot\)/);
-  assert.match(app, /window\.addEventListener\("pagehide",\(\)=>\{needsReauth=true;MiDiaSecurity\.lock\(\);dataKey=null/);
+  assert.match(app, /window\.addEventListener\("pagehide",\(\)=>\{appLifecycle\+\+;needsReauth=true;MiDiaSecurity\.lock\(\);dataKey=null/);
 });
 
 
