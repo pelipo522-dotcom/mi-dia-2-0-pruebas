@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex,nofollow">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./styles.css?v=15">
+<link rel="stylesheet" href="./styles.css?v=16">
 <title>Mi Día 2.0</title>
 </head>
 <body>
@@ -16,8 +16,9 @@
 <div class="preview-warning" role="note"><strong>VERSIÓN DE PRUEBAS</strong><span>Usa únicamente datos ficticios. Aún estamos validando la seguridad en iPhone.</span></div>
 <header class="topbar">
   <button class="brand" data-action="home" aria-label="Ir al inicio"><span class="brand-mark">m</span><span><b>mi día</b><small>tu espacio personal</small></span></button>
-  <div class="top-actions"><button class="icon-btn" data-action="search" aria-label="Buscar">⌕</button><button class="icon-btn" data-action="theme" aria-label="Cambiar tema">◐</button><button class="avatar" data-action="profile" aria-label="Perfil">M</button></div>
+  <div class="top-actions"><button class="icon-btn quick-add-trigger" data-action="global-add" aria-label="Crear nuevo elemento">＋</button><button class="icon-btn" data-action="search" aria-label="Buscar">⌕</button><button class="icon-btn" data-action="theme" aria-label="Cambiar tema">◐</button><button class="avatar" data-action="profile" aria-label="Perfil">M</button></div>
 </header>
+<div id="globalQuickAdd" class="quick-add-panel" hidden><div class="quick-add-head"><b>Crear rápidamente</b><button class="item-action" data-action="global-add-close" aria-label="Cerrar">×</button></div><div class="quick-add-grid"><button class="quick-add-option" data-new="tasks">Tarea</button><button class="quick-add-option" data-new="events">Evento</button><button class="quick-add-option" data-new="habits">Hábito</button><button class="quick-add-option" data-new="transactions">Gasto</button><button class="quick-add-option" data-new="entries">Diario</button><button class="quick-add-option" data-new="memories">Recuerdo</button><button class="quick-add-option" data-new="shopping">Compra</button><button class="quick-add-option" data-new="meals">Comida</button><button class="quick-add-option" data-new="students">Alumno</button><button class="quick-add-option" data-new="lessons">Clase</button><button class="quick-add-option" data-new="projects">Viaje / proyecto</button><button class="quick-add-option" data-new="documents">Documento</button><button class="quick-add-option" data-new="shifts">Turno</button><button class="quick-add-option" data-new="wellbeing">Bienestar</button></div></div>
 <div class="layout">
 <aside class="sidebar">
   <div class="side-label">MENÚ PRINCIPAL</div>
@@ -41,5 +42,5 @@
 <script src="./db.js?v=5" defer></script>
 <script src="./security.js?v=2" defer></script>
 <script src="./sports.js?v=5" defer></script>
-<script src="./app.js?v=26" defer></script>
+<script src="./app.js?v=27" defer></script>
 </body></html>
