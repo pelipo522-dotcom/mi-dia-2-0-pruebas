@@ -318,3 +318,12 @@ test("las dietas se incluyen en búsqueda y papelera locales",()=>{assert.match(
 test("los módulos se ordenan con una lista validada y recuperan los apartados omitidos",()=>{assert.ok(app.includes("function getModuleOrder()"));assert.ok(app.includes("saved.filter((id,index)=>defaults.includes(id)&&saved.indexOf(id)===index)"));assert.ok(app.includes("defaults.filter(id=>!valid.includes(id))"))});
 test("el orden personalizado se aplica al menú lateral y a la cuadrícula de inicio",()=>{assert.ok(app.includes("const ordered=[modules[0],...getModuleOrder()]"));assert.ok(app.includes("function moduleGrid(){return")&&app.includes("getModuleOrder().map(m=>"))});
 test("la configuración permite mover y restablecer módulos sin alterar los cuatro accesos inferiores",()=>{assert.match(app,/data-module-move/);assert.match(app,/case"reset-module-order"/);assert.match(app,/Los cuatro accesos de la barra inferior del iPhone se mantienen fijos/);assert.match(app,/data\.settings\.moduleOrder=order/)});
+
+
+test("la API pública no expone operaciones de adjuntos sin cifrar", () => {
+  assert.match(db, /window\.MiDiaMigrationStorage = Object\.freeze\(\{ getAllAttachments, clearLegacyAttachments \}\)/);
+  assert.doesNotMatch(db, /window\.MiDiaStorage = Object\.freeze\(\{[\s\S]{0,300}saveAttachment/);
+  assert.match(security, /MiDiaMigrationStorage\.getAllAttachments\(\)/);
+  assert.match(security, /MiDiaMigrationStorage\.clearLegacyAttachments\(\)/);
+  assert.doesNotMatch(app, /MiDiaStorage\.(?:saveAttachment|getAttachment|listAttachments|replaceAllAttachments|getAllAttachments|clearLegacyAttachments)\b/);
+});
