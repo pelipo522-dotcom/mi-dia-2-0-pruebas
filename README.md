@@ -100,3 +100,4 @@ Se añade un icono PNG de 180 × 180 específico para Apple Touch Icon, además 
 ## Gestión documental local
 
 La rama de pruebas incorpora un escáner documental local y un generador de PDF multipágina que no necesita servicios externos. La documentación de alcance, límites y arquitectura prevista para OCR completamente offline está en [DOCUMENTOS_OCR_LOCAL.md](./DOCUMENTOS_OCR_LOCAL.md). El OCR completo sigue pendiente de empaquetar el motor WebAssembly y sus modelos de idioma dentro de la PWA; no se considera resuelto por la API experimental del navegador.
+
