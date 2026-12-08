@@ -365,3 +365,9 @@ test("la restauración traduce errores de cuota y conserva los datos anteriores"
   assert.match(db, /No hay espacio suficiente en el almacenamiento del navegador/);
   assert.match(db, /tx\.onabort = \(\) => reject\(restoreFailure/);
 });
+
+test("Deportes descarta respuestas obsoletas y evita duplicados ESPN", () => {
+  assert.match(sports, /refreshGeneration\+\+/);
+  assert.match(sports, /generation!==refreshGeneration\|\|root!==mountedRoot/);
+  assert.match(sports, /new Map\(rows\.map\(event=>\[event\.id,event\]\)\)/);
+});
