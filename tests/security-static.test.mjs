@@ -63,7 +63,7 @@ test("los datos y adjuntos cifrados siguen usando IndexedDB", () => {
 
 test("la caché del service worker corresponde a la versión enlazada", () => {
   assert.match(sw, /mi-dia-2-0-v67/);
-  assert.ok(html.includes("styles.css?v=27"));
+  assert.ok(html.includes("styles.css?v=28"));
   assert.ok(html.includes("app.js?v=60"));
 });
 
@@ -288,3 +288,5 @@ test("Lugares visitados solo solicita geolocalización tras acción expresa y pe
 
 test("las notas de voz se graban con permiso explícito y se guardan como adjuntos cifrados",()=>{assert.match(app,/const defaults=\(\)=>\(\{[^\n]*voiceNotes:\[\]/);assert.match(app,/navigator\.mediaDevices\?\.getUserMedia/);assert.match(app,/dataKey!==sessionKey/);assert.match(app,/active!=="diary"\|\|!sessionKey/);assert.match(app,/new Recorder\(stream/);assert.match(app,/MiDiaStorage\.saveEncryptedAttachment\(dataKey,id,file/);assert.match(app,/data\.voiceNotes\.unshift\(note\)/);assert.match(app,/data-action="toggle-voice-recording"/);assert.match(app,/case"toggle-voice-recording":await toggleVoiceRecording\(\)/);assert.match(app,/blob\.size>25\*1024\*1024/)});
 test("las notas de voz se bloquean al salir, se reproducen localmente y admiten eliminación",()=>{assert.match(app,/function discardVoiceRecording\(\)/);assert.match(app,/function clearPrivateViews\(\)\{discardVoiceRecording\(\);clearVoiceAudio\(\)/);assert.match(app,/function playVoiceNote\(id\)/);assert.match(app,/function deleteVoiceNote\(id\)/);assert.match(app,/item\.type\?\.startsWith\("audio\/"\)/);assert.match(app,/audio\/\*,application\/pdf/)});
+
+test("Inicio permite personalizar widgets locales y evita cargar fuentes ocultas",()=>{assert.match(app,/homeWidgets:\{quote:true,photo:true,weather:true,saint:true,news:true\}/);assert.match(app,/data-home-widget="quote"/);assert.match(app,/data-home-widget="news"/);assert.match(app,/widgets\.quote===false/);assert.match(app,/widgets\.photo===false/);assert.match(app,/widgets\.weather===false/);assert.match(app,/widgets\.saint===false/);assert.match(app,/widgets\.news===false/);assert.match(app,/if\(active==="home"\)\{if\(data\.settings\.homeWidgets\?\.weather!==false\)loadWeather\(\);if\(data\.settings\.homeWidgets\?\.news!==false\)loadNews\(\)\}/)});
