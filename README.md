@@ -31,11 +31,11 @@ La vista previa es pública para quien tenga el enlace. La etiqueta `noindex` no
 
 ## Validación automatizada
 
-La última batería completada antes de esta actualización documental ejecutó 81 pruebas con éxito, incluidas pruebas de Web Crypto con Node.js: cifrado/descifrado, envoltura de claves, contraseña errónea, manipulación del ciphertext, AAD e IV aleatorios. Estas pruebas no equivalen a una auditoría de seguridad ni validan Safari/iOS o el comportamiento real de IndexedDB.
+La última batería completada antes de esta actualización documental ejecutó 82 pruebas con éxito, incluidas pruebas de Web Crypto con Node.js: cifrado/descifrado, envoltura de claves, contraseña errónea, manipulación del ciphertext, AAD e IV aleatorios. Estas pruebas no equivalen a una auditoría de seguridad ni validan Safari/iOS o el comportamiento real de IndexedDB.
 
 ## Pendiente antes de considerar la app terminada
 
-1. Pruebas de integración de IndexedDB, migración interrumpida, restauración correcta y rollback ante cuota/errores.
+1. Pruebas reales de Safari/iOS, migración interrumpida y fallo de cuota/rollback en el dispositivo.
 2. Pruebas de integración de IndexedDB, migración interrumpida, restauración correcta y rollback ante cuota/errores.
 3. Pruebas manuales de creación de contraseña, PIN, bloqueo, reanudación, adjuntos, copia y restauración en Safari/iPhone.
 4. Instalación PWA real, persistencia offline, comportamiento de notificaciones y descarga/selección de archivos desde Archivos en iOS.
