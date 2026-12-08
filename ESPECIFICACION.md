@@ -245,7 +245,7 @@ El registro permite fecha y hora, categoría, dirección o zona, coordenadas y n
 ### Tendencias de Bienestar — test 63
 El módulo de Bienestar permite elegir una métrica importada de Apple Salud y visualizar una tendencia de los últimos 14 registros guardados localmente. Los gráficos no implican acceso directo a HealthKit ni seguimiento continuo; dependen de la importación manual del XML exportado.
 
-La restauración de copias generales cuenta con pruebas de integración de cifrado y descifrado del paquete, contraseña incorrecta, manipulación del ciphertext, formato incompatible, adjuntos cifrados, duplicados y límite de 100 MB. La restauración del almacén se prueba con IndexedDB simulado; falta validación real de cuota/transacción y Safari/iPhone.
+La restauración de copias generales cuenta con pruebas de integración de cifrado y descifrado del paquete, contraseña incorrecta, manipulación del ciphertext, formato incompatible, adjuntos cifrados, duplicados y límite de 40 MB. La restauración del almacén se prueba con IndexedDB simulado; falta validación real de cuota/transacción y Safari/iPhone.
 
 
 ### Validación integrada — test 63
