@@ -1,4 +1,4 @@
 Preview deployment trigger — 2026-12-08
-Build: 2.0.0-test.4
+Build: 2.0.0-test.5
 Changes: centro deportivo con calendarios públicos ESPN (no oficial), OpenF1 y TheSportsDB; filtros por deporte/competición/fecha, marcadores, favoritos, enlaces de fuente y caché local cifrada.
 Validation: JavaScript syntax and 23 static checks expected; syntax and integration checks pending.
