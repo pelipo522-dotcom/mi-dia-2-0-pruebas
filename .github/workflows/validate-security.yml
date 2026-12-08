@@ -31,8 +31,6 @@ jobs:
           node --check health-import.js
       - name: Comprobar sintaxis de la aplicación
         run: node --check app.js
-      - name: Comprobar sintaxis del escáner
-        run: node --check document-scanner.js
       - name: Comprobar sintaxis del generador PDF
         run: node --check document-pdf.js
       - name: Comprobar sintaxis del Service Worker
