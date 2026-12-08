@@ -1,7 +1,11 @@
 name: Deploy preview to GitHub Pages
 
 on:
-  workflow_dispatch:
+  push:
+    branches:
+      - mi-dia-2-0
+    paths:
+      - "preview-release.txt"
 
 permissions:
   contents: read
