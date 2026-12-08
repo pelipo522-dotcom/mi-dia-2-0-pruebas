@@ -259,7 +259,7 @@ La restauración del snapshot cifrado incluye una prueba simulada de aborto de l
 El usuario puede reordenar los módulos desde Ajustes. El orden afecta al menú lateral y a la cuadrícula de Inicio, se guarda localmente y puede restablecerse. La navegación inferior del iPhone conserva los cuatro accesos principales.
 
 
-Estado vigente — 2.0.0-test.65: 125/125 pruebas automatizadas superadas (run 48104303772). Se restringe la API pública del almacenamiento para que las operaciones ordinarias de adjuntos sin cifrar no estén expuestas; la lectura y limpieza del almacenamiento legado quedan separadas en una interfaz utilizada por la migración. Se actualizan las referencias de scripts y la caché PWA (v75). Pendiente completar pruebas reales en Safari/iPhone, ampliar la cobertura del santoral y validar los límites del OCR local de dietas.
+Estado vigente — 2.0.0-test.66: 126/126 pruebas automatizadas superadas (run 48104962277). Se conserva la última caché deportiva válida cuando ESPN o TheSportsDB falla total o parcialmente; se muestran avisos de fechas/competiciones sin respuesta y se recuperan eventos anteriores de esas fechas/competiciones sin duplicarlos. Se actualizan Deportes a sports.js?v=6 y la caché PWA a v76. Se mantiene la API ordinaria de almacenamiento cifrado y la interfaz separada para migración legada. Pendiente completar pruebas reales en Safari/iPhone, ampliar la cobertura del santoral y validar los límites del OCR local de dietas.
 
 
 ### Dietas y organización de módulos — test 64
