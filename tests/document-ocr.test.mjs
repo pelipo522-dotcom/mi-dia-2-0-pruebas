@@ -6,63 +6,54 @@ import { File } from "node:buffer";
 
 const source = await readFile(new URL("../document-ocr.js", import.meta.url), "utf8");
 
-function loadAdapter(simd = true) {
-  let workerOptions = null, recognized = 0, terminated = 0;
-  const window = {
-    Tesseract: {
-      createWorker: async (language, oem, options) => {
-        workerOptions = { language, oem, options };
-        return {
-          recognize: async () => { recognized++; return { data: { text: "Texto de prueba", confidence: 96.5 } }; },
-          terminate: async () => { terminated++; }
-        };
+function loadOcr(withDetector = false) {
+  const window = {};
+  if (withDetector) {
+    window.TextDetector = class {
+      async detect(bitmap) {
+        assert.equal(bitmap.width, 120);
+        return [
+          { rawValue: "Documento de prueba", confidence: 0.94 },
+          { rawValue: "Número 12345", confidence: 0.86 }
+        ];
       }
-    }
-  };
+    };
+  }
+  const document = { baseURI: "https://local.test/" };
   vm.runInNewContext(source, {
-    window, document: { baseURI: "https://example.test/mi-dia/" },
-    URL, WebAssembly: { validate: () => simd }, Uint8Array, DOMException
+    window, document, URL, WebAssembly, Uint8Array, DOMException,
+    createImageBitmap: async () => ({ width: 120, height: 160, close() {} })
   });
-  return { tool: window.MiDiaOCR, getOptions: () => workerOptions, getRecognized: () => recognized, getTerminated: () => terminated };
+  return window.MiDiaOCR;
 }
 
-test("el OCR usa Tesseract.js y rutas del mismo origen con modelo español", async () => {
-  const mock = loadAdapter(true);
-  const image = new File(["image"], "foto.jpg", { type: "image/jpeg" });
-  const result = await mock.tool.recognize(image);
-  assert.equal(result.text, "Texto de prueba");
-  assert.equal(result.confidence, 96.5);
+test("no afirma que haya OCR disponible si faltan motor y API nativa", () => {
+  const ocr = loadOcr();
+  assert.equal(ocr.availability().available, false);
+  assert.match(ocr.availability().note, /no ofrece actualmente un motor OCR local compatible/);
+});
+
+test("usa TextDetector solo como alternativa local cuando el navegador la ofrece", async () => {
+  const ocr = loadOcr(true);
+  assert.equal(ocr.availability().available, true);
+  const result = await ocr.recognize(new File(["image"], "foto.png", { type: "image/png" }));
+  assert.equal(result.text, "Documento de prueba\\nNúmero 12345");
   assert.equal(result.language, "spa");
-  const { language, oem, options } = mock.getOptions();
-  assert.equal(language, "spa");
-  assert.equal(oem, 1);
-  assert.equal(options.workerPath, "https://example.test/mi-dia/vendor/ocr/worker.min.js");
-  assert.equal(options.corePath, "https://example.test/mi-dia/vendor/ocr/core/tesseract-core-simd-lstm.wasm.js");
-  assert.equal(options.langPath, "https://example.test/mi-dia/vendor/ocr/lang");
-  assert.equal(options.gzip, true);
-  assert.equal(options.workerBlobURL, false);
-  assert.equal(mock.getRecognized(), 1);
-  assert.equal(mock.getTerminated(), 1);
+  assert.equal(result.engine, "TextDetector del navegador");
+  assert.ok(result.confidence > 80 && result.confidence < 95);
 });
 
-test("el OCR selecciona el motor WebAssembly compatible si no hay SIMD", async () => {
-  const mock = loadAdapter(false);
-  await mock.tool.recognize(new File(["image"], "foto.jpg", { type: "image/jpeg" }));
-  assert.match(mock.getOptions().options.corePath, /tesseract-core-lstm\.wasm\.js$/);
-});
-
-test("el OCR rechaza PDF y archivos demasiado grandes antes de iniciar el motor", async () => {
-  const mock = loadAdapter();
+test("rechaza PDF hasta que exista un renderizador local de páginas", async () => {
+  const ocr = loadOcr(true);
   await assert.rejects(
-    mock.tool.recognize(new File(["pdf"], "documento.pdf", { type: "application/pdf" })),
+    ocr.recognize(new File(["pdf"], "archivo.pdf", { type: "application/pdf" })),
     /admite fotografías e imágenes/
   );
-  assert.equal(mock.getRecognized(), 0);
 });
 
-test("el adaptador OCR no consulta APIs, CDN ni servicios remotos", () => {
-  assert.ok(!source.includes("fetch("));
-  assert.ok(!source.includes("XMLHttpRequest"));
-  assert.ok(!source.includes("https://"));
-  assert.ok(source.includes('createWorker("spa"'));
+test("el adaptador no usa red ni CDN", () => {
+  assert.equal(source.includes("fetch("), false);
+  assert.equal(source.includes("XMLHttpRequest"), false);
+  assert.equal(source.includes("https://"), false);
+  assert.equal(source.includes("http://"), false);
 });
