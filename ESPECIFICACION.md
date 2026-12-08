@@ -229,3 +229,6 @@ La validación automatizada consolidada tras incorporar la bóveda privada, Appl
 
 
 La grabación de voz comprueba que la sesión y el módulo Diario siguen activos tras conceder el permiso de micrófono; si el usuario abandona la pantalla o cambia de sesión mientras el permiso está pendiente, detiene inmediatamente las pistas y no inicia la grabación.
+
+
+Santoral: módulo local con búsqueda por fecha y nombre y celebraciones destacadas de 158 fechas. No pretende ser un Martirologio completo ni sustituye los calendarios litúrgicos propios de cada diócesis o país.
