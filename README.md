@@ -33,11 +33,11 @@ La vista previa es pública para quien tenga el enlace. La etiqueta `noindex` no
 ## Gestión documental, escáner y OCR local
 
 - Biblioteca de adjuntos con fotografías, escaneo desde cámara, vista previa, organización y texto OCR asociado.
-- Generador de PDF multipágina local: permite reunir, ordenar y retirar imágenes antes de generar un PDF A4 en el dispositivo.
+- Generador de PDF multipágina local: permite reunir, ordenar y retirar imágenes antes de generar un PDF A4 en el dispositivo. Incluye una opción para añadir una capa OCR invisible, alineada con las palabras reconocidas, que permite buscar y seleccionar texto.
 - OCR español con Tesseract.js 7 y modelo `spa`, empaquetados en la publicación junto con PDF.js y sus workers. Las imágenes se reconocen directamente y los PDF se procesan página a página en memoria (máximo 30 páginas y 60 MB por documento).
 - Los recursos OCR se sirven desde el mismo origen y se precargan en la caché PWA. No se llama a CDN ni a servicios OCR externos durante el reconocimiento. Si falta un recurso local, el OCR informa del problema en lugar de recurrir a un servicio remoto.
 - El texto reconocido se puede revisar y corregir antes de guardarlo como metadato cifrado vinculado al adjunto original. El original no se altera.
-- Limitación actual: el PDF creado a partir de imágenes no incluye aún una capa de texto seleccionable/buscable; tampoco se promete PDF/A ni firma digital. Los PDF protegidos con contraseña deben desbloquearse previamente.
+- La capa OCR es opcional, se ejecuta en el dispositivo y puede contener errores de reconocimiento o posicionamiento; no se promete PDF/A ni firma digital. Los PDF protegidos con contraseña deben desbloquearse previamente.
 - Pendiente de validación manual en Safari/iPhone: precisión del español, memoria con documentos largos, cancelación, modo avión tras actualizar la PWA y apertura de PDFs de distintas procedencias.
 
 ## Validación automatizada
