@@ -370,7 +370,8 @@ test("Deportes conserva datos anteriores cuando falla una fuente externa", () =>
 
 test("la restauración valida el tamaño real y los límites de los adjuntos antes de guardarlos", () => {
   assert.match(app, /rawFiles\.length>5000/);
-  assert.match(app, /A-Za-z0-9\+\//);
+  assert.match(app, /function isValidBase64\(value\)/);
+  assert.match(app, /!isValidBase64\(x\.data\)/);
   assert.match(app, /x\.size!==blob\.size/);
   assert.match(app, /totalBytes>40\*1024\*1024/);
   assert.match(app, /totalEncoded>55\*1024\*1024/);
