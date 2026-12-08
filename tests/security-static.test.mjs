@@ -3,9 +3,9 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const read = (path) => readFile(new URL("../" + path, import.meta.url), "utf8");
-const [security, app, html, css, sw, db] = await Promise.all([
+const [security, app, html, css, sw, db, sports] = await Promise.all([
   read("security.js"), read("app.js"), read("index.html"),
-  read("styles.css"), read("sw.js"), read("db.js")
+  read("styles.css"), read("sw.js"), read("db.js"), read("sports.js")
 ]);
 
 test("el PIN solo acepta entre cuatro y seis cifras", () => {
@@ -150,4 +150,24 @@ test("las copias cifradas conservan las comprobaciones diarias de las rutinas", 
   assert.ok(app.includes('key==="settings"||key==="habitChecks"||key==="routineChecks"'));
   assert.ok(app.includes("clean.routineChecks=candidate.routineChecks"));
   assert.ok(app.includes("routineChecks:loaded.routineChecks||{}"));
+});
+
+test("el módulo Deportes integra fuentes públicas y caché en la configuración local", () => {
+  assert.match(html, /sports\.js\?v=1/);
+  assert.match(app, /MiDiaSports\.mount\(view\.querySelector\("#sportsHubRoot"\)/);
+  assert.match(app, /function sportsPage\(\)\{return '<div id="sportsHubRoot"><\/div>'\}/);
+  assert.match(sw, /mi-dia-2-0-v26/);
+  assert.match(sw, /"\.\/sports\.js"/);
+  assert.match(sports, /site\.api\.espn\.com/);
+  assert.match(sports, /api\.openf1\.org\/v1\/meetings/);
+  assert.match(sports, /thesportsdb\.com\/api\/v1\/json\/123\/eventsday/);
+  assert.match(sports, /favoriteTeams/);
+  assert.match(sports, /favoriteCompetitions/);
+  assert.match(sports, /await persistSettings\(mountedSettings\)/);
+});
+test("el centro deportivo conserva los datos manuales y no promete actualizaciones en segundo plano", () => {
+  assert.match(sports, /Mis eventos guardados/);
+  assert.match(sports, /no hay actualización en segundo plano/);
+  assert.match(sports, /Mostrando la última descarga/);
+  assert.match(sports, /rel="noopener noreferrer"/);
 });
