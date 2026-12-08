@@ -64,7 +64,7 @@ test("los datos y adjuntos cifrados siguen usando IndexedDB", () => {
 test("la caché del service worker corresponde a la versión enlazada", () => {
   assert.match(sw, /mi-dia-2-0-v58/);
   assert.ok(html.includes("styles.css?v=25"));
-  assert.ok(html.includes("app.js?v=50"));
+  assert.ok(html.includes("app.js?v=51"));
 });
 
 
@@ -142,7 +142,7 @@ test("bienestar resume sueño y actividad y documenta el límite de Apple Salud 
 
 test("la versión de prueba y la caché se incrementan al ampliar hábitos", () => {
   assert.match(sw, /mi-dia-2-0-v58/);
-  assert.ok(html.includes("app.js?v=50"));
+  assert.ok(html.includes("app.js?v=51"));
 });
 
 
@@ -264,7 +264,7 @@ test("la interfaz de bóveda exige contraseña exclusiva y no muestra secretos p
 
 test("la configuración de bóveda no revela fecha ni metadatos de alta",()=>{assert.match(db,/store\.put\(\{ id: "config", version: 1, keyEnvelope: config\.keyEnvelope \}\)/);assert.doesNotMatch(db,/PRIVATE_VAULT[\s\S]{0,800}createdAt: config/)});
 test("IndexedDB se puede volver a abrir después de un cambio de versión en otra pestaña",()=>{assert.match(db,/db\.onversionchange = \(\) => \{ db\.close\(\); opening = null; \}/)});
-test("los intentos fallidos no se reinician al salir y volver a abrir la bóveda en la misma sesión",()=>{assert.match(app,/function lockPrivateVault\(\)\{vaultKey=null;vaultEntries=\[\];vaultEditId=null;vaultRevealed\.clear\(\)\}/);assert.match(app,/vaultFailedAttempts\+\+/);assert.match(app,/vaultBlockedUntil=Date\.now\(\)\+30000/)});
+test("los intentos fallidos no se reinician al salir y volver a abrir la bóveda en la misma sesión",()=>{assert.match(app,/function lockPrivateVault\(\)\{vaultKey=null;vaultEntries=\[\];vaultEditId=null;vaultRevealed\.clear\(\);pendingVaultImport=null\}/);assert.match(app,/vaultFailedAttempts\+\+/);assert.match(app,/vaultBlockedUntil=Date\.now\(\)\+30000/)});
 
 test("la bóveda dispone de exportación y restauración cifrada en su almacén independiente",()=>{assert.match(db,/getPrivateVaultSnapshot/);assert.match(db,/replacePrivateVaultSnapshot/);assert.match(db,/transaction\(PRIVATE_VAULT, "readwrite"\)/);assert.match(app,/Mi Día 2\.0 · Bóveda privada cifrada/);assert.match(app,/getPrivateVaultSnapshot\(\)/);assert.match(app,/replacePrivateVaultSnapshot\(pack\.config,pack\.entries\)/);assert.match(app,/data-vault-action="export"/);assert.match(app,/data-vault-action="import"/)});
 test("la restauración privada comprueba contraseña e integridad antes de sustituir y se puede importar sin bóveda previa",()=>{assert.match(app,/MiDiaCrypto\.unwrapDataKey\(pack\.config\.keyEnvelope,password\)/);assert.match(app,/decryptJson\(key,row\.envelope,"private-vault-entry",row\.id\)/);assert.match(app,/vaultConfigured&&!confirm\("La bóveda actual se sustituirá/);assert.match(app,/vaultRestorePicker/);assert.match(app,/pendingVaultImport=null/)});
