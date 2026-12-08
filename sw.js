@@ -10,10 +10,10 @@ const CORE_FILES = [
   "./",
   "./index.html",
   "./styles.css?v=38",
-  "./app.js?v=98",
+  "./app.js?v=99",
   "./crypto.js?v=1",
   "./db.js?v=22",
-  "./security.js?v=7",
+  "./security.js?v=8",
   "./sports.js?v=19",
   "./manifest.json",
   "./icon.svg"
