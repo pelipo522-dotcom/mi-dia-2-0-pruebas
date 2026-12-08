@@ -24,6 +24,8 @@ test("el bloqueo invalida operaciones de autenticación que siguen pendientes", 
   assert.match(security, /function assertSessionCurrent\(generation\)/);
   assert.match(security, /function lock\(\)\s*\{\s*sessionGeneration\+\+;\s*activeKey = null;\s*clearQuickPin\(\);/);
   assert.match(security, /assertSessionCurrent\(generation\)/);
+  assert.match(security, /await MiDiaMigrationStorage\.clearLegacyAttachments\(\);\s*assertSessionCurrent\(generation\)/);
+  assert.match(security, /await MiDiaStorage\.saveSecurityConfig\([\s\S]{0,130}assertSessionCurrent\(generation\)/);
 });
 
 test("la verificación y configuración del PIN no pueden reactivar una sesión bloqueada", () => {
@@ -55,7 +57,8 @@ test("el bloqueo automático ofrece los intervalos previstos", () => {
 test("el inicio de aplicación descarta resultados de una sesión anterior", () => {
   assert.match(app, /let data=.*appLifecycle=0/);
   assert.match(app, /const lifecycle=\+\+appLifecycle/);
-  assert.match(app, /if\(lifecycle!==appLifecycle\)/);
+  assert.match(app, /if\(lifecycle!==appLifecycle\)\{return\}/);
+  assert.doesNotMatch(app, /if\(lifecycle!==appLifecycle\)\{MiDiaSecurity\.lock\(\)/);
   assert.match(app, /appLifecycle\+\+;needsReauth=true/);
 });
 
