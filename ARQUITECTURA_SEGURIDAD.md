@@ -41,3 +41,6 @@ Este bloque describe el código actual. Las secciones posteriores que llevan el 
 Las secciones siguientes documentan fases anteriores del desarrollo. Sus frases de «pendiente» describen el estado de aquel momento, no necesariamente el código actual. Se conservan como registro técnico de decisiones y cambios.
 
 - Notas de voz: grabación local con permiso explícito de micrófono, archivo de audio cifrado como adjunto y reproducción desde el dispositivo. Pendiente comprobar MediaRecorder y permisos en Safari/iPhone.
+
+
+Validación estática consolidada test 60: 102 pruebas superadas y 0 fallos. La batería incluye comprobaciones de sintaxis para el importador Apple Salud, pruebas criptográficas Web Crypto y pruebas de parser XML por fragmentos. No sustituye una auditoría independiente ni pruebas reales de Safari/iOS, permisos, almacenamiento y restauración en dispositivo.
