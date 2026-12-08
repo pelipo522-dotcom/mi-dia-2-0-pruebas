@@ -24,7 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout rama seleccionada
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Preparar archivos de la vista previa
         run: |
