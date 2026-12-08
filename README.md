@@ -42,7 +42,7 @@ La vista previa es pública para quien tenga el enlace. La etiqueta `noindex` no
 
 ## Validación automatizada
 
-La última batería automatizada ejecutó 135 pruebas con éxito, incluidas pruebas de Web Crypto con Node.js: cifrado/descifrado, envoltura de claves, contraseña errónea, manipulación del ciphertext, AAD e IV aleatorios. Estas pruebas no equivalen a una auditoría de seguridad ni validan Safari/iOS o el comportamiento real de IndexedDB.
+La última batería automatizada registrada en la publicación actual ejecutó 179 pruebas con éxito, incluidas pruebas de Web Crypto con Node.js: cifrado/descifrado, envoltura de claves, contraseña errónea, manipulación del ciphertext, AAD e IV aleatorios. Estas pruebas no equivalen a una auditoría de seguridad ni validan Safari/iOS o el comportamiento real de IndexedDB.
 
 ## Pendiente antes de considerar la app terminada
 
@@ -110,7 +110,7 @@ Se añade un icono PNG de 180 × 180 específico para Apple Touch Icon, además 
 
 ## Gestión documental local
 
-La rama de pruebas incorpora gestión de fotografías y documentos con búsqueda, filtros, favoritos, etiquetas y notas cifradas; OCR local de imágenes y PDF mediante Tesseract.js 7 + WebAssembly y PDF.js, con modelo español empaquetado; y creación de PDF multipágina A4 en el dispositivo.
+La rama de pruebas incorpora escáner local con ajuste manual de cuatro esquinas, corrección de perspectiva y filtros; gestión de fotografías y documentos con búsqueda, filtros, favoritos, etiquetas y notas cifradas; OCR local de imágenes y PDF mediante Tesseract.js 7 + WebAssembly y PDF.js, con modelo español empaquetado; y creación de PDF multipágina A4 en el dispositivo.
 
 Los recursos del OCR se publican bajo el mismo origen y se precargan en la PWA para trabajar sin conexión tras instalar la actualización. Los resultados OCR se revisan y solo se guardan cifrados al confirmar. El original permanece intacto.
 
