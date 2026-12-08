@@ -1,0 +1,68 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const read = (path) => readFile(new URL("../" + path, import.meta.url), "utf8");
+const [security, app, html, css, sw, db] = await Promise.all([
+  read("security.js"), read("app.js"), read("index.html"),
+  read("styles.css"), read("sw.js"), read("db.js")
+]);
+
+test("el PIN solo acepta entre cuatro y seis cifras", () => {
+  assert.match(security, /\/\^\\d\{4,6\}\$\//);
+});
+
+test("el verificador efímero usa PBKDF2-HMAC-SHA-256", () => {
+  assert.match(security, /name: "PBKDF2", hash: "SHA-256", salt, iterations: 120000/);
+  assert.match(security, /let quickPinVerifier = null;/);
+  assert.match(security, /let quickPinSalt = null;/);
+  assert.doesNotMatch(security, /saveSecurityConfig\([^)]*quickPin/i);
+});
+
+test("el bloqueo criptográfico elimina la clave y el PIN efímero", () => {
+  assert.match(security, /function lock\(\)\s*\{\s*activeKey = null;\s*clearQuickPin\(\);/);
+});
+
+test("cinco intentos fallidos activan una espera temporal", () => {
+  assert.match(security, /quickPinAttempts >= 5/);
+  assert.match(security, /Date\.now\(\) \+ 30000/);
+});
+
+test("la interfaz permite configurar y quitar PIN", () => {
+  assert.match(app, /data-action="save-pin"/);
+  assert.match(app, /data-action="clear-pin"/);
+  assert.match(app, /id="quickPinEntry"/);
+  assert.match(html, /id="sessionLockGate"/);
+});
+
+test("el bloqueo automático ofrece los intervalos previstos", () => {
+  for (const minutes of [0, 1, 5, 10, 15]) {
+    assert.ok(app.includes('value="' + minutes + '"'), "Falta el intervalo " + minutes);
+  }
+  assert.match(app, /setInterval\(checkInactivity,10000\)/);
+});
+
+test("al perder la página se destruye la sesión y al volver se autentica", () => {
+  assert.match(app, /addEventListener\("pagehide",\(\)=>\{needsReauth=true;MiDiaSecurity\.lock\(\);dataKey=null/);
+  assert.match(app, /addEventListener\("pageshow",\(\)=>\{if\(needsReauth\)/);
+  assert.match(app, /if\(needsReauth\)\{needsReauth=false;startApp\(\);return\}/);
+});
+
+test("la pantalla de bloqueo tiene estilos y no tapa controles con una capa oculta", () => {
+  assert.match(css, /#sessionLockGate\{z-index:2100\}/);
+  assert.match(html, /id="securityGate"/);
+  assert.match(html, /id="backupPasswordGate"/);
+});
+
+test("los datos y adjuntos cifrados siguen usando IndexedDB", () => {
+  assert.match(db, /secureData/);
+  assert.match(db, /secureAttachments/);
+  assert.match(app, /MiDiaStorage\.saveEncryptedData\(dataKey,snapshot\)/);
+  assert.match(app, /MiDiaStorage\.saveEncryptedAttachment|MiDiaStorage\.saveEncryptedAttachment/);
+});
+
+test("la caché del service worker corresponde a la versión enlazada", () => {
+  assert.match(sw, /mi-dia-2-0-v19/);
+  assert.match(html, /styles\.css\?v=13/);
+  assert.match(html, /app\.js\?v=19/);
+});
