@@ -312,3 +312,7 @@ TheSportsDB registró reportes comunitarios de estados «CANC» incorrectos en M
 
 ### Auditoría de datos deportivos — test 82
 Normalizar abreviaturas de estados comunes para filtrar correctamente encuentros en directo, terminados y programados. En MLB, por incidencias reportadas de TheSportsDB sobre CANC y marcadores, mostrar «Estado por verificar» y advertencia junto al resultado, sin alterar los datos recibidos. Validar filas de clasificación, descartar equipos ausentes y duplicados, ordenar por posición y no convertir valores nulos en ceros. Validar las respuestas de OpenF1; consultar los años de forma secuencial y permitir mostrar reuniones aunque el endpoint de sesiones falle, con aviso explícito. Distinguir una respuesta correcta sin eventos de un fallo de fuente. El límite gratuito Schedule Day (3) corresponde a registros devueltos por consulta diaria, no a llamadas diarias.
+
+
+### Optimización de consultas ESPN — test 83
+El selector predeterminado de fútbol limita «Principales competiciones» a ocho competiciones, conservando el resto de ligas disponibles en selección individual. Dado que el endpoint de fútbol se consulta por día, se reduce la carga potencial de 630 a 240 peticiones por ventana de 30 días y la concurrencia de ocho a cuatro. La normalización ESPN debe considerar description, name y state del objeto status.type.
