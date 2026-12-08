@@ -880,3 +880,13 @@ test("el directorio de módulos y los controles comparten estilos adaptables", (
   assert.match(css,/@media\(max-width:650px\)[\s\S]*\.module-directory \.module-grid\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
   assert.match(css,/button:focus-visible,a:focus-visible,input:focus-visible/);
 });
+
+
+test("seleccionar un día del calendario abre su agenda sin confundirlo con crear un evento", () => {
+  assert.match(app,/data-date-event=/);
+  assert.match(app,/const dateEvent=e\.target\.closest\("\[data-date-event\]"\)/);
+  assert.match(app,/const dt=e\.target\.closest\("\[data-date\]"\);if\(dt\)\{calendarDate=new Date\(dt\.dataset\.date\+"T12:00:00"\);calendarMode="day";render\(\);return\}/);
+  assert.match(app,/aria-pressed=.*key===keyDate\(calendarDate\)/);
+  assert.match(css,/\.calendar-day\.selected/);
+  assert.match(css,/\.calendar-modes \.btn/);
+});
