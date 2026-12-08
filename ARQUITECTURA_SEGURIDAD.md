@@ -1,6 +1,6 @@
 # Arquitectura de seguridad — Mi Día 2.0
 
-## Estado vigente — versión 2.0.0-test.63 (8 de diciembre de 2026)
+## Estado vigente — versión 2.0.0-test.64 (8 de diciembre de 2026)
 
 Este bloque describe el código actual. Las secciones posteriores que llevan el título «fase técnica» son el historial de implementación y pueden contener estados antiguos; no deben interpretarse como descripción del estado actual.
 
@@ -43,7 +43,7 @@ Las secciones siguientes documentan fases anteriores del desarrollo. Sus frases 
 - Notas de voz: grabación local con permiso explícito de micrófono, archivo de audio cifrado como adjunto y reproducción desde el dispositivo. Pendiente comprobar MediaRecorder y permisos en Safari/iPhone.
 
 
-Validación estática consolidada test 60: 115 pruebas superadas y 0 fallos. La batería incluye comprobaciones de sintaxis para el importador Apple Salud, pruebas criptográficas Web Crypto y pruebas de parser XML por fragmentos. No sustituye una auditoría independiente ni pruebas reales de Safari/iOS, permisos, almacenamiento y restauración en dispositivo.
+Validación estática consolidada test 64: 123 pruebas superadas y 0 fallos (run 48103075625). La batería incluye comprobaciones de sintaxis para el importador Apple Salud, pruebas criptográficas Web Crypto y pruebas de parser XML por fragmentos. No sustituye una auditoría independiente ni pruebas reales de Safari/iOS, permisos, almacenamiento y restauración en dispositivo.
 
 
 Test 63: la exportación cifrada general se prueba mediante integración con Web Crypto y almacenamiento IndexedDB simulado, incluyendo contraseña incorrecta, alteración de ciphertext, adjuntos y límites. No se ha probado aún el comportamiento real de cuota, transacciones abortadas ni recuperación en Safari/iOS.
