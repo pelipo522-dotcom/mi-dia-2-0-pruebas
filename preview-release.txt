@@ -1,4 +1,4 @@
 Preview deployment trigger — 2026-12-08
-Build: 2.0.0-test.6
-Changes: centro deportivo con calendarios públicos ESPN (no oficial), OpenF1 y TheSportsDB; filtros por deporte/competición/fecha, marcadores, favoritos, enlaces de fuente y caché local cifrada.
+Build: 2.0.0-test.7
+Changes: noticias deportivas mediante RSS de MARCA, AS, Mundo Deportivo y SPORT; filtros por deporte, enlaces a artículos, caché local cifrada y actualización al entrar si la descarga supera 30 minutos.
 Validation: JavaScript syntax and 24 comprobaciones estáticas superadas; módulo deportivo y publicación corregidos, pendientes de prueba real en iPhone.
