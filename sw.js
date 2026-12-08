@@ -1,4 +1,4 @@
-const CACHE_NAME = "mi-dia-2-0-v11";
+const CACHE_NAME = "mi-dia-2-0-v12";
 const FILES = ["./", "./index.html", "./styles.css", "./app.js", "./db.js", "./manifest.json", "./icon.svg"];
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
