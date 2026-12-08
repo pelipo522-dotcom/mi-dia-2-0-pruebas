@@ -130,7 +130,7 @@ function renderFilteredEvents(){
 }
 
 const NEWS_FEEDS=[
- {name:"MARCA",sport:"General",url:"https://e00-marca.uecdn.es/rss/portada.xml",home:"https://www.marca.com/"},
+ {name:"MARCA",sport:"General",url:"https://www.marca.com/rss/googlenews/portada.xml",home:"https://www.marca.com/"},
  {name:"AS · Fútbol",sport:"Fútbol",url:"https://feeds.as.com/mrss-s/pages/as/site/as.com/section/futbol/portada/",home:"https://as.com/"},
  {name:"AS · Motor",sport:"Motor",url:"https://feeds.as.com/mrss-s/pages/as/site/as.com/section/motor/portada/",home:"https://as.com/"},
  {name:"AS · Baloncesto",sport:"Baloncesto",url:"https://feeds.as.com/mrss-s/pages/as/site/as.com/section/baloncesto/portada/",home:"https://as.com/"},
@@ -154,7 +154,7 @@ function cleanNewsText(value){
 async function fetchNewsFeed(feed){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),18000);
  let xml;
- try{const response=await fetch("https://proxy.cors.dev/"+feed.url,{signal:controller.signal,cache:"no-store"});if(!response.ok)throw new Error("HTTP "+response.status);xml=await response.text()}finally{clearTimeout(timer)}
+ try{const response=await fetch(feed.url,{signal:controller.signal,cache:"no-store",headers:{Accept:"application/rss+xml, application/xml, text/xml"}});if(!response.ok)throw new Error("HTTP "+response.status);xml=await response.text()}finally{clearTimeout(timer)}
  const doc=new DOMParser().parseFromString(xml,"application/xml");
  if(doc.querySelector("parsererror"))throw new Error("El RSS de "+feed.name+" no tiene un formato válido");
  const nodes=[...doc.getElementsByTagName("item"),...doc.getElementsByTagName("entry")];
@@ -192,7 +192,7 @@ function render(settings,manual){
  newsPanel(settings)+(current.sport==="football"?standingsPanel(settings):"")+
  '<section class="card sports-results"><div class="sports-results-head"><div><h3>Eventos y partidos</h3><p class="muted">Próximos siete días o calendario de temporada, según la fuente</p></div><span class="pill" id="sportsCount">'+(cache?.events?.length||0)+' eventos guardados</span></div>'+statusFilterHTML()+'<div id="sportsLiveStatus" class="sports-live-status">'+(cache?"Mostrando los últimos datos guardados.":"Pulsa Actualizar para consultar las fuentes públicas.")+'</div><div id="sportsEventList">'+(cache?.events?.length?cache.events.filter(e=>!current.query||JSON.stringify(e).toLowerCase().includes(current.query.toLowerCase())).map(e=>eventCard(e,settings)).join(""):'<div class="empty"><b>Aún no hay datos descargados</b>Conéctate a Internet y pulsa Actualizar. Los calendarios manuales siguen disponibles.</div>')+'</div></section>'+
  '<section class="card sports-manual"><div class="sports-results-head"><div><h3>Mis eventos guardados</h3><p class="muted">Registros manuales de esta instalación</p></div><button class="btn secondary" data-new="sports">Añadir evento</button></div>'+(manualRows.length?manualRows.map(e=>'<article class="sports-event"><div class="sports-event-date">'+safe(e.date||"")+'</div><div class="sports-event-main"><b>'+safe(e.title||"Evento")+'</b><small>'+safe([e.sport,e.competition,e.homeTeam,e.awayTeam,e.time].filter(Boolean).join(" · "))+'</small></div><span class="pill">'+safe(e.status||"Guardado")+'</span></article>').join(""):'<p class="muted">Todavía no tienes eventos manuales.</p>')+'</section>'+
- '<p class="sports-disclaimer">Las fuentes externas son independientes y pueden ofrecer coberturas distintas. ESPN es una interfaz pública no oficial; TheSportsDB tiene límites en su modalidad gratuita; OpenF1 ofrece datos históricos desde 2023 y reserva el directo para planes de pago. La aplicación no garantiza marcadores en directo ni actualizaciones en segundo plano.</p>';
+ '<p class="sports-disclaimer">Las fuentes externas son independientes y pueden ofrecer coberturas distintas. ESPN es una interfaz pública no oficial; TheSportsDB tiene límites en su modalidad gratuita; las clasificaciones se consultan bajo demanda y se limitan a cinco intentos diarios. Los RSS se consultan directamente, sin proxy, por lo que algunos medios pueden bloquear la lectura desde Safari. OpenF1 ofrece datos históricos desde 2023 y reserva el directo para planes de pago. La aplicación no garantiza marcadores en directo ni actualizaciones en segundo plano.</p>';
 }
 async function saveSettings(){
  mountedSettings={...mountedSettings};
@@ -241,7 +241,7 @@ async function refreshNews(force){
   if(list)list.innerHTML=filtered.length?filtered.map(newsCard).join(""):'<div class="empty">No hay noticias para este filtro.</div>';
   if(status)status.textContent="Actualizado: "+new Date(fetchedAt).toLocaleString("es-ES")+(errors.length?" · Fuentes pendientes: "+errors.join(", "):" · Todas las fuentes respondieron.");
  }else{
-  if(status)status.textContent="No se pudieron consultar los RSS. Comprueba la conexión e inténtalo más tarde."+(errors.length?" Fuentes: "+errors.join(", "):"");
+  if(status)status.textContent="No se pudieron leer algunos RSS directamente desde Safari (posible restricción CORS). No usamos un proxy externo; puedes abrir los periódicos desde Fuentes."+(errors.length?" Fuentes: "+errors.join(", "):"");
   if(list&&!existing.items?.length)list.innerHTML='<div class="empty"><b>Noticias no disponibles</b>Los enlaces a los periódicos siguen disponibles en Fuentes.</div>';
  }
 }
