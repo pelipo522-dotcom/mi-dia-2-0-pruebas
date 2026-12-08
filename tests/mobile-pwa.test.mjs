@@ -34,15 +34,17 @@ test("la hoja móvil contempla áreas seguras y evita desbordamiento horizontal"
 });
 
 
+
 test("todos los recursos locales referenciados por index.html están en la precarga esencial u opcional", () => {
   const readCacheList = (name) => {
-    const match = sw.match(new RegExp("const " + name + " = \\[([\\s\\S]*?)\\];"));
-    assert.ok(match, "Debe existir la lista " + name);
-    return [...match[1].matchAll(/"([^"]+)"/g)].map(item => item[1]);
+    const start = sw.indexOf("const " + name + " = [");
+    const end = sw.indexOf("];", start);
+    assert.ok(start >= 0 && end > start, "Debe existir la lista " + name);
+    return [...sw.slice(start, end).matchAll(/"([^"]+)"/g)].map(item => item[1]);
   };
   const cached = new Set([...readCacheList("CORE_FILES"), ...readCacheList("OPTIONAL_FILES")]);
-  const referenced = [...html.matchAll(/(?:src|href)="(\\.\\/[^"]+)"/g)]
-    .map(item => item[1]);
+  const referenced = [...html.matchAll(/(?:src|href)="([^"]+)"/g)]
+    .map(item => item[1]).filter(asset => asset.startsWith("./"));
   assert.ok(referenced.length >= 10, "Debe detectar los recursos locales del documento");
   for (const asset of referenced) {
     assert.ok(cached.has(asset), "Falta precargar en Service Worker: " + asset);
@@ -51,8 +53,14 @@ test("todos los recursos locales referenciados por index.html están en la preca
 });
 
 test("la caché distingue el shell esencial de OCR/PDF opcionales y solo incluye recursos del mismo origen", () => {
-  const core = sw.match(/const CORE_FILES = \\[([\\s\\S]*?)\\];/)?.[1] || "";
-  const optional = sw.match(/const OPTIONAL_FILES = \\[([\\s\\S]*?)\\];/)?.[1] || "";
+  const readCacheText = (name) => {
+    const start = sw.indexOf("const " + name + " = [");
+    const end = sw.indexOf("];", start);
+    assert.ok(start >= 0 && end > start);
+    return sw.slice(start, end);
+  };
+  const core = readCacheText("CORE_FILES");
+  const optional = readCacheText("OPTIONAL_FILES");
   for (const asset of ["./index.html", "./styles.css?v=39", "./app.js?v=101", "./db.js?v=22", "./security.js?v=9"]) {
     assert.ok(core.includes('"' + asset + '"'), "El shell debe incluir " + asset);
   }
@@ -67,21 +75,21 @@ test("la caché distingue el shell esencial de OCR/PDF opcionales y solo incluye
 });
 
 test("el Service Worker limita la caché a GET del mismo origen y recupera recursos desde caché al fallar la red", () => {
-  assert.match(sw, /request\\.method !== "GET"/);
-  assert.match(sw, /url\\.origin !== self\\.location\\.origin/);
-  assert.match(sw, /const cached = await cache\\.match\\(request\\)/);
-  assert.match(sw, /if \\(request\\.mode === "navigate"\\)/);
-  assert.match(sw, /status: 503/);
+  assert.ok(sw.includes('request.method !== "GET"'));
+  assert.ok(sw.includes("url.origin !== self.location.origin"));
+  assert.ok(sw.includes("const cached = await cache.match(request)"));
+  assert.ok(sw.includes('if (request.mode === "navigate")'));
+  assert.ok(sw.includes("status: 503"));
 });
 
 test("la publicación empaqueta los módulos locales y construye los motores OCR/PDF sin CDN en tiempo de uso", () => {
-  const copyLine = deploy.split("\\n").find(line => line.includes("cp index.html"));
+  const copyLine = deploy.split("\n").find(line => line.includes("cp index.html"));
   assert.ok(copyLine, "Debe existir la copia de los archivos de la aplicación");
   for (const asset of ["index.html", "styles.css", "app.js", "crypto.js", "db.js", "security.js", "sports.js", "health-import.js", "document-scanner.js", "document-pdf.js", "document-ocr.js", "sw.js", "manifest.json", "icon.svg", "apple-touch-icon.png"]) {
     assert.ok(copyLine.includes(asset), "La publicación debe incluir " + asset);
   }
-  assert.match(deploy, /npm pack tesseract\\.js@7\\.0\\.0/);
-  assert.match(deploy, /npm pack pdfjs-dist@3\\.11\\.174/);
-  assert.match(deploy, /spa\\.traineddata\\.gz/);
-  assert.match(deploy, /pdf\\.worker\\.min\\.js/);
+  assert.ok(deploy.includes("npm pack tesseract.js@7.0.0"));
+  assert.ok(deploy.includes("npm pack pdfjs-dist@3.11.174"));
+  assert.ok(deploy.includes("spa.traineddata.gz"));
+  assert.ok(deploy.includes("pdf.worker.min.js"));
 });
