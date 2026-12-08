@@ -55,7 +55,7 @@ async function fetchESPN(sport,league,offset){
   while(cursor<codes.length){
    const id=codes[cursor++],name=sport.leagues.find(x=>x[0]===id)?.[1]||id;
    const url="https://site.api.espn.com/apis/site/v2/sports/"+sport.path+"/"+id+"/scoreboard?dates="+dateKey(start)+"-"+dateKey(end)+"&limit=500";
-   try{const json=await fetchJSON(url);for(const ev of json.events||[])rows.push(normalizeESPN(ev,name))}
+   try{const json=await fetchJSON(url);if(!json||!Array.isArray(json.events))throw new Error("Respuesta ESPN no válida");for(const ev of json.events){if(ev?.id)rows.push(normalizeESPN(ev,name))}}
    catch(error){rows.push({id:"notice-"+id,title:"No se pudo consultar "+name,competition:name,date:"",status:"Fuente no disponible",result:"",url:"https://www.espn.com/",source:"ESPN (fuente no oficial)",error:true})}
   }
   return rows;
@@ -73,7 +73,8 @@ async function fetchTheSportsDB(sport,offset,otherSport){
    const d=days[cursor++],url="https://www.thesportsdb.com/api/v1/json/123/eventsday.php?d="+encodeURIComponent(d)+(apiSport&&apiSport!=="All"?"&s="+encodeURIComponent(apiSport):"");
    try{
     const json=await fetchJSON(url,10000);
-    rows.push(...(json.events||[]).map(e=>({id:"tsdb-"+(e.idEvent||e.strEvent),title:e.strEvent||"Evento deportivo",home:e.strHomeTeam||"",away:e.strAwayTeam||"",date:e.strTimestamp||((e.dateEvent||d)+"T"+(e.strTime||"12:00:00")+"Z"),status:e.strStatus||"Programado",result:[e.intHomeScore,e.intAwayScore].filter(x=>x!==null&&x!==undefined&&x!=="").join(" - "),competition:e.strLeague||apiSport,venue:e.strVenue||"",city:e.strCity||"",url:e.idEvent?"https://www.thesportsdb.com/event/"+e.idEvent:"https://www.thesportsdb.com/",source:"TheSportsDB",sport:apiSport})));
+    if(!json||!(json.events===null||Array.isArray(json.events)))throw new Error("Respuesta TheSportsDB no válida");
+    rows.push(...(json.events||[]).filter(e=>e&&e.idEvent).map(e=>({id:"tsdb-"+e.idEvent,title:e.strEvent||"Evento deportivo",home:e.strHomeTeam||"",away:e.strAwayTeam||"",date:e.strTimestamp||((e.dateEvent||d)+"T"+(e.strTime||"12:00:00")),status:e.strStatus||"Programado",result:[e.intHomeScore,e.intAwayScore].filter(x=>x!==null&&x!==undefined&&x!=="").join(" - "),competition:e.strLeague||apiSport,venue:e.strVenue||"",city:e.strCity||"",url:"https://www.thesportsdb.com/event/"+e.idEvent,source:"TheSportsDB",sport:apiSport})));
    }catch(error){rows.push({id:"tsdb-error-"+d,title:"No se pudo consultar el calendario del "+d,competition:apiSport||sport.label,date:d,status:"Fuente no disponible",source:"TheSportsDB",error:true})}
   }
   return rows;
@@ -324,7 +325,9 @@ async function mount(root,settings,onSave,manual){
  mountedRoot=root;mountedSettings=settings||{};persistSettings=onSave||persistSettings;manualRecords=manual||[];
  redraw();bind(root);
  const key=cacheKey(current.sport,current.league,current.dateOffset,current.otherSport),cache=cacheFor(mountedSettings,key);
- if(!cache?.fetchedAt||Date.now()-new Date(cache.fetchedAt).getTime()>15*60*1000)await refresh(true);
+ const hasFailedEntries=(cache?.events||[]).some(event=>event.error);
+ const cacheAge=cache?.fetchedAt?Date.now()-new Date(cache.fetchedAt).getTime():Infinity;
+ if(!cache?.fetchedAt||!cache?.events?.length||hasFailedEntries||!Number.isFinite(cacheAge)||cacheAge>15*60*1000)await refresh(true);
  else await refresh(false);
 }
 window.MiDiaSports={render, mount, version:"1.0.0"};
