@@ -142,7 +142,7 @@ test("bienestar resume sueño y actividad y documenta el límite de Apple Salud 
 
 test("la versión de prueba y la caché se incrementan al ampliar hábitos", () => {
   assert.match(sw, /mi-dia-2-0-v32/);
-  assert.match(html, /app\.js\?v=26/);
+  assert.ok(html.includes("app.js?v=27"));
 });
 
 
