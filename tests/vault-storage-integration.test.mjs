@@ -109,3 +109,29 @@ test("IndexedDB privada cifra, lista, exporta y restaura la bóveda sin mezclarl
   assert.equal(restored[0].title, "Servidor");
   assert.equal(restored[0].secret, "otro secreto");
 });
+
+
+test("el almacenamiento cifrado restaura datos y adjuntos asociados sin mezclar registros anteriores", async () => {
+  const { C, S, db } = await makeRuntime();
+  const key = await C.createDataKey();
+  await S.saveEncryptedData(key, { tasks: [{ id: "old", title: "Antigua" }] });
+  await S.saveEncryptedAttachment(key, "doc-old", new Blob(["archivo antiguo"], { type: "text/plain" }), { id: "attachment-old" });
+  const oldAttachments = await S.getAllEncryptedAttachments(key);
+  assert.equal(oldAttachments.length, 1);
+  assert.equal(oldAttachments[0].documentId, "doc-old");
+  assert.equal(await oldAttachments[0].blob.text(), "archivo antiguo");
+
+  const nextData = { tasks: [{ id: "new", title: "Nueva" }] };
+  const nextAttachments = [{ id: "attachment-new", documentId: "doc-new", name: "nuevo.txt", type: "text/plain", blob: new Blob(["archivo nuevo"], { type: "text/plain" }) }];
+  const result = await S.replaceEncryptedSnapshot(key, nextData, nextAttachments);
+  assert.equal(result.attachmentCount, 1);
+  assert.deepEqual(JSON.parse(JSON.stringify(await S.getEncryptedData(key))), nextData);
+  const restored = await S.getAllEncryptedAttachments(key);
+  assert.equal(restored.length, 1);
+  assert.equal(restored[0].id, "attachment-new");
+  assert.equal(restored[0].documentId, "doc-new");
+  assert.equal(await restored[0].blob.text(), "archivo nuevo");
+  await assert.rejects(() => S.replaceEncryptedSnapshot(key, { tasks: [] }, [nextAttachments[0], nextAttachments[0]]));
+  assert.deepEqual(JSON.parse(JSON.stringify(await S.getEncryptedData(key))), nextData);
+  assert.equal((await S.getAllEncryptedAttachments(key)).length, 1);
+});
