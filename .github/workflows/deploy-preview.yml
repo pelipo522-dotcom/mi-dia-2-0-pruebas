@@ -32,20 +32,26 @@ jobs:
         run: |
           mkdir -p _site
           cp index.html styles.css app.js sports.js health-import.js document-scanner.js document-pdf.js document-ocr.js crypto.js db.js security.js sw.js manifest.json icon.svg apple-touch-icon.png _site/
-          mkdir -p /tmp/tesseract-js /tmp/tesseract-core _site/vendor/ocr/core _site/vendor/ocr/lang
+          mkdir -p /tmp/tesseract-js /tmp/tesseract-core /tmp/pdfjs-dist _site/vendor/ocr/core _site/vendor/ocr/lang _site/vendor/pdfjs
           npm pack tesseract.js@7.0.0 --silent
           npm pack tesseract.js-core@7.0.0 --silent
+          npm pack pdfjs-dist@3.11.174 --silent
           tar -xzf tesseract.js-7.0.0.tgz -C /tmp/tesseract-js --strip-components=1
           tar -xzf tesseract.js-core-7.0.0.tgz -C /tmp/tesseract-core --strip-components=1
+          tar -xzf pdfjs-dist-3.11.174.tgz -C /tmp/pdfjs-dist --strip-components=1
           cp /tmp/tesseract-js/dist/tesseract.min.js /tmp/tesseract-js/dist/worker.min.js _site/vendor/ocr/
           cp /tmp/tesseract-js/LICENSE.md _site/vendor/ocr/LICENSE-tesseract.js
           cp /tmp/tesseract-core/LICENSE _site/vendor/ocr/LICENSE-tesseract.js-core
+          cp /tmp/pdfjs-dist/legacy/build/pdf.min.js /tmp/pdfjs-dist/legacy/build/pdf.worker.min.js _site/vendor/pdfjs/
+          curl --fail --location --silent --show-error https://raw.githubusercontent.com/mozilla/pdf.js/v3.11.174/LICENSE --output _site/vendor/pdfjs/LICENSE
           cp /tmp/tesseract-core/tesseract-core-lstm.wasm.js /tmp/tesseract-core/tesseract-core-lstm.wasm _site/vendor/ocr/core/
           cp /tmp/tesseract-core/tesseract-core-simd-lstm.wasm.js /tmp/tesseract-core/tesseract-core-simd-lstm.wasm _site/vendor/ocr/core/
           curl --fail --location --silent --show-error https://tessdata.projectnaptha.com/4.0.0_fast/spa.traineddata.gz --output _site/vendor/ocr/lang/spa.traineddata.gz
           test -s _site/vendor/ocr/lang/spa.traineddata.gz
           test -s _site/vendor/ocr/core/tesseract-core-lstm.wasm
           test -s _site/vendor/ocr/core/tesseract-core-simd-lstm.wasm
+          test -s _site/vendor/pdfjs/pdf.min.js
+          test -s _site/vendor/pdfjs/pdf.worker.min.js
 
       - name: Configurar GitHub Pages
         uses: actions/configure-pages@v6
