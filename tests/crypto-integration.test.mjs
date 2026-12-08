@@ -24,7 +24,7 @@ test("Web Crypto cifra y descifra datos JSON Unicode con integridad", async () =
   const key = await C.createDataKey();
   const original = { title: "Mi Día", notes: "Málaga · Fátima · ñáé", values: [1, true, null] };
   const envelope = await C.encryptJson(key, original);
-  assert.deepEqual(await C.decryptJson(key, envelope), original);
+  assert.equal(JSON.stringify(await C.decryptJson(key, envelope)), JSON.stringify(original));
 });
 
 test("la clave de datos se envuelve y recupera con contraseña maestra", async () => {
@@ -32,7 +32,7 @@ test("la clave de datos se envuelve y recupera con contraseña maestra", async (
   const wrapped = await C.wrapDataKey(key, "contraseña robusta de prueba 2026");
   const restored = await C.unwrapDataKey(wrapped, "contraseña robusta de prueba 2026");
   const envelope = await C.encryptJson(key, { ok: true });
-  assert.deepEqual(await C.decryptJson(restored, envelope), { ok: true });
+  assert.equal(JSON.stringify(await C.decryptJson(restored, envelope)), JSON.stringify({ ok: true }));
 });
 
 test("una contraseña incorrecta no permite recuperar la clave", async () => {
@@ -58,5 +58,6 @@ test("cada cifrado genera un IV distinto", async () => {
 
 test("el formato rechaza Base64 inválido y contraseñas demasiado cortas", async () => {
   assert.throws(() => C.fromBase64("%%%"));
-  await assert.rejects(() => C.derivePasswordKey("corta", new Uint8Array(16)));
+  const key = await C.createDataKey();
+  await assert.rejects(() => C.wrapDataKey(key, "corta"), /al menos 12 caracteres/);
 });
