@@ -84,15 +84,27 @@ async function downloadAttachment(id){try{const item=await MiDiaStorage.getEncry
 function render(){const view=document.getElementById("view");if(!view)return;view.innerHTML=active==="home"?home():active==="settings"?settingsPage():active==="search"?searchPage():active==="trash"?trashPage():modulePage(active);if(active==="home")loadWeather();populateDocumentAttachments()}
 function openForm(key,id=null){const fields=schemas[key];if(!fields){toast("Formulario no disponible.");return}const col=collections[key],existing=id?records(col).find(x=>x.id===id):null;document.getElementById("modalTitle").textContent=(existing?"Editar ":"Añadir ")+({tasks:"tarea",events:"evento",habits:"hábito",transactions:"movimiento",budgets:"presupuesto",entries:"entrada",memories:"recuerdo",shopping:"producto",meals:"comida",recipes:"receta",students:"alumno",lessons:"clase",projects:"proyecto",documents:"documento"}[key]||"elemento");const form=document.getElementById("itemForm");form.dataset.key=key;form.dataset.id=id||"";document.getElementById("formFields").innerHTML=fields.map(f=>{const [name,label,type,required,opts]=f,val=existing?.[name]??(type==="date"?today():type==="month"?today().slice(0,7):"");let input=type==="textarea"?'<textarea name="'+name+'" '+(required?"required":"")+' >'+esc(val)+'</textarea>':type==="select"?'<select name="'+name+'">'+(opts||[]).map(o=>'<option '+(val===o?"selected":"")+' >'+esc(o)+'</option>').join("")+'</select>':'<input name="'+name+'" type="'+type+'" value="'+esc(val)+'" '+(required?"required":"")+' '+(type==="number"?'min="0" step="0.01"':"")+' >';return '<div class="field '+(type==="textarea"?"full":"")+'"><label>'+esc(label)+(required?" *":"")+'</label>'+input+'</div>'}).join("")+(["documents","entries","memories","projects","lessons"].includes(key)?'<div class="field full"><label for="documentAttachments">Fotografías y archivos adjuntos</label><input id="documentAttachments" name="attachments" type="file" accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx,.txt" multiple><small class="muted">Puedes seleccionar varios archivos. Se guardarán en este dispositivo.</small></div>':"");document.getElementById("modal").hidden=false}
 function closeModal(){document.getElementById("modal").hidden=true}
-async function removeItem(k,id){const a=records(k),x=a.find(z=>z.id===id);if(!x)return;if(!confirm("¿Quieres mover este elemento a la papelera de esta instalación?"))return;data.trash.push({collection:k,item:x,deletedAt:new Date().toISOString()});data[k]=a.filter(z=>z.id!==id);await await save();render();toast("Elemento eliminado.")}
+async function removeItem(k,id){const a=records(k),x=a.find(z=>z.id===id);if(!x)return;if(!confirm("¿Quieres mover este elemento a la papelera de esta instalación?"))return;data.trash.push({collection:k,item:x,deletedAt:new Date().toISOString()});data[k]=a.filter(z=>z.id!==id);await save();render();toast("Elemento eliminado.")}
+function requestBackupPassword(title,description,submitLabel){
+  const node=document.getElementById("backupPasswordGate");
+  if(!node)return Promise.reject(new Error("No se encuentra el diálogo de contraseña."));
+  return new Promise(resolve=>{
+    node.hidden=false;
+    node.innerHTML='<section class="security-panel" role="dialog" aria-modal="true" aria-labelledby="backupPasswordTitle"><div class="security-mark">⌑</div><p class="eyebrow">COPIA DE SEGURIDAD CIFRADA</p><h1 id="backupPasswordTitle">'+esc(title)+'</h1><p class="security-copy">'+esc(description)+'</p><form id="backupPasswordForm" autocomplete="off"><label class="security-field"><span>Contraseña maestra</span><input id="backupPasswordInput" type="password" minlength="12" maxlength="256" required autocomplete="current-password" autocapitalize="off" spellcheck="false"></label><small class="security-hint">Mínimo 12 caracteres. No se guarda.</small><div class="toolbar"><button class="btn secondary" type="button" id="backupPasswordCancel">Cancelar</button><button class="btn primary" type="submit">'+esc(submitLabel)+'</button></div></form></section>';
+    const finish=value=>{node.hidden=true;node.replaceChildren();resolve(value)};
+    document.getElementById("backupPasswordCancel").addEventListener("click",()=>finish(null),{once:true});
+    document.getElementById("backupPasswordForm").addEventListener("submit",event=>{event.preventDefault();const value=document.getElementById("backupPasswordInput").value;if(value.length<12){document.getElementById("backupPasswordInput").setCustomValidity("Utiliza al menos 12 caracteres.");document.getElementById("backupPasswordInput").reportValidity();return}finish(value)},{once:true});
+    document.getElementById("backupPasswordInput").focus();
+  });
+}
 function downloadBackupPack(pack,filename){const blob=new Blob([JSON.stringify(pack)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}
 function blobToBase64(blob){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(",")[1]||"");reader.onerror=()=>reject(reader.error||new Error("No se pudo leer un archivo adjunto."));reader.readAsDataURL(blob)})}
 function base64ToBlob(value,type){const binary=atob(value),bytes=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);return new Blob([bytes],{type:type||"application/octet-stream"})}
 async function backup(){
   try{
     if(await saveQueue===false)throw new Error("Hay cambios que no se han podido guardar. No se creará una copia incompleta.");
-    const password=window.prompt("Introduce tu contraseña maestra para cifrar la copia.");
-    if(password===null||password==="")return;
+    const password=await requestBackupPassword("Crear una copia cifrada","Confirma tu contraseña maestra para proteger el archivo de copia.","Crear copia");
+    if(password===null)return;
     const attachments=await MiDiaStorage.getAllEncryptedAttachments(dataKey);
     const pack=await MiDiaSecurity.exportEncryptedBackup(password,data,attachments);
     downloadBackupPack(pack,"mi-dia-copia-cifrada-"+today()+".json");
@@ -123,12 +135,12 @@ document.getElementById("restorePicker").addEventListener("change",async e=>{
     if(file.size>150*1024*1024)throw new Error("El archivo supera el límite de lectura de 150 MB.");
     const raw=JSON.parse(await file.text());
     if(await saveQueue===false)throw new Error("Hay cambios pendientes que no se han podido guardar. No se restaurará la copia.");
-    const backupPassword=window.prompt("Introduce la contraseña con la que se creó esta copia.");
-    if(backupPassword===null||backupPassword==="")return;
+    const backupPassword=await requestBackupPassword("Abrir la copia","Introduce la contraseña que se utilizó al crear este archivo.","Descifrar copia");
+    if(backupPassword===null)return;
     const payload=await MiDiaSecurity.decryptEncryptedBackup(raw,backupPassword);
     const next=prepareBackup(payload);
-    const currentPassword=window.prompt("Para crear un respaldo de seguridad antes de restaurar, introduce la contraseña maestra de esta instalación.");
-    if(currentPassword===null||currentPassword==="")return;
+    const currentPassword=await requestBackupPassword("Proteger el estado actual","Antes de restaurar, vamos a crear una copia cifrada de los datos que tienes ahora. Introduce la contraseña maestra de esta instalación.","Continuar");
+    if(currentPassword===null)return;
     const currentAttachments=await MiDiaStorage.getAllEncryptedAttachments(dataKey);
     const safetyPack=await MiDiaSecurity.exportEncryptedBackup(currentPassword,data,currentAttachments);
     if(!confirm("Se descargará primero un respaldo cifrado del estado actual. Después se sustituirán los datos y adjuntos por el contenido de la copia seleccionada. ¿Continuar?"))return;
