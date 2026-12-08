@@ -259,8 +259,8 @@ La restauración del snapshot cifrado incluye una prueba simulada de aborto de l
 El usuario puede reordenar los módulos desde Ajustes. El orden afecta al menú lateral y a la cuadrícula de Inicio, se guarda localmente y puede restablecerse. La navegación inferior del iPhone conserva los cuatro accesos principales.
 
 
-### Endurecimiento de bóveda y restauración de adjuntos — test 68
-127/127 pruebas automatizadas superadas (run 48106523170), incluidas pruebas de preservación de caché deportiva, API de almacenamiento legado, copia/restauración con adjuntos, migración interrumpida y reintento, Web Crypto, bóveda privada con validación criptográfica de restauración y rollback transaccional, validación de adjuntos, Apple Salud, lugares visitados, dietas y ordenación de módulos. No sustituye la ronda funcional en Safari/iPhone.
+### Integridad de copias, bóveda y adjuntos — test 69
+128/128 pruebas automatizadas superadas (run 48107279955). Se añade validación de integridad referencial de notas de voz en la restauración general: cada nota debe tener un `attachmentId` presente y el adjunto debe pertenecer al mismo identificador de documento. Las pruebas verifican que las copias con enlaces ausentes o cruzados se rechazan y que el estado previo permanece intacto. También se mantienen las pruebas de restauración cifrada, límites de adjuntos, migración, Web Crypto y bóveda privada. No sustituye la ronda funcional en Safari/iPhone.
 
 
 ### Dietas y organización de módulos — test 64
