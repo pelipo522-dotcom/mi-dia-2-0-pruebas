@@ -46,7 +46,7 @@
 
   async function migrateAndCreate(password) {
     const oldData = readLegacyData();
-    const oldAttachments = await MiDiaStorage.getAllAttachments();
+    const oldAttachments = await MiDiaMigrationStorage.getAllAttachments();
     const dataKey = await MiDiaCrypto.createDataKey();
 
     // Los datos de origen se conservan hasta verificar todo el contenido cifrado.
@@ -85,7 +85,7 @@
     // Limpieza del origen solo después de comprobar datos y adjuntos cifrados.
     try {
       localStorage.removeItem(LEGACY_KEY);
-      await MiDiaStorage.clearLegacyAttachments();
+      await MiDiaMigrationStorage.clearLegacyAttachments();
     } catch (cleanupError) {
       console.error("No se pudo borrar el almacenamiento antiguo sin cifrar.", cleanupError);
       throw new Error("Los datos cifrados se han verificado, pero no se pudo borrar una copia antigua sin cifrar. Cierra otras pestañas de Mi Día y vuelve a intentarlo antes de continuar.");
@@ -106,7 +106,7 @@
     // completar ahora la limpieza tras autenticar correctamente.
     try {
       localStorage.removeItem(LEGACY_KEY);
-      await MiDiaStorage.clearLegacyAttachments();
+      await MiDiaMigrationStorage.clearLegacyAttachments();
     } catch (cleanupError) {
       console.error("No se pudo borrar el almacenamiento antiguo sin cifrar.", cleanupError);
       throw new Error("No se pudo borrar una copia antigua sin cifrar. Los datos cifrados no se han modificado; cierra otras pestañas de Mi Día y vuelve a intentarlo.");
