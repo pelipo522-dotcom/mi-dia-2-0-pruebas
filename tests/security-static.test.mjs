@@ -250,7 +250,7 @@ test("el service worker almacena en caché las rutas versionadas de seguridad pa
 
 
 test("los metadatos de adjuntos (documento, fecha, nombre y tipo) se cifran y migran al desbloquear",()=>{assert.match(db,/documentId: normalizedDocumentId, createdAt, name, type, size/);assert.match(db,/async function migrateEncryptedAttachmentMetadata\(dataKey\)/);assert.match(db,/MiDiaCrypto\.encryptJson\(dataKey, \{ \.\.\.meta, documentId, createdAt \}/);assert.match(app,/await MiDiaStorage\.migrateEncryptedAttachmentMetadata\(dataKey\)/);assert.match(app,/MiDiaSecurity\.lock\(\);dataKey=null;data=defaults\(\);appLocked=true/)});
-test("las operaciones de listado y borrado de adjuntos consultan metadatos descifrados",()=>{assert.match(db,/async function listEncryptedAttachments\(dataKey, documentId\)/);assert.match(db,/items\.filter\(item => item\.documentId === documentId\)/);assert.match(db,/async function deleteEncryptedDocumentAttachments\(dataKey, documentId\)/);assert.match(app,/deleteEncryptedDocumentAttachments\(dataKey,entry\.item\.id\)/)});
+test("las operaciones de listado y borrado de adjuntos consultan metadatos descifrados",()=>{assert.match(db,/async function listEncryptedAttachments\(dataKey, documentId\)/);assert.match(db,/if \(item\.documentId === documentId\) items\.push\(item\)/);assert.match(db,/async function deleteEncryptedDocumentAttachments\(dataKey, documentId\)/);assert.match(app,/deleteEncryptedDocumentAttachments\(dataKey,entry\.item\.id\)/)});
 test("las nuevas restauraciones almacenan los metadatos de adjuntos dentro del sobre cifrado",()=>{assert.match(db,/documentId: item\.documentId,[\s\S]{0,100}createdAt/);assert.match(db,/prepared\.push\(\{ id: item\.id, envelope, metadata \}\)/)});
 
 
