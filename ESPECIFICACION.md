@@ -189,16 +189,16 @@ Este resumen refleja la rama de pruebas, no una declaración de producto termina
 - Datos principales, adjuntos y metadatos de adjuntos se cifran con AES-256-GCM; PBKDF2-HMAC-SHA-256 usa 310.000 iteraciones en el núcleo criptográfico.
 - Las copias v3 son manuales y cifradas; restauración con validación, respaldo previo y transacción IndexedDB.
 - El PIN solo es temporal y no sustituye a la contraseña maestra.
-- La última batería automatizada registrada ejecutó 70 pruebas con éxito, incluidas pruebas de Web Crypto en Node.js. No es una auditoría independiente ni sustituye las pruebas en iPhone.
+- La última batería automatizada registrada ejecutó 83 pruebas con éxito, incluidas pruebas de Web Crypto en Node.js. No es una auditoría independiente ni sustituye las pruebas en iPhone.
 
 
-## 9. Bóveda privada — implementación test 48
+## 9. Bóveda privada — implementación test 52
 
 - Object store IndexedDB `privateVault` independiente (DB versión 3), separado de datos principales y adjuntos.
 - Contraseña propia de al menos 12 caracteres, distinta de la contraseña maestra; clave AES-GCM independiente envuelta mediante PBKDF2.
 - Entradas y metadatos cifrados; solo IDs aleatorios quedan visibles en el almacén.
 - Excluida de búsquedas, informes imprimibles y copias/restauraciones generales. Bloqueo al bloquear o cerrar Mi Día.
-- La exportación y restauración independiente de la bóveda, además de pruebas de integración IndexedDB y Safari, siguen pendientes.
+- La exportación/restauración independiente está implementada; existe una primera prueba de integración con IndexedDB simulada y Web Crypto. Siguen pendientes las pruebas reales en Safari/iOS y de fallo de cuota/rollback.
 
 
 La bóveda permite exportar una copia JSON independiente que contiene únicamente la clave envuelta y entradas cifradas. La restauración verifica la contraseña y descifra/verifica cada entrada antes de sustituir el almacén privado mediante una transacción IndexedDB.
