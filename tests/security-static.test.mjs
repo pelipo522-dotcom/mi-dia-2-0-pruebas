@@ -62,8 +62,8 @@ test("los datos y adjuntos cifrados siguen usando IndexedDB", () => {
 });
 
 test("la caché del service worker corresponde a la versión enlazada", () => {
-  assert.match(sw, /mi-dia-2-0-v115/);
-  assert.ok(html.includes("styles.css?v=37"));
+  assert.match(sw, /mi-dia-2-0-v116/);
+  assert.ok(html.includes("styles.css?v=38"));
   assert.ok(html.includes("app.js?v=86"));
 });
 
@@ -141,7 +141,7 @@ test("bienestar resume sueño y actividad y documenta el límite de Apple Salud 
 });
 
 test("la versión de prueba y la caché se incrementan al ampliar hábitos", () => {
-  assert.match(sw, /mi-dia-2-0-v115/);
+  assert.match(sw, /mi-dia-2-0-v116/);
   assert.ok(html.includes("app.js?v=86"));
 });
 
@@ -156,7 +156,7 @@ test("el módulo Deportes integra fuentes públicas y caché en la configuració
   assert.match(html, /sports\.js\?v=19/);
   assert.match(app, /MiDiaSports\.mount\(sportsRoot/);
   assert.match(app, /function sportsPage\(\)\{return '<div id="sportsHubRoot"><\/div>'\}/);
-  assert.match(sw, /mi-dia-2-0-v115/);
+  assert.match(sw, /mi-dia-2-0-v116/);
   assert.match(sw, /"\.\/sports\.js"/);
   assert.match(sports, /NEWS_FEEDS/);
   assert.doesNotMatch(sports, /proxy\.cors\.dev/);
@@ -548,15 +548,15 @@ test("Deportes ofrece calendarios y previas de periódicos gratuitos según la d
 
 test("el generador PDF local está cargado y cacheado sin dependencias externas",async()=>{
   const pdf=await read("document-pdf.js");
-  assert.ok(html.includes("document-pdf.js?v=1"));
-  assert.ok(sw.includes("document-pdf.js?v=1"));
+  assert.ok(html.includes("document-pdf.js?v=2"));
+  assert.ok(sw.includes("document-pdf.js?v=2"));
   assert.ok(app.includes("MiDiaPDF.open(files)"));
   assert.ok(app.includes("documentPdfCapture"));
   assert.ok(!pdf.includes("fetch("));
   assert.ok(!pdf.includes("XMLHttpRequest"));
   assert.ok(!pdf.includes("https://"));
   assert.ok(pdf.includes("MAX_PAGES = 30"));
-  assert.ok(pdf.includes("function makePdf(pages)"));
+  assert.ok(pdf.includes("function makePdf(pages)"));\n  assert.ok(pdf.includes("function makeTextLayer(page"));\n  assert.ok(pdf.includes("3 Tr"));\n  assert.ok(pdf.includes("MiDiaOCR.recognize"));
 });
 
 
@@ -570,8 +570,8 @@ test("OCR usa Tesseract empaquetado localmente y conserva el resultado cifrado",
   assert.ok(ocr.includes("renderPdfPages"));
   assert.ok(app.includes('item.type==="application/pdf"'));
   assert.ok(html.includes("vendor/ocr/tesseract.min.js?v=7"));
-  assert.ok(html.includes("document-ocr.js?v=1"));
-  assert.ok(sw.includes("document-ocr.js?v=1"));
+  assert.ok(html.includes("document-ocr.js?v=2"));
+  assert.ok(sw.includes("document-ocr.js?v=2"));
   assert.ok(sw.includes("spa.traineddata.gz"));
   assert.ok(sw.includes("tesseract-core-simd-lstm.wasm"));
   assert.ok(deploy.includes("npm pack tesseract.js@7.0.0"));
