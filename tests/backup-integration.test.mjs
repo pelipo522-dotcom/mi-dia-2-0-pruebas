@@ -175,5 +175,5 @@ test("una migración interrumpida conserva el origen sin cifrar y permite reinte
   const restored = await S.getAllEncryptedAttachments(result.dataKey);
   assert.equal(restored.length, 2);
   assert.deepEqual(JSON.parse(JSON.stringify(restored.map(x => x.name).sort())), ["primero.txt", "segundo.txt"]);
-  assert.deepEqual((await Promise.all(restored.map(x => x.blob.text()))).sort(), ["primer adjunto", "segundo adjunto"]);
+  assert.deepEqual(JSON.parse(JSON.stringify((await Promise.all(restored.map(x => x.blob.text()))).sort())), ["primer adjunto", "segundo adjunto"]);
 });
