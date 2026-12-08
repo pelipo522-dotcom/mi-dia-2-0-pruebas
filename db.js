@@ -259,8 +259,15 @@
       store.clear();
       for (const record of prepared) store.put(record);
       tx.oncomplete = resolve;
-      tx.onerror = () => reject(tx.error || new Error("No se pudo restaurar la copia cifrada."));
-      tx.onabort = () => reject(tx.error || new Error("La restauración se canceló sin sustituir los datos."));
+      const restoreFailure = fallback => {
+        const error = tx.error;
+        if (error?.name === "QuotaExceededError" || /quota/i.test(error?.message || "")) {
+          return new Error("No hay espacio suficiente en el almacenamiento del navegador para completar la restauración. Libera espacio y vuelve a intentarlo. Los datos anteriores se mantienen.");
+        }
+        return error || new Error(fallback);
+      };
+      tx.onerror = () => reject(restoreFailure("No se pudo restaurar la copia cifrada."));
+      tx.onabort = () => reject(restoreFailure("La restauración se canceló sin sustituir los datos."));
     });
     return { attachmentCount: prepared.length };
   }
