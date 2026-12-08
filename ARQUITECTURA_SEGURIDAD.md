@@ -33,7 +33,11 @@ Estado: diseño previo a implementación. Este documento no afirma que las medid
 - Guardar solo parámetros públicos (salt, IV, versión, algoritmo y ciphertext). Nunca guardar la contraseña ni la clave derivada.
 - La clave de datos descifrada solo permanece en memoria durante la sesión desbloqueada; se elimina de referencias al bloquear, cerrar o abandonar la aplicación. JavaScript no permite garantizar borrado físico inmediato de todas las copias de memoria.
 
-## 4. Decisión pendiente: PIN de 4–6 cifras
+## 4. Política de PIN aprobada por el usuario
+
+El usuario ha aceptado esta política: contraseña maestra obligatoria al iniciar una sesión nueva o después de cerrar/reiniciar la aplicación; PIN opcional de 4–6 cifras solo para desbloqueo rápido mientras la clave de datos permanezca en memoria durante la sesión. Si se pierde esa sesión, se vuelve a pedir la contraseña maestra. El PIN no se tratará como clave criptográfica ni como sustituto equivalente de la contraseña.
+
+## 5. Diseño técnico del PIN y límites
 
 Un PIN corto no tiene entropía suficiente para proteger por sí solo una clave de cifrado. Derivar una clave AES directamente del PIN, aunque se use PBKDF2, permitiría probar las combinaciones fuera de línea si alguien copia el almacenamiento. Los contadores de intentos en JavaScript/IndexedDB no solucionan ese ataque porque pueden modificarse o eliminarse.
 
@@ -47,7 +51,7 @@ Comportamiento seguro propuesto:
 
 Esta limitación debe explicarse al usuario antes de activar el PIN. No presentar el PIN como equivalente a una contraseña robusta.
 
-## 5. Almacenamiento
+## 6. Almacenamiento
 
 ### Datos principales
 - Ampliar IndexedDB de versión 1 a una versión nueva con un almacén para el sobre cifrado de datos.
@@ -63,7 +67,7 @@ Esta limitación debe explicarse al usuario antes de activar el PIN. No presenta
 - No crear URL de objeto con datos descifrados más tiempo del necesario; revocar URLs al cerrar vista previa, bloquear o cambiar de pantalla.
 - El esquema actual de IndexedDB v1 debe migrarse sin borrar registros.
 
-## 6. Migración no destructiva desde el almacenamiento actual
+## 7. Migración no destructiva desde el almacenamiento actual
 
 1. Detectar si existe `midia20_data` o adjuntos v1.
 2. Antes de cambiar nada, ofrecer/crear una copia de seguridad de migración v2 y advertir claramente que no está cifrada.
@@ -77,7 +81,7 @@ Esta limitación debe explicarse al usuario antes de activar el PIN. No presenta
 
 La migración debe ser idempotente: recargar o interrumpir el proceso no puede duplicar ni destruir datos.
 
-## 7. Copias de seguridad
+## 8. Copias de seguridad
 
 - Mantener lectura de copias v2 sin cifrar, mostrando advertencia antes de importarlas.
 - Crear formato v3 cifrado con cabecera de versión, KDF, salt, IV, algoritmo y ciphertext autenticado.
@@ -88,7 +92,7 @@ La migración debe ser idempotente: recargar o interrumpir el proceso no puede d
 - Restaurar de forma atómica o con staging y rollback; nunca borrar el estado actual antes de validar y escribir el nuevo.
 - No exportar contraseñas ni secretos de la bóveda en informes o copias generales sin una decisión explícita separada.
 
-## 8. Bóveda privada
+## 9. Bóveda privada
 
 - Almacén lógico separado del resto de datos.
 - Cifrado autenticado con clave derivada de la contraseña maestra o clave específica protegida por ella.
@@ -96,7 +100,7 @@ La migración debe ser idempotente: recargar o interrumpir el proceso no puede d
 - Revelar/copiar un secreto solo tras acción explícita; ocultar de nuevo al salir o bloquear.
 - No afirmar que un gestor de contraseñas web ofrece la misma resistencia que un gestor nativo con integración de hardware.
 
-## 9. Bloqueo y ciclo de vida
+## 10. Bloqueo y ciclo de vida
 
 - Bloqueo manual y por inactividad configurable.
 - Escuchar eventos de visibilidad y ciclo de vida compatibles; bloquear al abandonar/ocultar la app según política acordada.
@@ -104,7 +108,7 @@ La migración debe ser idempotente: recargar o interrumpir el proceso no puede d
 - No confiar en `sessionStorage` como mecanismo de seguridad.
 - El bloqueo visual por sí solo no cifra datos ni protege contra acceso al origen; debe estar unido al estado criptográfico de la sesión.
 
-## 10. Pruebas obligatorias antes de declararlo terminado
+## 11. Pruebas obligatorias antes de declararlo terminado
 
 - Cifrado/descifrado de texto, Unicode, datos grandes y adjuntos binarios.
 - IV distinto por cifrado; rechazo de ciphertext alterado, IV incorrecto, contraseña incorrecta y AAD incorrecto.
@@ -115,6 +119,6 @@ La migración debe ser idempotente: recargar o interrumpir el proceso no puede d
 - Borrado/recuperación de papelera, galería, vista previa y descargas.
 - Pruebas reales en iPhone; pruebas de escritorio no sustituyen a Safari/iOS.
 
-## 11. Criterio de aceptación
+## 12. Criterio de aceptación
 
 La seguridad no se considerará terminada hasta que datos principales, adjuntos y copias estén cifrados y autenticados, la migración sea recuperable, el bloqueo destruya el estado de sesión razonablemente y las pruebas reales en iPhone hayan pasado. Hasta entonces, la app debe describirse como almacenamiento local sin cifrado completo.
