@@ -175,7 +175,7 @@ Este resumen refleja la rama de pruebas, no una declaración de producto termina
 ### Parcial o pendiente
 
 - La bóveda privada separada ya está implementada en la rama de pruebas, con contraseña independiente, clave y almacén IndexedDB separados y exportación/restauración independiente; faltan pruebas funcionales reales en Safari/iPhone.
-- El santoral tiene cobertura básica fija, no una base completa ni consulta fiable de cualquier fecha.
+- El santoral incorpora un módulo local con búsqueda por fecha y nombre y una selección de celebraciones destacadas. No es exhaustivo ni sustituye al calendario litúrgico oficial local; ampliar la cobertura sigue pendiente.
 - Noticias RSS requieren revisar cobertura exacta, imágenes, fecha/hora y calidad de las fuentes para cumplir los nueve titulares diarios.
 - Apple Salud/Watch no se conecta directamente desde una PWA; la importación voluntaria local del XML exportado está implementada, con límites de procesamiento y pendiente de pruebas Safari/iPhone.
 - Historial de lugares visitados, mapas y rutas no está implementado. No se realizará seguimiento oculto ni en segundo plano.
@@ -189,7 +189,7 @@ Este resumen refleja la rama de pruebas, no una declaración de producto termina
 - Datos principales, adjuntos y metadatos de adjuntos se cifran con AES-256-GCM; PBKDF2-HMAC-SHA-256 usa 310.000 iteraciones en el núcleo criptográfico.
 - Las copias v3 son manuales y cifradas; restauración con validación, respaldo previo y transacción IndexedDB.
 - El PIN solo es temporal y no sustituye a la contraseña maestra.
-- La última batería automatizada registrada ejecutó 99 pruebas con éxito, incluidas pruebas de Web Crypto en Node.js. No es una auditoría independiente ni sustituye las pruebas en iPhone.
+- La última batería automatizada registrada ejecutó 101 pruebas con éxito, incluidas pruebas de Web Crypto en Node.js. No es una auditoría independiente ni sustituye las pruebas en iPhone.
 
 
 ## 9. Bóveda privada — implementación test 52
