@@ -62,9 +62,9 @@ test("los datos y adjuntos cifrados siguen usando IndexedDB", () => {
 });
 
 test("la caché del service worker corresponde a la versión enlazada", () => {
-  assert.match(sw, /mi-dia-2-0-v22/);
+  assert.match(sw, /mi-dia-2-0-v23/);
   assert.match(html, /styles\.css\?v=14/);
-  assert.match(html, /app\.js\?v=21/);
+  assert.match(html, /app\.js\?v=22/);
 });
 
 
@@ -99,4 +99,13 @@ test("la exportación de calendario incluye eventos y turnos, también nocturnos
 test("los resúmenes muestran los datos específicos de deportes y turnos", () => {
   assert.ok(app.includes('x.homeTeam+" vs "+x.awayTeam'));
   assert.ok(app.includes('x.startTime+"–"+x.endTime'));
+});
+
+
+test("Hábitos incorpora registros manuales de bienestar y los guarda en una colección local", () => {
+  assert.ok(app.includes('wellbeing:[["title"'));
+  assert.ok(app.includes('wellbeing:"wellbeing"'));
+  assert.ok(app.includes("function wellbeingPage()"));
+  assert.ok(app.includes('if(active==="habits")view.innerHTML+=wellbeingPage()'));
+  assert.ok(app.includes("wellbeing:[]"));
 });
