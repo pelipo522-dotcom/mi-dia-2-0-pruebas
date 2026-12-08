@@ -8,7 +8,7 @@ const FOOTBALL=[
  ["esp.1","LaLiga · España"],["eng.1","Premier League · Inglaterra"],["ita.1","Serie A · Italia"],["ger.1","Bundesliga · Alemania"],["fra.1","Ligue 1 · Francia"],["ned.1","Eredivisie · Países Bajos"],["por.1","Primeira Liga · Portugal"],["eng.fa","FA Cup · Inglaterra"],["eng.league_cup","EFL Cup · Inglaterra"],["esp.copa_del_rey","Copa del Rey · España"],["uefa.champions","Champions League"],["uefa.europa","Europa League"],["uefa.europa.conf","Conference League"],["uefa.nations","Nations League"],["fifa.world","Mundial FIFA"],["conmebol.libertadores","Copa Libertadores"],["conmebol.sudamericana","Copa Sudamericana"],["bra.1","Brasileirão · Brasil"],["arg.1","Liga Profesional · Argentina"],["mex.1","Liga MX · México"],["usa.1","MLS · Estados Unidos"],["col.1","Primera A · Colombia"],
  ["esp.2","LaLiga Hypermotion · España"],["esp.super_cup","Supercopa de España"],["esp.w.1","Liga F · España"],["eng.2","Championship · Inglaterra"],["eng.3","League One · Inglaterra"],["eng.4","League Two · Inglaterra"],["eng.charity","Community Shield · Inglaterra"],["ger.2","2. Bundesliga · Alemania"],["ger.dfb_pokal","Copa alemana · Alemania"],["ita.2","Serie B · Italia"],["ita.coppa_italia","Coppa Italia · Italia"],["fra.2","Ligue 2 · Francia"],["sco.1","Premiership · Escocia"],["bel.1","Pro League · Bélgica"],["tur.1","Süper Lig · Turquía"],["ksa.1","Saudi Pro League · Arabia Saudí"],["jpn.1","J1 League · Japón"],["aus.1","A-League · Australia"],["uefa.wchampions","Champions League femenina"],["uefa.euro","Eurocopa"],["conmebol.america","Copa América"],["bra.2","Brasileirão Serie B · Brasil"],["arg.copa","Copa Argentina"]
 ];
-const FEATURED_FOOTBALL=["esp.1","eng.1","ita.1","ger.1","fra.1","ned.1","por.1","eng.fa","eng.league_cup","esp.copa_del_rey","uefa.champions","uefa.europa","uefa.europa.conf","uefa.nations","fifa.world","conmebol.libertadores","conmebol.sudamericana","bra.1","arg.1","mex.1","usa.1","col.1"];
+const FEATURED_FOOTBALL=["esp.1","eng.1","ita.1","ger.1","fra.1","uefa.champions","uefa.europa","uefa.europa.conf"];
 const BASKETBALL=[["nba","NBA"],["wnba","WNBA"],["mens-college-basketball","NCAA masculina"],["womens-college-basketball","NCAA femenina"],["euroleague","EuroLeague"],["nba-development","NBA G League"],["fiba","FIBA · Mundial y torneos"],["mens-olympics-basketball","Juegos Olímpicos · Baloncesto masculino"],["nbl","NBL · Australia"]];
 const FEATURED_BASKETBALL=["nba","wnba","euroleague","mens-college-basketball","womens-college-basketball"];
 const DAILY_SCOREBOARD_LEAGUES=new Set(["fiba","mens-olympics-basketball"]);
@@ -63,7 +63,7 @@ async function fetchJSON(url,timeout=14000){
 function normalizeESPN(event,leagueName){
  const comp=event.competitions?.[0]||{},teams=comp.competitors||event.competitors||[];
  const home=teams.find(t=>t.homeAway==="home")||teams[0],away=teams.find(t=>t.homeAway==="away")||teams[1];
- const state=comp.status?.type?.description||event.status?.type?.description||"Programado";
+ const state=comp.status?.type?.description||comp.status?.type?.name||comp.status?.type?.state||event.status?.type?.description||event.status?.type?.name||event.status?.type?.state||"Estado por confirmar";
  const score=t=>t?.score??"";
  const h=home?.team?.displayName||home?.team?.name||home?.athlete?.displayName||"Por confirmar";
  const a=away?.team?.displayName||away?.team?.name||away?.athlete?.displayName||"Por confirmar";
@@ -78,7 +78,7 @@ async function fetchESPN(sport,league,offset){
  if(sport.path==="soccer"||codes.some(id=>DAILY_SCOREBOARD_LEAGUES.has(id))){
   const tasks=codes.flatMap(id=>Array.from({length:30},(_,day)=>({id,name:leagueNames.get(id)||id,date:dayISO(localDate(offset+day))})));
   let cursor=0;
-  const workers=Array.from({length:8},async()=>{
+  const workers=Array.from({length:4},async()=>{
    while(cursor<tasks.length){
     const task=tasks[cursor++];
     const url="https://site.api.espn.com/apis/site/v2/sports/"+sport.path+"/"+task.id+"/scoreboard?dates="+dateKey(new Date(task.date+"T12:00:00"))+"&limit=500";
@@ -265,7 +265,7 @@ function newsPanel(settings){
 
 function render(settings,manual){
  const sport=sportFor(current.sport),leagueOptions=sport.leagues||[];
-  const selected=sport.id==="football"||sport.id==="basketball"?'<div class="field sports-filter"><label for="sportsLeague">Competición</label><select id="sportsLeague"><option value="featured" '+(current.league==="featured"?"selected":"")+'>Principales competiciones</option>'+leagueOptions.map(([id,name])=>'<option value="'+safe(id)+'" '+(current.league===id?"selected":"")+'>'+safe(name)+'</option>').join("")+'</select></div>':(TSDB_COMPETITIONS[sport.id]?'<div class="field sports-filter"><label for="sportsLeague">Competición</label><select id="sportsLeague"><option value="featured" '+(current.league==="featured"?"selected":"")+'>Todas las competiciones disponibles</option>'+TSDB_COMPETITIONS[sport.id].map(([id,name])=>'<option value="'+id+'" '+(current.league===id?"selected":"")+'>'+safe(name)+'</option>').join("")+'</select></div>':"");
+  const selected=sport.id==="football"||sport.id==="basketball"?'<div class="field sports-filter"><label for="sportsLeague">Competición</label><select id="sportsLeague"><option value="featured" '+(current.league==="featured"?"selected":"")+'>Principales competiciones (8)</option>'+leagueOptions.map(([id,name])=>'<option value="'+safe(id)+'" '+(current.league===id?"selected":"")+'>'+safe(name)+'</option>').join("")+'</select></div>':(TSDB_COMPETITIONS[sport.id]?'<div class="field sports-filter"><label for="sportsLeague">Competición</label><select id="sportsLeague"><option value="featured" '+(current.league==="featured"?"selected":"")+'>Todas las competiciones disponibles</option>'+TSDB_COMPETITIONS[sport.id].map(([id,name])=>'<option value="'+id+'" '+(current.league===id?"selected":"")+'>'+safe(name)+'</option>').join("")+'</select></div>':"");
   const other=sport.id==="other"?'<div class="field sports-filter"><label for="sportsOther">Disciplina</label><select id="sportsOther">'+OTHER_SPORTS.map(x=>'<option '+(current.otherSport===x?"selected":"")+'>'+safe(x)+'</option>').join("")+'</select></div>'+(TSDB_OTHER_COMPETITIONS[current.otherSport]?'<div class="field sports-filter"><label for="sportsLeague">Competición</label><select id="sportsLeague"><option value="featured" '+(current.league==="featured"?"selected":"")+' >Todas las competiciones disponibles</option>'+TSDB_OTHER_COMPETITIONS[current.otherSport].map(([id,name])=>'<option value="'+id+'" '+(current.league===id?"selected":"")+'>'+safe(name)+'</option>').join("")+'</select></div>':""):"";
  const tabs=SPORTS.map(s=>'<button class="sports-tab '+(current.sport===s.id?"active":"")+'" data-sport="'+s.id+'"><span>'+s.emoji+'</span>'+safe(s.label)+'</button>').join("");
  const key=cacheKey(current.sport,current.league,current.dateOffset,current.otherSport),cache=cacheFor(settings,key);
