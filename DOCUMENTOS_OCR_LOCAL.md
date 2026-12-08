@@ -1,0 +1,70 @@
+# Gestión documental, OCR y PDF local — diseño técnico
+
+## Principios no negociables
+
+- Procesamiento de fotografías, escaneos, OCR y PDF en el propio iPhone.
+- Ninguna imagen, documento o texto reconocido se envía a APIs, CDN, OCR online ni servicios de terceros durante el uso.
+- Los originales y los PDF terminados se guardan mediante el almacenamiento cifrado de adjuntos de Mi Día.
+- El OCR nunca modifica ni sustituye el original. El texto reconocido se presenta para revisión y corrección antes de guardarlo.
+- Carga diferida: los motores pesados solo se inicializan cuando la persona solicita OCR o creación documental.
+- Si falta un recurso local, la función debe explicar que no está disponible; no debe recurrir silenciosamente a una alternativa remota.
+
+## Estado de esta fase
+
+### Incorporado
+
+- Escáner local con captura, ajuste manual de cuatro esquinas, corrección de perspectiva y filtros.
+- Adjuntos cifrados vinculados a registros y proyectos.
+- Generador PDF multipágina local sin librerías externas: imágenes convertidas a JPEG en memoria, páginas A4, ordenación y retirada de páginas antes de crear el documento.
+- El PDF resultante entra en la cola de adjuntos del formulario y se cifra al guardar el registro.
+- Límite inicial de 30 páginas, 60 MB de imágenes de entrada y 100 MB para el PDF final, con reducción de resolución para controlar memoria.
+
+### OCR: decisión técnica pendiente de empaquetado local
+
+El OCR existente basado en la API experimental `TextDetector` no es una solución suficiente ni uniforme para Safari/iOS. No debe presentarse como OCR disponible en todos los iPhone.
+
+La opción principal a evaluar es Tesseract.js 7 con WebAssembly, empaquetando dentro de la propia aplicación:
+- API y worker de Tesseract.js.
+- Todas las variantes WASM requeridas por la versión elegida de `tesseract.js-core`.
+- Modelos de idioma `spa` y, opcionalmente, `eng`.
+- Rutas locales explícitas para worker, core y modelos.
+
+La documentación de Tesseract.js indica que, por defecto, worker, core y modelos pueden descargarse desde CDN; para funcionamiento realmente offline hay que servirlos desde rutas locales y mantener todas las variantes del core disponibles. Por tanto, añadir solo el wrapper JavaScript o activar `TextDetector` no cumple el requisito.
+
+Tesseract.js procesa imágenes, no PDF directamente. Para reconocer PDF existentes hará falta una fase adicional con un renderizador PDF empaquetado localmente (por ejemplo, PDF.js) que convierta cada página a canvas y entregue esas imágenes al motor OCR. No se debe afirmar que un PDF tiene OCR hasta que se haya procesado página a página.
+
+## Flujo de OCR previsto
+
+1. Seleccionar una imagen o un PDF desde Archivos/Fotos.
+2. Decodificar y limitar resolución/páginas para evitar agotar la memoria del iPhone.
+3. Ejecutar OCR en un Web Worker local; mostrar progreso y permitir cancelar.
+4. Devolver texto, idioma, confianza y, cuando se solicite, bloques/posiciones.
+5. Mostrar el resultado editable junto al original.
+6. Guardar el texto revisado como metadato cifrado vinculado al adjunto o al registro.
+7. Incorporar el texto revisado al buscador global sin indexar datos fuera del almacenamiento cifrado.
+
+## Requisitos de aceptación OCR
+
+- Funciona sin conexión después de instalar/actualizar la PWA y disponer de sus recursos locales.
+- Ninguna petición de red al seleccionar una imagen, inicializar el motor o reconocer texto.
+- Español disponible sin descarga en el primer uso; inglés opcional y también empaquetado.
+- Pruebas con fotografías de iPhone, documentos inclinados, baja luz, varias columnas, texto pequeño y capturas de pantalla.
+- Manejo de cancelación, cambio de pantalla, bloqueo de sesión, falta de memoria y error de carga WASM.
+- El texto reconocido no se guarda hasta que la persona lo revise y confirme.
+- Verificación real en Safari iOS en ambos iPhone.
+
+## PDF multipágina: alcance y límites
+
+- El generador actual crea PDF de imagen: cada página contiene una imagen optimizada y no una capa de texto seleccionable.
+- La creación, el orden y la composición se hacen en el dispositivo.
+- El siguiente refinamiento es permitir añadir páginas desde cámara/escáner además de Fotos, previsualizar miniaturas, rotar páginas y reordenarlas con controles accesibles.
+- La futura integración OCR podrá generar una capa de texto invisible para PDF buscables, siempre que se validen las coordenadas y el rendimiento en Safari.
+- No se debe prometer compresión avanzada, PDF/A, firma digital ni PDF accesible hasta implementar y probar expresamente esas capacidades.
+
+## Pruebas de almacenamiento y seguridad
+
+- Comprobar cuota disponible antes de procesar lotes grandes cuando el navegador lo permita; capturar siempre `QuotaExceededError`.
+- No borrar el original si falla la generación o el cifrado del PDF.
+- No marcar un adjunto como guardado hasta que la transacción IndexedDB haya terminado correctamente.
+- Limpiar URLs temporales, canvas y workers al cerrar, cancelar o bloquear la sesión.
+- Confirmar que copias cifradas y restauraciones conservan PDF, imágenes y metadatos asociados.
