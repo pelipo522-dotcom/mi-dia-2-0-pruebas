@@ -173,3 +173,10 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 
 #backupPasswordGate .toolbar{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
 #backupPasswordGate .toolbar .btn{min-height:44px}
+
+/* PIN rápido y bloqueo de sesión · v8 */
+.pin-status{font-size:12px;color:var(--accent-dark);margin:10px 0}
+#sessionLockGate{z-index:2100}
+#sessionLockGate .security-panel{max-width:420px}
+#sessionLockGate .security-field input{font-size:22px;letter-spacing:.35em;text-align:center}
+#sessionLockGate .security-error[hidden]{display:none}
