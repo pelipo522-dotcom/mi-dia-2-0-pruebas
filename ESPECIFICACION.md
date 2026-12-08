@@ -278,3 +278,6 @@ Las respuestas ESPN se deduplican por identificador de evento para evitar mostra
 
 ### Fiabilidad de fuentes deportivas — test 73
 El módulo valida la estructura de las respuestas de ESPN y TheSportsDB antes de tratarlas como consultas correctas. Los eventos sin identificador válido no se incorporan. Si la caché contiene avisos de error o respuestas parciales, la siguiente apertura vuelve a intentar la descarga en lugar de considerar esos avisos una caché completa durante quince minutos. Cuando TheSportsDB no aporta una marca temporal, se conserva la hora como hora local sin añadir una zona UTC no confirmada.
+
+### Ventana temporal y estados de eventos — test 74
+Antes de guardar los resultados, Deportes filtra los eventos por la fecha local del dispositivo y mantiene únicamente los que estén dentro de los 30 días seleccionados. Los avisos de error se conservan para no ocultar incidencias de la fuente. La clasificación de estados reconoce también encuentros abandonados, interrumpidos y finalizados tras prórroga o penaltis.
