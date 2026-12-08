@@ -62,9 +62,9 @@ test("los datos y adjuntos cifrados siguen usando IndexedDB", () => {
 });
 
 test("la caché del service worker corresponde a la versión enlazada", () => {
-  assert.match(sw, /mi-dia-2-0-v23/);
+  assert.match(sw, /mi-dia-2-0-v24/);
   assert.match(html, /styles\.css\?v=14/);
-  assert.match(html, /app\.js\?v=22/);
+  assert.match(html, /app\.js\?v=23/);
 });
 
 
@@ -108,4 +108,10 @@ test("Hábitos incorpora registros manuales de bienestar y los guarda en una col
   assert.ok(app.includes("function wellbeingPage()"));
   assert.ok(app.includes('if(active==="habits")view.innerHTML+=wellbeingPage()'));
   assert.ok(app.includes("wellbeing:[]"));
+});
+
+
+test("los registros de bienestar muestran cantidad, unidad y duración", () => {
+  assert.ok(app.includes('String(x.value)+(x.unit?" "+x.unit:"")'));
+  assert.ok(app.includes('x.duration+" min"'));
 });
