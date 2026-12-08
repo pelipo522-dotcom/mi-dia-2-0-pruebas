@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import vm from "node:vm";
 
 const read = (path) => readFile(new URL("../" + path, import.meta.url), "utf8");
 const [html, manifest, sw, deploy, css] = await Promise.all([
@@ -92,4 +93,63 @@ test("la publicación empaqueta los módulos locales y construye los motores OCR
   assert.ok(deploy.includes("npm pack pdfjs-dist@3.11.174"));
   assert.ok(deploy.includes("spa.traineddata.gz"));
   assert.ok(deploy.includes("pdf.worker.min.js"));
+});
+
+
+test("el Service Worker recupera el shell desde caché cuando la navegación falla sin conexión", async () => {
+  const handlers = {};
+  const stored = new Map();
+  const base = "https://example.test/app/";
+  const cache = {
+    addAll: async paths => {
+      for (const path of paths) stored.set(new URL(path, base).href, new Response("cached:" + path));
+    },
+    add: async path => { stored.set(new URL(path, base).href, new Response("cached:" + path)); },
+    match: async request => stored.get(typeof request === "string" ? new URL(request, base).href : request.url),
+    put: async (request, response) => { stored.set(request.url, response); }
+  };
+  const context = {
+    self: {
+      location: { origin: "https://example.test" },
+      addEventListener: (name, callback) => { handlers[name] = callback; },
+      skipWaiting: async () => {},
+      clients: { claim: async () => {} }
+    },
+    caches: { open: async () => cache, keys: async () => [], delete: async () => true },
+    URL, Response, Request,
+    fetch: async () => { throw new Error("offline"); },
+    console: { warn: () => {} }
+  };
+  vm.runInNewContext(sw, context);
+  let installPromise;
+  handlers.install({ waitUntil: promise => { installPromise = promise; } });
+  await installPromise;
+  let responsePromise;
+  handlers.fetch({
+    request: { method: "GET", url: base + "ruta-interna", mode: "navigate" },
+    respondWith: promise => { responsePromise = promise; }
+  });
+  assert.ok(responsePromise, "La navegación debe tener una respuesta de respaldo");
+  const response = await responsePromise;
+  assert.equal(response.status, 200);
+  assert.equal(await response.text(), "cached:./index.html");
+});
+
+test("el Service Worker no intercepta peticiones externas ni métodos distintos de GET", () => {
+  const handlers = {};
+  const context = {
+    self: {
+      location: { origin: "https://example.test" },
+      addEventListener: (name, callback) => { handlers[name] = callback; }
+    },
+    URL, Response, Request,
+    caches: {},
+    fetch: async () => { throw new Error("No debe ejecutarse"); },
+    console: { warn: () => {} }
+  };
+  vm.runInNewContext(sw, context);
+  let intercepted = false;
+  handlers.fetch({ request: { method: "GET", url: "https://third-party.test/feed", mode: "cors" }, respondWith: () => { intercepted = true; } });
+  handlers.fetch({ request: { method: "POST", url: "https://example.test/app/save", mode: "cors" }, respondWith: () => { intercepted = true; } });
+  assert.equal(intercepted, false);
 });
