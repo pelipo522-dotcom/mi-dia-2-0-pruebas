@@ -792,7 +792,7 @@ test("el límite de cada adjunto no supera el límite total de una copia cifrada
 });
 
 test("los formularios y proyectos respetan el límite de 40 MB y las copias grandes validan Base64 sin regex masivas", () => {
-  assert.equal((app.match(/file\\.size>40\\*1024\\*1024/g) || []).length, 2);
+  assert.equal((app.match(/file\.size>40\*1024\*1024/g) || []).length, 2);
   assert.equal(app.includes("file.size>50*1024*1024"), false);
   assert.match(app, /function isValidBase64\(value\)/);
   assert.match(app, /const padding=value\.endsWith\("=="\)\?2:value\.endsWith\("="\)\?1:0/);
