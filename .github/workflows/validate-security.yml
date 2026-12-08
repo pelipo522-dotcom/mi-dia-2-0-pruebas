@@ -1,0 +1,33 @@
+name: Validación estática de seguridad
+
+on:
+  push:
+    branches:
+      - mi-dia-2-0
+  pull_request:
+    branches:
+      - mi-dia-2-0
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  static-security-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+      - name: Preparar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Comprobar sintaxis JavaScript
+        run: |
+          node --check crypto.js
+          node --check db.js
+          node --check security.js
+          node --check app.js
+          node --check sw.js
+      - name: Ejecutar comprobaciones de seguridad estáticas
+        run: node --test tests/security-static.test.mjs
