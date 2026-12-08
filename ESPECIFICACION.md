@@ -189,7 +189,7 @@ Este resumen refleja la rama de pruebas, no una declaración de producto termina
 - Datos principales, adjuntos y metadatos de adjuntos se cifran con AES-256-GCM; PBKDF2-HMAC-SHA-256 usa 310.000 iteraciones en el núcleo criptográfico.
 - Las copias v3 son manuales y cifradas; restauración con validación, respaldo previo y transacción IndexedDB.
 - El PIN solo es temporal y no sustituye a la contraseña maestra.
-- La última batería automatizada registrada ejecutó 114 pruebas con éxito, incluidas pruebas de Web Crypto en Node.js. No es una auditoría independiente ni sustituye las pruebas en iPhone.
+- La última batería automatizada registrada ejecutó 115 pruebas con éxito, incluidas pruebas de Web Crypto en Node.js. No es una auditoría independiente ni sustituye las pruebas en iPhone.
 
 
 ## 9. Bóveda privada — implementación test 52
@@ -249,7 +249,7 @@ La restauración de copias generales cuenta con pruebas de integración de cifra
 
 
 ### Validación integrada — test 63
-La batería automatizada alcanza 114/114 pruebas. Incluye copia y restauración cifrada con Web Crypto y simulación de IndexedDB, gráficos locales de Apple Salud y ampliaciones de lugares visitados. Sigue pendiente la validación real en Safari/iPhone, así como la cobertura exhaustiva del santoral, OCR local de dietas y mapas/rutas más avanzados.
+La batería automatizada alcanza 114/115 pruebas. Incluye copia y restauración cifrada con Web Crypto y simulación de IndexedDB, gráficos locales de Apple Salud y ampliaciones de lugares visitados. Sigue pendiente la validación real en Safari/iPhone, así como la cobertura exhaustiva del santoral, OCR local de dietas y mapas/rutas más avanzados.
 
 
 La restauración del snapshot cifrado incluye una prueba simulada de aborto de la transacción IndexedDB: el contenido previo y sus adjuntos permanecen intactos si la sustitución no se completa. Es una comprobación de la lógica transaccional simulada; la cuota y el aborto real deben validarse en Safari/iPhone.
