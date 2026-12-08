@@ -310,10 +310,17 @@ document.getElementById("restorePicker").addEventListener("change",async e=>{
     if(file.size>150*1024*1024)throw new Error("El archivo supera el límite de lectura de 150 MB.");
     const raw=JSON.parse(await file.text());
     if(await saveQueue===false)throw new Error("Hay cambios pendientes que no se han podido guardar. No se restaurará la copia.");
-    const backupPassword=await requestBackupPassword("Abrir la copia","Introduce la contraseña que se utilizó al crear este archivo.","Descifrar copia");
-    if(backupPassword===null)return;
-    const payload=await MiDiaSecurity.decryptEncryptedBackup(raw,backupPassword);
-    const next=prepareBackup(payload);
+    let next;
+    if(raw.app==="Mi Día 2.0 · Copia cifrada"){
+      const backupPassword=await requestBackupPassword("Abrir la copia","Introduce la contraseña que se utilizó al crear este archivo.","Descifrar copia");
+      if(backupPassword===null)return;
+      const payload=await MiDiaSecurity.decryptEncryptedBackup(raw,backupPassword);
+      next=prepareBackup(payload);
+    }else{
+      if(raw.app!=="Mi Día 2.0")throw new Error("El archivo no es una copia compatible de Mi Día 2.0.");
+      if(!confirm("Esta es una copia antigua SIN CIFRAR. Su contenido puede leerse como texto por cualquiera que tenga el archivo. Solo se importará después de tu confirmación y se guardará cifrada en este dispositivo. ¿Quieres continuar?"))return;
+      next=prepareBackup(raw);
+    }
     const currentPassword=await requestBackupPassword("Proteger el estado actual","Antes de restaurar, vamos a crear una copia cifrada de los datos que tienes ahora. Introduce la contraseña maestra de esta instalación.","Continuar");
     if(currentPassword===null)return;
     const currentSnapshot=JSON.parse(JSON.stringify(data));
