@@ -343,5 +343,5 @@ test("la restauración valida el tamaño real y los límites de los adjuntos ant
   assert.match(app, /A-Za-z0-9\+\//);
   assert.match(app, /x\.size!==blob\.size/);
   assert.match(app, /totalBytes>100\*1024\*1024/);
-  assert.match(db, /name\.length > 255\|\| type\.length > 128/);
+  assert.match(db, /name\.length > 255 \|\| type\.length > 128/);
 });
