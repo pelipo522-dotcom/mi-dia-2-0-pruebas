@@ -10,7 +10,7 @@ Este bloque describe el código actual. Las secciones posteriores que llevan el 
 - `db.js`: IndexedDB v3 conserva los almacenes heredados y usa `secureData`, `secureAttachments` y `security`. Los datos principales, bytes de adjuntos y metadatos de asociación/fecha/nombre/tipo/tamaño se almacenan cifrados.
 - `security.js`: contraseña maestra obligatoria al iniciar una sesión nueva; PIN de 4–6 cifras opcional y efímero, válido solo mientras la clave permanezca en memoria; bloqueo por inactividad y limpieza de estado de sesión.
 - Migración inicial: conserva el origen antiguo hasta verificar los datos y adjuntos cifrados; si no puede eliminar copias antiguas en claro, bloquea el inicio y permite reintentar la limpieza tras autenticarse.
-- Copia v3: exportación manual cifrada de datos y adjuntos, contraseña comprobada, validación de formato/integridad/tamaños/IDs y límite de 100 MB de adjuntos.
+- Copia v3: exportación manual cifrada de datos y adjuntos, contraseña comprobada, validación de formato/integridad/tamaños/IDs y límite de 40 MB de adjuntos.
 - Restauración: descifra y valida antes de escribir, prepara todos los registros nuevos, descarga una copia cifrada previa y exige confirmación del usuario; datos principales y adjuntos se sustituyen en una única transacción IndexedDB.
 - Importación heredada: los JSON antiguos sin cifrar se aceptan únicamente tras advertencia y confirmación explícitas; después se guardan en el almacenamiento cifrado actual.
 - Recordatorios de copias: intervalo local configurable y aviso en Inicio; no se generan copias automáticas.
