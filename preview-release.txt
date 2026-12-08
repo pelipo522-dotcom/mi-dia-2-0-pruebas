@@ -330,3 +330,9 @@ Ajuste de validación de navegación — 9 diciembre 2026:
 - Corregido un selector de Ajustes que impedía superar la comprobación de sintaxis JavaScript en la primera ejecución de CI.
 - Se actualiza la referencia de la aplicación a app.js?v=107 y la caché del Service Worker a v144.
 - La validación completa y el despliegue de esta corrección quedan pendientes.
+
+
+Ajuste de pruebas de navegación — 9 diciembre 2026:
+- Se alinearon las aserciones de caché con app.js?v=107, styles.css?v=40 y Service Worker v144.
+- Corregida una referencia de versión CSS obsoleta en las pruebas estáticas.
+- La validación completa de esta revisión está pendiente.
