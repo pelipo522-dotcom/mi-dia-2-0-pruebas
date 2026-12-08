@@ -77,3 +77,7 @@ Se amplía el selector de «Otros deportes» con competiciones principales verif
 
 ### Calidad de calendarios externos — test 80
 La interfaz avisa expresamente de que TheSportsDB gratuito limita los eventos devueltos por consulta diaria (documentación: Free Limit 3 para Schedule Day); los calendarios de 30 días son orientativos y parciales, no exhaustivos. Se reduce la concurrencia de consultas diarias de cuatro a dos para moderar la carga sobre el servicio. Al cambiar de disciplina en «Otros deportes», la selección de competición vuelve a «Todas las competiciones disponibles» y el selector se vuelve a dibujar para evitar conservar visualmente una liga de la disciplina anterior. Se retira «Motorsport» del selector genérico porque Fórmula 1 y MotoGP tienen apartados propios.
+
+
+### Calidad de datos MLB — test 81
+Se añade una advertencia específica para MLB: en abril y junio de 2026 se reportaron en el foro de TheSportsDB estados «CANC» incorrectos y marcadores invertidos/erróneos. Para no afirmar que un partido está cancelado sin confirmación, cuando la competición es MLB y el estado recibido es «CANC», la app muestra «Estado por verificar». Se informa también de que los marcadores de MLB deben contrastarse con la fuente oficial. No se altera ni se corrige artificialmente el marcador recibido.
