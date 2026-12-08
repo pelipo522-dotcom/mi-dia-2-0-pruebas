@@ -268,3 +268,8 @@ Resistencia de almacenamiento y adjuntos — 8 diciembre 2026:
 - Se mantienen pruebas de restauración atómica, rollback ante abortos y recuperación ante errores de cuota.
 - GitHub Actions: 212/212 pruebas superadas, 0 fallos (workflow 48184159213).
 - Pendiente: pruebas físicas en Safari/iPhone con archivos grandes, cuota real y modo avión; las simulaciones automatizadas no sustituyen esa comprobación.
+
+Actualización de publicación — revisión de adjuntos grandes:
+- Versiones de recursos sincronizadas para forzar la actualización de Safari/PWA: app.js?v=102, crypto.js?v=2 y Service Worker mi-dia-2-0-v137.
+- La vista previa incluye el validador Base64 seguro y los límites unificados de 40 MB para formularios y proyectos.
+- Validación final de esta revisión: 212/212 pruebas superadas, 0 fallos (workflow 48184502271).
