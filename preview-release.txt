@@ -1,3 +1,4 @@
 Preview deployment trigger — 2026-12-08
 Build: 2.0.0-test.3
-Changes: rutinas de mañana y noche, rachas y seguimiento semanal de hábitos, resumen de bienestar.
+Changes: rutinas de mañana y noche, rachas y seguimiento semanal de hábitos, resumen de bienestar y conservación de rutinas en copias cifradas.
+Validation: JavaScript syntax and 22 static checks passed.
