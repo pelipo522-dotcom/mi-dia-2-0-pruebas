@@ -85,7 +85,7 @@
         document.body.appendChild(overlay);
         const canvas=overlay.querySelector("#mdScanCanvas"),svg=overlay.querySelector("#mdScanSvg"),polygon=overlay.querySelector("#mdScanPolygon"),handles=overlay.querySelector("#mdScanHandles"),status=overlay.querySelector(".md-scan-status");
         canvas.width=width;canvas.height=height;canvas.getContext("2d").drawImage(source,0,0);
-        svg.setAttribute("viewBox","0 0 "+width+" "+height");svg.setAttribute("preserveAspectRatio","none");
+        svg.setAttribute("viewBox","0 0 "+width+" "+height);svg.setAttribute("preserveAspectRatio","none");
         const draw=()=>{polygon.setAttribute("points",points.map(p=>p.x+","+p.y).join(" "));handles.innerHTML=points.map((p,i)=>'<circle data-corner="'+i+'" cx="'+p.x+'" cy="'+p.y+'" r="'+Math.max(14,Math.min(width,height)*.018)+'"></circle>').join("")};
         draw();
         svg.addEventListener("pointerdown",event=>{const target=event.target.closest("[data-corner]");if(!target)return;drag=Number(target.dataset.corner);svg.setPointerCapture?.(event.pointerId);event.preventDefault()});
