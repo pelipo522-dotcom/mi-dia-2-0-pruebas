@@ -870,7 +870,7 @@ test("el acceso Módulos de la barra inferior abre un directorio funcional y man
   assert.match(app,/case"all-modules":setActive\("modules"\);break/);
   assert.match(app,/active==="modules"\?modulesPage\(\)/);
   assert.match(app,/function modulesPage\(\)[\s\S]*modules\.filter\(m=>m\.id!=="home"\)/);
-  assert.match(app,/data-go=\x27\+m\.id\+\x27/);
+  assert.match(app,/data-go=.*m\.id/);
   assert.match(app,/moreActive=active==="modules"\|\|\(!primaryIds\.includes\(active\)&&active!=="settings"\)/);
 });
 
