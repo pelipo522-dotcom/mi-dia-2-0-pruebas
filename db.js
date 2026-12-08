@@ -162,9 +162,10 @@
     return read(tx.objectStore(SECURITY).get("auth"));
   }
 
-  async function saveEncryptedAttachment(dataKey, documentId, file) {
+  async function saveEncryptedAttachment(dataKey, documentId, file, options = {}) {
     if (!window.MiDiaCrypto || !dataKey || !documentId || !file) throw new Error("Falta la clave, el documento o el archivo.");
-    const id = makeId();
+    const id = options.id || makeId();
+    if (typeof id !== "string" || !id) throw new Error("Identificador de archivo no válido.");
     const bytes = new Uint8Array(await file.arrayBuffer());
     const envelope = await MiDiaCrypto.encryptBytes(dataKey, bytes, "attachment-bytes", id);
     const metadata = await MiDiaCrypto.encryptJson(dataKey, {
@@ -172,7 +173,7 @@
       type: String(file.type || "application/octet-stream"),
       size: bytes.byteLength
     }, "attachment-meta", id);
-    const record = { id, documentId, createdAt: new Date().toISOString(), envelope, metadata };
+    const record = { id, documentId, createdAt: options.createdAt || new Date().toISOString(), envelope, metadata };
     await write(SECURE_ATTACHMENTS, store => store.put(record));
     return { id, documentId, createdAt: record.createdAt, name: String(file.name || "archivo"), type: String(file.type || "application/octet-stream"), size: bytes.byteLength };
   }
@@ -228,11 +229,49 @@
     }));
   }
 
+  async function replaceEncryptedSnapshot(dataKey, value, attachments) {
+    if (!window.MiDiaCrypto || !dataKey || !Array.isArray(attachments)) throw new Error("La copia cifrada no es válida.");
+    const dataEnvelope = await MiDiaCrypto.encryptJson(dataKey, value, "main-data", "root");
+    const prepared = [];
+    const seen = new Set();
+    for (const item of attachments) {
+      if (!item || typeof item.id !== "string" || !item.id || typeof item.documentId !== "string" || !item.documentId || !(item.blob instanceof Blob)) {
+        throw new Error("Hay un archivo adjunto no válido en la copia.");
+      }
+      if (seen.has(item.id)) throw new Error("La copia contiene identificadores de archivo duplicados.");
+      seen.add(item.id);
+      const bytes = new Uint8Array(await item.blob.arrayBuffer());
+      const metadata = await MiDiaCrypto.encryptJson(dataKey, {
+        name: String(item.name || "archivo"),
+        type: String(item.type || "application/octet-stream"),
+        size: bytes.byteLength
+      }, "attachment-meta", item.id);
+      const envelope = await MiDiaCrypto.encryptBytes(dataKey, bytes, "attachment-bytes", item.id);
+      prepared.push({
+        id: item.id, documentId: item.documentId,
+        createdAt: item.createdAt || new Date().toISOString(),
+        envelope, metadata
+      });
+    }
+    const db = await openDatabase();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction([SECURE_DATA, SECURE_ATTACHMENTS], "readwrite");
+      tx.objectStore(SECURE_DATA).put({ id: "root", envelope: dataEnvelope, updatedAt: new Date().toISOString() });
+      const store = tx.objectStore(SECURE_ATTACHMENTS);
+      store.clear();
+      for (const record of prepared) store.put(record);
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error || new Error("No se pudo restaurar la copia cifrada."));
+      tx.onabort = () => reject(tx.error || new Error("La restauración se canceló sin sustituir los datos."));
+    });
+    return { attachmentCount: prepared.length };
+  }
+
   window.MiDiaStorage = Object.freeze({
     saveAttachment, getAttachment, listAttachments, getAllAttachments, replaceAllAttachments,
     deleteAttachment, deleteDocumentAttachments, clearLegacyAttachments,
     saveEncryptedData, getEncryptedData, saveSecurityConfig, getSecurityConfig,
     saveEncryptedAttachment, getEncryptedAttachment, listEncryptedAttachments,
-    getAllEncryptedAttachments, deleteEncryptedAttachment, deleteEncryptedDocumentAttachments, clearEncryptedAttachments
+    getAllEncryptedAttachments, deleteEncryptedAttachment, deleteEncryptedDocumentAttachments, clearEncryptedAttachments, replaceEncryptedSnapshot
   });
 })();
