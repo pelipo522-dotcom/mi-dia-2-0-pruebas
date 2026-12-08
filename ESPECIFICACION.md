@@ -189,7 +189,7 @@ Este resumen refleja la rama de pruebas, no una declaración de producto termina
 - Datos principales, adjuntos y metadatos de adjuntos se cifran con AES-256-GCM; PBKDF2-HMAC-SHA-256 usa 310.000 iteraciones en el núcleo criptográfico.
 - Las copias v3 son manuales y cifradas; restauración con validación, respaldo previo y transacción IndexedDB.
 - El PIN solo es temporal y no sustituye a la contraseña maestra.
-- La última batería automatizada registrada ejecutó 94 pruebas con éxito, incluidas pruebas de Web Crypto en Node.js. No es una auditoría independiente ni sustituye las pruebas en iPhone.
+- La última batería automatizada registrada ejecutó 96 pruebas con éxito, incluidas pruebas de Web Crypto en Node.js. No es una auditoría independiente ni sustituye las pruebas en iPhone.
 
 
 ## 9. Bóveda privada — implementación test 52
@@ -213,9 +213,12 @@ La validación automatizada consolidada más reciente alcanza 85/85 pruebas. No 
 
 Personalización: perfil local con selección de paleta (salvia, océano, lavanda y terracota), compatible con tema claro y oscuro; la preferencia se cifra y permanece separada por instalación.
 
-La validación automatizada consolidada tras incorporar el importador XML de Apple Salud alcanza 92/94 pruebas superadas. Incluye parser de XML por flujo con fragmentos partidos, agregación diaria y almacenamiento IndexedDB simulado. No sustituye una importación con un export real en Safari/iPhone.
+La validación automatizada consolidada tras incorporar el importador XML de Apple Salud alcanza 92/96 pruebas superadas. Incluye parser de XML por flujo con fragmentos partidos, agregación diaria y almacenamiento IndexedDB simulado. No sustituye una importación con un export real en Safari/iPhone.
 
-La validación más reciente del importador de Apple Salud alcanza 94/94 pruebas automatizadas. La prueba funcional utiliza XML sintético y no reemplaza la comprobación con el archivo exportado de un iPhone real.
+La validación más reciente del importador de Apple Salud alcanza 94/96 pruebas automatizadas. La prueba funcional utiliza XML sintético y no reemplaza la comprobación con el archivo exportado de un iPhone real.
 
 
 Lugares visitados: registro manual o captura de coordenadas solo mediante acción expresa y permiso de geolocalización. No se realiza seguimiento en segundo plano. Los datos se almacenan cifrados localmente; el enlace a mapas solo comparte coordenadas si el usuario lo abre.
+
+
+Notas de voz: el Diario incorpora grabación local mediante MediaRecorder, reproducción y eliminación. El audio y sus metadatos quedan en el almacenamiento cifrado local y se incluyen en la copia general cifrada. La función requiere permiso de micrófono y queda pendiente validar en Safari/iPhone.
