@@ -62,9 +62,9 @@ test("los datos y adjuntos cifrados siguen usando IndexedDB", () => {
 });
 
 test("la caché del service worker corresponde a la versión enlazada", () => {
-  assert.match(sw, /mi-dia-2-0-v72/);
+  assert.match(sw, /mi-dia-2-0-v73/);
   assert.ok(html.includes("styles.css?v=29"));
-  assert.ok(html.includes("app.js?v=65"));
+  assert.ok(html.includes("app.js?v=66"));
 });
 
 
@@ -141,8 +141,8 @@ test("bienestar resume sueño y actividad y documenta el límite de Apple Salud 
 });
 
 test("la versión de prueba y la caché se incrementan al ampliar hábitos", () => {
-  assert.match(sw, /mi-dia-2-0-v72/);
-  assert.ok(html.includes("app.js?v=65"));
+  assert.match(sw, /mi-dia-2-0-v73/);
+  assert.ok(html.includes("app.js?v=66"));
 });
 
 
@@ -156,7 +156,7 @@ test("el módulo Deportes integra fuentes públicas y caché en la configuració
   assert.match(html, /sports\.js\?v=5/);
   assert.match(app, /MiDiaSports\.mount\(sportsRoot/);
   assert.match(app, /function sportsPage\(\)\{return '<div id="sportsHubRoot"><\/div>'\}/);
-  assert.match(sw, /mi-dia-2-0-v72/);
+  assert.match(sw, /mi-dia-2-0-v73/);
   assert.match(sw, /"\.\/sports\.js"/);
   assert.match(sports, /NEWS_FEEDS/);
   assert.doesNotMatch(sports, /proxy\.cors\.dev/);
@@ -238,7 +238,7 @@ test("el cálculo de turnos contempla jornadas nocturnas y valida las horas",()=
 test("las copias cifradas validan contraseña, integridad, tamaños e identificadores antes de restaurar",()=>{assert.match(security,/attachments\.length > 5000/);assert.match(security,/MiDiaCrypto\.fromBase64\(item\.data\)/);assert.match(security,/bytes\.byteLength !== item\.size/);assert.match(security,/seen\.has\(item\.id\)/);assert.match(security,/totalBytes > 100 \* 1024 \* 1024/)});
 test("la restauración valida los datos y todos los adjuntos antes de iniciar la transacción IndexedDB",()=>{assert.match(db,/Array\.isArray\(value\)/);assert.match(db,/let totalBytes = 0/);assert.match(db,/store\.clear\(\)/);assert.match(db,/tx\.onabort/)});
 test("la restauración genera una copia cifrada previa y pide comprobar que se guardó",()=>{assert.match(app,/currentSnapshot=JSON\.parse\(JSON\.stringify\(data\)\)/);assert.match(app,/mi-dia-respaldo-previo-/);assert.match(app,/¿Has comprobado que la copia está guardada/);assert.match(app,/const snapshot=JSON\.parse\(JSON\.stringify\(data\)\)/)});
-test("el service worker almacena en caché las rutas versionadas de seguridad para uso sin conexión",()=>{assert.match(html,/db\.js\?v=10/);assert.match(html,/security\.js\?v=4/);assert.match(sw,/\.\/crypto\.js\?v=1/);assert.match(sw,/\.\/db\.js\?v=10/);assert.match(sw,/\.\/security\.js\?v=4/);assert.match(sw,/app\.js\?v=65/)});
+test("el service worker almacena en caché las rutas versionadas de seguridad para uso sin conexión",()=>{assert.match(html,/db\.js\?v=10/);assert.match(html,/security\.js\?v=4/);assert.match(sw,/\.\/crypto\.js\?v=1/);assert.match(sw,/\.\/db\.js\?v=10/);assert.match(sw,/\.\/security\.js\?v=4/);assert.match(sw,/app\.js\?v=66/)});
 
 
 test("los metadatos de adjuntos (documento, fecha, nombre y tipo) se cifran y migran al desbloquear",()=>{assert.match(db,/documentId: String\(documentId\), createdAt, name, type, size/);assert.match(db,/async function migrateEncryptedAttachmentMetadata\(dataKey\)/);assert.match(db,/MiDiaCrypto\.encryptJson\(dataKey, \{ \.\.\.meta, documentId, createdAt \}/);assert.match(app,/await MiDiaStorage\.migrateEncryptedAttachmentMetadata\(dataKey\)/);assert.match(app,/MiDiaSecurity\.lock\(\);dataKey=null;data=defaults\(\);appLocked=true/)});
@@ -309,3 +309,8 @@ test("la captura puntual rellena fecha y hora de visita",()=>{assert.match(app,/
 test("Bienestar muestra tendencias locales de Apple Salud por indicador y últimos registros",()=>{assert.match(app,/function healthTrendChart\(type\)/);assert.match(app,/function healthTrendPanel\(\)/);assert.match(app,/id="healthTrendType"/);assert.match(app,/healthTrendChart\(selected\)/);assert.match(app,/healthTrendChart\(e\.target\.value\)/);assert.match(app,/slice\(-14\)/);assert.match(css,/\.health-trend-plot/)});
 
 test("las funciones principales de Clases particulares y adjuntos no están duplicadas",()=>{assert.equal((app.match(/function classesPage\(/g)||[]).length,1);assert.equal((app.match(/async function downloadAttachment\(/g)||[]).length,1);assert.match(app,/function classesPage\(\)[\s\S]{0,1800}Evaluaciones y evolución/);assert.match(app,/addBtn\("evaluations","Evaluación"\)/)});
+
+test("dietas y pautas se guardan como registros locales con fecha, origen y transcripción",()=>{assert.match(app,/dietPlans:\[\["title","Nombre de la dieta o pauta","text",1\],\["date","Fecha","date",1\]/);assert.match(app,/dietPlans:"dietPlans"/);assert.match(app,/dietPlans:\[\]/);assert.match(app,/Dietas y pautas alimentarias/);assert.match(app,/list\("dietPlans"\)/)});
+test("las fotografías de dietas se guardan como adjuntos cifrados y se pueden previsualizar",()=>{assert.match(app,/key==="dietPlans"\?"image\/\*"/);assert.match(app,/data-diet-photo="true"/);assert.match(app,/saveEncryptedAttachment\(dataKey,item\.id,file\)/);assert.match(app,/\["diary","memories","lessons","dietPlans"\]\.includes\(k\)/);assert.match(app,/dietPlans\]\)\?Array\.from/);assert.match(app,/data-attachment-list/)});
+test("el OCR de dietas solo se intenta con API local disponible y ofrece transcripción manual",()=>{assert.match(app,/window\.TextDetector/);assert.match(app,/createImageBitmap\(file\)/);assert.match(app,/new window\.TextDetector\(\)\.detect\(bitmap\)/);assert.match(app,/no ofrece OCR local compatible; puedes transcribir la pauta manualmente/);assert.match(app,/Texto reconocido localmente\. Revísalo y corrige cantidades antes de guardar/)});
+test("las dietas se incluyen en búsqueda y papelera locales",()=>{assert.match(app,/dietPlans:"Dietas y pautas"/);assert.match(app,/dietPlans:"Dieta o pauta"/);assert.match(app,/x\.dietText/)});
