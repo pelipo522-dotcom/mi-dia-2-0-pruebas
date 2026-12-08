@@ -49,7 +49,7 @@ class FakeIndexedDB {
 class FakeFile extends Blob {
   constructor(parts, name, options = {}) { super(parts, options); this.name = name; this.lastModified = options.lastModified || Date.now(); }
 }
-async function runtime() {
+async function runtime(options = {}) {
   const [cryptoSource, dbSource, securitySource] = await Promise.all([
     readFile(new URL("../crypto.js", import.meta.url), "utf8"),
     readFile(new URL("../db.js", import.meta.url), "utf8"),
@@ -61,7 +61,9 @@ async function runtime() {
       focus() {}, replaceChildren() { this.innerHTML = ""; }, addEventListener(type, fn) { this.handlers[type] = fn; } });
     return nodes.get(id);
   }};
-  const localStorage = { getItem() { return null; }, removeItem() {}, setItem() {} };
+  const localValues = new Map();
+  if (options.legacyData) localValues.set("midia20_data", JSON.stringify(options.legacyData));
+  const localStorage = { getItem(key) { return localValues.has(key) ? localValues.get(key) : null; }, removeItem(key) { localValues.delete(key); }, setItem(key, value) { localValues.set(key, String(value)); } };
   const window = { indexedDB, crypto: webcrypto };
   const context = { window, indexedDB, crypto: webcrypto, document, localStorage, Blob, File: FakeFile,
     TextEncoder, TextDecoder, Uint8Array, ArrayBuffer, structuredClone, setTimeout, queueMicrotask, console,
@@ -74,7 +76,7 @@ async function runtime() {
   vm.runInNewContext(dbSource, context, { filename: "db.js" });
   context.MiDiaStorage = window.MiDiaStorage;
   vm.runInNewContext(securitySource, context, { filename: "security.js" });
-  return { C: window.MiDiaCrypto, S: window.MiDiaStorage, Security: window.MiDiaSecurity, nodes };
+  return { C: window.MiDiaCrypto, S: window.MiDiaStorage, Security: window.MiDiaSecurity, nodes, localStorage };
 }
 
 async function unlock(runtime, password, data) {
@@ -140,4 +142,40 @@ test("la exportación general bloquea adjuntos duplicados y copias que superan 1
   const restoreDuplicate = { id: "restore-duplicate", documentId: "doc-3", blob: new Blob(["x"]) };
   await assert.rejects(() => rt.S.replaceEncryptedSnapshot(key, data, [restoreDuplicate, restoreDuplicate]), /duplicados/);
   assert.deepEqual(JSON.parse(JSON.stringify(await rt.S.getEncryptedData(key))), data);
+});
+
+
+test("una migración interrumpida conserva el origen sin cifrar y permite reintentar sin perder adjuntos", async () => {
+  const legacyData = { tasks: [{ id: "legacy-task", title: "Dato antiguo" }] };
+  const rt = await runtime({ legacyData }), { S, Security, nodes, localStorage } = rt;
+  await S.saveAttachment("legacy-doc-a", new FakeFile(["primer adjunto"], "primero.txt", { type: "text/plain" }));
+  await S.saveAttachment("legacy-doc-b", new FakeFile(["segundo adjunto"], "segundo.txt", { type: "text/plain" }));
+  const originalSave = S.saveEncryptedAttachment.bind(S);
+  let encryptedCount = 0;
+  S.saveEncryptedAttachment = async (...args) => {
+    encryptedCount++;
+    if (encryptedCount === 2) throw new Error("Interrupción simulada durante migración");
+    return originalSave(...args);
+  };
+  const initializing = Security.initialize(), password = "frase de migración segura para prueba 2026";
+  await new Promise(resolve => setTimeout(resolve, 0));
+  nodes.get("masterPassword").value = password;
+  nodes.get("confirmPassword").value = password;
+  await nodes.get("securityForm").handlers.submit({ preventDefault() {} });
+  assert.equal(localStorage.getItem("midia20_data"), JSON.stringify(legacyData));
+  assert.equal(await S.getSecurityConfig(), null);
+  assert.equal((await S.getAllAttachments()).length, 2);
+
+  S.saveEncryptedAttachment = originalSave;
+  nodes.get("masterPassword").value = password;
+  nodes.get("confirmPassword").value = password;
+  await nodes.get("securityForm").handlers.submit({ preventDefault() {} });
+  const result = await initializing;
+  assert.equal(localStorage.getItem("midia20_data"), null);
+  assert.equal((await S.getAllAttachments()).length, 0);
+  assert.deepEqual(JSON.parse(JSON.stringify(await S.getEncryptedData(result.dataKey))), legacyData);
+  const restored = await S.getAllEncryptedAttachments(result.dataKey);
+  assert.equal(restored.length, 2);
+  assert.deepEqual(restored.map(x => x.name).sort(), ["primero.txt", "segundo.txt"]);
+  assert.deepEqual((await Promise.all(restored.map(x => x.blob.text()))).sort(), ["primer adjunto", "segundo adjunto"]);
 });
