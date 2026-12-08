@@ -107,8 +107,9 @@ function cleanNewsText(value){
  return (doc.body.textContent||"").replace(/\\s+/g," ").trim().slice(0,260);
 }
 async function fetchNewsFeed(feed){
- const response=await fetchJSON("https://proxy.cors.dev/"+feed.url,18000);
- const xml=typeof response==="string"?response:response;
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),18000);
+ let xml;
+ try{const response=await fetch("https://proxy.cors.dev/"+feed.url,{signal:controller.signal,cache:"no-store"});if(!response.ok)throw new Error("HTTP "+response.status);xml=await response.text()}finally{clearTimeout(timer)}
  const doc=new DOMParser().parseFromString(xml,"application/xml");
  if(doc.querySelector("parsererror"))throw new Error("El RSS de "+feed.name+" no tiene un formato válido");
  const nodes=[...doc.getElementsByTagName("item"),...doc.getElementsByTagName("entry")];
