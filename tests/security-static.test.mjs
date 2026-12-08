@@ -62,9 +62,9 @@ test("los datos y adjuntos cifrados siguen usando IndexedDB", () => {
 });
 
 test("la caché del service worker corresponde a la versión enlazada", () => {
-  assert.match(sw, /mi-dia-2-0-v97/);
+  assert.match(sw, /mi-dia-2-0-v98/);
   assert.ok(html.includes("styles.css?v=31"));
-  assert.ok(html.includes("app.js?v=74"));
+  assert.ok(html.includes("app.js?v=75"));
 });
 
 
@@ -141,8 +141,8 @@ test("bienestar resume sueño y actividad y documenta el límite de Apple Salud 
 });
 
 test("la versión de prueba y la caché se incrementan al ampliar hábitos", () => {
-  assert.match(sw, /mi-dia-2-0-v97/);
-  assert.ok(html.includes("app.js?v=74"));
+  assert.match(sw, /mi-dia-2-0-v98/);
+  assert.ok(html.includes("app.js?v=75"));
 });
 
 
@@ -156,7 +156,7 @@ test("el módulo Deportes integra fuentes públicas y caché en la configuració
   assert.match(html, /sports\.js\?v=18/);
   assert.match(app, /MiDiaSports\.mount\(sportsRoot/);
   assert.match(app, /function sportsPage\(\)\{return '<div id="sportsHubRoot"><\/div>'\}/);
-  assert.match(sw, /mi-dia-2-0-v97/);
+  assert.match(sw, /mi-dia-2-0-v98/);
   assert.match(sw, /"\.\/sports\.js"/);
   assert.match(sports, /NEWS_FEEDS/);
   assert.doesNotMatch(sports, /proxy\.cors\.dev/);
@@ -491,3 +491,6 @@ test("las noticias muestran imágenes disponibles y conservan enlaces originales
 
 test("la galería es un módulo visible y su selector de iPhone se encuentra realmente en el DOM",()=>{assert.match(app,/id:"gallery",name:"Galería"/);assert.match(app,/case"gallery":return galleryPage\(\)/);assert.match(app,/id="galleryMediaPicker"/);assert.match(app,/data-action="add-gallery-media"/);assert.match(app,/saveEncryptedAttachment\(dataKey,"__gallery__",file\)/);assert.match(app,/populateDocumentAttachments\(\)/)});
 test("las noticias toleran fallos parciales de proveedores RSS y muestran artículos con imágenes cuando existen",()=>{assert.match(app,/Promise\.allSettled\(feed\.sources/);assert.match(app,/diariosur\.es\/rss/);assert.match(app,/laopiniondemalaga\.es\/servicios\/rss/);assert.match(app,/feeds\.elpais\.com/);assert.match(app,/www\.eldiario\.es\/rss/);assert.match(app,/function renderNews\(/);assert.match(app,/news-image/)});
+
+
+test("los recuerdos y entradas del diario pueden vincular fotos ya guardadas en Galería",()=>{assert.match(app,/data-open-gallery-picker=/);assert.match(app,/function openGalleryPhotoPicker\(recordId\)/);assert.match(app,/function linkGalleryPhotoToRecord\(attachmentId,recordId\)/);assert.match(app,/getEncryptedAttachment\(dataKey,attachmentId\)/);assert.match(app,/saveEncryptedAttachment\(dataKey,recordId,file\)/);assert.match(app,/data-link-gallery-photo=/)});
