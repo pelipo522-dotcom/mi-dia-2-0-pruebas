@@ -781,3 +781,12 @@ test("la PWA oculta la vista al pasar a segundo plano y la recupera al volver", 
   assert.match(app, /if\(document\.visibilityState==="hidden"\)\{hiddenAt=Date\.now\(\);if\(curtain\)curtain\.hidden=false/);
   assert.match(app, /if\(curtain\)curtain\.hidden=true;registerActivity\(\)/);
 });
+
+
+test("el límite de cada adjunto no supera el límite total de una copia cifrada", () => {
+  assert.ok(db.includes("file.size > 40 * 1024 * 1024"));
+  assert.ok(db.includes("El archivo supera el límite de 40 MB"));
+  assert.ok(app.includes("file.size<=40*1024*1024"));
+  assert.ok(app.includes("fotos o vídeos de hasta 40 MB"));
+  assert.ok(security.includes("totalBytes > 40 * 1024 * 1024"));
+});
