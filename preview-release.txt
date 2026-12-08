@@ -299,7 +299,7 @@ Papelera y eliminación segura — 9 diciembre 2026:
 - La eliminación de etapas y gastos de proyectos también restaura el elemento si no se puede guardar el cambio.
 - Se añadieron pruebas estáticas de orden de operaciones y reversión ante fallo de persistencia.
 - Recursos versionados: app.js?v=104 y Service Worker mi-dia-2-0-v140.
-- Validación automatizada y publicación de esta revisión pendientes.
+- Validación automatizada de la revisión de galería: 216/216 pruebas superadas, 0 fallos (workflow 48186584236). La publicación de esa revisión terminó correctamente en build y deploy (workflow 48186446981).
 
 
 Biblioteca y galería de adjuntos — 9 diciembre 2026:
@@ -307,4 +307,11 @@ Biblioteca y galería de adjuntos — 9 diciembre 2026:
 - También identifica etapas y gastos de proyectos aunque el proyecto esté en la papelera.
 - Añadida prueba estática para la cobertura de módulos y referencias en papelera.
 - Recursos versionados: app.js?v=105 y Service Worker mi-dia-2-0-v141.
+- Validación automatizada y publicación de esta revisión pendientes.
+
+
+Movimiento a papelera con persistencia segura — 9 diciembre 2026:
+- Si no se puede guardar el traslado de un registro a la papelera, se revierte en memoria y se conserva el registro junto con sus adjuntos.
+- Añadida prueba estática de reversión ante fallo del almacenamiento cifrado.
+- Recursos versionados: app.js?v=106 y Service Worker mi-dia-2-0-v142.
 - Validación automatizada y publicación de esta revisión pendientes.
