@@ -232,6 +232,8 @@
   async function replaceEncryptedSnapshot(dataKey, value, attachments) {
     if (!window.MiDiaCrypto || !dataKey || !Array.isArray(attachments)) throw new Error("La copia cifrada no es válida.");
     const dataEnvelope = await MiDiaCrypto.encryptJson(dataKey, value, "main-data", "root");
+    const verifiedData = await MiDiaCrypto.decryptJson(dataKey, dataEnvelope, "main-data", "root");
+    if (JSON.stringify(verifiedData) !== JSON.stringify(value)) throw new Error("No se pudo verificar el registro principal de la copia.");
     const prepared = [];
     const seen = new Set();
     for (const item of attachments) {
@@ -247,6 +249,13 @@
         size: bytes.byteLength
       }, "attachment-meta", item.id);
       const envelope = await MiDiaCrypto.encryptBytes(dataKey, bytes, "attachment-bytes", item.id);
+      const [verifiedBytes, verifiedMeta] = await Promise.all([
+        MiDiaCrypto.decryptBytes(dataKey, envelope, "attachment-bytes", item.id),
+        MiDiaCrypto.decryptJson(dataKey, metadata, "attachment-meta", item.id)
+      ]);
+      if (verifiedBytes.byteLength !== bytes.byteLength || verifiedMeta.size !== bytes.byteLength) {
+        throw new Error("No se pudo verificar un archivo de la copia.");
+      }
       prepared.push({
         id: item.id, documentId: item.documentId,
         createdAt: item.createdAt || new Date().toISOString(),
