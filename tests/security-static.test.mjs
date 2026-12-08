@@ -62,9 +62,9 @@ test("los datos y adjuntos cifrados siguen usando IndexedDB", () => {
 });
 
 test("la caché del service worker corresponde a la versión enlazada", () => {
-  assert.match(sw, /mi-dia-2-0-v21/);
+  assert.match(sw, /mi-dia-2-0-v22/);
   assert.match(html, /styles\.css\?v=14/);
-  assert.match(html, /app\.js\?v=20/);
+  assert.match(html, /app\.js\?v=21/);
 });
 
 
@@ -86,4 +86,17 @@ test("los ciclos de turnos validan patrón T/D y limitan la generación a 366 d�
 test("Deportes y Turnos forman parte de colecciones locales exportables", () => {
   assert.ok(app.includes("sports:[],shifts:[]"));
   assert.ok(app.includes('sports:"sports",shifts:"shifts"'));
+});
+
+
+test("la exportación de calendario incluye eventos y turnos, también nocturnos", () => {
+  assert.ok(app.includes('records("shifts").forEach(x=>add(x,"shift"))'));
+  assert.ok(app.includes('if(x.endTime<=x.startTime)'));
+  assert.ok(app.includes("DTSTART;VALUE=DATE:"));
+  assert.ok(app.includes("escapeIcs"));
+});
+
+test("los resúmenes muestran los datos específicos de deportes y turnos", () => {
+  assert.ok(app.includes('x.homeTeam+" vs "+x.awayTeam'));
+  assert.ok(app.includes('x.startTime+"–"+x.endTime'));
 });
