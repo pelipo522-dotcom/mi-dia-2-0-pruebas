@@ -29,7 +29,18 @@ const sportFor=id=>SPORTS.find(s=>s.id===id)||SPORTS[0];
 const cacheKey=(sport,league,offset,other)=>sport+":"+league+":"+offset+":"+((other)||"");
 const cacheFor=(settings,key)=>settings?.cache?.[key]||null;
 const favFor=(settings,key)=>Array.isArray(settings?.[key])?settings[key]:[];
-function statusLabel(e){const s=(e.status||"").toLowerCase();if(/live|in progress|half|quarter|period|en directo/.test(s))return "En directo";if(/final|finished|ended|completed/.test(s))return "Finalizado";if(/postpon|cancel|suspend/.test(s))return "Aplazado / cancelado";if(/scheduled|pre.?game|not started|programad/.test(s))return "Programado";return e.status||"Programado"}
+function statusLabel(e){const s=(e.status||"").toLowerCase().trim();if(/live|in progress|half|quarter|period|en directo|\b1st half\b|\b2nd half\b/.test(s))return "En directo";if(/final|finished|ended|completed|full time|after extra time|after penalties|\baet\b/.test(s))return "Finalizado";if(/postpon|cancel|suspend|abandon|interrupted/.test(s))return "Aplazado / cancelado";if(/scheduled|pre.?game|not started|programad|upcoming/.test(s))return "Programado";return e.status||"Programado"}
+function filterCalendarWindow(events,offset){
+ const first=dayISO(localDate(offset)),last=dayISO(localDate(offset+29));
+ return (events||[]).filter(event=>{
+  if(event.error)return true;
+  if(!event.date)return false;
+  const timestamp=new Date(event.date);
+  if(!Number.isFinite(timestamp.getTime()))return false;
+  const localDay=dayISO(timestamp);
+  return localDay>=first&&localDay<=last;
+ });
+}
 async function fetchJSON(url,timeout=14000){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeout);
  try{const response=await fetch(url,{headers:{Accept:"application/json"},signal:controller.signal,cache:"no-store"});if(!response.ok)throw new Error("HTTP "+response.status);return await response.json()}
@@ -240,7 +251,7 @@ async function refresh(force){
  if(existing?.events?.length&&!force){renderFilteredEvents();status.textContent="Datos guardados: "+new Date(existing.fetchedAt).toLocaleString("es-ES");return}
  status.textContent="Consultando fuentes deportivas…";
  try{
-  const fetched=await fetchEvents();
+  const fetched=filterCalendarWindow(await fetchEvents(),current.dateOffset);
   if(generation!==refreshGeneration||root!==mountedRoot)return;
   const failures=fetched.filter(e=>e.error),fresh=fetched.filter(e=>!e.error);
   if(failures.length&&existing?.events?.length&&!fresh.length){
