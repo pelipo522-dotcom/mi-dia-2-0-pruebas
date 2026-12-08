@@ -129,6 +129,12 @@
     });
   }
 
+
+  async function clearLegacyAttachments() {
+    await write(STORE, store => store.clear());
+    return true;
+  }
+
   // Nuevo almacenamiento cifrado. Requiere una CryptoKey AES-GCM activa
   // proporcionada por crypto.js; nunca recibe ni persiste la contraseña.
   async function saveEncryptedData(dataKey, value) {
@@ -222,7 +228,7 @@
 
   window.MiDiaStorage = Object.freeze({
     saveAttachment, getAttachment, listAttachments, getAllAttachments, replaceAllAttachments,
-    deleteAttachment, deleteDocumentAttachments,
+    deleteAttachment, deleteDocumentAttachments, clearLegacyAttachments,
     saveEncryptedData, getEncryptedData, saveSecurityConfig, getSecurityConfig,
     saveEncryptedAttachment, getEncryptedAttachment, listEncryptedAttachments,
     getAllEncryptedAttachments, deleteEncryptedAttachment, deleteEncryptedDocumentAttachments
