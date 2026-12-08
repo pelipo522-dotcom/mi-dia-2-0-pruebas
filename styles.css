@@ -170,3 +170,6 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .dark .security-panel{background:#202a23;border-color:#39463c}
 .dark .security-field input{background:#18211b}
 @media(max-width:520px){.security-panel{padding:26px 20px;border-radius:20px}.security-gate{padding:16px}}
+
+#backupPasswordGate .toolbar{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+#backupPasswordGate .toolbar .btn{min-height:44px}
