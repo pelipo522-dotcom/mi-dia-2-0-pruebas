@@ -790,3 +790,12 @@ test("el límite de cada adjunto no supera el límite total de una copia cifrada
   assert.ok(app.includes("fotos o vídeos de hasta 40 MB"));
   assert.ok(security.includes("totalBytes > 40 * 1024 * 1024"));
 });
+
+test("los formularios y proyectos respetan el límite de 40 MB y las copias grandes validan Base64 sin regex masivas", () => {
+  assert.equal((app.match(/file\\.size>40\\*1024\\*1024/g) || []).length, 2);
+  assert.equal(app.includes("file.size>50*1024*1024"), false);
+  assert.match(app, /function isValidBase64\(value\)/);
+  assert.match(app, /const padding=value\.endsWith\("=="\)\?2:value\.endsWith\("="\)\?1:0/);
+  assert.match(app, /!isValidBase64\(x\.data\)/);
+  assert.equal(app.includes("A-Za-z0-9+\\/]{4}"), false);
+});
