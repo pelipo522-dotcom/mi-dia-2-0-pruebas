@@ -168,16 +168,17 @@ function discardVoiceRecording(){const state=voiceRecorder;if(!state)return;stat
 async function toggleVoiceRecording(){
  if(voiceRecorder){try{voiceRecorder.recorder.stop()}catch(error){discardVoiceRecording();toast("No se pudo detener la grabación.")}return}
  const Recorder=window.MediaRecorder;if(!navigator.mediaDevices?.getUserMedia||!Recorder){toast("Este navegador no permite grabar audio desde la aplicación. Puedes adjuntar un audio ya grabado.");return}
- let stream;
+ const sessionKey=dataKey,recordingTitle=(document.getElementById("voiceNoteTitle")?.value||"").trim();let stream;
  try{
   stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  if(active!=="diary"||!sessionKey||dataKey!==sessionKey){stream.getTracks().forEach(track=>track.stop());return}
   const candidates=["audio/mp4","audio/webm;codecs=opus","audio/webm","audio/ogg;codecs=opus"],mimeType=candidates.find(type=>Recorder.isTypeSupported?.(type))||"",recorder=new Recorder(stream,mimeType?{mimeType}:undefined);
-  const state={recorder,stream,chunks:[],startedAt:Date.now(),title:(document.getElementById("voiceNoteTitle")?.value||"").trim(),discard:false};voiceRecorder=state;
+  const state={recorder,stream,chunks:[],startedAt:Date.now(),title:recordingTitle,discard:false};voiceRecorder=state;
   recorder.ondataavailable=event=>{if(event.data?.size)state.chunks.push(event.data)};
   recorder.onerror=()=>{state.discard=true;try{recorder.stop()}catch{}stream.getTracks().forEach(track=>track.stop());voiceRecorder=null;toast("Se ha producido un error durante la grabación.")};
   recorder.onstop=async()=>{
    stream.getTracks().forEach(track=>track.stop());
-   if(state.discard){if(voiceRecorder===state)voiceRecorder=null;return}
+   if(state.discard||active!=="diary"||appLocked||dataKey!==sessionKey){if(voiceRecorder===state)voiceRecorder=null;return}
    const blob=new Blob(state.chunks,{type:recorder.mimeType||"audio/mp4"});
    if(blob.size>25*1024*1024){voiceRecorder=null;render();toast("La nota supera el límite de 25 MB. Graba un fragmento más corto.");return}
    if(!blob.size){voiceRecorder=null;render();toast("La grabación está vacía.");return}
