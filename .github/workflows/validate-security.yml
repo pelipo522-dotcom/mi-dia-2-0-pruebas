@@ -31,10 +31,11 @@ jobs:
           node --check health-import.js
       - name: Comprobar sintaxis de la aplicación
         run: node --check app.js
-      - name: Comprobar sintaxis del escáner documental
-        run: node --check document-scanner.js\n          node --check document-pdf.js\n          node --check document-ocr.js
-      - name: Comprobar sintaxis del generador PDF
-        run: node --check document-pdf.js
+      - name: Comprobar sintaxis de documentos, PDF y OCR local
+        run: |
+          node --check document-scanner.js
+          node --check document-pdf.js
+          node --check document-ocr.js
       - name: Comprobar sintaxis del Service Worker
         run: node --check sw.js
       - name: Ejecutar comprobaciones de seguridad estáticas
