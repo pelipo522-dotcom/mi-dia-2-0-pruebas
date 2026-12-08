@@ -24,3 +24,5 @@ Bóveda test 46: IndexedDB actualizada a versión 3 y se renuevan las rutas vers
 Bóveda test 47: se eliminan timestamps de configuración visibles; el almacén IndexedDB se reabre correctamente tras eventos versionchange de otras pestañas; el contador temporal de intentos fallidos no se reinicia al salir y volver a la bóveda en la misma sesión. Recursos db.js?v=9, app.js?v=49, caché v56.
 
 Bóveda test 48: el contador de intentos fallidos y su enfriamiento ya no se reinician al bloquear y volver a abrir la bóveda durante la misma sesión. app.js?v=50, caché v57.
+
+Bóveda test 50: exportación y restauración independiente completadas. La copia contiene únicamente el sobre de clave y las entradas cifradas; la restauración valida contraseña, integridad, IDs y estructura antes de sustituir el almacén privado mediante transacción. También permite importar en una instalación nueva. Recursos app.js?v=51, db.js?v=10, caché v58.
