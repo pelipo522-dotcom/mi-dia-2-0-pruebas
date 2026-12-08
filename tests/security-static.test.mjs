@@ -494,3 +494,6 @@ test("las noticias toleran fallos parciales de proveedores RSS y muestran artíc
 
 
 test("los recuerdos y entradas del diario pueden vincular fotos ya guardadas en Galería",()=>{assert.match(app,/data-open-gallery-picker=/);assert.match(app,/function openGalleryPhotoPicker\(recordId\)/);assert.match(app,/function linkGalleryPhotoToRecord\(attachmentId,recordId\)/);assert.match(app,/getEncryptedAttachment\(dataKey,attachmentId\)/);assert.match(app,/saveEncryptedAttachment\(dataKey,recordId,file\)/);assert.match(app,/data-link-gallery-photo=/)});
+
+
+test("Inicio muestra fotografías vinculadas a recuerdos y entradas del Diario, no solo fotos sueltas de Galería",()=>{assert.match(app,/const memoryIds=new Set\(\[\.\.\.\(data\.diary\|\|\[\]\),\.\.\.\(data\.memories\|\|\[\]\)\]\.map\(item=>item\.id\)\)/);assert.match(app,/memoryPhotos=all\.filter\(a=>a\.type\?\.startsWith\("image\/"\)&&a\.blob&&memoryIds\.has\(a\.documentId\)\)/);assert.match(app,/Cuando añadas fotografías a tus recuerdos o entradas del Diario, aparecerán aquí/)});
