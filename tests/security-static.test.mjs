@@ -706,3 +706,9 @@ test("las copias descifran adjuntos de forma secuencial para reducir picos de me
   assert.match(db, /Descifrar secuencialmente reduce los picos de memoria/);
   assert.match(db, /return items;/);
 });
+
+
+test("la biblioteca de adjuntos descifra sus metadatos de forma secuencial", () => {
+  assert.match(db, /async function listAllEncryptedAttachments\(dataKey\)[\s\S]*for \(const record of rows\)[\s\S]*return items;/);
+  assert.match(db, /async function listEncryptedAttachments\(dataKey, documentId\)[\s\S]*for \(const record of rows\)[\s\S]*if \(item\.documentId === documentId\) items\.push\(item\)/);
+});
