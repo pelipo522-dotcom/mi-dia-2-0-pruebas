@@ -295,3 +295,22 @@ test("un fallo de cuota al guardar un adjunto se comunica y no deja un archivo p
   );
   assert.equal((await rt.S.getAllEncryptedAttachments(key)).length, 0);
 });
+
+test("los adjuntos grandes se cifran, recuperan íntegros y se pueden borrar sin dejar residuos", async () => {
+  const rt = await runtime();
+  const key = await unlock(rt, "contraseña segura para archivo grande 2026", { tasks: [] });
+  const bytes = new Uint8Array(12 * 1024 * 1024);
+  for (let i = 0; i < bytes.length; i++) bytes[i] = (i * 31 + (i >>> 8)) & 255;
+  const file = new FakeFile([bytes], "video-prueba.mp4", { type: "video/mp4" });
+  const saved = await rt.S.saveEncryptedAttachment(key, "gallery-large", file, { id: "gallery-large-12mb" });
+  assert.equal(saved.size, bytes.byteLength);
+  const stored = rt.db.stores.get("secureAttachments").get("gallery-large-12mb");
+  assert.ok(stored?.envelope);
+  assert.equal(Object.hasOwn(stored, "blob"), false);
+  const recovered = await rt.S.getEncryptedAttachment(key, "gallery-large-12mb");
+  assert.equal(recovered.blob.size, bytes.byteLength);
+  const recoveredBytes = new Uint8Array(await recovered.blob.arrayBuffer());
+  assert.deepEqual(recoveredBytes, bytes);
+  await rt.S.deleteEncryptedAttachment("gallery-large-12mb");
+  assert.equal(await rt.S.getEncryptedAttachment(key, "gallery-large-12mb"), null);
+});
