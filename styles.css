@@ -267,3 +267,27 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .sports-news-sources{font-size:10px;color:var(--muted);padding-top:10px;border-top:1px solid var(--line)}
 .sports-news-sources a{color:var(--accent-dark);text-decoration:none}
 @media(max-width:420px){.sports-news-item{grid-template-columns:78px minmax(0,1fr);gap:9px}.sports-news-image{width:78px}}
+
+/* Deportes: clasificación, filtros y estadísticas */
+.sports-status-filters{display:flex;gap:7px;flex-wrap:wrap;margin:2px 0 8px}
+.sports-status-filter{border:1px solid var(--line);border-radius:999px;padding:7px 11px;background:var(--surface);color:var(--muted);font-size:10px;font-weight:700}
+.sports-status-filter.active{background:var(--surface2);border-color:var(--accent);color:var(--accent-dark)}
+.sports-standings{margin-bottom:14px}
+.sports-standings-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0}
+.sports-standings-controls label{font-size:11px;color:var(--muted)}
+.sports-standings-controls select{min-width:145px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);font:inherit;font-size:12px}
+.sports-table-wrap{overflow-x:auto;max-width:100%}
+.sports-table{width:100%;border-collapse:collapse;font-size:10px;white-space:nowrap}
+.sports-table th,.sports-table td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right}
+.sports-table th:nth-child(2),.sports-table td:nth-child(2){text-align:left}
+.sports-table th{color:var(--muted);font-size:9px}
+.sports-table-team{display:flex;align-items:center;gap:7px;min-width:125px}
+.sports-table-team img{width:18px;height:18px;object-fit:contain}
+.sports-table-updated{font-size:9px;color:var(--muted);margin:8px 0 0}
+.sports-event-details{margin-top:7px;border-top:1px solid var(--line);padding-top:6px}
+.sports-event-details summary{font-size:10px;font-weight:700;color:var(--accent-dark);cursor:pointer}
+.sports-stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
+.sports-stat-team,.sports-leaders>div{display:grid;gap:5px;align-content:start;font-size:10px}
+.sports-stat-team>span,.sports-leaders span{display:flex;justify-content:space-between;gap:8px;color:var(--muted)}
+.sports-leaders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
+@media(max-width:420px){.sports-stat-grid,.sports-leaders{grid-template-columns:1fr}}
