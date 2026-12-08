@@ -2,7 +2,7 @@
 
 PWA personal local-first, desarrollada prioritariamente para iPhone. Cada instalación mantiene sus propios datos: no hay cuentas, sincronización entre móviles ni servidor de datos.
 
-**Estado actual:** `2.0.0-test.56` · rama `mi-dia-2-0` · repositorio de pruebas independiente.
+**Estado actual:** `2.0.0-test.57` · rama `mi-dia-2-0` · repositorio de pruebas independiente.
 
 - [Abrir vista previa](https://pelipo522-dotcom.github.io/mi-dia-2-0-pruebas/)
 - [Validación estática y criptográfica](https://github.com/pelipo522-dotcom/mi-dia-2-0-pruebas/actions/runs/48096696867)
@@ -12,7 +12,7 @@ La vista previa es pública para quien tenga el enlace. La etiqueta `noindex` no
 ## Arquitectura y módulos
 
 - PWA con caché offline, diseño responsive, tema claro/oscuro y almacenamiento IndexedDB.
-- Inicio; calendario y tareas; hábitos y rutinas; gastos y presupuestos; diario y recuerdos; compras y menús; clases particulares; viajes y proyectos; Mi espacio; documentos y archivos; deportes; turnos.
+- Inicio; calendario y tareas; hábitos y rutinas; gastos y presupuestos; diario y recuerdos; compras y menús; clases particulares; viajes y proyectos; Mi espacio; documentos y archivos; deportes; turnos; lugares visitados.
 - Funciones transversales: buscador local, altas rápidas, etiquetas, favoritos, papelera, recurrencias, calendario mensual/semanal/diario, importación/exportación iCalendar, informes imprimibles, plantillas de WhatsApp con confirmación y recordatorios en primer plano.
 - Tiempo y noticias RSS requieren conexión y conservan la última consulta disponible. Deportes consulta fuentes externas cuando hay conexión y mantiene eventos manuales y datos en caché.
 - Los datos de usuario no se envían a GitHub Pages ni a servicios de almacenamiento externos.
@@ -39,7 +39,7 @@ La última batería automatizada ejecutó 94 pruebas con éxito, incluidas prueb
 2. Ampliar las pruebas de integración de IndexedDB para migración interrumpida, restauración correcta y rollback ante cuota/errores; la bóveda ya tiene una primera prueba automatizada con IndexedDB simulada y Web Crypto.
 3. Pruebas manuales de creación de contraseña, PIN, bloqueo, reanudación, adjuntos, copia y restauración en Safari/iPhone.
 4. Instalación PWA real, persistencia offline, comportamiento de notificaciones y descarga/selección de archivos desde Archivos en iOS.
-5. Funciones avanzadas aún pendientes o parciales: historial de lugares visitados (sin rastreo oculto en segundo plano), OCR local de dietas, notas de voz, santoral completo y consultable, personalización avanzada y widgets internos.
+5. Funciones avanzadas aún pendientes o parciales: OCR local de dietas, notas de voz, santoral completo y consultable, personalización avanzada y widgets internos.
 6. Revisar la cobertura exacta y la calidad de imágenes/fechas/fuentes de las noticias y los datos deportivos.
 
 ## Reglas de trabajo
