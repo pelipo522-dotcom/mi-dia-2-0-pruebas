@@ -180,7 +180,7 @@ Este resumen refleja la rama de pruebas, no una declaración de producto termina
 - Apple Salud/Watch no se conecta directamente desde una PWA; la importación voluntaria local del XML exportado está implementada, con límites de procesamiento y pendiente de pruebas Safari/iPhone.
 - Historial de lugares visitados, mapas y rutas no está implementado. No se realizará seguimiento oculto ni en segundo plano.
 - OCR local de dietas fotografiadas sigue pendiente; las notas de voz ya se graban y guardan como adjuntos cifrados locales.
-- Personalización avanzada de widgets/accesos, gráficos históricos completos e historial de cambios requieren ampliación.
+- La visibilidad de los widgets del Inicio se puede personalizar; siguen pendientes su ordenación avanzada, gráficos históricos completos e historial de cambios.
 - Las notificaciones PWA no garantizan avisos con la app cerrada o suspendida; Apple Calendar es una vía complementaria, no una sincronización automática completa.
 - No se ha validado visual ni funcionalmente en Safari/iPhone.
 
@@ -189,7 +189,7 @@ Este resumen refleja la rama de pruebas, no una declaración de producto termina
 - Datos principales, adjuntos y metadatos de adjuntos se cifran con AES-256-GCM; PBKDF2-HMAC-SHA-256 usa 310.000 iteraciones en el núcleo criptográfico.
 - Las copias v3 son manuales y cifradas; restauración con validación, respaldo previo y transacción IndexedDB.
 - El PIN solo es temporal y no sustituye a la contraseña maestra.
-- La última batería automatizada registrada ejecutó 98 pruebas con éxito, incluidas pruebas de Web Crypto en Node.js. No es una auditoría independiente ni sustituye las pruebas en iPhone.
+- La última batería automatizada registrada ejecutó 99 pruebas con éxito, incluidas pruebas de Web Crypto en Node.js. No es una auditoría independiente ni sustituye las pruebas en iPhone.
 
 
 ## 9. Bóveda privada — implementación test 52
