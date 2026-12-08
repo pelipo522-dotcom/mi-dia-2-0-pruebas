@@ -62,7 +62,7 @@ test("los datos y adjuntos cifrados siguen usando IndexedDB", () => {
 });
 
 test("la caché del service worker corresponde a la versión enlazada", () => {
-  assert.match(sw, /mi-dia-2-0-v88/);
+  assert.match(sw, /mi-dia-2-0-v89/);
   assert.ok(html.includes("styles.css?v=29"));
   assert.ok(html.includes("app.js?v=71"));
 });
@@ -141,7 +141,7 @@ test("bienestar resume sueño y actividad y documenta el límite de Apple Salud 
 });
 
 test("la versión de prueba y la caché se incrementan al ampliar hábitos", () => {
-  assert.match(sw, /mi-dia-2-0-v88/);
+  assert.match(sw, /mi-dia-2-0-v89/);
   assert.ok(html.includes("app.js?v=71"));
 });
 
@@ -153,10 +153,10 @@ test("las copias cifradas conservan las comprobaciones diarias de las rutinas", 
 });
 
 test("el módulo Deportes integra fuentes públicas y caché en la configuración local", () => {
-  assert.match(html, /sports\.js\?v=13/);
+  assert.match(html, /sports\.js\?v=14/);
   assert.match(app, /MiDiaSports\.mount\(sportsRoot/);
   assert.match(app, /function sportsPage\(\)\{return '<div id="sportsHubRoot"><\/div>'\}/);
-  assert.match(sw, /mi-dia-2-0-v88/);
+  assert.match(sw, /mi-dia-2-0-v89/);
   assert.match(sw, /"\.\/sports\.js"/);
   assert.match(sports, /NEWS_FEEDS/);
   assert.doesNotMatch(sports, /proxy\.cors\.dev/);
@@ -427,4 +427,15 @@ test("Tenis y MotoGP ofrecen ligas verificadas de TheSportsDB y filtran por id d
   assert.match(sports,/leagueFilter\?"&l="\+encodeURIComponent\(leagueFilter\)/);
   assert.match(sports,/fetchTheSportsDB\(sport,current\.dateOffset,[\s\S]*current\.league\)/);
   assert.match(sports,/TSDB_COMPETITIONS\[sport\.id\]\?'<div class="field sports-filter"/);
+});
+
+
+test("Otros deportes incluyen competiciones principales verificadas y filtros por liga",()=>{
+  for(const [id,name] of [["4391","NFL"],["4424","MLB"],["4460","Indian Premier League"],["4425","PGA Tour"],["4380","NHL"],["4430","French Top 14"],["5616","CEV Champions League"]]){
+    assert.ok(sports.includes('["'+id+'","'+name+'"'),"Falta la competición "+name);
+  }
+  assert.match(sports,/TSDB_OTHER_COMPETITIONS=\{/);
+  assert.match(sports,/TSDB_OTHER_COMPETITIONS\[apiSport\]/);
+  assert.match(sports,/TSDB_OTHER_COMPETITIONS\[current\.otherSport\]/);
+  assert.match(sports,/leagueFilter\?"&l="\+encodeURIComponent\(leagueFilter\)/);
 });
