@@ -1,6 +1,6 @@
 # Arquitectura de seguridad — Mi Día 2.0
 
-## Estado vigente — versión 2.0.0-test.44 (8 de diciembre de 2026)
+## Estado vigente — versión 2.0.0-test.45 (8 de diciembre de 2026)
 
 Este bloque describe el código actual. Las secciones posteriores que llevan el título «fase técnica» son el historial de implementación y pueden contener estados antiguos; no deben interpretarse como descripción del estado actual.
 
@@ -19,7 +19,7 @@ Este bloque describe el código actual. Las secciones posteriores que llevan el 
 
 - No es una auditoría de seguridad independiente ni una garantía frente a un dispositivo comprometido, navegador manipulado o malware.
 - El PIN rápido no cifra la clave ni equivale a Face ID o a un autenticador respaldado por hardware.
-- El código de la bóveda privada separada para secretos aún no está implementado. La bóveda de documentos no equivale a un gestor de contraseñas.
+- La bóveda privada separada ya está implementada en la rama de pruebas: object store IndexedDB propio, clave envuelta con contraseña independiente y registros cifrados. Aún faltan exportación/restauración propia, auditoría de la gestión de secretos y pruebas reales de IndexedDB/Safari.
 - Las pruebas automatizadas de Web Crypto se ejecutan con Node.js; no prueban IndexedDB, ciclo de vida, rendimiento ni persistencia real en Safari/iOS.
 - No se ha completado el round-trip funcional de copia/restauración ni las pruebas de fallo de cuota/rollback en iPhone.
 - La descarga del respaldo previo depende de que el usuario confirme que lo encuentra en Archivos; la PWA no puede comprobarlo por sí sola.
