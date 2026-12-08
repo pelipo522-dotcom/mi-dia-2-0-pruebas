@@ -22,6 +22,21 @@ Se añadieron APIs separadas para guardar/leer datos cifrados y adjuntos cifrado
 
 Comprobaciones realizadas: sintaxis de `crypto.js`, `db.js` y `app.js`; presencia de los almacenes y APIs nuevas; conservación del almacén anterior; orden de carga de scripts y presencia del nuevo módulo en la caché PWA. No se ha ejecutado todavía una prueba real de IndexedDB/WebCrypto en Safari iOS.
 
+## Tercera fase técnica: acceso y migración inicial integrados (8 de diciembre de 2026)
+
+Se ha añadido `security.js` y una pantalla de acceso inicial. En una instalación sin configuración de seguridad, solicita crear y repetir una contraseña maestra de al menos 12 caracteres. En instalaciones ya configuradas, solicita la contraseña para desenvolver la clave de datos.
+
+El alta realiza una migración controlada:
+1. Lee el registro legado `midia20_data` y los adjuntos del almacén anterior sin modificarlos.
+2. Genera una clave de datos AES-GCM y cifra el registro principal y los adjuntos.
+3. Vuelve a descifrar el resultado y comprueba la igualdad del JSON, el número de archivos y sus metadatos esenciales.
+4. Solo después guarda la configuración con la clave de datos envuelta por la contraseña.
+5. Intenta limpiar los datos antiguos; si esa limpieza se interrumpe, vuelve a intentarlo después de un desbloqueo correcto.
+
+La aplicación ahora espera a la autenticación antes de renderizar, guarda los cambios principales cifrados y utiliza los nuevos métodos cifrados para los adjuntos. Se desactivaron temporalmente las copias/restauraciones JSON sin cifrar para evitar exportar datos sensibles en claro.
+
+**Limitaciones pendientes:** no hay PIN rápido ni bloqueo automático todavía; tampoco está implementado el nuevo formato de copias cifradas. No se ha probado la ejecución real en Safari/iPhone, ni el comportamiento ante cierre forzado durante cada fase de migración. La comprobación realizada hasta ahora es estática (sintaxis y presencia/orden de funciones). No considerar esta fase validada para datos importantes hasta completar pruebas en dispositivo y revisar la limpieza del almacenamiento legado.
+
 ## 1. Auditoría del estado actual
 
 - Los datos de negocio se leen y escriben en `localStorage` bajo la clave `midia20_data` como JSON legible.
