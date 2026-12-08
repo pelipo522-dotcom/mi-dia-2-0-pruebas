@@ -68,3 +68,16 @@ Tesseract.js procesa imágenes, no PDF directamente. Para reconocer PDF existent
 - No marcar un adjunto como guardado hasta que la transacción IndexedDB haya terminado correctamente.
 - Limpiar URLs temporales, canvas y workers al cerrar, cancelar o bloquear la sesión.
 - Confirmar que copias cifradas y restauraciones conservan PDF, imágenes y metadatos asociados.
+
+
+## OCR local — primera integración técnica
+
+- Adaptador `document-ocr.js` basado en Tesseract.js 7.0.0.
+- Idioma español (`spa`) empaquetado con el sitio; no se solicita al usuario descargar un modelo desde un CDN.
+- El flujo de publicación descarga las dependencias de código y el modelo durante la compilación, y los publica en `vendor/ocr` bajo el mismo origen de la PWA.
+- Se incluyen los núcleos WebAssembly LSTM base y SIMD-LSTM; el adaptador selecciona el compatible mediante detección de WebAssembly SIMD.
+- El Service Worker precarga el motor, los dos núcleos y el modelo español para uso sin conexión después de instalar la actualización.
+- La vista previa de imágenes permite abrir el OCR, revisar/corregir el resultado y guardarlo cifrado en los metadatos del adjunto original.
+- El worker se termina al finalizar o cancelar; el resultado solo se persiste tras confirmación expresa.
+
+**Pendiente de validación:** publicación real de los recursos, reconocimiento sin conexión en Safari iOS, consumo de memoria/tiempo en ambos iPhone y pruebas con documentos reales. El OCR de PDF existentes todavía no está implementado: el adaptador actual procesa imágenes.
