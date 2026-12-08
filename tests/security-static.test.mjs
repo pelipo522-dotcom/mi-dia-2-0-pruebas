@@ -62,7 +62,7 @@ test("los datos y adjuntos cifrados siguen usando IndexedDB", () => {
 });
 
 test("la caché del service worker corresponde a la versión enlazada", () => {
-  assert.match(sw, /mi-dia-2-0-v129/);
+  assert.match(sw, /mi-dia-2-0-v130/);
   assert.ok(html.includes("styles.css?v=38"));
   assert.ok(html.includes("app.js?v=96"));
 });
@@ -141,7 +141,7 @@ test("bienestar resume sueño y actividad y documenta el límite de Apple Salud 
 });
 
 test("la versión de prueba y la caché se incrementan al ampliar hábitos", () => {
-  assert.match(sw, /mi-dia-2-0-v129/);
+  assert.match(sw, /mi-dia-2-0-v130/);
   assert.ok(html.includes("app.js?v=96"));
 });
 
@@ -156,7 +156,7 @@ test("el módulo Deportes integra fuentes públicas y caché en la configuració
   assert.match(html, /sports\.js\?v=19/);
   assert.match(app, /MiDiaSports\.mount\(sportsRoot/);
   assert.match(app, /function sportsPage\(\)\{return '<div id="sportsHubRoot"><\/div>'\}/);
-  assert.match(sw, /mi-dia-2-0-v129/);
+  assert.match(sw, /mi-dia-2-0-v130/);
   assert.match(sw, /"\.\/sports\.js"/);
   assert.match(sports, /NEWS_FEEDS/);
   assert.doesNotMatch(sports, /proxy\.cors\.dev/);
@@ -724,4 +724,14 @@ test("la biblioteca general pagina adjuntos y reinicia el límite al buscar o fi
   assert.match(app,/data-action="attachment-library-more"/);
   assert.match(app,/case"attachment-library-more":attachmentLibraryVisibleCount\+=60;renderAttachmentLibrary\(\);break/);
   assert.match(app,/attachmentLibraryVisibleCount=60;renderAttachmentLibrary\(\)/);
+});
+
+
+test("la validación de copias comprueba tamaño Base64 sin crear una segunda copia binaria",()=>{
+  const start=security.indexOf("async function decryptEncryptedBackup");
+  const end=security.indexOf("window.MiDiaSecurity",start);
+  const restore=security.slice(start,end);
+  assert.match(restore,/const decodedSize = item\.data\.length \/ 4 \* 3 - padding/);
+  assert.match(restore,/contenido Base64 de un archivo adjunto no es válido/);
+  assert.doesNotMatch(restore,/MiDiaCrypto\.fromBase64\(item\.data\)/);
 });
