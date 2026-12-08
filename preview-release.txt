@@ -273,3 +273,12 @@ Actualización de publicación — revisión de adjuntos grandes:
 - Versiones de recursos sincronizadas para forzar la actualización de Safari/PWA: app.js?v=102, crypto.js?v=2 y Service Worker mi-dia-2-0-v137.
 - La vista previa incluye el validador Base64 seguro y los límites unificados de 40 MB para formularios y proyectos.
 - Validación final de esta revisión: 212/212 pruebas superadas, 0 fallos (workflow 48184502271).
+
+Actualización de resistencia y documentos — 9 diciembre 2026:
+- Cifrado y recuperación byte a byte de adjuntos de 12 MiB probados; borrado verificado.
+- Validación Base64 progresiva para archivos grandes, sin expresiones regulares masivas.
+- Límites de 40 MB unificados en almacenamiento, galería, formularios, proyectos y PDFs generados. El PDF final no puede superar 40 MB, para garantizar que se pueda guardar como adjunto cifrado.
+- Service Worker actualizado a v138 y generador PDF versionado como document-pdf.js?v=3 para forzar actualización de recursos offline.
+- Documentación de OCR/PDF corregida para reflejar los límites reales.
+- Validación automatizada: 213/213 pruebas superadas, 0 fallos (workflow 48184773312).
+- La comprobación automatizada no sustituye la prueba real en Safari/iPhone, que sigue pendiente.
