@@ -138,3 +138,6 @@ Agenda cromática test 70: la vista mensual de Agenda identifica con colores los
 
 Revalidación test 70: se ajusta la prueba estática del service worker para comprobar la ruta actual app.js?v=77.
 Revalidación test 70: corregida la aserción del service worker para app.js?v=77. Ejecutar nuevamente las pruebas y despliegue de GitHub Pages.
+
+
+Turnos diferenciados test 71: además del turno genérico, se pueden clasificar jornadas como Mañana, Tarde, Noche y Turno partido, cada una con su propio color en el calendario y en las vistas semanal/diaria. Se mantiene Descanso en azul, Vacaciones/permisos en morado y Festivos en naranja. Las estadísticas del módulo Turnos cuentan las cuatro modalidades como jornadas trabajadas. Recursos: app.js?v=78, styles.css?v=33, caché PWA mi-dia-2-0-v101. Validación y publicación de esta ampliación pendientes.
