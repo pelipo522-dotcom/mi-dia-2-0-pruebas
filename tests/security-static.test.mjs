@@ -62,9 +62,9 @@ test("los datos y adjuntos cifrados siguen usando IndexedDB", () => {
 });
 
 test("la caché del service worker corresponde a la versión enlazada", () => {
-  assert.match(sw, /mi-dia-2-0-v34/);
-  assert.ok(html.includes("styles.css?v=18"));
-  assert.ok(html.includes("app.js?v=29"));
+  assert.match(sw, /mi-dia-2-0-v35/);
+  assert.ok(html.includes("styles.css?v=19"));
+  assert.ok(html.includes("app.js?v=30"));
 });
 
 
@@ -141,8 +141,8 @@ test("bienestar resume sueño y actividad y documenta el límite de Apple Salud 
 });
 
 test("la versión de prueba y la caché se incrementan al ampliar hábitos", () => {
-  assert.match(sw, /mi-dia-2-0-v34/);
-  assert.ok(html.includes("app.js?v=29"));
+  assert.match(sw, /mi-dia-2-0-v35/);
+  assert.ok(html.includes("app.js?v=30"));
 });
 
 
@@ -156,7 +156,7 @@ test("el módulo Deportes integra fuentes públicas y caché en la configuració
   assert.match(html, /sports\.js\?v=5/);
   assert.match(app, /MiDiaSports\.mount\(sportsRoot/);
   assert.match(app, /function sportsPage\(\)\{return '<div id="sportsHubRoot"><\/div>'\}/);
-  assert.match(sw, /mi-dia-2-0-v34/);
+  assert.match(sw, /mi-dia-2-0-v35/);
   assert.match(sw, /"\.\/sports\.js"/);
   assert.match(sports, /NEWS_FEEDS/);
   assert.doesNotMatch(sports, /proxy\.cors\.dev/);
@@ -203,3 +203,6 @@ test("el calendario ofrece vistas mensual, semanal y diaria con tareas, eventos 
 
 test("la meteorología utiliza Open-Meteo y guarda la última consulta en datos locales",()=>{assert.match(app,/geocoding-api\.open-meteo\.com/);assert.match(app,/api\.open-meteo\.com\/v1\/forecast/);assert.match(app,/weatherCache/);assert.match(app,/renderWeather/)});
 test("las noticias se agrupan por Málaga, Andalucía y España y guardan caché local",()=>{assert.match(app,/Málaga y provincia/);assert.match(app,/Andalucía/);assert.match(app,/España/);assert.match(app,/news.google.com\/rss\/search/);assert.match(app,/newsCache/);assert.match(app,/renderNews/);assert.match(app,/id="dailyNews"/)});
+
+test("el calendario permite importar y exportar archivos iCalendar",()=>{assert.match(html,/id="icsPicker"/);assert.match(app,/function importICSFile\(/);assert.match(app,/data-action="import-ics"/);assert.match(app,/function exportICS\(/);assert.match(app,/DTSTART;VALUE=DATE:/)});
+test("los informes pueden imprimirse o guardarse como PDF desde el navegador",()=>{assert.match(app,/data-action="print-report"/);assert.match(app,/case"print-report":window\.print\(\)/);assert.match(css,/@media print/)});
