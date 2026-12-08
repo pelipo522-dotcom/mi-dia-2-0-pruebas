@@ -189,7 +189,7 @@ Este resumen refleja la rama de pruebas, no una declaración de producto termina
 - Datos principales, adjuntos y metadatos de adjuntos se cifran con AES-256-GCM; PBKDF2-HMAC-SHA-256 usa 310.000 iteraciones en el núcleo criptográfico.
 - Las copias v3 son manuales y cifradas; restauración con validación, respaldo previo y transacción IndexedDB.
 - El PIN solo es temporal y no sustituye a la contraseña maestra.
-- La última batería automatizada registrada ejecutó 84 pruebas con éxito, incluidas pruebas de Web Crypto en Node.js. No es una auditoría independiente ni sustituye las pruebas en iPhone.
+- La última batería automatizada registrada ejecutó 85 pruebas con éxito, incluidas pruebas de Web Crypto en Node.js. No es una auditoría independiente ni sustituye las pruebas en iPhone.
 
 
 ## 9. Bóveda privada — implementación test 52
@@ -206,4 +206,6 @@ La bóveda permite exportar una copia JSON independiente que contiene únicament
 
 ## 10. Estado de seguridad — test 53
 
-La bóveda privada cuenta con contraseña y clave independientes, almacén IndexedDB propio, entradas cifradas, bloqueo al abandonar la sección, exportación/restauración privada y verificación previa de todas las entradas. Las pruebas automatizadas actuales son 84/84, incluyendo una prueba de integración con IndexedDB simulada y Web Crypto real. Esta simulación no equivale a Safari/iOS ni a probar cuota, abortos y transacciones en el dispositivo.
+La bóveda privada cuenta con contraseña y clave independientes, almacén IndexedDB propio, entradas cifradas, bloqueo al abandonar la sección, exportación/restauración privada y verificación previa de todas las entradas. Las pruebas automatizadas actuales son 85/85, incluyendo una prueba de integración con IndexedDB simulada y Web Crypto real. Esta simulación no equivale a Safari/iOS ni a probar cuota, abortos y transacciones en el dispositivo.
+
+La validación automatizada consolidada más reciente alcanza 85/85 pruebas. No sustituye la ronda funcional en iPhone.
