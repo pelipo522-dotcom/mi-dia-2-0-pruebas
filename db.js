@@ -193,12 +193,10 @@
     if (!window.MiDiaCrypto || !dataKey) throw new Error("El sistema criptográfico no está disponible.");
     const db = await openDatabase(), tx = db.transaction(SECURE_ATTACHMENTS, "readonly");
     const rows = await read(tx.objectStore(SECURE_ATTACHMENTS).getAll());
-    const items = await Promise.all(rows.map(async record => ({
-      id: record.id,
-      ...(await MiDiaCrypto.decryptJson(dataKey, record.metadata, "attachment-meta", record.id)),
-      documentId: (await MiDiaCrypto.decryptJson(dataKey, record.metadata, "attachment-meta", record.id)).documentId || record.documentId,
-      createdAt: (await MiDiaCrypto.decryptJson(dataKey, record.metadata, "attachment-meta", record.id)).createdAt || record.createdAt
-    })));
+    const items = await Promise.all(rows.map(async record => {
+      const meta = await MiDiaCrypto.decryptJson(dataKey, record.metadata, "attachment-meta", record.id);
+      return { id: record.id, ...meta, documentId: meta.documentId || record.documentId, createdAt: meta.createdAt || record.createdAt };
+    }));
     return items.filter(item => item.documentId === documentId);
   }
 
