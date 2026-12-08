@@ -28,16 +28,28 @@ class FakeDatabase {
     this.stores = new Map();
     this.objectStoreNames = { contains: name => this.stores.has(name) };
     this.onversionchange = null;
+    this.failNextTransaction = false;
   }
   createObjectStore(name) {
     const rows = new Map(); this.stores.set(name, rows); return new FakeStore(rows);
   }
-  transaction(names) {
-    const db = this;
+  transaction(names, mode = "readonly") {
+    const db = this, storeNames = Array.isArray(names) ? names : [names];
+    const fail = mode === "readwrite" && db.failNextTransaction;
+    if (fail) db.failNextTransaction = false;
+    const working = new Map();
+    for (const name of storeNames) {
+      if (!db.stores.has(name)) throw new Error("Missing store " + name);
+      const original = db.stores.get(name);
+      working.set(name, fail ? new Map([...original].map(([key, value]) => [key, structuredClone(value)])) : original);
+    }
     const tx = { oncomplete: null, onerror: null, onabort: null, error: null,
-      objectStore(name) { if (!db.stores.has(name)) throw new Error("Missing store " + name); return new FakeStore(db.stores.get(name)); }
+      objectStore(name) { if (!working.has(name)) throw new Error("Missing transaction store " + name); return new FakeStore(working.get(name)); }
     };
-    setTimeout(() => tx.oncomplete?.({ target: tx }), 0);
+    setTimeout(() => {
+      if (fail) { tx.error = new Error("QuotaExceededError simulado"); tx.onabort?.({ target: tx }); }
+      else tx.oncomplete?.({ target: tx });
+    }, 0);
     return tx;
   }
   close() {}
@@ -134,4 +146,22 @@ test("el almacenamiento cifrado restaura datos y adjuntos asociados sin mezclar 
   await assert.rejects(() => S.replaceEncryptedSnapshot(key, { tasks: [] }, [nextAttachments[0], nextAttachments[0]]));
   assert.deepEqual(JSON.parse(JSON.stringify(await S.getEncryptedData(key))), nextData);
   assert.equal((await S.getAllEncryptedAttachments(key)).length, 1);
+});
+
+
+test("una transacción IndexedDB abortada durante la restauración conserva intactos los datos y adjuntos anteriores", async () => {
+  const { C, S, db } = await makeRuntime();
+  const key = await C.createDataKey();
+  const original = { tasks: [{ id: "original", title: "Conservar" }] };
+  await S.saveEncryptedData(key, original);
+  await S.saveEncryptedAttachment(key, "original", new Blob(["archivo original"], { type: "text/plain" }), { id: "attachment-original" });
+  db.failNextTransaction = true;
+  const incoming = { tasks: [{ id: "incoming", title: "No sustituir" }] };
+  const incomingFiles = [{ id: "attachment-incoming", documentId: "incoming", name: "nuevo.txt", type: "text/plain", blob: new Blob(["nuevo"], { type: "text/plain" }) }];
+  await assert.rejects(() => S.replaceEncryptedSnapshot(key, incoming, incomingFiles), /QuotaExceededError simulado/);
+  assert.deepEqual(JSON.parse(JSON.stringify(await S.getEncryptedData(key))), original);
+  const attachments = await S.getAllEncryptedAttachments(key);
+  assert.equal(attachments.length, 1);
+  assert.equal(attachments[0].id, "attachment-original");
+  assert.equal(await attachments[0].blob.text(), "archivo original");
 });
