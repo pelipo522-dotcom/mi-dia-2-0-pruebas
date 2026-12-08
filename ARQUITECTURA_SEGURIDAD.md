@@ -49,7 +49,7 @@ Validación estática consolidada test 64: 123 pruebas superadas y 0 fallos (run
 Test 63: la exportación cifrada general se prueba mediante integración con Web Crypto y almacenamiento IndexedDB simulado, incluyendo contraseña incorrecta, alteración de ciphertext, adjuntos y límites. No se ha probado aún el comportamiento real de cuota, transacciones abortadas ni recuperación en Safari/iOS.
 
 
-Validación test 63: 114/115 pruebas automatizadas superadas (run 48101698417). Se incluye una integración automatizada de copia/restauración con Web Crypto y almacenamiento IndexedDB simulado. No equivale a una prueba real de persistencia/rollback en Safari/iOS.
+Validación test 63: 123/123 pruebas automatizadas superadas (run 48103075625). Se incluye una integración automatizada de copia/restauración con Web Crypto y almacenamiento IndexedDB simulado. No equivale a una prueba real de persistencia/rollback en Safari/iOS.
 
 
 La batería también simula un aborto de transacción al restaurar la copia general y comprueba que el snapshot anterior y sus adjuntos siguen disponibles. No sustituye una prueba de IndexedDB real en Safari/iOS.
