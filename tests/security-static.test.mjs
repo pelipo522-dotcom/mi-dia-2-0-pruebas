@@ -844,3 +844,23 @@ test("mover un registro a la papelera revierte el cambio si falla el guardado ci
   assert.match(fn,/data\[k\]=a;data\.trash=previousTrash/);
   assert.match(fn,/El elemento y sus adjuntos siguen conservados/);
 });
+
+
+test("la navegación marca la sección activa en escritorio y móvil con semántica accesible", () => {
+  const start=app.indexOf("function nav()");
+  const end=app.indexOf("function setActive",start);
+  const fn=app.slice(start,end);
+  assert.ok(start>=0&&end>start);
+  assert.match(fn,/aria-current="page"/);
+  assert.match(fn,/moreActive=!primaryIds\.includes\(active\)&&active!=="settings"/);
+  assert.match(fn,/active==="settings"/);
+  assert.match(fn,/aria-label="Mostrar todos los módulos"/);
+  assert.match(fn,/type="button"/);
+});
+
+test("la navegación mantiene objetivos táctiles mínimos y estados visibles de foco", () => {
+  assert.match(css,/\.nav-link\{min-height:44px\}/);
+  assert.match(css,/\.top-actions \.icon-btn,\.top-actions \.avatar\{min-width:44px;min-height:44px\}/);
+  assert.match(css,/\.mobile-nav \.nav-link\{min-height:48px\}/);
+  assert.match(css,/\.nav-link:focus-visible/);
+});
