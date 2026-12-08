@@ -274,7 +274,7 @@ test("la importación privada limita intentos de contraseña y limpia el enfriam
 
 test("las acciones generales abandonan la bóveda y limpian el secreto visible del DOM",()=>{assert.match(app,/if\(active==="vault"\)\{lockPrivateVault\(\);active="space";nav\(\);render\(\)\}/)});
 
-test("meteorología y noticias consultan fuentes externas y conservan caché local",()=>{assert.match(app,/function loadWeather\(/);assert.match(app,/function loadNews\(/);assert.match(app,/weatherCache/);assert.match(app,/newsCache/);assert.match(app,/No se han podido consultar las noticias/)});
+test("meteorología y noticias consultan fuentes externas y conservan caché local",()=>{assert.match(app,/function loadWeather\(/);assert.match(app,/function loadNews\(/);assert.match(app,/weatherCache/);assert.match(app,/newsCache/);assert.match(app,/No se ha podido conectar con los periódicos/)});
 
 test("la personalización permite elegir y conservar una paleta de color local",()=>{assert.match(app,/accentColor:"sage"/);assert.match(app,/function applyAccent\(\)/);assert.match(app,/id="profileAccent"/);assert.match(app,/data\.settings\.accentColor=document\.getElementById\("profileAccent"\)/);assert.match(css,/body\[data-accent="ocean"\]/);assert.match(css,/body\[data-accent="lavender"\]/);assert.match(css,/body\[data-accent="terracotta"\]/);assert.match(css,/body\.dark\[data-accent="sage"\]/)});
 
