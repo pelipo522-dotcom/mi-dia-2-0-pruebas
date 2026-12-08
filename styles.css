@@ -452,3 +452,11 @@ body[data-accent="sage"]{--accent:#718b72;--accent-dark:#526d55}body.dark[data-a
 .attachment-library-row{gap:12px}
 .attachment-library-row>div:last-child{display:flex;align-items:center;justify-content:flex-end;gap:5px;flex-wrap:wrap}
 @media(max-width:650px){.attachment-library-toolbar{grid-template-columns:1fr 1fr}.attachment-library-toolbar .search-input{grid-column:1/-1}.attachment-library-row{align-items:flex-start;flex-direction:column}.attachment-library-row>div:last-child{justify-content:flex-start}}
+
+
+/* Opción de OCR invisible al crear documentos PDF */
+.md-pdf-searchable{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;margin:12px 0;border:1px solid var(--line,#e6e8e1);border-radius:14px;background:var(--surface-soft,#f7f8f4);cursor:pointer}
+.md-pdf-searchable input{width:20px;height:20px;flex:0 0 auto;margin:2px 0 0;accent-color:var(--accent,#718b79)}
+.md-pdf-searchable span{display:grid;gap:4px;min-width:0}
+.md-pdf-searchable b{font-size:.92rem}
+.md-pdf-searchable small{font-size:.8rem;line-height:1.45;color:var(--muted,#70766f)}
