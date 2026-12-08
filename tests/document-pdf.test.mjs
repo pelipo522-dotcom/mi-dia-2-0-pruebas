@@ -23,7 +23,7 @@ function loadPdfTool() {
       };
     }
   };
-  const window = {};
+  const window = { MiDiaOCR: { recognize: async () => ({ words: [{ text: "Factura", bbox: { x0: 10, y0: 20, x1: 100, y1: 50 }, confidence: 96 }] }) } };
   vm.runInNewContext(source, {
     window, document, TextEncoder, Uint8Array, Blob, File,
     createImageBitmap: async () => ({ width: 1200, height: 1600, close() {} }),
@@ -63,4 +63,15 @@ test("rechaza tipos de archivo que no sean imágenes y limita las páginas", asy
 
 test("el generador no inicia peticiones ni depende de servicios externos", () => {
   assert.doesNotMatch(source, /fetch\(|XMLHttpRequest|https?:\/\//);
+});
+
+test("añade una capa de texto OCR invisible y buscable cuando se solicita", async () => {
+  const tool = loadPdfTool();
+  const file = new File(["page"], "factura.png", { type: "image/png" });
+  const pdf = await tool.build([file], null, { searchable: true });
+  const bytes = new Uint8Array(await pdf.arrayBuffer());
+  const text = new TextDecoder("latin1").decode(bytes);
+  assert.match(text, /\/Font << \/F1 3 0 R >>/);
+  assert.match(text, /3 Tr/);
+  assert.match(text, /<46616374757261> Tj/);
 });
