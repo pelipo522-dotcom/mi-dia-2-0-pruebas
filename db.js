@@ -65,72 +65,12 @@
     return crypto.randomUUID();
   }
 
-  // Almacenamiento legado. Se conserva para que la versión actual siga funcionando
-  // mientras se desarrolla y verifica la migración cifrada.
-  async function saveAttachment(documentId, file) {
-    if (!documentId || !file) throw new Error("Falta el documento o el archivo.");
-    const id = makeId();
-    const record = {
-      id, documentId, name: String(file.name || "archivo"),
-      type: String(file.type || "application/octet-stream"),
-      size: Number(file.size || 0), blob: file,
-      createdAt: new Date().toISOString()
-    };
-    await write(STORE, store => store.put(record));
-    return { id, documentId, name: record.name, type: record.type, size: record.size, createdAt: record.createdAt };
-  }
-
-  async function getAttachment(id) {
-    const db = await openDatabase();
-    const tx = db.transaction(STORE, "readonly");
-    return read(tx.objectStore(STORE).get(id));
-  }
-
-  async function listAttachments(documentId) {
-    const db = await openDatabase();
-    const tx = db.transaction(STORE, "readonly");
-    const rows = await read(tx.objectStore(STORE).index("documentId").getAll(documentId));
-    return rows.map(({ blob, ...meta }) => meta);
-  }
-
-  async function deleteAttachment(id) { await write(STORE, store => store.delete(id)); }
-
-  async function deleteDocumentAttachments(documentId) {
-    const db = await openDatabase();
-    await new Promise((resolve, reject) => {
-      const tx = db.transaction(STORE, "readwrite");
-      const request = tx.objectStore(STORE).index("documentId").openCursor(IDBKeyRange.only(documentId));
-      request.onsuccess = () => {
-        const cursor = request.result;
-        if (cursor) { cursor.delete(); cursor.continue(); }
-      };
-      tx.oncomplete = resolve;
-      tx.onerror = () => reject(tx.error || new Error("No se pudieron eliminar los archivos."));
-      tx.onabort = () => reject(tx.error || new Error("La operación fue cancelada."));
-    });
-  }
-
+  // Lectura y limpieza de datos antiguos: interfaz exclusiva de migración.
+  // No se exponen métodos para crear o modificar datos sin cifrar.
   async function getAllAttachments() {
     const db = await openDatabase(), tx = db.transaction(STORE, "readonly");
     return read(tx.objectStore(STORE).getAll());
   }
-
-  async function replaceAllAttachments(items) {
-    if (!Array.isArray(items)) throw new Error("Lista de adjuntos no válida.");
-    const db = await openDatabase();
-    await new Promise((resolve, reject) => {
-      const tx = db.transaction(STORE, "readwrite"), store = tx.objectStore(STORE);
-      store.clear();
-      for (const item of items) {
-        if (!item || !item.id || !item.documentId || !item.blob) throw new Error("Adjunto no válido.");
-        store.put(item);
-      }
-      tx.oncomplete = resolve;
-      tx.onerror = () => reject(tx.error || new Error("No se pudieron restaurar los adjuntos."));
-      tx.onabort = () => reject(tx.error || new Error("La restauración de adjuntos se canceló."));
-    });
-  }
-
 
   async function clearLegacyAttachments() {
     await write(STORE, store => store.clear());
@@ -387,11 +327,12 @@
   }
 
   window.MiDiaStorage = Object.freeze({
-    saveAttachment, getAttachment, listAttachments, getAllAttachments, replaceAllAttachments,
-    deleteAttachment, deleteDocumentAttachments, clearLegacyAttachments,
     saveEncryptedData, getEncryptedData, saveSecurityConfig, getSecurityConfig,
     saveEncryptedAttachment, getEncryptedAttachment, listEncryptedAttachments,
     getAllEncryptedAttachments, deleteEncryptedAttachment, deleteEncryptedDocumentAttachments, clearEncryptedAttachments, migrateEncryptedAttachmentMetadata, replaceEncryptedSnapshot,
     getPrivateVaultConfig, savePrivateVaultConfig, listPrivateVaultEntries, savePrivateVaultEntry, deletePrivateVaultEntry, getPrivateVaultSnapshot, replacePrivateVaultSnapshot
   });
+
+  // API temporal y de solo lectura/limpieza, utilizada únicamente al migrar.
+  window.MiDiaMigrationStorage = Object.freeze({ getAllAttachments, clearLegacyAttachments });
 })();
