@@ -89,8 +89,8 @@ test("reconoce un PDF página por página con PDF.js y Tesseract locales", async
   assert.equal(result.pages, 2);
   assert.equal(result.confidence, 90);
   assert.equal(result.engine, "Tesseract.js local");
-  assert.equal(result.words[0].text, "Factura");
-  assert.equal(result.words[0].bbox.x1, 55);
+  assert.equal(result.pageLayouts[0].words[0].text, "Factura");
+  assert.equal(result.pageLayouts[0].words[0].bbox.x1, 55);
   assert.equal(calls.renderCount, 2);
   assert.equal(calls.recognized, 2);
   assert.equal(calls.terminated, 1);
