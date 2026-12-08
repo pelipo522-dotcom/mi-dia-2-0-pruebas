@@ -300,3 +300,11 @@ Papelera y eliminación segura — 9 diciembre 2026:
 - Se añadieron pruebas estáticas de orden de operaciones y reversión ante fallo de persistencia.
 - Recursos versionados: app.js?v=104 y Service Worker mi-dia-2-0-v140.
 - Validación automatizada y publicación de esta revisión pendientes.
+
+
+Biblioteca y galería de adjuntos — 9 diciembre 2026:
+- La etiqueta de procedencia de los archivos identifica ahora los registros de todos los módulos compatibles, no solo Diario, Recuerdos, Viajes, Clases y Documentos.
+- También identifica etapas y gastos de proyectos aunque el proyecto esté en la papelera.
+- Añadida prueba estática para la cobertura de módulos y referencias en papelera.
+- Recursos versionados: app.js?v=105 y Service Worker mi-dia-2-0-v141.
+- Validación automatizada y publicación de esta revisión pendientes.
