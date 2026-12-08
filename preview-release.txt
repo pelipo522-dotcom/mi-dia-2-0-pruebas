@@ -150,3 +150,6 @@ Adjuntos universales test 72: todos los formularios de registros permiten añadi
 
  
 Escáner documental test 73: se añade un editor local tras capturar una imagen con cámara. Permite ajustar las cuatro esquinas con gestos táctiles, corregir perspectiva mediante transformación proyectiva, y aplicar color, blanco y negro o mejora de contraste. El resultado JPEG se añade como adjunto pendiente del registro y se cifra al guardarlo. No usa OCR ni servicios externos. Módulo document-scanner.js?v=1, app.js?v=80, styles.css?v=35, caché mi-dia-2-0-v103. Validación estática completada: 158/158 pruebas superadas y sintaxis JavaScript correcta. GitHub Pages publicó la versión de prueba 73; pendiente de comprobación visual en Safari/iPhone.
+
+
+Compatibilidad y robustez del escáner — test 74: se añade una ruta alternativa de decodificación mediante Image y URL temporal cuando createImageBitmap no está disponible o falla, liberando la URL al cerrar el editor. Se refuerza la validación del cuadrilátero para rechazar áreas degeneradas y se protege el cálculo de coordenadas táctiles ante matrices SVG no disponibles. Procesamiento íntegramente local, sin OCR ni servicios externos. Recursos: document-scanner.js?v=2, caché PWA mi-dia-2-0-v104. Añadidas pruebas estáticas específicas; validación y despliegue pendientes.
