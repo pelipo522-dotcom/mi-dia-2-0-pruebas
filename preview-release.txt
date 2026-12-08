@@ -104,3 +104,6 @@ Verificación adicional de restauración — test 63: se añade una prueba de in
 
 
 Validación de restauración test 63: se añade un escenario de aborto de transacción que verifica que el snapshot anterior permanece intacto si la restauración no puede completarse. Batería automatizada: 115/115 pruebas superadas, 0 fallos (run 48101698417). Se mantiene la limitación: el simulador de IndexedDB no sustituye pruebas de cuota, persistencia y cierre de Safari/iOS.
+
+
+Build 2.0.0-test.64: se añade orden personalizable de módulos y accesos desde Ajustes. El orden se guarda en los datos cifrados locales, se valida para evitar IDs desconocidos o duplicados y se aplica al menú lateral y a la cuadrícula de Inicio. Se puede restablecer el orden original; la barra inferior del iPhone conserva Inicio, Agenda, Hábitos y Gastos. Recursos: app.js?v=67, caché mi-dia-2-0-v74. Pendiente validación visual y táctil en Safari/iPhone.
