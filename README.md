@@ -2,7 +2,7 @@
 
 PWA personal local-first, desarrollada prioritariamente para iPhone. Cada instalación mantiene sus propios datos: no hay cuentas, sincronización entre móviles ni servidor de datos.
 
-**Estado actual:** `2.0.0-test.55` · rama `mi-dia-2-0` · repositorio de pruebas independiente.
+**Estado actual:** `2.0.0-test.56` · rama `mi-dia-2-0` · repositorio de pruebas independiente.
 
 - [Abrir vista previa](https://pelipo522-dotcom.github.io/mi-dia-2-0-pruebas/)
 - [Validación estática y criptográfica](https://github.com/pelipo522-dotcom/mi-dia-2-0-pruebas/actions/runs/48094748781)
@@ -39,7 +39,7 @@ La última batería automatizada ejecutó 87 pruebas con éxito, incluidas prueb
 2. Ampliar las pruebas de integración de IndexedDB para migración interrumpida, restauración correcta y rollback ante cuota/errores; la bóveda ya tiene una primera prueba automatizada con IndexedDB simulada y Web Crypto.
 3. Pruebas manuales de creación de contraseña, PIN, bloqueo, reanudación, adjuntos, copia y restauración en Safari/iPhone.
 4. Instalación PWA real, persistencia offline, comportamiento de notificaciones y descarga/selección de archivos desde Archivos en iOS.
-5. Funciones avanzadas aún pendientes o parciales: importación de datos de Apple Salud mediante archivo, historial de lugares visitados (sin rastreo oculto en segundo plano), OCR local de dietas, notas de voz, santoral completo y consultable, personalización avanzada y widgets internos.
+5. Funciones avanzadas aún pendientes o parciales: historial de lugares visitados (sin rastreo oculto en segundo plano), OCR local de dietas, notas de voz, santoral completo y consultable, personalización avanzada y widgets internos.
 6. Revisar la cobertura exacta y la calidad de imágenes/fechas/fuentes de las noticias y los datos deportivos.
 
 ## Reglas de trabajo
