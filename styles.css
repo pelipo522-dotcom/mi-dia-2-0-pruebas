@@ -150,3 +150,23 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .dark .motivation-card{background:linear-gradient(120deg,#35473a,#514b3d)}
 .dark .motivation-quote{color:#edf1e9}
 @media(max-width:650px){.motivation-card{padding:16px}.motivation-quote{font-size:17px}}
+
+
+/* Acceso privado y configuración inicial */
+.security-gate{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;padding:22px;background:var(--bg,#f4f5ef);color:var(--text,#26352b)}
+.security-gate[hidden]{display:none}
+.security-panel{width:min(440px,100%);padding:30px 26px;background:var(--surface,#fff);border:1px solid var(--line,#e3e7df);border-radius:24px;box-shadow:0 20px 70px rgba(20,35,25,.12)}
+.security-mark{width:48px;height:48px;display:grid;place-items:center;border-radius:16px;background:#e6eee4;color:#536d58;font-family:Georgia,serif;font-size:30px;margin-bottom:22px}
+.security-panel .eyebrow{font-size:10px;font-weight:800;letter-spacing:1.3px;color:var(--muted)}
+.security-panel h1{font-size:clamp(25px,6vw,32px);line-height:1.15;margin:10px 0}
+.security-copy{font-size:14px;line-height:1.55;color:var(--muted);margin:0 0 22px}
+.security-field{display:grid;gap:8px;margin:14px 0;font-size:13px;font-weight:700}
+.security-field input{width:100%;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);font:inherit;font-weight:400}
+.security-field input:focus{outline:2px solid #91a88f;outline-offset:1px}
+.security-submit{width:100%;margin-top:12px;min-height:48px}
+.security-hint,.security-foot{display:block;color:var(--muted);font-size:11px;line-height:1.5;margin-top:12px}
+.security-error{padding:10px 12px;border-radius:10px;background:#fae9e7;color:#9b3933;font-size:12px;line-height:1.4}
+.dark .security-gate{background:#151c17}
+.dark .security-panel{background:#202a23;border-color:#39463c}
+.dark .security-field input{background:#18211b}
+@media(max-width:520px){.security-panel{padding:26px 20px;border-radius:20px}.security-gate{padding:16px}}
