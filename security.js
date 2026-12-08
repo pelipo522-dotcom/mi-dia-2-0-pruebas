@@ -159,6 +159,62 @@
 
   function getActiveKey() { return activeKey; }
 
+  // El verificador del PIN existe únicamente en memoria. Nunca se persiste.
+  let quickPinVerifier = null;
+  let quickPinSalt = null;
+  let quickPinAttempts = 0;
+  let quickPinBlockedUntil = 0;
+
+  async function deriveEphemeralPinVerifier(pin, salt) {
+    const material = await crypto.subtle.importKey("raw", new TextEncoder().encode(pin), "PBKDF2", false, ["deriveBits"]);
+    const bits = await crypto.subtle.deriveBits(
+      { name: "PBKDF2", hash: "SHA-256", salt, iterations: 120000 }, material, 256
+    );
+    return new Uint8Array(bits);
+  }
+
+  async function configureQuickPin(pin) {
+    if (!activeKey) throw new Error("Desbloquea primero la aplicación con tu contraseña maestra.");
+    if (!/^\\d{4,6}$/.test(String(pin))) throw new Error("El PIN debe tener entre 4 y 6 cifras.");
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    quickPinVerifier = await deriveEphemeralPinVerifier(String(pin), salt);
+    quickPinSalt = salt;
+    quickPinAttempts = 0;
+    quickPinBlockedUntil = 0;
+    return true;
+  }
+
+  function hasQuickPin() { return !!(activeKey && quickPinVerifier && quickPinSalt); }
+
+  function clearQuickPin() {
+    quickPinVerifier = null;
+    quickPinSalt = null;
+    quickPinAttempts = 0;
+    quickPinBlockedUntil = 0;
+  }
+
+  async function verifyQuickPin(pin) {
+    if (!activeKey || !hasQuickPin()) throw new Error("El PIN rápido no está disponible en esta sesión.");
+    const now = Date.now();
+    if (now < quickPinBlockedUntil) return { ok: false, retryAfter: Math.ceil((quickPinBlockedUntil - now) / 1000) };
+    if (!/^\\d{4,6}$/.test(String(pin))) return { ok: false, retryAfter: 0 };
+    const candidate = await deriveEphemeralPinVerifier(String(pin), quickPinSalt);
+    let diff = candidate.length ^ quickPinVerifier.length;
+    for (let i = 0; i < Math.min(candidate.length, quickPinVerifier.length); i++) diff |= candidate[i] ^ quickPinVerifier[i];
+    if (diff === 0) {
+      quickPinAttempts = 0;
+      quickPinBlockedUntil = 0;
+      return { ok: true, retryAfter: 0 };
+    }
+    quickPinAttempts++;
+    if (quickPinAttempts >= 5) {
+      quickPinAttempts = 0;
+      quickPinBlockedUntil = Date.now() + 30000;
+      return { ok: false, retryAfter: 30 };
+    }
+    return { ok: false, retryAfter: 0 };
+  }
+
   async function exportEncryptedBackup(password, data, attachments) {
     if (!activeKey || !Array.isArray(attachments)) throw new Error("La sesión no está desbloqueada o los archivos no son válidos.");
     const config = await MiDiaStorage.getSecurityConfig();
@@ -210,5 +266,5 @@
     return payload;
   }
 
-  window.MiDiaSecurity = Object.freeze({ initialize, lock, getActiveKey, exportEncryptedBackup, decryptEncryptedBackup });
+  window.MiDiaSecurity = Object.freeze({ initialize, lock, getActiveKey, configureQuickPin, hasQuickPin, clearQuickPin, verifyQuickPin, exportEncryptedBackup, decryptEncryptedBackup });
 })();
