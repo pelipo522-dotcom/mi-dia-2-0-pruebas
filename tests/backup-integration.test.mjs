@@ -80,7 +80,7 @@ async function runtime(options = {}) {
   vm.runInNewContext(dbSource, context, { filename: "db.js" });
   context.MiDiaStorage = window.MiDiaStorage;
   vm.runInNewContext(securitySource, context, { filename: "security.js" });
-  return { C: window.MiDiaCrypto, S: window.MiDiaStorage, Security: window.MiDiaSecurity, nodes, document, localStorage, db: indexedDB.db };
+  return { C: window.MiDiaCrypto, S: window.MiDiaStorage, Migration: window.MiDiaMigrationStorage, Security: window.MiDiaSecurity, nodes, document, localStorage, db: indexedDB.db };
 }
 
 async function unlock(runtime, password, data) {
@@ -151,9 +151,16 @@ test("la exportación general bloquea adjuntos duplicados y copias que superan 1
 
 test("una migración interrumpida conserva el origen sin cifrar y permite reintentar sin perder adjuntos", async () => {
   const legacyData = { tasks: [{ id: "legacy-task", title: "Dato antiguo" }] };
-  const rt = await runtime({ legacyData }), { S, Security, nodes, localStorage } = rt;
-  await S.saveAttachment("legacy-doc-a", new FakeFile(["primer adjunto"], "primero.txt", { type: "text/plain" }));
-  await S.saveAttachment("legacy-doc-b", new FakeFile(["segundo adjunto"], "segundo.txt", { type: "text/plain" }));
+  const rt = await runtime({ legacyData }), { S, Migration, Security, nodes, localStorage } = rt;
+  // Simula los registros preexistentes sin exponer una API de escritura en claro.
+  rt.db.stores.get("attachments").set("legacy-a", {
+    id: "legacy-a", documentId: "legacy-doc-a", name: "primero.txt", type: "text/plain",
+    size: 14, blob: new FakeFile(["primer adjunto"], "primero.txt", { type: "text/plain" }), createdAt: "2026-01-01T00:00:00.000Z"
+  });
+  rt.db.stores.get("attachments").set("legacy-b", {
+    id: "legacy-b", documentId: "legacy-doc-b", name: "segundo.txt", type: "text/plain",
+    size: 15, blob: new FakeFile(["segundo adjunto"], "segundo.txt", { type: "text/plain" }), createdAt: "2026-01-02T00:00:00.000Z"
+  });
   rt.db.failOnWriteTransaction = rt.db.writeTransactionCount + 4;
   const initializing = Security.initialize(), password = "frase de migración segura para prueba 2026";
   await new Promise(resolve => setTimeout(resolve, 0));
@@ -162,7 +169,7 @@ test("una migración interrumpida conserva el origen sin cifrar y permite reinte
   await rt.document.getElementById("securityForm").handlers.submit({ preventDefault() {} });
   assert.equal(localStorage.getItem("midia20_data"), JSON.stringify(legacyData));
   assert.equal((await S.getSecurityConfig()) ?? null, null);
-  assert.equal((await S.getAllAttachments()).length, 2);
+  assert.equal((await Migration.getAllAttachments()).length, 2);
 
   rt.db.failOnWriteTransaction = 0;
   rt.document.getElementById("masterPassword").value = password;
@@ -176,4 +183,14 @@ test("una migración interrumpida conserva el origen sin cifrar y permite reinte
   assert.equal(restored.length, 2);
   assert.deepEqual(JSON.parse(JSON.stringify(restored.map(x => x.name).sort())), ["primero.txt", "segundo.txt"]);
   assert.deepEqual(JSON.parse(JSON.stringify((await Promise.all(restored.map(x => x.blob.text()))).sort())), ["primer adjunto", "segundo adjunto"]);
+});
+
+
+test("la API normal no expone operaciones de escritura o lectura de adjuntos sin cifrar", async () => {
+  const rt = await runtime();
+  for (const method of ["saveAttachment", "getAttachment", "listAttachments", "replaceAllAttachments", "deleteAttachment", "deleteDocumentAttachments", "getAllAttachments", "clearLegacyAttachments"]) {
+    assert.equal(rt.S[method], undefined, "La API cifrada no debe exponer " + method);
+  }
+  assert.equal(typeof rt.Migration.getAllAttachments, "function");
+  assert.equal(typeof rt.Migration.clearLegacyAttachments, "function");
 });
