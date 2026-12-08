@@ -48,15 +48,19 @@ function normalizeESPN(event,leagueName){
 }
 async function fetchESPN(sport,league,offset){
  const start=localDate(offset),end=localDate(offset+29);
- const codes=league==="featured"?(sport.id==="football"?["esp.1","eng.1","uefa.champions","ita.1"]:["nba"]):[league];
- const all=[];
- for(const id of codes){
-  const name=sport.leagues.find(x=>x[0]===id)?.[1]||id;
-  const url="https://site.api.espn.com/apis/site/v2/sports/"+sport.path+"/"+id+"/scoreboard?dates="+dateKey(start)+"-"+dateKey(end)+"&limit=500";
-  try{const json=await fetchJSON(url);for(const ev of json.events||[])all.push(normalizeESPN(ev,name))}
-  catch(error){all.push({id:"notice-"+id,title:"No se pudo consultar "+name,competition:name,date:"",status:"Fuente no disponible",result:"",url:"https://www.espn.com/",source:"ESPN (fuente no oficial)",error:true})}
- }
- return all;
+ const codes=league==="featured"?(sport.leagues||[]).map(x=>x[0]):[league];
+ let cursor=0;
+ const workers=Array.from({length:Math.min(5,codes.length)},async()=>{
+  const rows=[];
+  while(cursor<codes.length){
+   const id=codes[cursor++],name=sport.leagues.find(x=>x[0]===id)?.[1]||id;
+   const url="https://site.api.espn.com/apis/site/v2/sports/"+sport.path+"/"+id+"/scoreboard?dates="+dateKey(start)+"-"+dateKey(end)+"&limit=500";
+   try{const json=await fetchJSON(url);for(const ev of json.events||[])rows.push(normalizeESPN(ev,name))}
+   catch(error){rows.push({id:"notice-"+id,title:"No se pudo consultar "+name,competition:name,date:"",status:"Fuente no disponible",result:"",url:"https://www.espn.com/",source:"ESPN (fuente no oficial)",error:true})}
+  }
+  return rows;
+ });
+ return (await Promise.all(workers)).flat().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
 }
 async function fetchTheSportsDB(sport,offset,otherSport){
  const apiSport=otherSport||sport.api,days=Array.from({length:30},(_,i)=>dayISO(localDate(offset+i)));
