@@ -48,7 +48,8 @@ class FakeDatabase {
     setTimeout(() => {
       if (fail) {
         for (const [name, rows] of snapshots) db.stores.set(name, rows);
-        tx.error = new Error("Interrupción simulada durante transacción");
+        tx.error = db.failOnWriteTransactionError || new Error("Interrupción simulada durante transacción");
+        db.failOnWriteTransactionError = null;
         tx.onabort?.({ target: tx });
       } else tx.oncomplete?.({ target: tx });
     }, 0);
@@ -144,6 +145,16 @@ test("la copia general cifra datos y adjuntos, y restaura el contenido íntegro 
   const filesAfterAbort = await rt.S.getAllEncryptedAttachments(restoredKey);
   assert.equal(filesAfterAbort.length, 1);
   assert.equal(await filesAfterAbort[0].blob.text(), "audio privado de prueba");
+  rt.db.failOnWriteTransaction = rt.db.writeTransactionCount + 1;
+  const quotaError = new Error("Storage quota exceeded"); quotaError.name = "QuotaExceededError";
+  rt.db.failOnWriteTransactionError = quotaError;
+  await assert.rejects(() => rt.S.replaceEncryptedSnapshot(restoredKey,
+    { tasks: [{ id: "quota-replacement", title: "No debe sustituir" }] }, []),
+    /No hay espacio suficiente en el almacenamiento del navegador/);
+  assert.deepEqual(JSON.parse(JSON.stringify(await rt.S.getEncryptedData(restoredKey))), data);
+  const filesAfterQuota = await rt.S.getAllEncryptedAttachments(restoredKey);
+  assert.equal(filesAfterQuota.length, 1);
+  assert.equal(await filesAfterQuota[0].blob.text(), "audio privado de prueba");
   rt.db.failOnWriteTransaction = 0;
   await assert.rejects(() => rt.S.replaceEncryptedSnapshot(restoredKey,
     { voiceNotes: [{ id: "voice-note-missing", attachmentId: "absent-file" }] }, []),
