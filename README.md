@@ -7,6 +7,9 @@ Aplicación web progresiva (PWA) personal, con almacenamiento local por instalac
 - Archivos principales: `index.html`, `styles.css`, `app.js`, `manifest.json` y `sw.js`.
 - El contenido personal se guarda en el almacenamiento local del navegador de cada dispositivo. No existe sincronización entre móviles.
 
+## Especificación completa
+El alcance funcional acordado, incluidos los requisitos generales, los 12 apartados, las funciones transversales, la privacidad, la seguridad y las limitaciones técnicas, está documentado en [ESPECIFICACION.md](./ESPECIFICACION.md). Este documento es la referencia para completar el producto; no significa que todas esas funciones estén implementadas todavía.
+
 ## Módulos incluidos en esta base
 Inicio; calendario y tareas; hábitos; gastos y presupuestos; diario y recuerdos; compras y menús; clases particulares; viajes y proyectos; Mi espacio; documentos y archivos.
 
