@@ -337,7 +337,7 @@ async function refreshNews(force){
 function redraw(){mountedRoot.innerHTML=render(mountedSettings,manualRecords)}
 function bind(root){
  root.addEventListener("click",async e=>{
-  const tab=e.target.closest("[data-sport]");if(tab){current.sport=tab.dataset.sport;current.league=current.sport==="football"?"featured":(sportFor(current.sport).leagues?.[0]?.[0]||"featured");current.dateOffset=0;redraw();refresh(true);return}
+  const tab=e.target.closest("[data-sport]");if(tab){current.sport=tab.dataset.sport;current.league=(current.sport==="football"||current.sport==="basketball")?"featured":(sportFor(current.sport).leagues?.[0]?.[0]||"featured");current.dateOffset=0;redraw();refresh(true);return}
   if(e.target.closest("[data-sports-refresh]")){refresh(true);return}
   if(e.target.closest("[data-news-refresh]")){refreshNews(true);return}
   if(e.target.closest("[data-standings-refresh]")){refreshStandings(true);return}
