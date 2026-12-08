@@ -1,4 +1,4 @@
 Preview deployment trigger — 2026-12-08
-Build: 2.0.0-test.12
-Changes: calendarios deportivos automáticos ampliados a 30 días; consulta de todas las competiciones incluidas en los selectores de fútbol y baloncesto; TheSportsDB consulta los próximos 30 días con concurrencia limitada; OpenF1 contempla ventanas que cruzan de año; se mantiene la introducción manual y la caché local cifrada.
-Validation: sintaxis JavaScript correcta y pruebas estáticas de seguridad superadas, incluidas comprobaciones de ventana de 30 días y cobertura de competiciones. Pendiente validación funcional real en Safari/iPhone.
+Build: 2.0.0-test.13
+Changes: calendarios deportivos automáticos para todos los partidos disponibles de los próximos 30 días, con entrada manual y caché local; diseño adaptable a iPhone con viewport-fit=cover, áreas seguras, prevención de desbordamiento horizontal, controles táctiles y modales adaptados a pantallas pequeñas.
+Validation: pruebas estáticas de seguridad y sintaxis JavaScript ejecutadas en GitHub Actions. Pendiente comprobar la publicación y validar el funcionamiento visual y las fuentes deportivas en Safari/iPhone.
