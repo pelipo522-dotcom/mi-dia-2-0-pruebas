@@ -186,3 +186,22 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .preview-warning strong{letter-spacing:.07em;font-size:10px}
 .preview-warning span{font-weight:500}
 @media(max-width:600px){.preview-warning{gap:4px;padding:8px 10px}.preview-warning span{width:100%}}
+
+
+/* Rutinas, rachas y resumen de bienestar · v15 */
+.routine-intro{font-size:12px;line-height:1.5;margin:-3px 0 12px}
+.routine-card{margin:12px 0}
+.routine-card h3{margin-bottom:12px}
+.routine-list{display:grid;gap:12px}
+.routine-row{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:13px 0;border-bottom:1px solid var(--line)}
+.routine-row:last-child{border-bottom:0}
+.routine-row.is-complete .routine-title b{text-decoration:line-through;color:var(--muted)}
+.routine-main{min-width:0;flex:1}
+.routine-title{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.routine-title b{font-size:14px}
+.routine-steps{margin:9px 0 0;padding-left:20px;color:var(--muted);font-size:12px;line-height:1.65}
+.routine-row .item-controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.wellbeing-stats{margin:14px 0}
+.wellbeing-note,.health-import-note p{font-size:11px;line-height:1.55}
+.health-import-note{margin-top:12px}
+@media(max-width:600px){.routine-row{flex-direction:column;gap:10px}.routine-row .item-controls{width:100%;justify-content:flex-start}.routine-row .item-controls .btn{min-width:118px}.wellbeing-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
