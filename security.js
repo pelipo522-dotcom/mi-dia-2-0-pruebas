@@ -236,8 +236,8 @@
       if (seen.has(item.id)) throw new Error("La copia contiene identificadores de archivo duplicados.");
       seen.add(item.id);
       totalBytes += item.blob.size;
-      if (totalBytes > 100 * 1024 * 1024) {
-        throw new Error("La copia supera 100 MB. Para evitar problemas de memoria en iPhone, reduce los archivos o exporta por partes.");
+      if (totalBytes > 50 * 1024 * 1024) {
+        throw new Error("La copia supera el límite prudente de 50 MB de adjuntos para evitar picos de memoria en iPhone. Reduce los archivos antes de crearla.");
       }
       const name = String(item.name || "archivo"), type = String(item.type || "application/octet-stream");
       if (name.length > 255 || type.length > 128) throw new Error("Los metadatos de un archivo superan el tamaño permitido.");
@@ -292,7 +292,7 @@
       const bytes = MiDiaCrypto.fromBase64(item.data);
       if (bytes.byteLength !== item.size) throw new Error("El tamaño de un archivo adjunto no coincide con su contenido.");
       totalBytes += bytes.byteLength;
-      if (totalBytes > 100 * 1024 * 1024) throw new Error("La copia supera el límite de 100 MB de archivos adjuntos.");
+      if (totalBytes > 50 * 1024 * 1024) throw new Error("La copia supera el límite de 50 MB de archivos adjuntos.");
     }
     return payload;
   }
