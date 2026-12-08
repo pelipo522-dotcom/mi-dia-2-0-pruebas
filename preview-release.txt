@@ -324,3 +324,9 @@ Navegación y accesibilidad móvil — 9 diciembre 2026:
 - Se refuerzan los estados de foco de teclado y la identificación accesible del acceso a todos los módulos.
 - Recursos versionados: styles.css?v=40 y Service Worker mi-dia-2-0-v143.
 - Validación automatizada y publicación de esta revisión pendientes.
+
+
+Ajuste de validación de navegación — 9 diciembre 2026:
+- Corregido un selector de Ajustes que impedía superar la comprobación de sintaxis JavaScript en la primera ejecución de CI.
+- Se actualiza la referencia de la aplicación a app.js?v=107 y la caché del Service Worker a v144.
+- La validación completa y el despliegue de esta corrección quedan pendientes.
