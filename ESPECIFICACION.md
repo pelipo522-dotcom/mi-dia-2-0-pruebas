@@ -222,5 +222,10 @@ Lugares visitados: registro manual o captura de coordenadas solo mediante acció
 
 
 Notas de voz: el Diario incorpora grabación local mediante MediaRecorder, reproducción y eliminación. El audio y sus metadatos quedan en el almacenamiento cifrado local y se incluyen en la copia general cifrada. La función requiere permiso de micrófono y queda pendiente validar en Safari/iPhone.
-\n\nLa aplicación incorpora un módulo de lugares visitados con alta manual y captura puntual de ubicación solo tras acción expresa, sin rastreo en segundo plano. El Diario incorpora notas de voz: permiso de micrófono, grabación local, almacenamiento como adjunto cifrado y reproducción/eliminación. Safari/iOS puede limitar MediaRecorder y permisos; debe probarse en el dispositivo.\n
+
+
+La aplicación incorpora un módulo de lugares visitados con alta manual y captura puntual de ubicación solo tras acción expresa, sin rastreo en segundo plano. El Diario incorpora notas de voz: permiso de micrófono, grabación local, almacenamiento como adjunto cifrado y reproducción/eliminación. Safari/iOS puede limitar MediaRecorder y permisos; debe probarse en el dispositivo.\n
 La validación automatizada consolidada tras incorporar la bóveda privada, Apple Salud, lugares visitados y notas de voz alcanza 98/98 pruebas. Las pruebas estáticas y simuladas no sustituyen la comprobación funcional en Safari/iPhone.
+
+
+La grabación de voz comprueba que la sesión y el módulo Diario siguen activos tras conceder el permiso de micrófono; si el usuario abandona la pantalla o cambia de sesión mientras el permiso está pendiente, detiene inmediatamente las pistas y no inicia la grabación.
