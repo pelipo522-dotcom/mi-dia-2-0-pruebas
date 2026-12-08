@@ -61,3 +61,36 @@ test("el formato rechaza Base64 inválido y contraseñas demasiado cortas", asyn
   const key = await C.createDataKey();
   await assert.rejects(() => C.wrapDataKey(key, "corta"), /al menos 12 caracteres/);
 });
+
+
+test("la bóveda utiliza una clave distinta de la clave principal de Mi Día", async () => {
+  const mainKey = await C.createDataKey();
+  const vaultKey = await C.createDataKey();
+  const entry = { id: "vault-item-01", title: "Correo", username: "usuario@example.test", secret: "secreto de prueba" };
+  const envelope = await C.encryptJson(vaultKey, entry, "private-vault-entry", entry.id);
+  assert.equal(JSON.stringify(await C.decryptJson(vaultKey, envelope, "private-vault-entry", entry.id)), JSON.stringify(entry));
+  await assert.rejects(() => C.decryptJson(mainKey, envelope, "private-vault-entry", entry.id));
+});
+
+test("una entrada de bóveda no puede descifrarse cambiando su identificador asociado", async () => {
+  const key = await C.createDataKey();
+  const envelope = await C.encryptJson(key, { id: "secret-1", title: "Acceso" }, "private-vault-entry", "secret-1");
+  await assert.rejects(() => C.decryptJson(key, envelope, "private-vault-entry", "secret-2"));
+});
+
+test("el sobre cifrado de una entrada no expone nombre, usuario ni secreto", async () => {
+  const key = await C.createDataKey();
+  const entry = { id: "secret-3", title: "Banco", username: "cliente", secret: "clave privada", notes: "dato reservado" };
+  const envelope = await C.encryptJson(key, entry, "private-vault-entry", entry.id);
+  const serialized = JSON.stringify(envelope);
+  for (const value of [entry.title, entry.username, entry.secret, entry.notes]) assert.equal(serialized.includes(value), false);
+});
+
+test("la contraseña propia de la bóveda envuelve y recupera solo su clave independiente", async () => {
+  const vaultKey = await C.createDataKey();
+  const wrapped = await C.wrapDataKey(vaultKey, "frase privada exclusiva para bóveda 2026");
+  const restored = await C.unwrapDataKey(wrapped, "frase privada exclusiva para bóveda 2026");
+  const envelope = await C.encryptJson(vaultKey, { secret: "solo bóveda" }, "private-vault-entry", "entry-1");
+  assert.equal(JSON.stringify(await C.decryptJson(restored, envelope, "private-vault-entry", "entry-1")), JSON.stringify({ secret: "solo bóveda" }));
+  await assert.rejects(() => C.unwrapDataKey(wrapped, "otra contraseña distinta para probar 2026"));
+});
