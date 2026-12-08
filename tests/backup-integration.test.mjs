@@ -121,6 +121,14 @@ test("la copia general cifra datos y adjuntos, y restaura el contenido íntegro 
   const filesAfterRestore = await rt.S.getAllEncryptedAttachments(restoredKey);
   assert.equal(filesAfterRestore.length, 1);
   assert.equal(await filesAfterRestore[0].blob.text(), "audio privado de prueba");
+  await assert.rejects(() => rt.S.replaceEncryptedSnapshot(restoredKey,
+    { voiceNotes: [{ id: "voice-note-missing", attachmentId: "absent-file" }] }, []),
+    /notas de voz sin un archivo asociado válido/);
+  await assert.rejects(() => rt.S.replaceEncryptedSnapshot(restoredKey,
+    { voiceNotes: [{ id: "voice-note-wrong", attachmentId: payload.attachments[0].id }] },
+    [{ ...restoredFiles[0], documentId: "another-document" }]),
+    /notas de voz sin un archivo asociado válido/);
+  assert.deepEqual(JSON.parse(JSON.stringify(await rt.S.getEncryptedData(restoredKey))), data);
 });
 
 test("la copia general rechaza contraseña errónea, ciphertext manipulado y formatos incompatibles", async () => {
