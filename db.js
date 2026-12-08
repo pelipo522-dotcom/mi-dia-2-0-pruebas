@@ -245,6 +245,16 @@
     return matches.length;
   }
 
+  async function listAllEncryptedAttachments(dataKey) {
+    if (!window.MiDiaCrypto || !dataKey) throw new Error("El sistema criptográfico no está disponible.");
+    const db = await openDatabase(), tx = db.transaction(SECURE_ATTACHMENTS, "readonly");
+    const rows = await read(tx.objectStore(SECURE_ATTACHMENTS).getAll());
+    return Promise.all(rows.map(async record => {
+      const meta = await MiDiaCrypto.decryptJson(dataKey, record.metadata, "attachment-meta", record.id);
+      return { id: record.id, ...meta, documentId: meta.documentId || record.documentId, createdAt: meta.createdAt || record.createdAt };
+    }));
+  }
+
   async function getAllEncryptedAttachments(dataKey) {
     if (!window.MiDiaCrypto || !dataKey) throw new Error("El sistema criptográfico no está disponible.");
     const db = await openDatabase(), tx = db.transaction(SECURE_ATTACHMENTS, "readonly");
@@ -449,7 +459,7 @@
     getStorageStatus, requestStoragePersistence,
     saveEncryptedData, getEncryptedData, saveSecurityConfig, getSecurityConfig,
     saveEncryptedAttachment, getEncryptedAttachment, listEncryptedAttachments,
-    getAllEncryptedAttachments, updateEncryptedAttachmentMetadata, deleteEncryptedAttachment, deleteEncryptedDocumentAttachments, clearEncryptedAttachments, migrateEncryptedAttachmentMetadata, replaceEncryptedSnapshot,
+    getAllEncryptedAttachments, listAllEncryptedAttachments, updateEncryptedAttachmentMetadata, deleteEncryptedAttachment, deleteEncryptedDocumentAttachments, clearEncryptedAttachments, migrateEncryptedAttachmentMetadata, replaceEncryptedSnapshot,
     getPrivateVaultConfig, savePrivateVaultConfig, listPrivateVaultEntries, savePrivateVaultEntry, deletePrivateVaultEntry, getPrivateVaultSnapshot, replacePrivateVaultSnapshot
   });
 
