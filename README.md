@@ -12,7 +12,7 @@ La vista previa es pública para quien tenga el enlace. La etiqueta `noindex` no
 ## Arquitectura y módulos
 
 - PWA con caché offline, diseño responsive, tema claro/oscuro y almacenamiento IndexedDB.
-- Inicio con widgets configurables; calendario y tareas; hábitos y rutinas; gastos y presupuestos; diario y recuerdos con notas de voz; compras y menús; clases particulares; viajes y proyectos; Mi espacio; documentos y archivos; deportes; turnos; lugares visitados; santoral local consultable por fecha y nombre.
+- Inicio con widgets configurables; calendario y tareas; hábitos y rutinas; gastos y presupuestos; diario y recuerdos con notas de voz; compras y menús; clases particulares; viajes y proyectos; Mi espacio; documentos y archivos; deportes; turnos; lugares visitados; santoral local consultable por fecha y nombre; lugares visitados con captura puntual y enlaces a mapas.
 - Funciones transversales: buscador local, altas rápidas, etiquetas, favoritos, papelera, recurrencias, calendario mensual/semanal/diario, importación/exportación iCalendar, informes imprimibles, plantillas de WhatsApp con confirmación y recordatorios en primer plano.
 - Tiempo y noticias RSS requieren conexión y conservan la última consulta disponible. Deportes consulta fuentes externas cuando hay conexión y mantiene eventos manuales y datos en caché.
 - Los datos de usuario no se envían a GitHub Pages ni a servicios de almacenamiento externos.
