@@ -19,7 +19,7 @@ Este bloque describe el código actual. Las secciones posteriores que llevan el 
 
 - No es una auditoría de seguridad independiente ni una garantía frente a un dispositivo comprometido, navegador manipulado o malware.
 - El PIN rápido no cifra la clave ni equivale a Face ID o a un autenticador respaldado por hardware.
-- La bóveda privada separada ya está implementada en la rama de pruebas: object store IndexedDB propio, clave envuelta con contraseña independiente y registros cifrados. Ya dispone de exportación/restauración cifrada independiente. Aún faltan auditoría de la gestión de secretos y pruebas reales de IndexedDB/Safari.
+- La bóveda privada separada ya está implementada en la rama de pruebas: object store IndexedDB propio, clave envuelta con contraseña independiente y registros cifrados. Ya dispone de exportación/restauración cifrada independiente. Aún faltan auditoría de la gestión de secretos y pruebas reales de IndexedDB/Safari. Las notas de voz se guardan como adjuntos cifrados y se descartan al abandonar la pantalla o bloquear la sesión.
 - Las pruebas automatizadas de Web Crypto se ejecutan con Node.js; no prueban IndexedDB, ciclo de vida, rendimiento ni persistencia real en Safari/iOS.
 - No se ha completado el round-trip funcional de copia/restauración ni las pruebas de fallo de cuota/rollback en iPhone.
 - La descarga del respaldo previo depende de que el usuario confirme que lo encuentra en Archivos; la PWA no puede comprobarlo por sí sola.
