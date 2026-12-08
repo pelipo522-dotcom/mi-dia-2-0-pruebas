@@ -5,14 +5,14 @@ PWA personal local-first, desarrollada prioritariamente para iPhone. Cada instal
 **Estado actual:** `2.0.0-test.59` · rama `mi-dia-2-0` · repositorio de pruebas independiente.
 
 - [Abrir vista previa](https://pelipo522-dotcom.github.io/mi-dia-2-0-pruebas/)
-- [Validación estática y criptográfica](https://github.com/pelipo522-dotcom/mi-dia-2-0-pruebas/actions/runs/48098111905)
+- [Validación estática y criptográfica](https://github.com/pelipo522-dotcom/mi-dia-2-0-pruebas/actions/runs/48099134246)
 
 La vista previa es pública para quien tenga el enlace. La etiqueta `noindex` no la convierte en privada. Utiliza únicamente datos ficticios hasta completar las pruebas en Safari/iOS.
 
 ## Arquitectura y módulos
 
 - PWA con caché offline, diseño responsive, tema claro/oscuro y almacenamiento IndexedDB.
-- Inicio; calendario y tareas; hábitos y rutinas; gastos y presupuestos; diario y recuerdos con notas de voz; compras y menús; clases particulares; viajes y proyectos; Mi espacio; documentos y archivos; deportes; turnos; lugares visitados.
+- Inicio con widgets configurables; calendario y tareas; hábitos y rutinas; gastos y presupuestos; diario y recuerdos con notas de voz; compras y menús; clases particulares; viajes y proyectos; Mi espacio; documentos y archivos; deportes; turnos; lugares visitados; santoral local consultable por fecha y nombre.
 - Funciones transversales: buscador local, altas rápidas, etiquetas, favoritos, papelera, recurrencias, calendario mensual/semanal/diario, importación/exportación iCalendar, informes imprimibles, plantillas de WhatsApp con confirmación y recordatorios en primer plano.
 - Tiempo y noticias RSS requieren conexión y conservan la última consulta disponible. Deportes consulta fuentes externas cuando hay conexión y mantiene eventos manuales y datos en caché.
 - Los datos de usuario no se envían a GitHub Pages ni a servicios de almacenamiento externos.
@@ -31,7 +31,7 @@ La vista previa es pública para quien tenga el enlace. La etiqueta `noindex` no
 
 ## Validación automatizada
 
-La última batería automatizada ejecutó 99 pruebas con éxito, incluidas pruebas de Web Crypto con Node.js: cifrado/descifrado, envoltura de claves, contraseña errónea, manipulación del ciphertext, AAD e IV aleatorios. Estas pruebas no equivalen a una auditoría de seguridad ni validan Safari/iOS o el comportamiento real de IndexedDB.
+La última batería automatizada ejecutó 101 pruebas con éxito, incluidas pruebas de Web Crypto con Node.js: cifrado/descifrado, envoltura de claves, contraseña errónea, manipulación del ciphertext, AAD e IV aleatorios. Estas pruebas no equivalen a una auditoría de seguridad ni validan Safari/iOS o el comportamiento real de IndexedDB.
 
 ## Pendiente antes de considerar la app terminada
 
@@ -39,7 +39,7 @@ La última batería automatizada ejecutó 99 pruebas con éxito, incluidas prueb
 2. Ampliar las pruebas de integración de IndexedDB para migración interrumpida, restauración correcta y rollback ante cuota/errores; la bóveda ya tiene una primera prueba automatizada con IndexedDB simulada y Web Crypto.
 3. Pruebas manuales de creación de contraseña, PIN, bloqueo, reanudación, adjuntos, copia y restauración en Safari/iPhone.
 4. Instalación PWA real, persistencia offline, comportamiento de notificaciones y descarga/selección de archivos desde Archivos en iOS.
-5. Funciones avanzadas aún pendientes o parciales: OCR local de dietas, santoral completo y consultable, ordenación avanzada de widgets y accesos; OCR local de dietas, santoral completo y consultable.
+5. Funciones avanzadas aún pendientes o parciales: OCR local de dietas, ampliación del santoral hasta una cobertura más exhaustiva, ordenación avanzada de widgets y accesos.
 6. Revisar la cobertura exacta y la calidad de imágenes/fechas/fuentes de las noticias y los datos deportivos.
 
 ## Reglas de trabajo
