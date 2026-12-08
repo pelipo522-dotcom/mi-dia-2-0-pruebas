@@ -38,7 +38,7 @@ jobs:
           tar -xzf tesseract.js-7.0.0.tgz -C /tmp/tesseract-js --strip-components=1
           tar -xzf tesseract.js-core-7.0.0.tgz -C /tmp/tesseract-core --strip-components=1
           cp /tmp/tesseract-js/dist/tesseract.min.js /tmp/tesseract-js/dist/worker.min.js _site/vendor/ocr/
-          cp /tmp/tesseract-js/LICENSE _site/vendor/ocr/LICENSE-tesseract.js
+          cp /tmp/tesseract-js/LICENSE.md _site/vendor/ocr/LICENSE-tesseract.js
           cp /tmp/tesseract-core/LICENSE _site/vendor/ocr/LICENSE-tesseract.js-core
           cp /tmp/tesseract-core/tesseract-core-lstm.wasm.js /tmp/tesseract-core/tesseract-core-lstm.wasm _site/vendor/ocr/core/
           cp /tmp/tesseract-core/tesseract-core-simd-lstm.wasm.js /tmp/tesseract-core/tesseract-core-simd-lstm.wasm _site/vendor/ocr/core/
