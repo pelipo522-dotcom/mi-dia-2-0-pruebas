@@ -1,6 +1,6 @@
 # Arquitectura de seguridad — Mi Día 2.0
 
-## Estado vigente — versión 2.0.0-test.56 (8 de diciembre de 2026)
+## Estado vigente — versión 2.0.0-test.57 (8 de diciembre de 2026)
 
 Este bloque describe el código actual. Las secciones posteriores que llevan el título «fase técnica» son el historial de implementación y pueden contener estados antiguos; no deben interpretarse como descripción del estado actual.
 
@@ -39,3 +39,5 @@ Este bloque describe el código actual. Las secciones posteriores que llevan el 
 ## Historial de implementación
 
 Las secciones siguientes documentan fases anteriores del desarrollo. Sus frases de «pendiente» describen el estado de aquel momento, no necesariamente el código actual. Se conservan como registro técnico de decisiones y cambios.
+
+- Notas de voz: grabación local con permiso explícito de micrófono, archivo de audio cifrado como adjunto y reproducción desde el dispositivo. Pendiente comprobar MediaRecorder y permisos en Safari/iPhone.
