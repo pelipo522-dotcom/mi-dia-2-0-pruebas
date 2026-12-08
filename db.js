@@ -230,18 +230,26 @@
   }
 
   async function replaceEncryptedSnapshot(dataKey, value, attachments) {
-    if (!window.MiDiaCrypto || !dataKey || !Array.isArray(attachments)) throw new Error("La copia cifrada no es válida.");
+    if (!window.MiDiaCrypto || !dataKey || !value || typeof value !== "object" || Array.isArray(value) ||
+        !Array.isArray(attachments) || attachments.length > 5000) {
+      throw new Error("La copia cifrada no es válida.");
+    }
     const dataEnvelope = await MiDiaCrypto.encryptJson(dataKey, value, "main-data", "root");
     const verifiedData = await MiDiaCrypto.decryptJson(dataKey, dataEnvelope, "main-data", "root");
     if (JSON.stringify(verifiedData) !== JSON.stringify(value)) throw new Error("No se pudo verificar el registro principal de la copia.");
     const prepared = [];
     const seen = new Set();
+    let totalBytes = 0;
     for (const item of attachments) {
-      if (!item || typeof item.id !== "string" || !item.id || typeof item.documentId !== "string" || !item.documentId || !(item.blob instanceof Blob)) {
+      if (!item || typeof item.id !== "string" || !item.id || item.id.length > 256 ||
+          typeof item.documentId !== "string" || !item.documentId || item.documentId.length > 256 ||
+          !(item.blob instanceof Blob)) {
         throw new Error("Hay un archivo adjunto no válido en la copia.");
       }
       if (seen.has(item.id)) throw new Error("La copia contiene identificadores de archivo duplicados.");
       seen.add(item.id);
+      totalBytes += item.blob.size;
+      if (totalBytes > 100 * 1024 * 1024) throw new Error("La copia supera el límite de 100 MB.");
       const bytes = new Uint8Array(await item.blob.arrayBuffer());
       const metadata = await MiDiaCrypto.encryptJson(dataKey, {
         name: String(item.name || "archivo"),
