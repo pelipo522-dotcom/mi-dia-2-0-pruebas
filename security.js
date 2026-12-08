@@ -1,0 +1,154 @@
+"use strict";
+(() => {
+  const LEGACY_KEY = "midia20_data";
+  let activeKey = null;
+
+  function gate() {
+    const node = document.getElementById("securityGate");
+    if (!node) throw new Error("No se encuentra la pantalla de seguridad.");
+    return node;
+  }
+
+  function renderForm(mode, errorText = "") {
+    const setup = mode === "setup";
+    gate().hidden = false;
+    gate().innerHTML = '<section class="security-panel" role="dialog" aria-modal="true" aria-labelledby="securityTitle">' +
+      '<div class="security-mark">m</div><p class="eyebrow">MI DÍA 2.0 · ESPACIO PRIVADO</p>' +
+      '<h1 id="securityTitle">' + (setup ? "Crea tu contraseña maestra" : "Desbloquea Mi Día") + '</h1>' +
+      '<p class="security-copy">' + (setup
+        ? "Esta contraseña protegerá los datos de esta instalación. Elige una frase larga que puedas recordar."
+        : "Introduce tu contraseña maestra para descifrar tus datos en este dispositivo.") + '</p>' +
+      (errorText ? '<p class="security-error" role="alert">' + escapeHtml(errorText) + '</p>' : '') +
+      '<form id="securityForm" autocomplete="off">' +
+      '<label class="security-field"><span>Contraseña maestra</span><input id="masterPassword" type="password" minlength="12" maxlength="256" required autocomplete="' + (setup ? "new-password" : "current-password") + '" autocapitalize="off" spellcheck="false"></label>' +
+      (setup ? '<label class="security-field"><span>Repite la contraseña</span><input id="confirmPassword" type="password" minlength="12" maxlength="256" required autocomplete="new-password" autocapitalize="off" spellcheck="false"></label><small class="security-hint">Mínimo 12 caracteres. No se guarda la contraseña.</small>' : '') +
+      '<button class="btn primary security-submit" id="securitySubmit" type="submit">' + (setup ? "Crear protección y migrar datos" : "Desbloquear") + '</button>' +
+      '</form><p class="security-foot">Los datos se guardan en este dispositivo. Si olvidas la contraseña, no podremos recuperar los datos cifrados.</p></section>';
+    const input = document.getElementById("masterPassword");
+    input?.focus();
+  }
+
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  function readLegacyData() {
+    const raw = localStorage.getItem(LEGACY_KEY);
+    if (raw === null) return {};
+    let value;
+    try { value = JSON.parse(raw); }
+    catch { throw new Error("Los datos antiguos no se pueden leer. No se ha modificado ni eliminado nada."); }
+    if (!value || typeof value !== "object" || Array.isArray(value)) {
+      throw new Error("El formato de los datos antiguos no es válido. No se ha modificado nada.");
+    }
+    return value;
+  }
+
+  async function migrateAndCreate(password) {
+    const oldData = readLegacyData();
+    const oldAttachments = await MiDiaStorage.getAllAttachments();
+    const dataKey = await MiDiaCrypto.createDataKey();
+
+    // Los datos de origen se conservan hasta verificar todo el contenido cifrado.
+    await MiDiaStorage.clearEncryptedAttachments();
+    await MiDiaStorage.saveEncryptedData(dataKey, oldData);
+    for (const item of oldAttachments) {
+      if (!item || !item.id || !item.documentId || !item.blob) {
+        throw new Error("Se ha encontrado un archivo antiguo incompleto. Se conservan los datos originales.");
+      }
+      const file = new File([item.blob], item.name || "archivo", {
+        type: item.type || "application/octet-stream",
+        lastModified: Date.parse(item.createdAt || "") || Date.now()
+      });
+      await MiDiaStorage.saveEncryptedAttachment(dataKey, item.documentId, file);
+      // Se conserva el identificador original para que las referencias existentes sigan siendo válidas.
+      const encrypted = await MiDiaStorage.getEncryptedAttachment(dataKey, (await MiDiaStorage.listEncryptedAttachments(dataKey, item.documentId)).slice(-1)[0]?.id);
+      if (!encrypted?.blob) throw new Error("No se pudo verificar un archivo migrado. Se conservan los datos originales.");
+    }
+
+    const checkData = await MiDiaStorage.getEncryptedData(dataKey);
+    if (JSON.stringify(checkData) !== JSON.stringify(oldData)) {
+      throw new Error("La verificación de los datos no coincide. Se conservan los datos originales.");
+    }
+    const checkFiles = await MiDiaStorage.getAllEncryptedAttachments(dataKey);
+    if (checkFiles.length !== oldAttachments.length) {
+      throw new Error("La cantidad de archivos cifrados no coincide. Se conservan los archivos originales.");
+    }
+    for (let i = 0; i < checkFiles.length; i++) {
+      const expected = oldAttachments.find(x => x.id === checkFiles[i].id);
+      if (!expected || expected.blob.size !== checkFiles[i].blob.size ||
+          expected.name !== checkFiles[i].name || expected.type !== checkFiles[i].type) {
+        throw new Error("La verificación de un archivo no coincide. Se conservan los archivos originales.");
+      }
+    }
+
+    const keyEnvelope = await MiDiaCrypto.wrapDataKey(dataKey, password);
+    await MiDiaStorage.saveSecurityConfig({ keyEnvelope, createdAt: new Date().toISOString() });
+
+    // Limpieza del origen solo después de comprobar datos y adjuntos cifrados.
+    localStorage.removeItem(LEGACY_KEY);
+    await MiDiaStorage.clearLegacyAttachments();
+    activeKey = dataKey;
+    return { data: checkData, dataKey, migrated: true };
+  }
+
+  async function unlock(password) {
+    const config = await MiDiaStorage.getSecurityConfig();
+    if (!config?.keyEnvelope) throw new Error("No se encuentra la configuración de seguridad.");
+    const dataKey = await MiDiaCrypto.unwrapDataKey(config.keyEnvelope, password);
+    const data = await MiDiaStorage.getEncryptedData(dataKey);
+    if (!data || typeof data !== "object" || Array.isArray(data)) {
+      throw new Error("No se han podido recuperar los datos cifrados. No se ha cambiado el almacenamiento.");
+    }
+    activeKey = dataKey;
+    return { data, dataKey, migrated: false };
+  }
+
+  async function initialize() {
+    const config = await MiDiaStorage.getSecurityConfig();
+    const mode = config?.keyEnvelope ? "unlock" : "setup";
+    return new Promise((resolve, reject) => {
+      let busy = false;
+      const show = error => {
+        renderForm(mode, error);
+        const form = document.getElementById("securityForm");
+        form.addEventListener("submit", async event => {
+          event.preventDefault();
+          if (busy) return;
+          const password = document.getElementById("masterPassword").value;
+          const confirmation = document.getElementById("confirmPassword")?.value;
+          if (mode === "setup" && password !== confirmation) {
+            show("Las contraseñas no coinciden.");
+            return;
+          }
+          if (mode === "setup" && password.length < 12) {
+            show("Utiliza al menos 12 caracteres.");
+            return;
+          }
+          busy = true;
+          const button = document.getElementById("securitySubmit");
+          button.disabled = true;
+          button.textContent = mode === "setup" ? "Protegiendo y verificando…" : "Descifrando…";
+          try {
+            const result = mode === "setup" ? await migrateAndCreate(password) : await unlock(password);
+            gate().hidden = true;
+            gate().replaceChildren();
+            resolve(result);
+          } catch (error) {
+            busy = false;
+            show(error?.message || "No se pudo completar la operación.");
+          }
+        });
+      };
+      show("");
+    });
+  }
+
+  function lock() {
+    activeKey = null;
+  }
+
+  function getActiveKey() { return activeKey; }
+
+  window.MiDiaSecurity = Object.freeze({ initialize, lock, getActiveKey });
+})();
