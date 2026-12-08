@@ -332,7 +332,7 @@
       if (seen.has(item.id)) throw new Error("La copia contiene identificadores de archivo duplicados.");
       seen.add(item.id);
       totalBytes += item.blob.size;
-      if (!Number.isSafeInteger(totalBytes) || totalBytes > 100 * 1024 * 1024) throw new Error("La copia supera el límite de 100 MB.");
+      if (!Number.isSafeInteger(totalBytes) || totalBytes > 50 * 1024 * 1024) throw new Error("La copia supera el límite de 50 MB.");
       const name = String(item.name || "archivo"), type = String(item.type || "application/octet-stream");
       const createdAt = String(item.createdAt || new Date().toISOString());
       if (name.length > 255 || type.length > 128 || createdAt.length > 64) throw new Error("Los metadatos de un archivo adjunto no son válidos.");
