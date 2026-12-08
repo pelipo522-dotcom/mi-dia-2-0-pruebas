@@ -71,43 +71,34 @@ function normalizeESPN(event,leagueName){
  const leaders=(comp.leaders||event.leaders||[]).map(group=>({name:group.displayName||group.name||"",leaders:(group.leaders||[]).slice(0,2).map(x=>({name:x.athlete?.displayName||x.athlete?.fullName||"Jugador",value:x.displayValue||x.value||""}))})).filter(x=>x.leaders.length);
  return {id:"espn-"+event.id,title:h+" vs "+a,home:h,away:a,date:event.date||comp.date||"",status:state,result:score(home)!==""||score(away)!==""?score(home)+" - "+score(away):"",competition:leagueName,venue:comp.venue?.fullName||"",city:comp.venue?.address?.city||"",url:comp.links?.find(x=>x.href)?.href||event.links?.find(x=>x.href)?.href||"https://www.espn.com/",source:"ESPN (fuente no oficial)",sport:"",teamStats,leaders};
 }
+function monthKey(date){return date.getFullYear()+String(date.getMonth()+1).padStart(2,"0")}
+function monthsInWindow(offset){
+ const first=localDate(offset),last=localDate(offset+29),keys=[];
+ const cursor=new Date(first.getFullYear(),first.getMonth(),1,12);
+ const finish=new Date(last.getFullYear(),last.getMonth(),1,12);
+ while(cursor<=finish){keys.push(monthKey(cursor));cursor.setMonth(cursor.getMonth()+1)}
+ return keys;
+}
 async function fetchESPN(sport,league,offset){
- const start=localDate(offset),codes=league==="featured"?(sport.id==="football"?FEATURED_FOOTBALL:FEATURED_BASKETBALL):[league];
+ const codes=league==="featured"?(sport.id==="football"?FEATURED_FOOTBALL:FEATURED_BASKETBALL):[league];
  const leagueNames=new Map((sport.leagues||[]).map(x=>[x[0],x[1]]));
- const rows=[],failures=new Map();
- if(sport.path==="soccer"||codes.some(id=>DAILY_SCOREBOARD_LEAGUES.has(id))){
-  const tasks=codes.flatMap(id=>Array.from({length:30},(_,day)=>({id,name:leagueNames.get(id)||id,date:dayISO(localDate(offset+day))})));
-  let cursor=0;
-  const workers=Array.from({length:4},async()=>{
-   while(cursor<tasks.length){
-    const task=tasks[cursor++];
-    const url="https://site.api.espn.com/apis/site/v2/sports/"+sport.path+"/"+task.id+"/scoreboard?dates="+dateKey(new Date(task.date+"T12:00:00"))+"&limit=500";
-    try{
-     const json=await fetchJSON(url);
-     if(!json||!Array.isArray(json.events))throw new Error("Respuesta ESPN no válida");
-     for(const ev of json.events){if(ev?.id)rows.push(normalizeESPN(ev,task.name))}
-    }catch(error){failures.set(task.id,(failures.get(task.id)||0)+1)}
-   }
-  });
-  await Promise.all(workers);
- }else{
-  let cursor=0;
-  const workers=Array.from({length:Math.min(5,codes.length)},async()=>{
-   while(cursor<codes.length){
-    const id=codes[cursor++],name=leagueNames.get(id)||id;
-    const url="https://site.api.espn.com/apis/site/v2/sports/"+sport.path+"/"+id+"/scoreboard?dates="+dateKey(start)+"-"+dateKey(localDate(offset+29))+"&limit=500";
-    try{
-     const json=await fetchJSON(url);
-     if(!json||!Array.isArray(json.events))throw new Error("Respuesta ESPN no válida");
-     for(const ev of json.events){if(ev?.id)rows.push(normalizeESPN(ev,name))}
-    }catch(error){failures.set(id,30)}
-   }
-  });
-  await Promise.all(workers);
- }
- for(const [id,failedDays] of failures){
+ const months=monthsInWindow(offset),tasks=codes.flatMap(id=>months.map(month=>({id,name:leagueNames.get(id)||id,month})));
+ const rows=[],failures=new Map();let cursor=0;
+ const workers=Array.from({length:4},async()=>{
+  while(cursor<tasks.length){
+   const task=tasks[cursor++];
+   const url="https://site.api.espn.com/apis/site/v2/sports/"+sport.path+"/"+task.id+"/scoreboard?dates="+task.month+"&limit=1000";
+   try{
+    const json=await fetchJSON(url);
+    if(!json||!Array.isArray(json.events))throw new Error("Respuesta ESPN no válida");
+    for(const ev of json.events){if(ev?.id)rows.push(normalizeESPN(ev,task.name))}
+   }catch(error){failures.set(task.id,(failures.get(task.id)||0)+1)}
+  }
+ });
+ await Promise.all(workers);
+ for(const [id,failedMonths] of failures){
   const name=leagueNames.get(id)||id;
-  rows.push({id:"notice-"+id,title:"Calendario incompleto: "+name,competition:name,date:"",status:"Fuente no disponible",result:"",url:"https://www.espn.com/",source:"ESPN (fuente no oficial)",error:true,failedDays});
+  rows.push({id:"notice-"+id,title:"Calendario incompleto: "+name,competition:name,date:"",status:"Fuente no disponible",result:"",url:"https://www.espn.com/",source:"ESPN (fuente no oficial)",error:true,failedMonths});
  }
  return [...new Map(rows.map(event=>[event.id,event])).values()].sort((a,b)=>String(a.date||"").localeCompare(String(b.date||"")));
 }
@@ -263,6 +254,17 @@ function newsPanel(settings){
  return '<section class="card sports-news"><div class="sports-results-head"><div><h3>Noticias deportivas</h3><p class="muted">Titulares y enlaces de medios deportivos</p></div><button class="btn secondary" data-news-refresh>↻ Actualizar noticias</button></div><div class="sports-news-controls"><label for="sportsNewsFilter">Deporte</label><select id="sportsNewsFilter">'+NEWS_FILTERS.map(x=>'<option '+(current.newsFilter===x?"selected":"")+'>'+safe(x)+'</option>').join("")+'</select><span class="pill">'+(cache.fetchedAt?"Actualizado "+safe(new Date(cache.fetchedAt).toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"})):"Sin descargar")+'</span></div><div class="sports-live-status" id="sportsNewsStatus">'+(cache.errors?.length?"Algunas fuentes no han respondido. ":"")+(items.length?"Mostrando la última descarga.":"Pulsa Actualizar noticias para consultar los medios.")+'</div><div id="sportsNewsList">'+(filtered.length?filtered.map(newsCard).join(""):'<div class="empty"><b>Aún no hay noticias descargadas</b>Conéctate a Internet y pulsa Actualizar noticias.</div>')+'</div><div class="sports-news-sources"><span>Fuentes:</span> '+NEWS_FEEDS.map(f=>'<a href="'+safe(f.home)+'" target="_blank" rel="noopener noreferrer">'+safe(f.name.split(" · ")[0])+'</a>').filter((x,i,a)=>a.indexOf(x)===i).join(" · ")+'</div></section>';
 }
 
+const PRESS_CALENDARS=[
+ {name:"AS · Calendario de LaLiga",sport:"football",url:"https://as.com/resultados/futbol/primera/calendario/"},
+ {name:"EL PAÍS · Resultados de fútbol",sport:"football",url:"https://elpais.com/deportes/resultados/futbol/"},
+ {name:"EL PAÍS · Agenda de fútbol y baloncesto",sport:"all",url:"https://elpais.com/deportes/resultados/"},
+ {name:"Mundo Deportivo · Calendario ACB",sport:"basketball",url:"https://www.mundodeportivo.com/resultados/baloncesto/acb"},
+ {name:"EL PAÍS · Deportes",sport:"all",url:"https://elpais.com/deportes/"}
+];
+function pressCalendarsPanel(sportId){
+ const links=PRESS_CALENDARS.filter(source=>source.sport==="all"||source.sport===sportId);
+ return '<section class="card sports-press"><div class="sports-results-head"><div><h3>Calendarios y previas en prensa gratuita</h3><p class="muted">Fuentes abiertas para contrastar fechas, horarios y noticias de las competiciones</p></div></div><div class="sports-press-links">'+links.map(source=>'<a class="btn secondary" href="'+safe(source.url)+'" target="_blank" rel="noopener noreferrer">'+safe(source.name)+' ↗</a>').join("")+'</div><p class="muted">Algunos medios pueden limitar determinados artículos. Los calendarios y resultados enlazados se consultan directamente en su web.</p></section>';
+}
 function render(settings,manual){
  const sport=sportFor(current.sport),leagueOptions=sport.leagues||[];
   const selected=sport.id==="football"||sport.id==="basketball"?'<div class="field sports-filter"><label for="sportsLeague">Competición</label><select id="sportsLeague"><option value="featured" '+(current.league==="featured"?"selected":"")+'>Principales competiciones (8)</option>'+leagueOptions.map(([id,name])=>'<option value="'+safe(id)+'" '+(current.league===id?"selected":"")+'>'+safe(name)+'</option>').join("")+'</select></div>':(TSDB_COMPETITIONS[sport.id]?'<div class="field sports-filter"><label for="sportsLeague">Competición</label><select id="sportsLeague"><option value="featured" '+(current.league==="featured"?"selected":"")+'>Todas las competiciones disponibles</option>'+TSDB_COMPETITIONS[sport.id].map(([id,name])=>'<option value="'+id+'" '+(current.league===id?"selected":"")+'>'+safe(name)+'</option>').join("")+'</select></div>':"");
@@ -274,7 +276,7 @@ function render(settings,manual){
  return '<section class="section-head"><div><h2>Deportes</h2><p>Calendarios, marcadores y competiciones de todo el mundo</p></div><button class="btn primary" data-sports-refresh>↻ Actualizar</button></section>'+
  '<div class="sports-tabs">'+tabs+'</div><section class="card sports-toolbar"><div class="sports-toolbar-top"><div><b>'+sport.emoji+' '+safe(sport.label)+'</b><small>Fechas en horario local del dispositivo</small></div><span class="pill">'+(cache?.fetchedAt?"Última consulta: "+safe(new Date(cache.fetchedAt).toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"})):"Aún sin consultar")+'</span></div><div class="sports-filters">'+selected+other+'<div class="field sports-filter"><label for="sportsDate">Día de inicio</label><input id="sportsDate" type="date" value="'+dayISO(localDate(current.dateOffset))+'"></div><div class="field sports-filter"><label for="sportsSearch">Buscar equipo o evento</label><input id="sportsSearch" type="search" placeholder="Ej. Real Madrid" value="'+safe(current.query)+'"></div></div>' +(sport.kind==="tsdb"?'<p class="sports-coverage-note">Cobertura parcial: la modalidad gratuita de TheSportsDB limita los eventos devueltos por consulta diaria. Puede faltar actividad; comprueba también la fuente oficial de cada competición. Aviso MLB: hay incidencias comunicadas en estados y marcadores; los estados «CANC» se muestran como «Estado por verificar», no como cancelación confirmada.</p>':"")+'<div class="sports-toolbar-bottom"><button class="btn secondary" data-sports-day="-1">‹ Día anterior</button><button class="btn secondary" data-sports-day="0">Hoy</button><button class="btn secondary" data-sports-day="1">Día siguiente ›</button><span class="muted">Consulta manual de una ventana de 30 días; no hay actualización en segundo plano.</span></div></section>'+
  (favs.length?'<section class="card sports-favorites"><h3>Mis favoritos</h3><div class="sports-favorite-list">'+favs.map(x=>'<span class="pill">'+safe(x)+'</span>').join("")+'</div></section>':"")+
- newsPanel(settings)+(current.sport==="football"?standingsPanel(settings):"")+
+ newsPanel(settings)+pressCalendarsPanel(current.sport)+(current.sport==="football"?standingsPanel(settings):"")+
  '<section class="card sports-results"><div class="sports-results-head"><div><h3>Eventos y partidos</h3><p class="muted">Todos los eventos disponibles durante los próximos 30 días</p></div><span class="pill" id="sportsCount">'+(cache?.events?.length||0)+' eventos guardados</span></div>'+statusFilterHTML()+'<div id="sportsLiveStatus" class="sports-live-status">'+(cache?"Mostrando los últimos datos guardados.":"Pulsa Actualizar para consultar las fuentes públicas.")+'</div><div id="sportsEventList">'+(cache?.events?.length?cache.events.filter(e=>!current.query||JSON.stringify(e).toLowerCase().includes(current.query.toLowerCase())).map(e=>eventCard(e,settings)).join(""):'<div class="empty"><b>Aún no hay datos descargados</b>Conéctate a Internet y pulsa Actualizar. Los calendarios manuales siguen disponibles.</div>')+'</div></section>'+
  '<section class="card sports-manual"><div class="sports-results-head"><div><h3>Mis eventos guardados</h3><p class="muted">Registros manuales de esta instalación</p></div><button class="btn secondary" data-new="sports">Añadir evento</button></div>'+(manualRows.length?manualRows.map(e=>'<article class="sports-event"><div class="sports-event-date">'+safe(e.date||"")+'</div><div class="sports-event-main"><b>'+safe(e.title||"Evento")+'</b><small>'+safe([e.sport,e.competition,e.homeTeam,e.awayTeam,e.time].filter(Boolean).join(" · "))+'</small></div><span class="pill">'+safe(e.status||"Guardado")+'</span></article>').join(""):'<p class="muted">Todavía no tienes eventos manuales.</p>')+'</section>'+
  '<p class="sports-disclaimer">Las fuentes externas son independientes y pueden ofrecer coberturas distintas. ESPN es una interfaz pública no oficial; TheSportsDB tiene límites en su modalidad gratuita; las clasificaciones se consultan bajo demanda y se limitan a cinco intentos diarios. Los RSS se consultan directamente, sin proxy, por lo que algunos medios pueden bloquear la lectura desde Safari. OpenF1 ofrece datos históricos desde 2023 y reserva el directo para planes de pago. La aplicación no garantiza marcadores en directo ni actualizaciones en segundo plano.</p>';
