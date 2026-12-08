@@ -116,7 +116,7 @@ test("IndexedDB privada cifra, lista, exporta y restaura la bóveda sin mezclarl
   await assert.rejects(() => S.replacePrivateVaultSnapshot(nextKey, { keyEnvelope: nextEnvelope }, corruptRows));
   assert.equal((await S.listPrivateVaultEntries(key)).length, 1);
   db.failNextTransaction = true;
-  await assert.rejects(() => S.replacePrivateVaultSnapshot(nextKey, { keyEnvelope: nextEnvelope }, nextRows), /No hay espacio suficiente en el almacenamiento del navegador/);
+  await assert.rejects(() => S.replacePrivateVaultSnapshot(nextKey, { keyEnvelope: nextEnvelope }, nextRows), /QuotaExceededError simulado/);
   assert.equal((await S.listPrivateVaultEntries(key)).length, 1);
   await S.replacePrivateVaultSnapshot(nextKey, { keyEnvelope: nextEnvelope }, nextRows);
   const restoredConfig = await S.getPrivateVaultConfig();
@@ -163,7 +163,7 @@ test("una transacción IndexedDB abortada durante la restauración conserva inta
   db.failNextTransaction = true;
   const incoming = { tasks: [{ id: "incoming", title: "No sustituir" }] };
   const incomingFiles = [{ id: "attachment-incoming", documentId: "incoming", name: "nuevo.txt", type: "text/plain", blob: new Blob(["nuevo"], { type: "text/plain" }) }];
-  await assert.rejects(() => S.replaceEncryptedSnapshot(key, incoming, incomingFiles), /QuotaExceededError simulado/);
+  await assert.rejects(() => S.replaceEncryptedSnapshot(key, incoming, incomingFiles), /No hay espacio suficiente en el almacenamiento del navegador/);
   assert.deepEqual(JSON.parse(JSON.stringify(await S.getEncryptedData(key))), original);
   const attachments = await S.getAllEncryptedAttachments(key);
   assert.equal(attachments.length, 1);
