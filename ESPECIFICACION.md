@@ -216,3 +216,6 @@ Personalización: perfil local con selección de paleta (salvia, océano, lavand
 La validación automatizada consolidada tras incorporar el importador XML de Apple Salud alcanza 92/94 pruebas superadas. Incluye parser de XML por flujo con fragmentos partidos, agregación diaria y almacenamiento IndexedDB simulado. No sustituye una importación con un export real en Safari/iPhone.
 
 La validación más reciente del importador de Apple Salud alcanza 94/94 pruebas automatizadas. La prueba funcional utiliza XML sintético y no reemplaza la comprobación con el archivo exportado de un iPhone real.
+
+
+Lugares visitados: registro manual o captura de coordenadas solo mediante acción expresa y permiso de geolocalización. No se realiza seguimiento en segundo plano. Los datos se almacenan cifrados localmente; el enlace a mapas solo comparte coordenadas si el usuario lo abre.
