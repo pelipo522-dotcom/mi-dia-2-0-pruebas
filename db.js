@@ -358,12 +358,40 @@
     return true;
   }
 
+  async function getPrivateVaultSnapshot() {
+    const db = await openDatabase(), tx = db.transaction(PRIVATE_VAULT, "readonly");
+    const rows = await read(tx.objectStore(PRIVATE_VAULT).getAll());
+    const config = rows.find(row => row.id === "config");
+    if (!config?.keyEnvelope) throw new Error("No existe una bóveda configurada para exportar.");
+    return { config: { version: config.version, keyEnvelope: config.keyEnvelope }, entries: rows.filter(row => row.id !== "config").map(row => ({ id: row.id, envelope: row.envelope })) };
+  }
+
+  async function replacePrivateVaultSnapshot(config, entries) {
+    if (!config || typeof config !== "object" || !config.keyEnvelope || !Array.isArray(entries) || entries.length > 1000) throw new Error("La copia privada no tiene una estructura válida.");
+    const seen = new Set();
+    for (const row of entries) {
+      if (!row || typeof row.id !== "string" || !row.id || row.id === "config" || row.id.length > 128 || seen.has(row.id) || !row.envelope || row.envelope.version !== 1 || row.envelope.algorithm !== "AES-256-GCM" || typeof row.envelope.iv !== "string" || typeof row.envelope.ciphertext !== "string") throw new Error("La copia privada contiene una entrada inválida o duplicada.");
+      seen.add(row.id);
+    }
+    const db = await openDatabase();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(PRIVATE_VAULT, "readwrite"), store = tx.objectStore(PRIVATE_VAULT);
+      store.clear();
+      store.put({ id: "config", version: 1, keyEnvelope: config.keyEnvelope });
+      for (const row of entries) store.put({ id: row.id, envelope: row.envelope });
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error || new Error("No se pudo restaurar la bóveda privada."));
+      tx.onabort = () => reject(tx.error || new Error("La restauración de la bóveda se canceló."));
+    });
+    return { entryCount: entries.length };
+  }
+
   window.MiDiaStorage = Object.freeze({
     saveAttachment, getAttachment, listAttachments, getAllAttachments, replaceAllAttachments,
     deleteAttachment, deleteDocumentAttachments, clearLegacyAttachments,
     saveEncryptedData, getEncryptedData, saveSecurityConfig, getSecurityConfig,
     saveEncryptedAttachment, getEncryptedAttachment, listEncryptedAttachments,
     getAllEncryptedAttachments, deleteEncryptedAttachment, deleteEncryptedDocumentAttachments, clearEncryptedAttachments, migrateEncryptedAttachmentMetadata, replaceEncryptedSnapshot,
-    getPrivateVaultConfig, savePrivateVaultConfig, listPrivateVaultEntries, savePrivateVaultEntry, deletePrivateVaultEntry
+    getPrivateVaultConfig, savePrivateVaultConfig, listPrivateVaultEntries, savePrivateVaultEntry, deletePrivateVaultEntry, getPrivateVaultSnapshot, replacePrivateVaultSnapshot
   });
 })();
