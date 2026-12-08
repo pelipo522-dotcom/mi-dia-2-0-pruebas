@@ -424,7 +424,32 @@ function settingsPage(){
 }
 let attachmentObjectUrls=[];
 let attachmentLibraryCache=[];
-function clearAttachmentObjectUrls(){attachmentObjectUrls.forEach(url=>URL.revokeObjectURL(url));attachmentObjectUrls=[]}
+let lazyAttachmentObserver=null;
+let attachmentLoadGeneration=0;
+function clearAttachmentObjectUrls(){
+ if(lazyAttachmentObserver){lazyAttachmentObserver.disconnect();lazyAttachmentObserver=null}
+ attachmentObjectUrls.forEach(url=>URL.revokeObjectURL(url));attachmentObjectUrls=[];
+}
+async function loadLazyAttachmentImage(img){
+ if(!img?.isConnected||img.dataset.loaded==="true")return;
+ const id=img.dataset.lazyAttachment;
+ try{
+  const item=await MiDiaStorage.getEncryptedAttachment(dataKey,id);
+  if(!img.isConnected||!item?.blob||!item.type?.startsWith("image/"))return;
+  const url=URL.createObjectURL(item.blob);attachmentObjectUrls.push(url);
+  img.src=url;img.dataset.loaded="true";
+ }catch(error){if(img.isConnected){img.alt="No se pudo cargar la fotografía";img.dataset.loaded="error"}}
+}
+function hydrateLazyAttachmentImages(root){
+ const images=[...(root?.querySelectorAll?.("img[data-lazy-attachment]")||[])];
+ if(!images.length)return;
+ if("IntersectionObserver" in window){
+  if(!lazyAttachmentObserver)lazyAttachmentObserver=new IntersectionObserver(entries=>{
+   for(const entry of entries)if(entry.isIntersecting){lazyAttachmentObserver.unobserve(entry.target);loadLazyAttachmentImage(entry.target)}
+  },{root:null,rootMargin:"240px"});
+  images.forEach(img=>lazyAttachmentObserver.observe(img));
+ }else images.forEach(loadLazyAttachmentImage);
+}
 function attachmentLabel(id){if(id==="__gallery__")return "Galería personal";for(const [collection,label] of [["diary","Diario"],["memories","Recuerdo"],["projects","Viaje/proyecto"],["lessons","Clase"],["documents","Documento"]]){const item=(data[collection]||[]).find(x=>x.id===id);if(item)return (item.title||label)+" · "+label}for(const project of data.projects||[]){const child=(project.planItems||[]).find(x=>x.id===id);if(child)return child.title+" · "+(child.type==="expense"?"Gasto de ":"Etapa de ")+(project.title||"Proyecto")}for(const row of data.trash||[]){if(row.item?.id===id)return (row.item.title||"Elemento")+" · Papelera"}return "Archivo adjunto"}
 function attachmentDateValue(item){const date=new Date(item.createdAt||item.date||"");return Number.isFinite(date.getTime())?date.getTime():0}
 function renderMemoryGallery(){
