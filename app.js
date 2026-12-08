@@ -425,6 +425,7 @@ function settingsPage(){
 let attachmentObjectUrls=[];
 let attachmentLibraryCache=[];
 let lazyAttachmentObserver=null;
+const lazyAttachmentStores=new WeakMap();
 let attachmentLoadGeneration=0;
 function clearAttachmentObjectUrls(){
  if(lazyAttachmentObserver){lazyAttachmentObserver.disconnect();lazyAttachmentObserver=null}
@@ -437,7 +438,7 @@ async function loadLazyAttachmentImage(img,urlStore=attachmentObjectUrls){
   const item=await MiDiaStorage.getEncryptedAttachment(dataKey,id);
   if(!img.isConnected||!item?.blob||!item.type?.startsWith("image/"))return;
   const url=URL.createObjectURL(item.blob);urlStore.push(url);
-  img.src=url;img.dataset.loaded="true";
+  img.src=url;img.dataset.loaded="true";lazyAttachmentStores.delete(img);
  }catch(error){if(img.isConnected){img.alt="No se pudo cargar la fotografía";img.dataset.loaded="error"}}
 }
 function hydrateLazyAttachmentImages(root,urlStore=attachmentObjectUrls){
@@ -445,9 +446,9 @@ function hydrateLazyAttachmentImages(root,urlStore=attachmentObjectUrls){
  if(!images.length)return;
  if("IntersectionObserver" in window){
   if(!lazyAttachmentObserver)lazyAttachmentObserver=new IntersectionObserver(entries=>{
-   for(const entry of entries)if(entry.isIntersecting){lazyAttachmentObserver.unobserve(entry.target);loadLazyAttachmentImage(entry.target,urlStore)}
+   for(const entry of entries)if(entry.isIntersecting){lazyAttachmentObserver.unobserve(entry.target);loadLazyAttachmentImage(entry.target,lazyAttachmentStores.get(entry.target)||attachmentObjectUrls)}
   },{root:null,rootMargin:"240px"});
-  images.forEach(img=>lazyAttachmentObserver.observe(img));
+  images.forEach(img=>{lazyAttachmentStores.set(img,urlStore);lazyAttachmentObserver.observe(img)});
  }else images.forEach(img=>loadLazyAttachmentImage(img,urlStore));
 }
 function attachmentLabel(id){if(id==="__gallery__")return "Galería personal";for(const [collection,label] of [["diary","Diario"],["memories","Recuerdo"],["projects","Viaje/proyecto"],["lessons","Clase"],["documents","Documento"]]){const item=(data[collection]||[]).find(x=>x.id===id);if(item)return (item.title||label)+" · "+label}for(const project of data.projects||[]){const child=(project.planItems||[]).find(x=>x.id===id);if(child)return child.title+" · "+(child.type==="expense"?"Gasto de ":"Etapa de ")+(project.title||"Proyecto")}for(const row of data.trash||[]){if(row.item?.id===id)return (row.item.title||"Elemento")+" · Papelera"}return "Archivo adjunto"}
