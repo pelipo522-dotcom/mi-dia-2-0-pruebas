@@ -676,3 +676,12 @@ test("la galería usa metadatos cifrados sin descifrar todos los binarios en cad
 test("la eliminación definitiva de un proyecto desde la papelera limpia también los adjuntos de sus etapas y gastos",()=>{
   assert.match(app,/entry\?\.collection==="projects"\)for\(const child of entry\.item\?\.planItems\|\|\[\]\)if\(child\?\.id\)await MiDiaStorage\.deleteEncryptedDocumentAttachments\(dataKey,child\.id\)/);
 });
+
+
+test("la galería pagina los resultados para limitar el DOM y la carga inicial en iPhone", () => {
+  assert.match(app, /let galleryVisibleCount=60/);
+  assert.match(app, /media=media\.slice\(0,galleryVisibleCount\)/);
+  assert.match(app, /data-action="gallery-more"/);
+  assert.match(app, /galleryVisibleCount\+=60/);
+  assert.match(app, /galleryVisibleCount=60;renderMemoryGallery\(\)/);
+});
