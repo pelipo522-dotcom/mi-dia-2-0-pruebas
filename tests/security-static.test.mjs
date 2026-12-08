@@ -388,3 +388,12 @@ test("Deportes limita el calendario a los 30 días seleccionados y reconoce esta
   assert.match(sports, /abandon\|interrupted/);
   assert.match(sports, /full time\|after extra time\|after penalties/);
 });
+
+test("ESPN consulta fútbol día a día para evitar rangos no admitidos y agrupa fallos por liga", () => {
+  assert.match(sports, /if\(sport\.path===\"soccer\"\)/);
+  assert.match(sports, /Array\.from\(\{length:30\}/);
+  assert.match(sports, /scoreboard\?dates=\"\+dateKey\(new Date\(task\.date\+\"T12:00:00\"\)\)/);
+  assert.match(sports, /length:8/);
+  assert.match(sports, /Calendario incompleto:/);
+  assert.match(sports, /failedDays/);
+});
