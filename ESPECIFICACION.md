@@ -189,7 +189,7 @@ Este resumen refleja la rama de pruebas, no una declaración de producto termina
 - Datos principales, adjuntos y metadatos de adjuntos se cifran con AES-256-GCM; PBKDF2-HMAC-SHA-256 usa 310.000 iteraciones en el núcleo criptográfico.
 - Las copias v3 son manuales y cifradas; restauración con validación, respaldo previo y transacción IndexedDB.
 - El PIN solo es temporal y no sustituye a la contraseña maestra.
-- La última batería automatizada registrada ejecutó 123 pruebas con éxito, incluidas pruebas de Web Crypto en Node.js. No es una auditoría independiente ni sustituye las pruebas en iPhone.
+- La última batería automatizada registrada ejecutó 125 pruebas con éxito, incluidas pruebas de Web Crypto en Node.js. No es una auditoría independiente ni sustituye las pruebas en iPhone.
 
 
 ## 9. Bóveda privada — implementación test 52
@@ -259,7 +259,7 @@ La restauración del snapshot cifrado incluye una prueba simulada de aborto de l
 El usuario puede reordenar los módulos desde Ajustes. El orden afecta al menú lateral y a la cuadrícula de Inicio, se guarda localmente y puede restablecerse. La navegación inferior del iPhone conserva los cuatro accesos principales.
 
 
-Estado vigente — 2.0.0-test.64: 123/123 pruebas automatizadas superadas (run 48103075625). Se incorpora la ordenación local de módulos en el menú lateral y la cuadrícula de Inicio, con restablecimiento y accesos inferiores móviles fijos. Pendiente completar pruebas reales en Safari/iPhone, ampliar la cobertura del santoral y validar los límites del OCR local de dietas.
+Estado vigente — 2.0.0-test.65: 125/125 pruebas automatizadas superadas (run 48104303772). Se restringe la API pública del almacenamiento para que las operaciones ordinarias de adjuntos sin cifrar no estén expuestas; la lectura y limpieza del almacenamiento legado quedan separadas en una interfaz utilizada por la migración. Se actualizan las referencias de scripts y la caché PWA (v75). Pendiente completar pruebas reales en Safari/iPhone, ampliar la cobertura del santoral y validar los límites del OCR local de dietas.
 
 
 ### Dietas y organización de módulos — test 64
@@ -270,4 +270,4 @@ Se añade una colección local de dietas y pautas con fecha, origen, texto trans
 En Compras y menús se pueden guardar pautas alimentarias con fecha, origen, texto editable y notas, junto con la fotografía original como adjunto cifrado local. El OCR se intenta solo si el navegador dispone de las APIs locales `TextDetector` y `createImageBitmap`; no se envía la imagen a servidores. En navegadores sin esa API se conserva la imagen y se ofrece transcripción manual. El OCR no se considera validado ni disponible en Safari/iPhone hasta probarlo en dispositivo real.
 
 ### Validación — test 64
-123/123 pruebas automatizadas superadas (run 48103075625), incluidas pruebas de copia/restauración con adjuntos, migración interrumpida y reintento, Web Crypto, bóveda privada, Apple Salud, lugares visitados, dietas y ordenación de módulos. No sustituye la ronda funcional en Safari/iPhone.
+125/125 pruebas automatizadas superadas (run 48104303772), incluidas pruebas de API de almacenamiento legado, copia/restauración con adjuntos, migración interrumpida y reintento, Web Crypto, bóveda privada, Apple Salud, lugares visitados, dietas y ordenación de módulos. No sustituye la ronda funcional en Safari/iPhone.
