@@ -62,9 +62,9 @@ test("los datos y adjuntos cifrados siguen usando IndexedDB", () => {
 });
 
 test("la caché del service worker corresponde a la versión enlazada", () => {
-  assert.match(sw, /mi-dia-2-0-v112/);
-  assert.ok(html.includes("styles.css?v=36"));
-  assert.ok(html.includes("app.js?v=83"));
+  assert.match(sw, /mi-dia-2-0-v113/);
+  assert.ok(html.includes("styles.css?v=37"));
+  assert.ok(html.includes("app.js?v=84"));
 });
 
 
@@ -141,8 +141,8 @@ test("bienestar resume sueño y actividad y documenta el límite de Apple Salud 
 });
 
 test("la versión de prueba y la caché se incrementan al ampliar hábitos", () => {
-  assert.match(sw, /mi-dia-2-0-v112/);
-  assert.ok(html.includes("app.js?v=83"));
+  assert.match(sw, /mi-dia-2-0-v113/);
+  assert.ok(html.includes("app.js?v=84"));
 });
 
 
@@ -156,7 +156,7 @@ test("el módulo Deportes integra fuentes públicas y caché en la configuració
   assert.match(html, /sports\.js\?v=19/);
   assert.match(app, /MiDiaSports\.mount\(sportsRoot/);
   assert.match(app, /function sportsPage\(\)\{return '<div id="sportsHubRoot"><\/div>'\}/);
-  assert.match(sw, /mi-dia-2-0-v112/);
+  assert.match(sw, /mi-dia-2-0-v113/);
   assert.match(sw, /"\.\/sports\.js"/);
   assert.match(sports, /NEWS_FEEDS/);
   assert.doesNotMatch(sports, /proxy\.cors\.dev/);
@@ -569,4 +569,17 @@ test("OCR usa Tesseract empaquetado localmente y conserva el resultado cifrado",
   assert.ok(db.includes("async function updateEncryptedAttachmentMetadata"));
   assert.ok(db.includes("ocrText"));
   assert.ok(!ocr.includes("fetch("));
+});
+
+
+test("la biblioteca de adjuntos permite filtrar, ordenar, etiquetar y marcar favoritos sin sacar metadatos del cifrado",()=>{
+  assert.ok(app.includes("renderMemoryGallery"));
+  assert.ok(app.includes("renderAttachmentLibrary"));
+  assert.ok(app.includes("gallerySearch"));
+  assert.ok(app.includes("attachmentLibrarySearch"));
+  assert.ok(app.includes("data-toggle-attachment-favorite"));
+  assert.ok(app.includes("data-edit-attachment-tags"));
+  assert.ok(app.includes("data-edit-attachment-caption"));
+  assert.ok(db.includes("updateEncryptedAttachmentMetadata"));
+  assert.ok(db.includes('"favorite", "tags", "caption"'));
 });
