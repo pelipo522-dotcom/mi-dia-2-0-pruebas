@@ -62,7 +62,7 @@ test("los datos y adjuntos cifrados siguen usando IndexedDB", () => {
 });
 
 test("la caché del service worker corresponde a la versión enlazada", () => {
-  assert.match(sw, /mi-dia-2-0-v87/);
+  assert.match(sw, /mi-dia-2-0-v88/);
   assert.ok(html.includes("styles.css?v=29"));
   assert.ok(html.includes("app.js?v=71"));
 });
@@ -141,7 +141,7 @@ test("bienestar resume sueño y actividad y documenta el límite de Apple Salud 
 });
 
 test("la versión de prueba y la caché se incrementan al ampliar hábitos", () => {
-  assert.match(sw, /mi-dia-2-0-v87/);
+  assert.match(sw, /mi-dia-2-0-v88/);
   assert.ok(html.includes("app.js?v=71"));
 });
 
@@ -153,10 +153,10 @@ test("las copias cifradas conservan las comprobaciones diarias de las rutinas", 
 });
 
 test("el módulo Deportes integra fuentes públicas y caché en la configuración local", () => {
-  assert.match(html, /sports\.js\?v=12/);
+  assert.match(html, /sports\.js\?v=13/);
   assert.match(app, /MiDiaSports\.mount\(sportsRoot/);
   assert.match(app, /function sportsPage\(\)\{return '<div id="sportsHubRoot"><\/div>'\}/);
-  assert.match(sw, /mi-dia-2-0-v87/);
+  assert.match(sw, /mi-dia-2-0-v88/);
   assert.match(sw, /"\.\/sports\.js"/);
   assert.match(sports, /NEWS_FEEDS/);
   assert.doesNotMatch(sports, /proxy\.cors\.dev/);
@@ -416,4 +416,15 @@ test("Baloncesto amplía ligas ESPN y limita Principales competiciones a una sel
   assert.match(sports, /DAILY_SCOREBOARD_LEAGUES=new Set/);
   assert.match(sports, /codes\.some\(id=>DAILY_SCOREBOARD_LEAGUES\.has\(id\)\)/);
   assert.match(sports, /current\.sport==="basketball"\)\?"featured"/);
+});
+
+test("Tenis y MotoGP ofrecen ligas verificadas de TheSportsDB y filtran por id de liga",()=>{
+  for(const [id,name] of [["4464","ATP Tour"],["4517","WTA Tour"],["4407","MotoGP"],["4436","Moto2"],["4437","Moto3"],["4454","WorldSBK"]]){
+    assert.ok(sports.includes('["'+id+'","'+name+'"'),"Falta la liga "+name);
+  }
+  assert.match(sports,/TSDB_COMPETITIONS=\{/);
+  assert.match(sports,/selectedLeague="featured"/);
+  assert.match(sports,/leagueFilter\?"&l="\+encodeURIComponent\(leagueFilter\)/);
+  assert.match(sports,/fetchTheSportsDB\(sport,current\.dateOffset,[\s\S]*current\.league\)/);
+  assert.match(sports,/TSDB_COMPETITIONS\[sport\.id\]\?'<div class="field sports-filter"/);
 });
