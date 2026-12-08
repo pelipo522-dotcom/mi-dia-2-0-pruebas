@@ -62,7 +62,7 @@ test("los datos y adjuntos cifrados siguen usando IndexedDB", () => {
 });
 
 test("la caché del service worker corresponde a la versión enlazada", () => {
-  assert.match(sw, /mi-dia-2-0-v92/);
+  assert.match(sw, /mi-dia-2-0-v93/);
   assert.ok(html.includes("styles.css?v=29"));
   assert.ok(html.includes("app.js?v=71"));
 });
@@ -141,7 +141,7 @@ test("bienestar resume sueño y actividad y documenta el límite de Apple Salud 
 });
 
 test("la versión de prueba y la caché se incrementan al ampliar hábitos", () => {
-  assert.match(sw, /mi-dia-2-0-v92/);
+  assert.match(sw, /mi-dia-2-0-v93/);
   assert.ok(html.includes("app.js?v=71"));
 });
 
@@ -153,10 +153,10 @@ test("las copias cifradas conservan las comprobaciones diarias de las rutinas", 
 });
 
 test("el módulo Deportes integra fuentes públicas y caché en la configuración local", () => {
-  assert.match(html, /sports\.js\?v=17/);
+  assert.match(html, /sports\.js\?v=18/);
   assert.match(app, /MiDiaSports\.mount\(sportsRoot/);
   assert.match(app, /function sportsPage\(\)\{return '<div id="sportsHubRoot"><\/div>'\}/);
-  assert.match(sw, /mi-dia-2-0-v92/);
+  assert.match(sw, /mi-dia-2-0-v93/);
   assert.match(sw, /"\.\/sports\.js"/);
   assert.match(sports, /NEWS_FEEDS/);
   assert.doesNotMatch(sports, /proxy\.cors\.dev/);
@@ -473,4 +473,13 @@ test("OpenF1 valida respuestas, limita la concurrencia y conserva reuniones si f
 });
 test("Calendarios vacíos no se presentan como una actualización con eventos",()=>{
   assert.match(sports,/La fuente respondió, pero no comunicó eventos en esta ventana de 30 días/);
+});
+
+
+test("ESPN reduce la carga predeterminada de fútbol y respeta estados estructurados",()=>{
+  assert.match(sports,/const FEATURED_FOOTBALL=\["esp\.1","eng\.1","ita\.1","ger\.1","fra\.1","uefa\.champions","uefa\.europa","uefa\.europa\.conf"\]/);
+  assert.match(sports,/length:4\},async\(\)=>\{/);
+  assert.match(sports,/comp\.status\?\.type\?\.state/);
+  assert.match(sports,/Principales competiciones \(8\)/);
+  for(const id of ["esp.2","eng.2","bra.1","arg.1","mex.1","usa.1"])assert.ok(sports.includes('"'+id+'"'),"La competición individual debe seguir disponible: "+id);
 });
