@@ -280,3 +280,18 @@ test("configurar un PIN en curso no puede reactivar una sesión bloqueada", asyn
   assert.equal(rt.Security.hasQuickPin(), false);
   assert.equal(rt.Security.getActiveKey(), null);
 });
+
+
+test("un fallo de cuota al guardar un adjunto se comunica y no deja un archivo parcial", async () => {
+  const rt = await runtime();
+  const key = await unlock(rt, "contraseña de cuota de prueba 2026", { tasks: [] });
+  rt.db.failOnWriteTransaction = rt.db.writeTransactionCount + 1;
+  const quotaError = new Error("Quota exceeded");
+  quotaError.name = "QuotaExceededError";
+  rt.db.failOnWriteTransactionError = quotaError;
+  await assert.rejects(
+    () => rt.S.saveEncryptedAttachment(key, "documento-cuota", new FakeFile(["contenido"], "prueba.txt", { type: "text/plain" }), { id: "adjunto-cuota" }),
+    /almacenamiento.*lleno/i
+  );
+  assert.equal((await rt.S.getAllEncryptedAttachments(key)).length, 0);
+});
