@@ -450,7 +450,17 @@ function hydrateLazyAttachmentImages(root,urlStore=attachmentObjectUrls){
   images.forEach(img=>{lazyAttachmentStores.set(img,urlStore);lazyAttachmentObserver.observe(img)});
  }else images.forEach(img=>loadLazyAttachmentImage(img,urlStore));
 }
-function attachmentLabel(id){if(id==="__gallery__")return "Galería personal";for(const [collection,label] of [["diary","Diario"],["memories","Recuerdo"],["projects","Viaje/proyecto"],["lessons","Clase"],["documents","Documento"]]){const item=(data[collection]||[]).find(x=>x.id===id);if(item)return (item.title||label)+" · "+label}for(const project of data.projects||[]){const child=(project.planItems||[]).find(x=>x.id===id);if(child)return child.title+" · "+(child.type==="expense"?"Gasto de ":"Etapa de ")+(project.title||"Proyecto")}for(const row of data.trash||[]){if(row.item?.id===id)return (row.item.title||"Elemento")+" · Papelera"}return "Archivo adjunto"}
+function attachmentLabel(id){
+ if(id==="__gallery__")return "Galería personal";
+ const labels={diary:"Diario",memories:"Recuerdos",tasks:"Tareas",events:"Calendario",habits:"Hábitos",transactions:"Gastos",budgets:"Presupuestos",shopping:"Compras",meals:"Comidas",recipes:"Recetas",students:"Alumnos",lessons:"Clases",projects:"Viajes y proyectos",documents:"Documentos",sports:"Deportes",shifts:"Turnos",wellbeing:"Bienestar",routines:"Rutinas",pantry:"Despensa",evaluations:"Evaluaciones",places:"Lugares",dietPlans:"Dietas y pautas"};
+ for(const [collection,label] of Object.entries(labels)){const item=(data[collection]||[]).find(x=>x.id===id);if(item)return (item.title||label)+" · "+label}
+ for(const project of data.projects||[]){const child=(project.planItems||[]).find(x=>x.id===id);if(child)return child.title+" · "+(child.type==="expense"?"Gasto de ":"Etapa de ")+(project.title||"Proyecto")}
+ for(const row of data.trash||[]){
+  if(row.item?.id===id)return (row.item.title||labels[row.collection]||"Elemento")+" · Papelera";
+  if(row.collection==="projects"){const child=(row.item?.planItems||[]).find(x=>x.id===id);if(child)return child.title+" · "+(child.type==="expense"?"Gasto de ":"Etapa de ")+(row.item.title||"Proyecto")+" · Papelera"}
+ }
+ return "Archivo adjunto";
+}
 function attachmentDateValue(item){const date=new Date(item.createdAt||item.date||"");return Number.isFinite(date.getTime())?date.getTime():0}
 function renderMemoryGallery(){
  const gallery=document.getElementById("memoryGallery");if(!gallery)return;
