@@ -294,7 +294,8 @@ test("Apple Salud queda integrado en Bienestar con importación local y persiste
 
 test("Lugares visitados solo solicita geolocalización tras acción expresa y permite alta manual",()=>{assert.match(app,/function placesPage\(\)/);assert.match(app,/data-action="capture-place"/);assert.match(app,/navigator\.geolocation\.getCurrentPosition/);assert.doesNotMatch(app,/navigator\.geolocation\.watchPosition/);assert.match(app,/places:\[\]/);assert.match(app,/places:"places"/);assert.match(app,/href="https:\/\/maps\.apple\.com\/\?ll=/);assert.match(app,/No hay seguimiento en segundo plano/)});
 
-test("las notas de voz se graban con permiso explícito y se guardan como adjuntos cifrados",()=>{assert.match(app,/const defaults=\(\)=>\(\{[^\n]*voiceNotes:\[\]/);assert.match(app,/navigator\.mediaDevices\?\.getUserMedia/);assert.match(app,/dataKey!==sessionKey/);assert.match(app,/active!=="diary"\|\|!sessionKey/);assert.match(app,/new Recorder\(stream/);assert.match(app,/MiDiaStorage\.saveEncryptedAttachment\(dataKey,id,file/);assert.match(app,/data\.voiceNotes\.unshift\(note\)/);assert.match(app,/data-action="toggle-voice-recording"/);assert.match(app,/case"toggle-voice-recording":await toggleVoiceRecording\(\)/);assert.match(app,/blob\.size>25\*1024\*1024/)});
+test("las notas de voz se graban con permiso explícito y se guardan como adjuntos cifrados",()=>{assert.match(app,/const defaults=\(\)=>\(\{[^
+]*voiceNotes:\[\]/);assert.match(app,/navigator\.mediaDevices\?\.getUserMedia/);assert.match(app,/dataKey!==sessionKey/);assert.match(app,/active!=="diary"\|\|!sessionKey/);assert.match(app,/new Recorder\(stream/);assert.match(app,/MiDiaStorage\.saveEncryptedAttachment\(dataKey,id,file/);assert.match(app,/data\.voiceNotes\.unshift\(note\)/);assert.match(app,/data-action="toggle-voice-recording"/);assert.match(app,/case"toggle-voice-recording":await toggleVoiceRecording\(\)/);assert.match(app,/blob\.size>25\*1024\*1024/)});
 test("las notas de voz se bloquean al salir, se reproducen localmente y admiten eliminación",()=>{assert.match(app,/function discardVoiceRecording\(\)/);assert.match(app,/function clearPrivateViews\(\)\{discardVoiceRecording\(\);clearVoiceAudio\(\)/);assert.match(app,/function playVoiceNote\(id\)/);assert.match(app,/function deleteVoiceNote\(id\)/);assert.match(app,/item\.type\?\.startsWith\("audio\/"\)/);assert.match(app,/audio\/\*,application\/pdf/)});
 
 test("Inicio permite personalizar widgets locales y evita cargar fuentes ocultas",()=>{assert.match(app,/homeWidgets:\{quote:true,photo:true,weather:true,saint:true,news:true\}/);assert.match(app,/data-home-widget="quote"/);assert.match(app,/data-home-widget="news"/);assert.match(app,/widgets\.quote===false/);assert.match(app,/widgets\.photo===false/);assert.match(app,/widgets\.weather===false/);assert.match(app,/widgets\.saint===false/);assert.match(app,/widgets\.news===false/);assert.match(app,/if\(active==="home"\)\{if\(data\.settings\.homeWidgets\?\.weather!==false\)loadWeather\(\);if\(data\.settings\.homeWidgets\?\.news!==false\)loadNews\(\)\}/)});
@@ -350,8 +351,10 @@ test("la restauración valida el tamaño real y los límites de los adjuntos ant
   assert.match(app, /rawFiles\.length>5000/);
   assert.match(app, /A-Za-z0-9\+\//);
   assert.match(app, /x\.size!==blob\.size/);
-  assert.match(app, /totalBytes>50\*1024\*1024/);\n  assert.match(app, /totalEncoded>70\*1024\*1024/);
-  assert.match(db, /name\.length > 255 \|\| type\.length > 128/);\n  assert.match(db, /totalBytes > 50 \* 1024 \* 1024/);
+  assert.match(app, /totalBytes>50\*1024\*1024/);
+  assert.match(app, /totalEncoded>70\*1024\*1024/);
+  assert.match(db, /name\.length > 255 \|\| type\.length > 128/);
+  assert.match(db, /totalBytes > 50 \* 1024 \* 1024/);
 });
 
 test("la restauración comprueba que las notas de voz conservan su adjunto y documento", () => {
@@ -363,7 +366,9 @@ test("la restauración comprueba el espacio disponible cuando el navegador ofrec
   assert.match(app, /async function checkRestoreStorageCapacity\(next\)/);
   assert.match(app, /navigator\.storage/);
   assert.match(app, /storage\.estimate\(\)/);
-  assert.match(app, /available<required/);\n  assert.match(app, /attachmentBytes\*2\.5\+dataBytes\*2\+5\*1024\*1024/);\n  assert.match(app, /file\.size>80\*1024\*1024/);
+  assert.match(app, /available<required/);
+  assert.match(app, /attachmentBytes\*2\.5\+dataBytes\*2\+5\*1024\*1024/);
+  assert.match(app, /file\.size>80\*1024\*1024/);
   assert.ok(app.indexOf("await checkRestoreStorageCapacity(next)") < app.indexOf("Proteger el estado actual"));
   assert.match(app, /Los datos actuales no se han modificado/);
 });
