@@ -116,7 +116,7 @@ test("IndexedDB privada cifra, lista, exporta y restaura la bóveda sin mezclarl
   await assert.rejects(() => S.replacePrivateVaultSnapshot(nextKey, { keyEnvelope: nextEnvelope }, corruptRows));
   assert.equal((await S.listPrivateVaultEntries(key)).length, 1);
   db.failNextTransaction = true;
-  await assert.rejects(() => S.replacePrivateVaultSnapshot(nextKey, { keyEnvelope: nextEnvelope }, nextRows), /QuotaExceededError simulado/);
+  await assert.rejects(() => S.replacePrivateVaultSnapshot(nextKey, { keyEnvelope: nextEnvelope }, nextRows), /No hay espacio suficiente en el almacenamiento del navegador/);
   assert.equal((await S.listPrivateVaultEntries(key)).length, 1);
   await S.replacePrivateVaultSnapshot(nextKey, { keyEnvelope: nextEnvelope }, nextRows);
   const restoredConfig = await S.getPrivateVaultConfig();
