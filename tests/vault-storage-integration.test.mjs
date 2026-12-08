@@ -115,6 +115,9 @@ test("IndexedDB privada cifra, lista, exporta y restaura la bóveda sin mezclarl
   const corruptRows = [{ id: nextEntry.id, envelope: { ...nextRows[0].envelope, ciphertext: nextRows[0].envelope.ciphertext.slice(0, -4) + "AAAA" } }];
   await assert.rejects(() => S.replacePrivateVaultSnapshot(nextKey, { keyEnvelope: nextEnvelope }, corruptRows));
   assert.equal((await S.listPrivateVaultEntries(key)).length, 1);
+  db.failNextTransaction = true;
+  await assert.rejects(() => S.replacePrivateVaultSnapshot(nextKey, { keyEnvelope: nextEnvelope }, nextRows), /QuotaExceededError simulado/);
+  assert.equal((await S.listPrivateVaultEntries(key)).length, 1);
   await S.replacePrivateVaultSnapshot(nextKey, { keyEnvelope: nextEnvelope }, nextRows);
   const restoredConfig = await S.getPrivateVaultConfig();
   const restoredKey = await C.unwrapDataKey(restoredConfig.keyEnvelope, "otra frase de acceso privada de prueba 2026");
