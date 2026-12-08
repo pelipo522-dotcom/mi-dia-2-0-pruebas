@@ -104,6 +104,7 @@
       console.error("No se pudo borrar el almacenamiento antiguo sin cifrar.", cleanupError);
       throw new Error("Los datos cifrados se han verificado, pero no se pudo borrar una copia antigua sin cifrar. Cierra otras pestañas de Mi Día y vuelve a intentarlo antes de continuar.");
     }
+    assertSessionCurrent(generation);
     activeKey = dataKey;
     return { data: checkData, dataKey, migrated: true };
   }
@@ -129,6 +130,7 @@
       console.error("No se pudo borrar el almacenamiento antiguo sin cifrar.", cleanupError);
       throw new Error("No se pudo borrar una copia antigua sin cifrar. Los datos cifrados no se han modificado; cierra otras pestañas de Mi Día y vuelve a intentarlo.");
     }
+    assertSessionCurrent(generation);
     activeKey = dataKey;
     return { data, dataKey, migrated: false };
   }
