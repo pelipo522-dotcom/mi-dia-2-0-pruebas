@@ -91,7 +91,7 @@ test("Deportes y Turnos forman parte de colecciones locales exportables", () => 
 
 test("la exportación de calendario incluye eventos y turnos, también nocturnos", () => {
   assert.ok(app.includes('records("shifts").forEach(x=>add(x,"shift"))'));
-  assert.ok(app.includes('if(x.endTime<=x.startTime)'));
+  assert.ok(app.includes('if(!x.endDate&&x.endTime<=x.startTime)'));
   assert.ok(app.includes("DTSTART;VALUE=DATE:"));
   assert.ok(app.includes("escapeIcs"));
 });
