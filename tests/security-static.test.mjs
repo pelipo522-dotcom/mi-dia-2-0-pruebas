@@ -821,3 +821,14 @@ test("la papelera solo purga adjuntos después de guardar la eliminación y revi
 test("la eliminación de etapas y gastos restaura el elemento si no se puede guardar", () => {
   assert.match(app,/const previousItems=project\.planItems\|\|\[\];project\.planItems=previousItems\.filter\(x=>x\.id!==entryId\);if\(!await save\(\)\)\{project\.planItems=previousItems;/);
 });
+
+
+test("la biblioteca de adjuntos identifica correctamente el módulo de origen y los elementos en papelera", () => {
+  const start=app.indexOf("function attachmentLabel(id)");
+  const end=app.indexOf("function attachmentDateValue",start);
+  const label=app.slice(start,end);
+  assert.ok(start>=0&&end>start);
+  for(const key of ["tasks","events","habits","transactions","budgets","diary","memories","shopping","meals","recipes","students","lessons","projects","documents","sports","shifts","wellbeing","routines","pantry","evaluations","places","dietPlans"]) assert.ok(label.includes(key+":"));
+  assert.match(label,/row\.collection==="projects"[\s\S]*row\.item\?\.planItems/);
+  assert.match(label,/return "Archivo adjunto"/);
+});
