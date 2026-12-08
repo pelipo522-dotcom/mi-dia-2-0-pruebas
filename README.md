@@ -2,7 +2,7 @@
 
 PWA personal local-first, desarrollada prioritariamente para iPhone. Cada instalación mantiene sus propios datos: no hay cuentas, sincronización entre móviles ni servidor de datos.
 
-**Estado actual:** `2.0.0-test.64` · rama `mi-dia-2-0` · repositorio de pruebas independiente.
+**Estado actual:** `2.0.0-test.65` · rama `mi-dia-2-0` · repositorio de pruebas independiente.
 
 - [Abrir vista previa](https://pelipo522-dotcom.github.io/mi-dia-2-0-pruebas/)
 - [Validación estática y criptográfica](https://github.com/pelipo522-dotcom/mi-dia-2-0-pruebas/actions/runs/48103075625)
@@ -31,7 +31,7 @@ La vista previa es pública para quien tenga el enlace. La etiqueta `noindex` no
 
 ## Validación automatizada
 
-La última batería automatizada ejecutó 123 pruebas con éxito, incluidas pruebas de Web Crypto con Node.js: cifrado/descifrado, envoltura de claves, contraseña errónea, manipulación del ciphertext, AAD e IV aleatorios. Estas pruebas no equivalen a una auditoría de seguridad ni validan Safari/iOS o el comportamiento real de IndexedDB.
+La última batería automatizada ejecutó 125 pruebas con éxito, incluidas pruebas de Web Crypto con Node.js: cifrado/descifrado, envoltura de claves, contraseña errónea, manipulación del ciphertext, AAD e IV aleatorios. Estas pruebas no equivalen a una auditoría de seguridad ni validan Safari/iOS o el comportamiento real de IndexedDB.
 
 ## Pendiente antes de considerar la app terminada
 
@@ -54,6 +54,6 @@ La última batería automatizada ejecutó 123 pruebas con éxito, incluidas prue
 La validación de copia y restauración incluye una integración automatizada con Web Crypto y una simulación de IndexedDB. Es más completa que las pruebas estáticas, pero no sustituye la comprobación en Safari/iPhone ni una auditoría de seguridad independiente.
 
 
-La versión test 64 permite ordenar los módulos del menú lateral y de la cuadrícula de Inicio desde Ajustes, guardando el orden localmente y permitiendo restablecerlo. La barra inferior del iPhone conserva sus cuatro accesos principales.
+La versión test 65 restringe la API ordinaria de almacenamiento a operaciones cifradas, separa la lectura/limpieza de datos legados en una interfaz exclusiva de migración y actualiza la caché PWA. La versión test 64 permitió ordenar los módulos del menú lateral y de la cuadrícula de Inicio desde Ajustes, guardando el orden localmente y permitiendo restablecerlo. La barra inferior del iPhone conserva sus cuatro accesos principales.
 
 La captura de dietas conserva la imagen cifrada y permite transcripción manual. El OCR solo se intenta localmente si el navegador ofrece la API experimental TextDetector; no se considera disponible en Safari/iPhone hasta validarlo en el dispositivo.
