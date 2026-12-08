@@ -81,3 +81,9 @@ La interfaz avisa expresamente de que TheSportsDB gratuito limita los eventos de
 
 ### Calidad de datos MLB — test 81
 Se añade una advertencia específica para MLB: en abril y junio de 2026 se reportaron en el foro de TheSportsDB estados «CANC» incorrectos y marcadores invertidos/erróneos. Para no afirmar que un partido está cancelado sin confirmación, cuando la competición es MLB y el estado recibido es «CANC», la app muestra «Estado por verificar». Se informa también de que los marcadores de MLB deben contrastarse con la fuente oficial. No se altera ni se corrige artificialmente el marcador recibido.
+
+
+### Auditoría de datos deportivos — test 82
+Se normalizan abreviaturas de estados habituales (1H/2H/HT, FT/AET, NS/TBD) para que los filtros no dependan solo de descripciones largas. Para MLB, TheSportsDB tiene incidencias reportadas de estados CANC incorrectos y marcadores erróneos; la app mantiene el dato recibido, pero etiqueta el estado como «Estado por verificar» y añade advertencia junto al marcador para contrastarlo con la fuente oficial. No se inventan resultados.
+Las clasificaciones eliminan filas sin equipo y equipos duplicados, ordenan por posición y muestran «—» cuando faltan estadísticas, nunca cero ficticio. OpenF1 valida que reuniones y sesiones sean arrays, consulta los años secuencialmente y conserva el calendario de reuniones si falla el endpoint de sesiones, mostrando un aviso. Las respuestas válidas sin eventos se distinguen de errores de conexión.
+La documentación de TheSportsDB especifica Free Limit 3 para Schedule Day como límite de registros devueltos por consulta diaria, no tres llamadas al día; el módulo consulta cada fecha y puede recibir como máximo tres eventos por día en ese plan.
