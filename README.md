@@ -61,3 +61,7 @@ La captura de dietas conserva la imagen cifrada y permite transcripción manual.
 
 ### Cobertura de competiciones — test 76
 Se amplía el selector de fútbol con competiciones nacionales, segundas divisiones y torneos femeninos/internacionales. El acceso «Principales competiciones» conserva exactamente el grupo anterior para no multiplicar por defecto las consultas diarias; las nuevas ligas se consultan individualmente cuando se seleccionan. Los identificadores se contrastaron con un catálogo comunitario de endpoints ESPN; la API es pública y no oficial, por lo que la disponibilidad de cada competición puede variar.
+
+
+### Cobertura de baloncesto — test 77
+Se amplía el selector ESPN con NBA G League, FIBA, baloncesto masculino olímpico y NBL australiana, manteniendo NBA, WNBA, NCAA masculina/femenina y EuroLeague. «Principales competiciones» utiliza una selección fija de cinco ligas para evitar multiplicar consultas al abrir el módulo; el resto se consulta bajo demanda. FIBA y el calendario olímpico usan consultas por día, ya que el endpoint de FIBA documenta el rechazo de rangos de fechas. Los identificadores y disponibilidad dependen de la API pública no oficial de ESPN.
