@@ -62,7 +62,28 @@ test("los datos y adjuntos cifrados siguen usando IndexedDB", () => {
 });
 
 test("la caché del service worker corresponde a la versión enlazada", () => {
-  assert.match(sw, /mi-dia-2-0-v20/);
+  assert.match(sw, /mi-dia-2-0-v21/);
   assert.match(html, /styles\.css\?v=14/);
-  assert.match(html, /app\.js\?v=19/);
+  assert.match(html, /app\.js\?v=20/);
+});
+
+
+test("la aplicación incluye los doce módulos acordados", () => {
+  for (const id of ["home","calendar","habits","finance","diary","shopping","classes","projects","space","files","sports","shifts"]) {
+    assert.ok(app.includes('id:"' + id + '"') || app.includes('case"' + id + '"'), "Falta el módulo " + id);
+  }
+  assert.ok(app.includes("function sportsPage()"));
+  assert.ok(app.includes("function shiftsPage()"));
+});
+
+test("los ciclos de turnos validan patrón T/D y limitan la generación a 366 días", () => {
+  assert.ok(app.includes('pattern.some(x=>x!=="T"&&x!=="D")'));
+  assert.ok(app.includes("days>366"));
+  assert.ok(app.includes("data.settings.shiftCycle"));
+  assert.ok(app.includes('kind:isWork?"Trabajo":"Descanso"'));
+});
+
+test("Deportes y Turnos forman parte de colecciones locales exportables", () => {
+  assert.ok(app.includes("sports:[],shifts:[]"));
+  assert.ok(app.includes('sports:"sports",shifts:"shifts"'));
 });
