@@ -159,7 +159,7 @@ document.addEventListener("input",e=>{if(e.target?.id==="globalSearch"){searchTe
 document.addEventListener("pointerdown",registerActivity,{passive:true});
 document.addEventListener("keydown",registerActivity);
 document.addEventListener("touchstart",registerActivity,{passive:true});
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){hiddenAt=Date.now()}else if(hiddenAt){const elapsed=Date.now()-hiddenAt;hiddenAt=0;const minutes=Number(data.settings.lockTimeoutMinutes??5);if(minutes>0&&elapsed>=minutes*60000)showSessionLock();else registerActivity()}});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){hiddenAt=Date.now()}else{if(needsReauth){needsReauth=false;startApp();return}if(hiddenAt){const elapsed=Date.now()-hiddenAt;hiddenAt=0;const minutes=Number(data.settings.lockTimeoutMinutes??5);if(minutes>0&&elapsed>=minutes*60000)showSessionLock();else registerActivity()}}});
 window.addEventListener("pagehide",()=>{needsReauth=true;MiDiaSecurity.lock();dataKey=null;data=defaults();clearPrivateViews();document.getElementById("view")?.replaceChildren()});
 window.addEventListener("pageshow",()=>{if(needsReauth){needsReauth=false;startApp()}});
 setInterval(checkInactivity,10000);
