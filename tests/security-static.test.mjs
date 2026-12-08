@@ -62,9 +62,9 @@ test("los datos y adjuntos cifrados siguen usando IndexedDB", () => {
 });
 
 test("la caché del service worker corresponde a la versión enlazada", () => {
-  assert.match(sw, /mi-dia-2-0-v96/);
+  assert.match(sw, /mi-dia-2-0-v97/);
   assert.ok(html.includes("styles.css?v=31"));
-  assert.ok(html.includes("app.js?v=73"));
+  assert.ok(html.includes("app.js?v=74"));
 });
 
 
@@ -141,8 +141,8 @@ test("bienestar resume sueño y actividad y documenta el límite de Apple Salud 
 });
 
 test("la versión de prueba y la caché se incrementan al ampliar hábitos", () => {
-  assert.match(sw, /mi-dia-2-0-v96/);
-  assert.ok(html.includes("app.js?v=73"));
+  assert.match(sw, /mi-dia-2-0-v97/);
+  assert.ok(html.includes("app.js?v=74"));
 });
 
 
@@ -156,7 +156,7 @@ test("el módulo Deportes integra fuentes públicas y caché en la configuració
   assert.match(html, /sports\.js\?v=18/);
   assert.match(app, /MiDiaSports\.mount\(sportsRoot/);
   assert.match(app, /function sportsPage\(\)\{return '<div id="sportsHubRoot"><\/div>'\}/);
-  assert.match(sw, /mi-dia-2-0-v96/);
+  assert.match(sw, /mi-dia-2-0-v97/);
   assert.match(sw, /"\.\/sports\.js"/);
   assert.match(sports, /NEWS_FEEDS/);
   assert.doesNotMatch(sports, /proxy\.cors\.dev/);
@@ -485,8 +485,8 @@ test("ESPN reduce la carga predeterminada de fútbol y respeta estados estructur
 });
 
 
-test("la galería permite importar fotos y vídeos desde la fototeca y los cifra localmente",()=>{assert.match(app,/id="galleryMediaPicker"/);assert.match(app,/data-action="add-gallery-media"/);assert.match(app,/saveEncryptedAttachment\(dataKey,"__gallery__",file\)/);assert.match(app,/function importGalleryMedia\(/);assert.match(app,/populateDocumentAttachments\(\)/)});
-test("las noticias muestran imágenes disponibles y conservan enlaces originales por ámbito",()=>{assert.match(app,/api\.rss2json\.com/);assert.match(app,/function renderNews\(/);assert.match(app,/news-image/);assert.match(app,/Málaga y provincia/);assert.match(app,/Andalucía/);assert.match(app,/España/);assert.match(app,/newsCache/)});
+test("la galería permite importar fotos y vídeos desde la fototeca y los cifra localmente",()=>{assert.match(app,/id="galleryMediaPicker"/);assert.match(app,/data-action="add-gallery-media"/);assert.match(app,/saveEncryptedAttachment\(dataKey,"__gallery__",file\)/);assert.match(app,/function importGalleryMedia\(/);assert.match(app,/populateDocumentAttachments\(\)/);assert.match(app,/Array\.from\(e\.target\.files\|\|\[\]\);e\.target\.value="";await importGalleryMedia\(files\)/)});
+test("las noticias muestran imágenes disponibles y conservan enlaces originales por ámbito",()=>{assert.match(app,/proxy\.cors\.dev/);assert.match(app,/DOMParser/);assert.match(app,/parseFeed/);assert.match(app,/function renderNews\(/);assert.match(app,/news-image/);assert.match(app,/Málaga y provincia/);assert.match(app,/Andalucía/);assert.match(app,/España/);assert.match(app,/newsCache/)});
 
 
 test("la galería es un módulo visible y su selector de iPhone se encuentra realmente en el DOM",()=>{assert.match(app,/id:"gallery",name:"Galería"/);assert.match(app,/case"gallery":return galleryPage\(\)/);assert.match(app,/id="galleryMediaPicker"/);assert.match(app,/data-action="add-gallery-media"/);assert.match(app,/saveEncryptedAttachment\(dataKey,"__gallery__",file\)/);assert.match(app,/populateDocumentAttachments\(\)/)});
