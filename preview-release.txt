@@ -194,3 +194,14 @@ Publicación actualizada test 82: app.js?v=86, estilos v37 y caché PWA mi-dia-2
 
 
 Ajuste final del panel OCR — test 81: el estado de disponibilidad del motor ahora distingue correctamente entre imagen y PDF, e informa cuando PDF.js/Tesseract no están disponibles sin ofrecer una falsa alternativa. App v86 y caché PWA v115. Validación automatizada 178/178 superada. La publicación debe incluir la última revisión del panel OCR.
+
+
+Cierre de la tanda OCR y biblioteca documental — 8 diciembre 2026:
+- Revisión publicada: app.js?v=86, styles.css?v=37, db.js?v=16 y Service Worker mi-dia-2-0-v115.
+- Biblioteca de adjuntos con filtros, búsqueda, favoritos, etiquetas y notas; galería de fotos/vídeos; buscador global con texto OCR cifrado.
+- OCR local en español para imágenes y PDF multipágina con Tesseract.js 7 + WebAssembly y PDF.js 3.11.174, empaquetados en la publicación y servidos desde el mismo origen.
+- Generador local de PDF A4 multipágina a partir de imágenes, con reordenación y eliminación de páginas antes de crear.
+- Validación automatizada del commit publicado: 178 pruebas, 178 superadas, 0 fallos. El workflow de publicación de GitHub Pages terminó correctamente.
+- Vista de pruebas: https://pelipo522-dotcom.github.io/mi-dia-2-0-pruebas/
+- Pendiente antes de considerar cerrado: prueba real en Safari iOS en ambos teléfonos, especialmente instalación/actualización offline, importación de fotos y archivos, memoria en PDF grandes y calidad OCR español. No se afirma que estas pruebas físicas estén hechas.
+- Mejoras futuras separadas: PDF con capa de texto OCR seleccionable, rotación/recorte visual por página, gestión explícita de cuota de almacenamiento y compresión avanzada. No se incluyen como capacidades actuales.
