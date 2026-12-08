@@ -239,3 +239,42 @@ test("la API normal no expone operaciones de escritura o lectura de adjuntos sin
   assert.equal(typeof rt.Migration.getAllAttachments, "function");
   assert.equal(typeof rt.Migration.clearLegacyAttachments, "function");
 });
+
+
+test("el PIN rápido solo vive en memoria, aplica cinco intentos y se invalida al bloquear", async () => {
+  const rt = await runtime(), password = "frase de sesión segura para prueba 2026";
+  const key = await unlock(rt, password, { tasks: [{ id: "session-task", title: "Privado" }] });
+  assert.equal(rt.Security.hasQuickPin(), false);
+
+  await assert.rejects(() => rt.Security.configureQuickPin("123"), /4 y 6 cifras/);
+  await assert.rejects(() => rt.Security.configureQuickPin("1234567"), /4 y 6 cifras/);
+  await rt.Security.configureQuickPin("4826");
+  assert.equal(rt.Security.hasQuickPin(), true);
+  assert.deepEqual(rt.Security.verifyQuickPin ? await rt.Security.verifyQuickPin("4826") : null, { ok: true, retryAfter: 0 });
+
+  const failed = [];
+  for (let i = 0; i < 5; i++) failed.push(await rt.Security.verifyQuickPin("0000"));
+  assert.equal(failed[4].ok, false);
+  assert.equal(failed[4].retryAfter, 30);
+  const blocked = await rt.Security.verifyQuickPin("4826");
+  assert.equal(blocked.ok, false);
+  assert.ok(blocked.retryAfter > 0);
+
+  const stores = [...rt.db.stores.values()];
+  assert.equal(JSON.stringify(stores.map(rows => [...rows.values()])).includes("4826"), false);
+  rt.Security.lock();
+  assert.equal(rt.Security.getActiveKey(), null);
+  assert.equal(rt.Security.hasQuickPin(), false);
+  await assert.rejects(() => rt.Security.verifyQuickPin("4826"), /PIN rápido no está disponible/);
+  assert.ok(key);
+});
+
+test("configurar un PIN en curso no puede reactivar una sesión bloqueada", async () => {
+  const rt = await runtime(), password = "otra frase segura para prueba de sesión 2026";
+  await unlock(rt, password, { tasks: [] });
+  const pending = rt.Security.configureQuickPin("5931");
+  rt.Security.lock();
+  await assert.rejects(() => pending, /sesión se ha bloqueado/);
+  assert.equal(rt.Security.hasQuickPin(), false);
+  assert.equal(rt.Security.getActiveKey(), null);
+});
