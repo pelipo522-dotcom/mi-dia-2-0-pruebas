@@ -335,4 +335,4 @@ Ajuste de validación de navegación — 9 diciembre 2026:
 Ajuste de pruebas de navegación — 9 diciembre 2026:
 - Se alinearon las aserciones de caché con app.js?v=107, styles.css?v=40 y Service Worker v144.
 - Corregida una referencia de versión CSS obsoleta en las pruebas estáticas.
-- La validación completa de esta revisión está pendiente.
+- Validación automatizada: 219/219 pruebas superadas, 0 fallos (workflow 48187778066). La publicación de la vista previa terminó correctamente en build y deploy (workflow 48187778103).
