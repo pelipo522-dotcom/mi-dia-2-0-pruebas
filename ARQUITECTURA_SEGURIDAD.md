@@ -47,3 +47,6 @@ Validación estática consolidada test 60: 114 pruebas superadas y 0 fallos. La 
 
 
 Test 63: la exportación cifrada general se prueba mediante integración con Web Crypto y almacenamiento IndexedDB simulado, incluyendo contraseña incorrecta, alteración de ciphertext, adjuntos y límites. No se ha probado aún el comportamiento real de cuota, transacciones abortadas ni recuperación en Safari/iOS.
+
+
+Validación test 63: 114/114 pruebas automatizadas superadas (run 48101175903). Se incluye una integración automatizada de copia/restauración con Web Crypto y almacenamiento IndexedDB simulado. No equivale a una prueba real de persistencia/rollback en Safari/iOS.
