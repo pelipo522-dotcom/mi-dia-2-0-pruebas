@@ -95,3 +95,8 @@ El modo «Principales competiciones» de fútbol queda limitado a ocho ligas/tor
 
 ### Compatibilidad de instalación en iPhone — test 84
 Se añade un icono PNG de 180 × 180 específico para Apple Touch Icon, además del icono SVG del manifiesto. El HTML y el manifiesto declaran el PNG y el service worker lo precarga. La publicación de GitHub Pages lo incluye. Esta comprobación estática no sustituye instalar la PWA desde Safari en un iPhone real.
+
+
+## Gestión documental local
+
+La rama de pruebas incorpora un escáner documental local y un generador de PDF multipágina que no necesita servicios externos. La documentación de alcance, límites y arquitectura prevista para OCR completamente offline está en [DOCUMENTOS_OCR_LOCAL.md](./DOCUMENTOS_OCR_LOCAL.md). El OCR completo sigue pendiente de empaquetar el motor WebAssembly y sus modelos de idioma dentro de la PWA; no se considera resuelto por la API experimental del navegador.
