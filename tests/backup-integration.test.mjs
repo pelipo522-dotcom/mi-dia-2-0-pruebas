@@ -80,7 +80,7 @@ async function runtime(options = {}) {
   vm.runInNewContext(dbSource, context, { filename: "db.js" });
   context.MiDiaStorage = window.MiDiaStorage;
   vm.runInNewContext(securitySource, context, { filename: "security.js" });
-  return { C: window.MiDiaCrypto, S: window.MiDiaStorage, Security: window.MiDiaSecurity, nodes, localStorage, db: indexedDB.db };
+  return { C: window.MiDiaCrypto, S: window.MiDiaStorage, Security: window.MiDiaSecurity, nodes, document, localStorage, db: indexedDB.db };
 }
 
 async function unlock(runtime, password, data) {
@@ -158,7 +158,7 @@ test("una migración interrumpida conserva el origen sin cifrar y permite reinte
   const initializing = Security.initialize(), password = "frase de migración segura para prueba 2026";
   await new Promise(resolve => setTimeout(resolve, 0));
   nodes.get("masterPassword").value = password;
-  nodes.get("confirmPassword").value = password;
+  rt.document.getElementById("confirmPassword").value = password;
   await nodes.get("securityForm").handlers.submit({ preventDefault() {} });
   assert.equal(localStorage.getItem("midia20_data"), JSON.stringify(legacyData));
   assert.equal(await S.getSecurityConfig(), null);
@@ -166,7 +166,7 @@ test("una migración interrumpida conserva el origen sin cifrar y permite reinte
 
   rt.db.failOnWriteTransaction = 0;
   nodes.get("masterPassword").value = password;
-  nodes.get("confirmPassword").value = password;
+  rt.document.getElementById("confirmPassword").value = password;
   await nodes.get("securityForm").handlers.submit({ preventDefault() {} });
   const result = await initializing;
   assert.equal(localStorage.getItem("midia20_data"), null);
