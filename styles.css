@@ -583,3 +583,24 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  .attachment-row>span:last-child{width:100%}
  .attachment-row>span:last-child .item-action{flex:1}
 }
+
+
+/* iPhone: formularios cómodos, acciones siempre accesibles y scroll contenido */
+.modal{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-gutter:stable}
+.field input,.field select,.field textarea{scroll-margin-top:calc(76px + var(--app-safe-top,0px))}
+.item-controls{flex-wrap:wrap}
+@media(max-width:650px){
+ .modal{max-height:calc(100dvh - var(--app-safe-top,0px));padding:16px 14px calc(14px + var(--app-safe-bottom,0px))}
+ .modal-head{position:sticky;top:-16px;z-index:3;padding:6px 0 12px;margin:0 0 12px;background:var(--surface)}
+ .modal-head h2{font-size:22px}
+ .modal-foot{position:sticky;bottom:calc(-14px - var(--app-safe-bottom,0px));z-index:4;margin:14px -14px calc(-14px - var(--app-safe-bottom,0px));padding:12px 14px calc(12px + var(--app-safe-bottom,0px));background:var(--surface);box-shadow:0 -8px 18px rgba(30,45,34,.06)}
+ .modal-foot .btn{min-width:0;min-height:46px}
+ .field input,.field select{min-height:44px}
+ .field textarea{min-height:112px}
+ .item-controls .item-action{min-height:40px}
+}
+@media(max-width:380px){
+ .modal{padding-left:12px;padding-right:12px}
+ .modal-foot{margin-left:-12px;margin-right:-12px;padding-left:12px;padding-right:12px}
+ .modal-foot .btn{padding-left:9px;padding-right:9px;font-size:12px}
+}
