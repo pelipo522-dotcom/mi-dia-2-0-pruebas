@@ -75,3 +75,11 @@ test("añade una capa de texto OCR invisible y buscable cuando se solicita", asy
   assert.match(text, /3 Tr/);
   assert.match(text, /<46616374757261> Tj/);
 });
+
+test("el generador limita las imágenes al máximo que puede guardar el almacenamiento cifrado", async () => {
+  const tool = loadPdfTool();
+  const oversized = { name: "imagen-grande.png", type: "image/png", size: 40 * 1024 * 1024 + 1 };
+  await assert.rejects(tool.build([oversized]), /límite conjunto de 40 MB/);
+  assert.match(source, /MAX_OUTPUT_BYTES = 40 \* 1024 \* 1024/);
+  assert.match(source, /blob\.size > MAX_OUTPUT_BYTES/);
+});
