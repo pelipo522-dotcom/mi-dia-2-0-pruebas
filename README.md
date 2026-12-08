@@ -19,7 +19,7 @@ La vista previa es pública para quien tenga el enlace. La etiqueta `noindex` no
 
 ## Seguridad incorporada
 
-- Bóveda privada en object store IndexedDB independiente, con contraseña y clave AES-GCM separadas; entradas y metadatos cifrados, excluidos de copias generales, búsquedas e impresión. La exportación/restauración propia de la bóveda queda pendiente.
+- Bóveda privada en object store IndexedDB independiente, con contraseña y clave AES-GCM separadas; entradas y metadatos cifrados, excluidos de copias generales, búsquedas e impresión. La bóveda dispone de exportación/restauración cifrada independiente; su funcionamiento real debe probarse en Safari/iPhone.
 
 - Datos principales, bytes de adjuntos y metadatos de adjuntos cifrados localmente con AES-256-GCM.
 - Derivación de contraseña mediante PBKDF2-HMAC-SHA-256 (310.000 iteraciones en el módulo criptográfico) y clave de datos independiente envuelta con contraseña.
@@ -31,7 +31,7 @@ La vista previa es pública para quien tenga el enlace. La etiqueta `noindex` no
 
 ## Validación automatizada
 
-La última batería completada antes de esta actualización documental ejecutó 70 pruebas con éxito, incluidas pruebas de Web Crypto con Node.js: cifrado/descifrado, envoltura de claves, contraseña errónea, manipulación del ciphertext, AAD e IV aleatorios. Estas pruebas no equivalen a una auditoría de seguridad ni validan Safari/iOS o el comportamiento real de IndexedDB.
+La última batería completada antes de esta actualización documental ejecutó 79 pruebas con éxito, incluidas pruebas de Web Crypto con Node.js: cifrado/descifrado, envoltura de claves, contraseña errónea, manipulación del ciphertext, AAD e IV aleatorios. Estas pruebas no equivalen a una auditoría de seguridad ni validan Safari/iOS o el comportamiento real de IndexedDB.
 
 ## Pendiente antes de considerar la app terminada
 
