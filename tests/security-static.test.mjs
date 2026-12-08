@@ -62,9 +62,9 @@ test("los datos y adjuntos cifrados siguen usando IndexedDB", () => {
 });
 
 test("la caché del service worker corresponde a la versión enlazada", () => {
-  assert.match(sw, /mi-dia-2-0-v39/);
-  assert.ok(html.includes("styles.css?v=20"));
-  assert.ok(html.includes("app.js?v=34"));
+  assert.match(sw, /mi-dia-2-0-v40/);
+  assert.ok(html.includes("styles.css?v=21"));
+  assert.ok(html.includes("app.js?v=35"));
 });
 
 
@@ -141,8 +141,8 @@ test("bienestar resume sueño y actividad y documenta el límite de Apple Salud 
 });
 
 test("la versión de prueba y la caché se incrementan al ampliar hábitos", () => {
-  assert.match(sw, /mi-dia-2-0-v39/);
-  assert.ok(html.includes("app.js?v=34"));
+  assert.match(sw, /mi-dia-2-0-v40/);
+  assert.ok(html.includes("app.js?v=35"));
 });
 
 
@@ -156,7 +156,7 @@ test("el módulo Deportes integra fuentes públicas y caché en la configuració
   assert.match(html, /sports\.js\?v=5/);
   assert.match(app, /MiDiaSports\.mount\(sportsRoot/);
   assert.match(app, /function sportsPage\(\)\{return '<div id="sportsHubRoot"><\/div>'\}/);
-  assert.match(sw, /mi-dia-2-0-v39/);
+  assert.match(sw, /mi-dia-2-0-v40/);
   assert.match(sw, /"\.\/sports\.js"/);
   assert.match(sports, /NEWS_FEEDS/);
   assert.doesNotMatch(sports, /proxy\.cors\.dev/);
@@ -217,3 +217,5 @@ test("la navegación mensual evita saltos por desbordamiento en meses de 28, 30 
 test("las plantillas de WhatsApp requieren revisar y confirmar antes de abrir la aplicación",()=>{assert.match(app,/function createWhatsAppTemplate\(/);assert.match(app,/window\.prompt\("Revisa o modifica el mensaje/);assert.match(app,/if\(!confirm\("¿Abrir WhatsApp/);assert.match(app,/https:\/\/wa\.me\/\?text=/)});
 
 test("el calendario incluye festivos oficiales de Andalucía y Marbella 2027 y permite registrar vacaciones por periodo",()=>{assert.match(app,/officialHolidays2027/);assert.match(app,/2027-06-11/);assert.match(app,/2027-10-19/);assert.match(app,/eventCoversDate\(x,key\)/);assert.match(app,/data-action="new-vacation"/);assert.match(app,/function openVacationForm\(/);assert.match(app,/juntadeandalucia\.es\/boja\/2026\/210\/25\.html/)});
+
+test("las tareas y eventos permiten recordatorios y documentan el límite de notificaciones en segundo plano de una PWA",()=>{assert.match(app,/reminderAt/);assert.match(app,/function enableReminders\(/);assert.match(app,/function checkReminders\(/);assert.match(app,/setInterval\(checkReminders,30000\)/);assert.match(app,/no puede garantizar avisos programados cuando está cerrada o suspendida/);assert.match(app,/registration\.showNotification/)});
