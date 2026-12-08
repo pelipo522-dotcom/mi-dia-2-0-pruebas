@@ -98,3 +98,6 @@ Consolidación test 63: se refuerza la comprobación de funciones duplicadas y s
 
 
 Build 2.0.0-test.63: se incorporan tendencias de Bienestar para las métricas de Apple Salud ya importadas (últimos 14 registros) y hora de visita/resúmenes mensuales en Lugares visitados. Se añaden pruebas de integración de la copia cifrada general: round-trip de datos y adjuntos, contraseña errónea, ciphertext manipulado, formato incompatible, IDs duplicados y límite de 100 MB. Se mantiene la importación local manual de Apple Salud y no se realiza seguimiento continuo. Recursos activos: app.js?v=65, styles.css?v=29, health-import.js?v=2, caché mi-dia-2-0-v72. Validación estática consolidada: 114/114 pruebas superadas, 0 fallos (run 48101652799). Pendiente: pruebas reales de IndexedDB/cuota/restauración en Safari/iPhone, ampliar santoral y OCR local de dietas.
+
+
+Verificación adicional de restauración — test 63: se añade una prueba de integración que simula el aborto de la transacción IndexedDB durante la sustitución del snapshot. Comprueba que los datos y adjuntos anteriores permanecen intactos. Validación estática consolidada: 115/115 pruebas superadas, 0 fallos (run 48101698417). El test usa IndexedDB simulado; la prueba real de cuota y aborto transaccional en Safari/iPhone sigue pendiente.
