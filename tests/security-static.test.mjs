@@ -371,3 +371,12 @@ test("Deportes descarta respuestas obsoletas y evita duplicados ESPN", () => {
   assert.match(sports, /generation!==refreshGeneration\|\|root!==mountedRoot/);
   assert.match(sports, /new Map\(rows\.map\(event=>\[event\.id,event\]\)\)/);
 });
+
+test("Deportes valida respuestas de API y reintenta calendarios con fallos parciales", () => {
+  assert.ok(sports.includes("!Array.isArray(json.events)"));
+  assert.ok(sports.includes("json.events===null||Array.isArray(json.events)"));
+  assert.ok(sports.includes("const hasFailedEntries=(cache?.events||[]).some(event=>event.error)"));
+  assert.ok(sports.includes("hasFailedEntries||!Number.isFinite(cacheAge)"));
+  assert.ok(sports.includes("(e.strTime||\"12:00:00\")")); 
+  assert.doesNotMatch(sports, /strTime\|\|\"12:00:00\"\)\+\"Z\"/);
+});
