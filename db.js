@@ -93,5 +93,7 @@
     });
   }
 
-  window.MiDiaStorage = Object.freeze({ saveAttachment, getAttachment, listAttachments, deleteAttachment, deleteDocumentAttachments });
+  async function getAllAttachments(){const db=await openDatabase(),tx=db.transaction(STORE,"readonly");return read(tx.objectStore(STORE).getAll())}
+  async function replaceAllAttachments(items){if(!Array.isArray(items))throw new Error("Lista de adjuntos no válida.");const db=await openDatabase();await new Promise((resolve,reject)=>{const tx=db.transaction(STORE,"readwrite"),store=tx.objectStore(STORE);store.clear();for(const item of items){if(!item||!item.id||!item.documentId||!item.blob)throw new Error("Adjunto no válido.");store.put(item)}tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||new Error("No se pudieron restaurar los adjuntos."));tx.onabort=()=>reject(tx.error||new Error("La restauración de adjuntos se canceló."))})}
+  window.MiDiaStorage = Object.freeze({ saveAttachment, getAttachment, listAttachments, getAllAttachments, replaceAllAttachments, deleteAttachment, deleteDocumentAttachments });
 })();
