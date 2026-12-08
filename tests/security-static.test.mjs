@@ -62,7 +62,7 @@ test("los datos y adjuntos cifrados siguen usando IndexedDB", () => {
 });
 
 test("la caché del service worker corresponde a la versión enlazada", () => {
-  assert.match(sw, /mi-dia-2-0-v103/);
+  assert.match(sw, /mi-dia-2-0-v104/);
   assert.ok(html.includes("styles.css?v=35"));
   assert.ok(html.includes("app.js?v=80"));
 });
@@ -141,7 +141,7 @@ test("bienestar resume sueño y actividad y documenta el límite de Apple Salud 
 });
 
 test("la versión de prueba y la caché se incrementan al ampliar hábitos", () => {
-  assert.match(sw, /mi-dia-2-0-v103/);
+  assert.match(sw, /mi-dia-2-0-v104/);
   assert.ok(html.includes("app.js?v=80"));
 });
 
@@ -156,7 +156,7 @@ test("el módulo Deportes integra fuentes públicas y caché en la configuració
   assert.match(html, /sports\.js\?v=18/);
   assert.match(app, /MiDiaSports\.mount\(sportsRoot/);
   assert.match(app, /function sportsPage\(\)\{return '<div id="sportsHubRoot"><\/div>'\}/);
-  assert.match(sw, /mi-dia-2-0-v103/);
+  assert.match(sw, /mi-dia-2-0-v104/);
   assert.match(sw, /"\.\/sports\.js"/);
   assert.match(sports, /NEWS_FEEDS/);
   assert.doesNotMatch(sports, /proxy\.cors\.dev/);
@@ -508,3 +508,7 @@ test("Agenda representa visualmente turnos, descansos, festivos y vacaciones con
 test("todos los formularios permiten adjuntar archivos e imágenes y capturar documentos con la cámara",()=>{assert.match(app,/universal-attachments/);assert.match(app,/name="attachments"/);assert.match(app,/name="scanCapture"/);assert.match(app,/capture="environment"/);assert.match(app,/saveEncryptedAttachment\(dataKey,item\.id,file\)/);assert.match(app,/_pendingScanFiles/);assert.match(app,/documentScanCapture/);assert.match(app,/data-attachment-list=/);assert.match(css,/\.universal-attachments/)});
 
 test("el escáner documental corrige perspectiva localmente sin servicios externos",()=>{assert.match(html,/document-scanner\.js/);assert.match(sw,/document-scanner\.js/);assert.match(app,/MiDiaScanner\.open\(file\)/);assert.match(app,/_pendingScanFiles/);assert.match(scanner,/function homography\(/);assert.match(scanner,/function warp\(/);assert.match(scanner,/getImageData/);assert.match(scanner,/Corregir y guardar/);assert.match(scanner,/Blanco y negro/);assert.match(scanner,/Mejorar contraste/);assert.doesNotMatch(scanner,/fetch\(|XMLHttpRequest/);});
+
+
+test("el escáner dispone de fallback local para Safari si createImageBitmap falla o no existe",()=>{assert.match(scanner,/if\(typeof createImageBitmap==="function"\)/);assert.match(scanner,/new Image\(\)/);assert.match(scanner,/URL\.createObjectURL\(file\)/);assert.match(scanner,/URL\.revokeObjectURL\(imageUrl\)/);assert.match(scanner,/No se pudo abrir la fotografía/);});
+test("el escáner valida cuadriláteros degenerados y tolera una matriz SVG no disponible",()=>{assert.match(scanner,/area<width\*height\*\.01/);assert.match(scanner,/if\(!matrix\)return/);assert.match(scanner,/sin cruzarse y con una superficie suficiente/);});
