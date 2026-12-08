@@ -373,3 +373,10 @@ Fotografías y documentos en todos los módulos — 9 diciembre 2026:
 - Los controles de adjuntos se reorganizan en una columna en pantallas pequeñas.
 - Recursos: app.js?v=110, styles.css?v=43 y Service Worker mi-dia-2-0-v147.
 - Validación automatizada y publicación de esta entrega pendientes.
+
+
+Ajustes finales de formularios para iPhone — 9 diciembre 2026:
+- Los formularios largos mantienen la cabecera y las acciones Guardar/Cancelar accesibles mientras se desplaza el contenido.
+- Se refuerzan el desplazamiento interno del modal, el tamaño táctil de controles y el respeto por las áreas seguras superior e inferior del iPhone.
+- Recursos: app.js?v=110, styles.css?v=44 y Service Worker mi-dia-2-0-v148.
+- Pruebas y publicación de esta revisión pendientes.
