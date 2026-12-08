@@ -556,7 +556,10 @@ test("el generador PDF local está cargado y cacheado sin dependencias externas"
   assert.ok(!pdf.includes("XMLHttpRequest"));
   assert.ok(!pdf.includes("https://"));
   assert.ok(pdf.includes("MAX_PAGES = 30"));
-  assert.ok(pdf.includes("function makePdf(pages)"));\n  assert.ok(pdf.includes("function makeTextLayer(page"));\n  assert.ok(pdf.includes("3 Tr"));\n  assert.ok(pdf.includes("MiDiaOCR.recognize"));
+  assert.ok(pdf.includes("function makePdf(pages)"));
+  assert.ok(pdf.includes("function makeTextLayer(page"));
+  assert.ok(pdf.includes("3 Tr"));
+  assert.ok(pdf.includes("MiDiaOCR.recognize"));
 });
 
 
