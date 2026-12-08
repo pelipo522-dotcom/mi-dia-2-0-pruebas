@@ -890,3 +890,23 @@ test("seleccionar un día del calendario abre su agenda sin confundirlo con crea
   assert.match(css,/\.calendar-day\.selected/);
   assert.match(css,/\.calendar-modes \.btn/);
 });
+
+
+test("la cabecera del calendario identifica el intervalo de mes, semana o día", () => {
+  assert.match(app,/const periodLabel=calendarMode==="day"\?/);
+  assert.match(app,/calendarMode==="week"\?\(\(\)=>\{/);
+  assert.match(app,/role="group" aria-label="Navegar por el calendario"/);
+  assert.match(app,/aria-label="Periodo anterior"/);
+  assert.match(app,/aria-label="Periodo siguiente"/);
+  assert.match(app,/aria-live="polite"/);
+  assert.match(app,/aria-pressed=/);
+});
+
+test("la agenda semanal y diaria resume tareas, eventos y turnos con diseño adaptable", () => {
+  assert.match(app,/pending\+' pendientes · '\+completed\+' completadas/);
+  assert.match(app,/calendar-week-list/);
+  assert.match(css,/\.calendar-day-summary/);
+  assert.match(css,/\.calendar-week-list\{display:grid;gap:12px\}/);
+  assert.match(css,/@media\(max-width:650px\)[\s\S]*\.calendar-agenda-day \.content-grid\{grid-template-columns:1fr\}/);
+  assert.match(css,/\.calendar-toolbar\{display:flex/);
+});
