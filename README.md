@@ -91,3 +91,7 @@ La documentación de TheSportsDB especifica Free Limit 3 para Schedule Day como 
 
 ### Optimización de consultas ESPN — test 83
 El modo «Principales competiciones» de fútbol queda limitado a ocho ligas/torneos de mayor seguimiento en el selector (LaLiga, Premier League, Serie A, Bundesliga, Ligue 1, Champions, Europa y Conference). El resto de competiciones siguen disponibles individualmente. La razón es el patrón diario requerido por el endpoint soccer: 30 días por liga; antes el modo principal lanzaba hasta 630 peticiones en una actualización. Ahora son 240 como máximo y la concurrencia baja de ocho a cuatro. La normalización de estados ESPN consulta también type.name y type.state, no solo description.
+
+
+### Compatibilidad de instalación en iPhone — test 84
+Se añade un icono PNG de 180 × 180 específico para Apple Touch Icon, además del icono SVG del manifiesto. El HTML y el manifiesto declaran el PNG y el service worker lo precarga. La publicación de GitHub Pages lo incluye. Esta comprobación estática no sustituye instalar la PWA desde Safari en un iPhone real.

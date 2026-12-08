@@ -316,3 +316,7 @@ Normalizar abreviaturas de estados comunes para filtrar correctamente encuentros
 
 ### Optimización de consultas ESPN — test 83
 El selector predeterminado de fútbol limita «Principales competiciones» a ocho competiciones, conservando el resto de ligas disponibles en selección individual. Dado que el endpoint de fútbol se consulta por día, se reduce la carga potencial de 630 a 240 peticiones por ventana de 30 días y la concurrencia de ocho a cuatro. La normalización ESPN debe considerar description, name y state del objeto status.type.
+
+
+### Compatibilidad de instalación en iPhone — test 84
+Se incorpora `apple-touch-icon.png` (180 × 180) y se declara en el HTML y en el manifiesto PWA. El service worker lo incluye en la caché y el flujo de publicación de GitHub Pages lo copia a la vista previa. La instalación y el icono final deben verificarse en Safari/iPhone real.
