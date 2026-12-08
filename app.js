@@ -430,25 +430,25 @@ function clearAttachmentObjectUrls(){
  if(lazyAttachmentObserver){lazyAttachmentObserver.disconnect();lazyAttachmentObserver=null}
  attachmentObjectUrls.forEach(url=>URL.revokeObjectURL(url));attachmentObjectUrls=[];
 }
-async function loadLazyAttachmentImage(img){
+async function loadLazyAttachmentImage(img,urlStore=attachmentObjectUrls){
  if(!img?.isConnected||img.dataset.loaded==="true")return;
  const id=img.dataset.lazyAttachment;
  try{
   const item=await MiDiaStorage.getEncryptedAttachment(dataKey,id);
   if(!img.isConnected||!item?.blob||!item.type?.startsWith("image/"))return;
-  const url=URL.createObjectURL(item.blob);attachmentObjectUrls.push(url);
+  const url=URL.createObjectURL(item.blob);urlStore.push(url);
   img.src=url;img.dataset.loaded="true";
  }catch(error){if(img.isConnected){img.alt="No se pudo cargar la fotografía";img.dataset.loaded="error"}}
 }
-function hydrateLazyAttachmentImages(root){
+function hydrateLazyAttachmentImages(root,urlStore=attachmentObjectUrls){
  const images=[...(root?.querySelectorAll?.("img[data-lazy-attachment]")||[])];
  if(!images.length)return;
  if("IntersectionObserver" in window){
   if(!lazyAttachmentObserver)lazyAttachmentObserver=new IntersectionObserver(entries=>{
-   for(const entry of entries)if(entry.isIntersecting){lazyAttachmentObserver.unobserve(entry.target);loadLazyAttachmentImage(entry.target)}
+   for(const entry of entries)if(entry.isIntersecting){lazyAttachmentObserver.unobserve(entry.target);loadLazyAttachmentImage(entry.target,urlStore)}
   },{root:null,rootMargin:"240px"});
   images.forEach(img=>lazyAttachmentObserver.observe(img));
- }else images.forEach(loadLazyAttachmentImage);
+ }else images.forEach(img=>loadLazyAttachmentImage(img,urlStore));
 }
 function attachmentLabel(id){if(id==="__gallery__")return "Galería personal";for(const [collection,label] of [["diary","Diario"],["memories","Recuerdo"],["projects","Viaje/proyecto"],["lessons","Clase"],["documents","Documento"]]){const item=(data[collection]||[]).find(x=>x.id===id);if(item)return (item.title||label)+" · "+label}for(const project of data.projects||[]){const child=(project.planItems||[]).find(x=>x.id===id);if(child)return child.title+" · "+(child.type==="expense"?"Gasto de ":"Etapa de ")+(project.title||"Proyecto")}for(const row of data.trash||[]){if(row.item?.id===id)return (row.item.title||"Elemento")+" · Papelera"}return "Archivo adjunto"}
 function attachmentDateValue(item){const date=new Date(item.createdAt||item.date||"");return Number.isFinite(date.getTime())?date.getTime():0}
@@ -518,7 +518,7 @@ async function openGalleryPhotoPicker(recordId){
   if(!photos.length){toast("Todavía no hay fotografías en Galería. Añade alguna primero.");return}
   const overlay=document.createElement("div");overlay.id="galleryPhotoPicker";overlay.className="attachment-viewer";
   overlay.innerHTML='<section class="attachment-viewer-panel gallery-picker-panel" role="dialog" aria-modal="true" aria-label="Elegir una foto de Galería"><header><div><b>Añadir una foto al recuerdo</b><small>Elige una fotografía de tu galería privada</small></div><button class="icon-btn" data-close-gallery-picker aria-label="Cerrar">×</button></header><div class="attachment-viewer-content"><div class="photo-gallery-grid">'+photos.map(photo=>{return '<button class="photo-card" data-link-gallery-photo="'+esc(photo.id)+'"><img data-lazy-attachment="'+esc(photo.id)+'" loading="lazy" alt="'+esc(photo.name)+'"><span>'+esc(photo.name)+'</span></button>'}).join("")+'</div></div><footer><button class="btn secondary" data-close-gallery-picker>Cerrar</button></footer></section>';
-  overlay.dataset.recordId=recordId;document.body.appendChild(overlay);hydrateLazyAttachmentImages(overlay);
+  overlay.dataset.recordId=recordId;document.body.appendChild(overlay);hydrateLazyAttachmentImages(overlay,galleryPickerUrls);
  }catch(error){console.error("Selector de galería:",error);toast("No se pudieron cargar las fotografías de la galería.")}
 }
 async function linkGalleryPhotoToRecord(attachmentId,recordId){
