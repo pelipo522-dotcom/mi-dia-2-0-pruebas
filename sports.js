@@ -5,8 +5,10 @@
 (function(){
 "use strict";
 const FOOTBALL=[
- ["esp.1","LaLiga · España"],["eng.1","Premier League · Inglaterra"],["ita.1","Serie A · Italia"],["ger.1","Bundesliga · Alemania"],["fra.1","Ligue 1 · Francia"],["ned.1","Eredivisie · Países Bajos"],["por.1","Primeira Liga · Portugal"],["eng.fa","FA Cup · Inglaterra"],["eng.league_cup","EFL Cup · Inglaterra"],["esp.copa_del_rey","Copa del Rey · España"],["uefa.champions","Champions League"],["uefa.europa","Europa League"],["uefa.europa.conf","Conference League"],["uefa.nations","Nations League"],["fifa.world","Mundial FIFA"],["conmebol.libertadores","Copa Libertadores"],["conmebol.sudamericana","Copa Sudamericana"],["bra.1","Brasileirão · Brasil"],["arg.1","Primera División · Argentina"],["mex.1","Liga MX · México"],["usa.1","MLS · Estados Unidos"],["col.1","Primera A · Colombia"]
+ ["esp.1","LaLiga · España"],["eng.1","Premier League · Inglaterra"],["ita.1","Serie A · Italia"],["ger.1","Bundesliga · Alemania"],["fra.1","Ligue 1 · Francia"],["ned.1","Eredivisie · Países Bajos"],["por.1","Primeira Liga · Portugal"],["eng.fa","FA Cup · Inglaterra"],["eng.league_cup","EFL Cup · Inglaterra"],["esp.copa_del_rey","Copa del Rey · España"],["uefa.champions","Champions League"],["uefa.europa","Europa League"],["uefa.europa.conf","Conference League"],["uefa.nations","Nations League"],["fifa.world","Mundial FIFA"],["conmebol.libertadores","Copa Libertadores"],["conmebol.sudamericana","Copa Sudamericana"],["bra.1","Brasileirão · Brasil"],["arg.1","Liga Profesional · Argentina"],["mex.1","Liga MX · México"],["usa.1","MLS · Estados Unidos"],["col.1","Primera A · Colombia"],
+ ["esp.2","LaLiga Hypermotion · España"],["esp.super_cup","Supercopa de España"],["esp.w.1","Liga F · España"],["eng.2","Championship · Inglaterra"],["eng.3","League One · Inglaterra"],["eng.4","League Two · Inglaterra"],["eng.charity","Community Shield · Inglaterra"],["ger.2","2. Bundesliga · Alemania"],["ger.dfb_pokal","Copa alemana · Alemania"],["ita.2","Serie B · Italia"],["ita.coppa_italia","Coppa Italia · Italia"],["fra.2","Ligue 2 · Francia"],["sco.1","Premiership · Escocia"],["bel.1","Pro League · Bélgica"],["tur.1","Süper Lig · Turquía"],["ksa.1","Saudi Pro League · Arabia Saudí"],["jpn.1","J1 League · Japón"],["aus.1","A-League · Australia"],["uefa.wchampions","Champions League femenina"],["uefa.euro","Eurocopa"],["conmebol.america","Copa América"],["bra.2","Brasileirão Serie B · Brasil"],["arg.copa","Copa Argentina"]
 ];
+const FEATURED_FOOTBALL=["esp.1","eng.1","ita.1","ger.1","fra.1","ned.1","por.1","eng.fa","eng.league_cup","esp.copa_del_rey","uefa.champions","uefa.europa","uefa.europa.conf","uefa.nations","fifa.world","conmebol.libertadores","conmebol.sudamericana","bra.1","arg.1","mex.1","usa.1","col.1"];
 const BASKETBALL=[["nba","NBA"],["wnba","WNBA"],["mens-college-basketball","NCAA masculina"],["womens-college-basketball","NCAA femenina"],["euroleague","EuroLeague"]];
 const OTHER_SPORTS=["American Football","Baseball","Cricket","Golf","Ice Hockey","Rugby","Volleyball","Motorsport"];
 const SPORTS=[
@@ -58,7 +60,7 @@ function normalizeESPN(event,leagueName){
  return {id:"espn-"+event.id,title:h+" vs "+a,home:h,away:a,date:event.date||comp.date||"",status:state,result:score(home)!==""||score(away)!==""?score(home)+" - "+score(away):"",competition:leagueName,venue:comp.venue?.fullName||"",city:comp.venue?.address?.city||"",url:comp.links?.find(x=>x.href)?.href||event.links?.find(x=>x.href)?.href||"https://www.espn.com/",source:"ESPN (fuente no oficial)",sport:"",teamStats,leaders};
 }
 async function fetchESPN(sport,league,offset){
- const start=localDate(offset),codes=league==="featured"?(sport.leagues||[]).map(x=>x[0]):[league];
+ const start=localDate(offset),codes=league==="featured"?(sport.id==="football"?FEATURED_FOOTBALL:(sport.leagues||[]).map(x=>x[0])):[league];
  const leagueNames=new Map((sport.leagues||[]).map(x=>[x[0],x[1]]));
  const rows=[],failures=new Map();
  if(sport.path==="soccer"){
