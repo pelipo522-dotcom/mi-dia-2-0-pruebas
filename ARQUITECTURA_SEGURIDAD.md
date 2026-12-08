@@ -1,6 +1,6 @@
 # Arquitectura de seguridad — Mi Día 2.0
 
-## Estado vigente — versión 2.0.0-test.59 (8 de diciembre de 2026)
+## Estado vigente — versión 2.0.0-test.60 (8 de diciembre de 2026)
 
 Este bloque describe el código actual. Las secciones posteriores que llevan el título «fase técnica» son el historial de implementación y pueden contener estados antiguos; no deben interpretarse como descripción del estado actual.
 
