@@ -99,7 +99,7 @@
     const salt = fromBase64(envelope.salt);
     const iv = fromBase64(envelope.iv);
     const wrapped = fromBase64(envelope.wrappedKey);
-    if (salt.length !== 16 || iv.length !== 12 || wrapped.length !== 40) {
+    if (salt.length !== 16 || iv.length !== 12 || wrapped.length !== 48) {
       throw new Error("Sobre de clave incompleto o dañado.");
     }
     const wrappingKey = await derivePasswordKey(password, salt, envelope.iterations);
