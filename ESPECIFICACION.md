@@ -146,3 +146,47 @@ Este documento es la referencia de alcance del proyecto. Distingue requisitos ac
 - OCR de dietas, vista previa PDF/Office, notas de voz, mapas y generación de PDF deben verificarse en Safari iOS.
 - Pruebas reales: instalación en iPhone, funcionamiento offline, permisos, almacenamiento persistente, importación/exportación, cifrado, recuperación de contraseña, PIN, bloqueo, restauración con adjuntos, accesibilidad y rendimiento.
 - La aplicación no se considerará completa ni segura hasta superar estas pruebas.
+
+ 
+---
+
+## 8. Estado de implementación — test 43 (8 de diciembre de 2026)
+
+Este resumen refleja la rama de pruebas, no una declaración de producto terminado.
+
+### Incorporado en la versión de pruebas
+
+- PWA local-first con 12 módulos y almacenamiento cifrado local.
+- Inicio con resumen de tareas, eventos, hábitos, balance, foto de recuerdo, meteorología, santoral básico y noticias RSS.
+- Calendario mensual/semanal/diario; tareas recurrentes; eventos; turnos; festivos 2027 de Andalucía y Marbella; periodos de vacaciones; importación/exportación iCalendar.
+- Hábitos, rutinas de mañana/noche, rachas y registros manuales de bienestar.
+- Finanzas con presupuestos mensuales y reparto configurable de gastos.
+- Diario y recuerdos con fotos y vídeos cifrados; galería mixta.
+- Compras, menús, recetas, despensa, caducidades y lista generada desde ingredientes.
+- Clases particulares con alumnos, sesiones, asistencia, evaluaciones, pagos y plantillas WhatsApp con confirmación.
+- Viajes/proyectos con etapas, gastos, presupuesto, reservas y adjuntos.
+- Mi espacio con perfil y asistente local basado en reglas; no es IA generativa.
+- Documentos y archivos con adjuntos cifrados, búsqueda y vencimientos.
+- Deportes con eventos manuales y consultas de fuentes públicas para próximos 30 días; actualización externa requiere conexión.
+- Funciones generales: búsqueda, altas rápidas, etiquetas, favoritos, papelera, informes imprimibles, recordatorios en primer plano, importación/exportación y copia cifrada.
+- Recordatorio manual de copias configurable; aviso al abrir Inicio.
+- Importación de copias JSON antiguas solo tras aviso de que no están cifradas.
+
+### Parcial o pendiente
+
+- La bóveda de documentos existe, pero **la bóveda privada separada para contraseñas y secretos no está implementada**.
+- El santoral tiene cobertura básica fija, no una base completa ni consulta fiable de cualquier fecha.
+- Noticias RSS requieren revisar cobertura exacta, imágenes, fecha/hora y calidad de las fuentes para cumplir los nueve titulares diarios.
+- Apple Salud/Watch no se puede conectar directamente desde una PWA web estándar; queda pendiente diseñar importación explícita de archivos compatibles.
+- Historial de lugares visitados, mapas y rutas no está implementado. No se realizará seguimiento oculto ni en segundo plano.
+- OCR local de dietas fotografiadas y notas de voz no están implementados.
+- Personalización avanzada de widgets/accesos, gráficos históricos completos e historial de cambios requieren ampliación.
+- Las notificaciones PWA no garantizan avisos con la app cerrada o suspendida; Apple Calendar es una vía complementaria, no una sincronización automática completa.
+- No se ha validado visual ni funcionalmente en Safari/iPhone.
+
+### Seguridad y pruebas
+
+- Datos principales, adjuntos y metadatos de adjuntos se cifran con AES-256-GCM; PBKDF2-HMAC-SHA-256 usa 310.000 iteraciones en el núcleo criptográfico.
+- Las copias v3 son manuales y cifradas; restauración con validación, respaldo previo y transacción IndexedDB.
+- El PIN solo es temporal y no sustituye a la contraseña maestra.
+- La última batería automatizada registrada ejecutó 63 pruebas con éxito, incluidas pruebas de Web Crypto en Node.js. No es una auditoría independiente ni sustituye las pruebas en iPhone.
