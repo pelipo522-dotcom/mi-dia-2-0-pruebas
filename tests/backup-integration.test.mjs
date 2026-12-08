@@ -106,6 +106,14 @@ test("la copia general cifra datos y adjuntos, y restaura el contenido íntegro 
   assert.equal(payload.attachments.length, 1);
   assert.equal(payload.attachments[0].documentId, "voice-1");
   assert.equal(Buffer.from(rt.C.fromBase64(payload.attachments[0].data)).toString("utf8"), "audio privado de prueba");
+  const restoredKey = await rt.C.createDataKey();
+  const restoredFiles = payload.attachments.map(item => ({ ...item, blob: new Blob([rt.C.fromBase64(item.data)], { type: item.type }) }));
+  const restoreResult = await rt.S.replaceEncryptedSnapshot(restoredKey, payload.data, restoredFiles);
+  assert.equal(restoreResult.attachmentCount, 1);
+  assert.deepEqual(JSON.parse(JSON.stringify(await rt.S.getEncryptedData(restoredKey))), data);
+  const filesAfterRestore = await rt.S.getAllEncryptedAttachments(restoredKey);
+  assert.equal(filesAfterRestore.length, 1);
+  assert.equal(await filesAfterRestore[0].blob.text(), "audio privado de prueba");
 });
 
 test("la copia general rechaza contraseña errónea, ciphertext manipulado y formatos incompatibles", async () => {
@@ -129,5 +137,7 @@ test("la exportación general bloquea adjuntos duplicados y copias que superan 1
   await assert.rejects(() => rt.Security.exportEncryptedBackup(password, data, [attachment, attachment]), /duplicados/);
   const oversized = { id: "huge", documentId: "doc-2", blob: { size: 101 * 1024 * 1024 } };
   await assert.rejects(() => rt.Security.exportEncryptedBackup(password, data, [oversized]), /100 MB/);
+  const restoreDuplicate = { id: "restore-duplicate", documentId: "doc-3", blob: new Blob(["x"]) };
+  await assert.rejects(() => rt.S.replaceEncryptedSnapshot(key, data, [restoreDuplicate, restoreDuplicate]), /duplicados/);
   assert.deepEqual(JSON.parse(JSON.stringify(await rt.S.getEncryptedData(key))), data);
 });
