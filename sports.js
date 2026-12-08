@@ -58,22 +58,44 @@ function normalizeESPN(event,leagueName){
  return {id:"espn-"+event.id,title:h+" vs "+a,home:h,away:a,date:event.date||comp.date||"",status:state,result:score(home)!==""||score(away)!==""?score(home)+" - "+score(away):"",competition:leagueName,venue:comp.venue?.fullName||"",city:comp.venue?.address?.city||"",url:comp.links?.find(x=>x.href)?.href||event.links?.find(x=>x.href)?.href||"https://www.espn.com/",source:"ESPN (fuente no oficial)",sport:"",teamStats,leaders};
 }
 async function fetchESPN(sport,league,offset){
- const start=localDate(offset),end=localDate(offset+29);
- const codes=league==="featured"?(sport.leagues||[]).map(x=>x[0]):[league];
- let cursor=0;
- const workers=Array.from({length:Math.min(5,codes.length)},async()=>{
-  const rows=[];
-  while(cursor<codes.length){
-   const id=codes[cursor++],name=sport.leagues.find(x=>x[0]===id)?.[1]||id;
-   const url="https://site.api.espn.com/apis/site/v2/sports/"+sport.path+"/"+id+"/scoreboard?dates="+dateKey(start)+"-"+dateKey(end)+"&limit=500";
-   try{const json=await fetchJSON(url);if(!json||!Array.isArray(json.events))throw new Error("Respuesta ESPN no válida");for(const ev of json.events){if(ev?.id)rows.push(normalizeESPN(ev,name))}}
-   catch(error){rows.push({id:"notice-"+id,title:"No se pudo consultar "+name,competition:name,date:"",status:"Fuente no disponible",result:"",url:"https://www.espn.com/",source:"ESPN (fuente no oficial)",error:true})}
-  }
-  return rows;
- });
- const rows=(await Promise.all(workers)).flat();
- const unique=[...new Map(rows.map(event=>[event.id,event])).values()];
- return unique.sort((a,b)=>String(a.date||"").localeCompare(String(b.date||"")));
+ const start=localDate(offset),codes=league==="featured"?(sport.leagues||[]).map(x=>x[0]):[league];
+ const leagueNames=new Map((sport.leagues||[]).map(x=>[x[0],x[1]]));
+ const rows=[],failures=new Map();
+ if(sport.path==="soccer"){
+  const tasks=codes.flatMap(id=>Array.from({length:30},(_,day)=>({id,name:leagueNames.get(id)||id,date:dayISO(localDate(offset+day))})));
+  let cursor=0;
+  const workers=Array.from({length:8},async()=>{
+   while(cursor<tasks.length){
+    const task=tasks[cursor++];
+    const url="https://site.api.espn.com/apis/site/v2/sports/"+sport.path+"/"+task.id+"/scoreboard?dates="+dateKey(new Date(task.date+"T12:00:00"))+"&limit=500";
+    try{
+     const json=await fetchJSON(url);
+     if(!json||!Array.isArray(json.events))throw new Error("Respuesta ESPN no válida");
+     for(const ev of json.events){if(ev?.id)rows.push(normalizeESPN(ev,task.name))}
+    }catch(error){failures.set(task.id,(failures.get(task.id)||0)+1)}
+   }
+  });
+  await Promise.all(workers);
+ }else{
+  let cursor=0;
+  const workers=Array.from({length:Math.min(5,codes.length)},async()=>{
+   while(cursor<codes.length){
+    const id=codes[cursor++],name=leagueNames.get(id)||id;
+    const url="https://site.api.espn.com/apis/site/v2/sports/"+sport.path+"/"+id+"/scoreboard?dates="+dateKey(start)+"-"+dateKey(localDate(offset+29))+"&limit=500";
+    try{
+     const json=await fetchJSON(url);
+     if(!json||!Array.isArray(json.events))throw new Error("Respuesta ESPN no válida");
+     for(const ev of json.events){if(ev?.id)rows.push(normalizeESPN(ev,name))}
+    }catch(error){failures.set(id,30)}
+   }
+  });
+  await Promise.all(workers);
+ }
+ for(const [id,failedDays] of failures){
+  const name=leagueNames.get(id)||id;
+  rows.push({id:"notice-"+id,title:"Calendario incompleto: "+name,competition:name,date:"",status:"Fuente no disponible",result:"",url:"https://www.espn.com/",source:"ESPN (fuente no oficial)",error:true,failedDays});
+ }
+ return [...new Map(rows.map(event=>[event.id,event])).values()].sort((a,b)=>String(a.date||"").localeCompare(String(b.date||"")));
 }
 async function fetchTheSportsDB(sport,offset,otherSport){
  const apiSport=otherSport||sport.api,days=Array.from({length:30},(_,i)=>dayISO(localDate(offset+i)));
