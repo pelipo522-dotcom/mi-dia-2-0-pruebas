@@ -327,3 +327,12 @@ test("la API pública no expone operaciones de adjuntos sin cifrar", () => {
   assert.match(security, /MiDiaMigrationStorage\.clearLegacyAttachments\(\)/);
   assert.doesNotMatch(app, /MiDiaStorage\.(?:saveAttachment|getAttachment|listAttachments|replaceAllAttachments|getAllAttachments|clearLegacyAttachments)\b/);
 });
+
+
+test("Deportes conserva datos anteriores cuando falla una fuente externa", () => {
+  assert.match(sports, /const failures=fetched\.filter\(e=>e\.error\)/);
+  assert.match(sports, /if\(failures\.length&&existing\?\.events\?\.length&&!fresh\.length\)/);
+  assert.match(sports, /const retained=\(existing\?\.events\|\|\[\]\)\.filter/);
+  assert.match(sports, /se conservan sus últimos datos disponibles/);
+  assert.match(sports, /failures=flat\.filter\(e=>e\.error\)/);
+});
