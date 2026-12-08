@@ -685,3 +685,9 @@ test("la galería pagina los resultados para limitar el DOM y la carga inicial e
   assert.match(app, /galleryVisibleCount\+=60/);
   assert.match(app, /galleryVisibleCount=60;renderMemoryGallery\(\)/);
 });
+
+
+test("la cola de guardado captura la clave activa antes de que iOS suspenda la página", () => {
+  assert.match(app, /function save\(\)\{if\(!dataKey\)return Promise\.resolve\(false\);const key=dataKey,snapshot=JSON\.parse\(JSON\.stringify\(data\)\);saveQueue=saveQueue\.then\(\(\)=>MiDiaStorage\.saveEncryptedData\(key,snapshot\)/);
+  assert.match(app, /window\.addEventListener\("pagehide",\(\)=>\{needsReauth=true;MiDiaSecurity\.lock\(\);dataKey=null/);
+});
