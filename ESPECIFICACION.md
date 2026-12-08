@@ -235,8 +235,14 @@ La grabación de voz comprueba que la sesión y el módulo Diario siguen activos
 Santoral: módulo local con búsqueda por fecha y nombre y celebraciones destacadas de 158 fechas. No pretende ser un Martirologio completo ni sustituye los calendarios litúrgicos propios de cada diócesis o país.
 
 
-Estado vigente — 2.0.0-test.63: 106/106 pruebas automatizadas superadas. Incluye la consulta local del santoral por fecha y nombre y la conexión del bloque Santoral del Inicio al mismo calendario local. La selección contiene celebraciones destacadas de 158 fechas; no equivale a un Martirologio completo. Los widgets del Inicio pueden mostrarse u ocultarse por separado y sus preferencias quedan guardadas localmente. Pendiente ampliar la base de santoral y validar todos los módulos en Safari/iPhone.
+Estado vigente — 2.0.0-test.63: 114/114 pruebas automatizadas superadas. Incluye la consulta local del santoral por fecha y nombre y la conexión del bloque Santoral del Inicio al mismo calendario local. La selección contiene celebraciones destacadas de 158 fechas; no equivale a un Martirologio completo. Los widgets del Inicio pueden mostrarse u ocultarse por separado y sus preferencias quedan guardadas localmente. Pendiente ampliar la base de santoral y validar todos los módulos en Safari/iPhone.
 
 
 ### Lugares visitados — test 62
 El registro permite fecha y hora, categoría, dirección o zona, coordenadas y notas. Incluye resumen de lugares guardados, visitas del mes y categorías, además de enlaces a mapa y a indicaciones de Apple Maps cuando hay coordenadas. La geolocalización solo se solicita tras una acción expresa y permiso del usuario; no se realiza seguimiento en segundo plano. Pendiente comprobar permisos y navegación en Safari/iPhone.
+
+
+### Tendencias de Bienestar — test 63
+El módulo de Bienestar permite elegir una métrica importada de Apple Salud y visualizar una tendencia de los últimos 14 registros guardados localmente. Los gráficos no implican acceso directo a HealthKit ni seguimiento continuo; dependen de la importación manual del XML exportado.
+
+La restauración de copias generales cuenta con pruebas de integración de cifrado y descifrado del paquete, contraseña incorrecta, manipulación del ciphertext, formato incompatible, adjuntos cifrados, duplicados y límite de 100 MB. La restauración del almacén se prueba con IndexedDB simulado; falta validación real de cuota/transacción y Safari/iPhone.
