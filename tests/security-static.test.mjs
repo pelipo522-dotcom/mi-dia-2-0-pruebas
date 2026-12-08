@@ -367,7 +367,7 @@ test("la restauración traduce errores de cuota y conserva los datos anteriores"
 });
 
 test("Deportes descarta respuestas obsoletas y evita duplicados ESPN", () => {
-  assert.match(sports, /refreshGeneration\+\+/);
+  assert.ok(sports.includes("const generation=++refreshGeneration"));
   assert.match(sports, /generation!==refreshGeneration\|\|root!==mountedRoot/);
   assert.match(sports, /new Map\(rows\.map\(event=>\[event\.id,event\]\)\)/);
 });
