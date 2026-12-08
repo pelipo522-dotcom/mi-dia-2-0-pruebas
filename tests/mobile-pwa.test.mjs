@@ -19,7 +19,6 @@ test("el service worker precarga el icono iOS y versiona la caché", () => {
   assert.match(sw, /"\.\/app\.js\?v=96"/);
   assert.match(sw, /"\.\/db\.js\?v=20"/);
   assert.match(sw, /"\.\/security\.js\?v=6"/);
-  assert.match(sw, /"\.\/db\.js\?v=19"/);
 });
 
 test("la publicación de GitHub Pages incluye el icono iOS", () => {
