@@ -209,3 +209,14 @@ Este resultado confirma sintaxis y condiciones estáticas del código, **no** el
 11. Interrumpir una restauración antes de confirmar; comprobar que los datos actuales siguen intactos.
 
 La versión de pruebas no se ha publicado ni desplegado en GitHub Pages. No se debe introducir información personal importante hasta completar estas pruebas en el dispositivo.
+
+
+## Preparación de vista previa web (8 de diciembre de 2026)
+
+Se ha preparado una publicación manual y aislada desde la rama `mi-dia-2-0` mediante el flujo `.github/workflows/deploy-preview.yml`. El flujo copia únicamente los archivos de ejecución a `_site` y los publica como artefacto de GitHub Pages; no modifica `main` ni el repositorio original.
+
+La interfaz muestra una franja persistente **VERSIÓN DE PRUEBAS** y recomienda utilizar datos ficticios. Se añade `noindex,nofollow` como indicación a buscadores, pero esto no hace privado el sitio ni impide que alguien con el enlace lo abra.
+
+**Activación manual pendiente del propietario:** en el repositorio de pruebas, abrir Settings → Pages → Build and deployment → Source y elegir **GitHub Actions**. Después, abrir Actions → Deploy preview to GitHub Pages → Run workflow, seleccionar la rama `mi-dia-2-0` y ejecutar. La URL prevista es `https://pelipo522-dotcom.github.io/mi-dia-2-0-pruebas/`; solo debe considerarse publicada cuando el flujo termine correctamente y se compruebe la página desde el iPhone.
+
+No se ha cambiado el origen actual de GitHub Pages porque la integración disponible no permite modificar la configuración de Pages del repositorio. La vista previa no se ha desplegado todavía.
