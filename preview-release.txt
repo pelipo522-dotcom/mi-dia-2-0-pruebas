@@ -353,4 +353,4 @@ Calendario y agenda — 9 diciembre 2026:
 - El día seleccionado queda marcado visualmente y expone su estado a tecnologías de asistencia mediante aria-pressed.
 - Los controles Mes/Semana/Día y la navegación de fechas se reorganizan para pantallas móviles estrechas.
 - Recursos: app.js?v=109, styles.css?v=42 y Service Worker mi-dia-2-0-v146.
-- Validación y publicación de esta iteración de calendario pendientes.
+- Validación estática completada: 222/222 pruebas superadas, 0 fallos (workflow 48188780891).\n- Vista previa publicada correctamente (workflow 48188780907).
