@@ -292,3 +292,7 @@ Se amplía el catálogo seleccionable con LaLiga Hypermotion, Supercopa de Espa�
 
 ### Cobertura de baloncesto — test 77
 El selector ESPN incorpora NBA G League (nba-development), FIBA, baloncesto masculino olímpico y NBL australiana. Se conservan NBA, WNBA, NCAA masculina/femenina y EuroLeague. La vista «Principales competiciones» se limita a NBA, WNBA, EuroLeague y NCAA masculina/femenina; las ligas añadidas se descargan al seleccionarlas. Para FIBA y baloncesto olímpico se consulta el calendario por día, evitando rangos que el endpoint FIBA no admite. La disponibilidad de cada slug puede variar porque se utiliza una API pública no oficial.
+
+
+### Tenis y motociclismo — test 78
+TheSportsDB: Tenis ofrece ATP Tour (4464) y WTA Tour (4517). MotoGP permite seleccionar MotoGP (4407), Moto2 (4436), Moto3 (4437) y WorldSBK (4454). El filtro de competición se aplica al endpoint eventsday.php mediante el parámetro l con el ID de liga, y el filtro de deporte mediante s. Se conserva la ventana móvil de 30 días. La API gratuita tiene un límite bajo de eventos por consulta, de modo que los resultados pueden ser parciales; la interfaz no debe prometer cobertura completa ni datos en directo.
