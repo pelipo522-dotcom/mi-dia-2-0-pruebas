@@ -25,7 +25,7 @@
   function isPdf(file) {
     return file?.type === "application/pdf" || /\.pdf$/i.test(file?.name || "");
   }
-  function availability(file) {
+  function extractWords(result) {\n    return (Array.isArray(result?.data?.words) ? result.data.words : []).map(word => ({\n      text: String(word?.text || "").trim(),\n      bbox: { x0: Number(word?.bbox?.x0), y0: Number(word?.bbox?.y0), x1: Number(word?.bbox?.x1), y1: Number(word?.bbox?.y1) },\n      confidence: Number.isFinite(word?.confidence) ? word.confidence : null\n    })).filter(word => word.text && Object.values(word.bbox).every(Number.isFinite) && word.bbox.x1 > word.bbox.x0 && word.bbox.y1 > word.bbox.y0 && (word.confidence === null || word.confidence >= 10));\n  }\n\n  function availability(file) {
     const pdf = isPdf(file);
     const hasTesseract = !!(window.Tesseract && typeof window.Tesseract.createWorker === "function");
     const hasNative = typeof window.TextDetector === "function" && typeof createImageBitmap === "function";
@@ -127,14 +127,14 @@
         worker = await createLocalWorker(options);
         activeWorker = worker;
         checkCancelled();
-        let text = "", confidenceSum = 0, confidenceCount = 0, pagesDone = 0, totalPages = 1;
+        let text = "", confidenceSum = 0, confidenceCount = 0, pagesDone = 0, totalPages = 1, imageWords = [], pageLayouts = [];
         const processCanvas = async (input, pageNumber, total) => {
           checkCancelled();
           totalPages = total;
           notify(pdf ? "Reconociendo página " + pageNumber + " de " + total : "Reconociendo imagen", (pageNumber - 1) / total);
           const result = await worker.recognize(input);
           checkCancelled();
-          const pageText = String(result?.data?.text || "").trim();
+          const pageText = String(result?.data?.text || "").trim();\n          const words = extractWords(result);\n          pageLayouts.push({ page: pageNumber, words });\n          if (!pdf) imageWords = words;
           if (pageText) text += (text ? "\n\n" : "") + (pdf ? "[Página " + pageNumber + "]\n" : "") + pageText;
           if (Number.isFinite(result?.data?.confidence)) {
             confidenceSum += result.data.confidence;
@@ -154,7 +154,7 @@
         checkCancelled();
         return {
           text, confidence: confidenceCount ? Math.max(0, Math.min(100, confidenceSum / confidenceCount)) : null,
-          language: "spa", engine: "Tesseract.js local", pages: pdf ? pagesDone : 1
+          language: "spa", engine: "Tesseract.js local", pages: pdf ? pagesDone : 1,\n          words: pdf ? [] : imageWords, pageLayouts: pdf ? pageLayouts : []
         };
       }
 
