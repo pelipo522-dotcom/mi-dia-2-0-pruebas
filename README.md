@@ -44,5 +44,5 @@ Inicio; calendario y tareas; hábitos; gastos y presupuestos; diario y recuerdos
 Esta rama se publica como una **vista previa de pruebas**, separada de la aplicación original. Antes de probarla:
 - Utiliza datos ficticios; no introduzcas información personal ni documentos reales.
 - La validación automática no sustituye las pruebas funcionales en Safari/iOS.
-- Para publicar la vista previa, configura GitHub Pages con origen **GitHub Actions** y ejecuta manualmente el flujo `Deploy preview to GitHub Pages` desde la rama `mi-dia-2-0`.
+- Para publicar la vista previa, configura GitHub Pages con origen **GitHub Actions** en Settings → Pages. Después, avísanos para activar el despliegue desde la rama `mi-dia-2-0`.
 - El sitio es público: el aviso de pruebas y la etiqueta noindex no son mecanismos de privacidad. El código del repositorio también es público.
