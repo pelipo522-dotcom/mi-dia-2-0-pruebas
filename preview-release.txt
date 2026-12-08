@@ -153,3 +153,6 @@ Escáner documental test 73: se añade un editor local tras capturar una imagen 
 
 
 Compatibilidad y robustez del escáner — test 74: se añade una ruta alternativa de decodificación mediante Image y URL temporal cuando createImageBitmap no está disponible o falla, liberando la URL al cerrar el editor. Se refuerza la validación del cuadrilátero para rechazar áreas degeneradas y se protege el cálculo de coordenadas táctiles ante matrices SVG no disponibles. Procesamiento íntegramente local, sin OCR ni servicios externos. Recursos: document-scanner.js?v=2, caché PWA mi-dia-2-0-v104. Añadidas pruebas estáticas específicas; validación y despliegue pendientes.
+
+
+Adjuntos en etapas y gastos — test 75: se amplían los formularios secundarios de Viajes y proyectos para añadir fotos, vídeos, documentos o escanear con cámara tanto en cada etapa como en cada gasto. Los archivos se vinculan al ID de la etapa/gasto, se muestran en su ficha y se cifran en IndexedDB local. El flujo de cámara admite ahora formularios generales y secundarios. La biblioteca identifica el nombre de la etapa o gasto y su proyecto. Recursos: app.js?v=81, caché PWA mi-dia-2-0-v105. Validación y despliegue pendientes.
