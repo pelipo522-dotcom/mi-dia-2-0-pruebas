@@ -864,3 +864,19 @@ test("la navegación mantiene objetivos táctiles mínimos y estados visibles de
   assert.match(css,/\.mobile-nav \.nav-link\{min-height:48px\}/);
   assert.match(css,/\.nav-link:focus-visible/);
 });
+
+
+test("el acceso Módulos de la barra inferior abre un directorio funcional y mantiene el estado activo", () => {
+  assert.match(app,/case"all-modules":setActive\("modules"\);break/);
+  assert.match(app,/active==="modules"\?modulesPage\(\)/);
+  assert.match(app,/function modulesPage\(\)[\s\S]*modules\.filter\(m=>m\.id!=="home"\)/);
+  assert.match(app,/data-go=\x27\+m\.id\+\x27/);
+  assert.match(app,/moreActive=active==="modules"\|\|\(!primaryIds\.includes\(active\)&&active!=="settings"\)/);
+});
+
+test("el directorio de módulos y los controles comparten estilos adaptables", () => {
+  assert.match(css,/--control-height:44px/);
+  assert.match(css,/\.module-directory \.module-grid\{grid-template-columns:repeat\(3,minmax\(0,1fr\)\)\}/);
+  assert.match(css,/@media\(max-width:650px\)[\s\S]*\.module-directory \.module-grid\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+  assert.match(css,/button:focus-visible,a:focus-visible,input:focus-visible/);
+});
