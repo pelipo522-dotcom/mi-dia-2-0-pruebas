@@ -179,11 +179,13 @@
     if (!window.MiDiaCrypto || !dataKey) throw new Error("El sistema criptográfico no está disponible.");
     const db = await openDatabase(), tx = db.transaction(SECURE_ATTACHMENTS, "readonly");
     const rows = await read(tx.objectStore(SECURE_ATTACHMENTS).getAll());
-    const items = await Promise.all(rows.map(async record => {
+    const items = [];
+    for (const record of rows) {
       const meta = await MiDiaCrypto.decryptJson(dataKey, record.metadata, "attachment-meta", record.id);
-      return { id: record.id, ...meta, documentId: meta.documentId || record.documentId, createdAt: meta.createdAt || record.createdAt };
-    }));
-    return items.filter(item => item.documentId === documentId);
+      const item = { id: record.id, ...meta, documentId: meta.documentId || record.documentId, createdAt: meta.createdAt || record.createdAt };
+      if (item.documentId === documentId) items.push(item);
+    }
+    return items;
   }
 
   async function performEncryptedAttachmentMetadataUpdate(dataKey, id, patch) {
@@ -249,10 +251,13 @@
     if (!window.MiDiaCrypto || !dataKey) throw new Error("El sistema criptográfico no está disponible.");
     const db = await openDatabase(), tx = db.transaction(SECURE_ATTACHMENTS, "readonly");
     const rows = await read(tx.objectStore(SECURE_ATTACHMENTS).getAll());
-    return Promise.all(rows.map(async record => {
+    const items = [];
+    // Los metadatos también se descifran en serie para evitar ráfagas de trabajo criptográfico.
+    for (const record of rows) {
       const meta = await MiDiaCrypto.decryptJson(dataKey, record.metadata, "attachment-meta", record.id);
-      return { id: record.id, ...meta, documentId: meta.documentId || record.documentId, createdAt: meta.createdAt || record.createdAt };
-    }));
+      items.push({ id: record.id, ...meta, documentId: meta.documentId || record.documentId, createdAt: meta.createdAt || record.createdAt });
+    }
+    return items;
   }
 
   async function getAllEncryptedAttachments(dataKey) {
