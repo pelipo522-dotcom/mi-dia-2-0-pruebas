@@ -53,3 +53,7 @@ Validación test 63: 114/115 pruebas automatizadas superadas (run 48101698417). 
 
 
 La batería también simula un aborto de transacción al restaurar la copia general y comprueba que el snapshot anterior y sus adjuntos siguen disponibles. No sustituye una prueba de IndexedDB real en Safari/iOS.
+
+
+## Organización de accesos — test 64
+El orden de módulos se guarda en `data.settings.moduleOrder`, cifrado junto con el resto de datos locales. La lista se valida contra los módulos conocidos, elimina duplicados y añade automáticamente los módulos nuevos u omitidos. El menú lateral y la cuadrícula de Inicio comparten el orden; la navegación inferior móvil mantiene Inicio, Agenda, Hábitos y Gastos para conservar una referencia estable.
