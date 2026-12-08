@@ -55,3 +55,5 @@ La validación de copia y restauración incluye una integración automatizada co
 
 
 La versión test 64 permite ordenar los módulos del menú lateral y de la cuadrícula de Inicio desde Ajustes, guardando el orden localmente y permitiendo restablecerlo. La barra inferior del iPhone conserva sus cuatro accesos principales.
+
+La captura de dietas conserva la imagen cifrada y permite transcripción manual. El OCR solo se intenta localmente si el navegador ofrece la API experimental TextDetector; no se considera disponible en Safari/iPhone hasta validarlo en el dispositivo.
