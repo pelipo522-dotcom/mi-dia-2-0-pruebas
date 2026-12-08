@@ -57,3 +57,26 @@ test("el adaptador no usa red ni CDN", () => {
   assert.equal(source.includes("https://"), false);
   assert.equal(source.includes("http://"), false);
 });
+
+
+test("prioriza Tesseract.js y los recursos WebAssembly empaquetados en el mismo origen",async()=>{
+  let captured=null,terminated=0;
+  const window={Tesseract:{createWorker:async(language,oem,options)=>{
+    captured={language,oem,options};
+    return {recognize:async()=>({data:{text:"Factura 2026",confidence:98}}),terminate:async()=>{terminated++}};
+  }}};
+  vm.runInNewContext(source,{
+    window,document:{baseURI:"https://local.test/mi-dia/"},URL,
+    WebAssembly:{validate:()=>true},Uint8Array,DOMException
+  });
+  const result=await window.MiDiaOCR.recognize(new File(["image"],"factura.jpg",{type:"image/jpeg"}));
+  assert.equal(result.text,"Factura 2026");
+  assert.equal(result.engine,"Tesseract.js local");
+  assert.equal(captured.language,"spa");
+  assert.equal(captured.oem,1);
+  assert.equal(captured.options.workerPath,"https://local.test/mi-dia/vendor/ocr/worker.min.js");
+  assert.equal(captured.options.corePath,"https://local.test/mi-dia/vendor/ocr/core/tesseract-core-simd-lstm.wasm.js");
+  assert.equal(captured.options.langPath,"https://local.test/mi-dia/vendor/ocr/lang");
+  assert.equal(captured.options.workerBlobURL,false);
+  assert.equal(terminated,1);
+});
