@@ -300,3 +300,7 @@ TheSportsDB: Tenis ofrece ATP Tour (4464) y WTA Tour (4517). MotoGP permite sele
 
 ### Otros deportes — test 79
 El selector «Otros deportes» incorpora una competición principal por disciplina, con identificadores de liga contrastados en fichas públicas de TheSportsDB: NFL 4391, MLB 4424, Indian Premier League 4460, PGA Tour 4425, NHL 4380, French Top 14 4430 y CEV Champions League 5616. El filtro de disciplina se aplica mediante s y el filtro opcional de liga mediante l en eventsday.php. Se ofrece consulta sin filtro de liga. La cobertura depende de los eventos publicados y de los límites de la API gratuita; no se garantiza exhaustividad.
+
+
+### Calidad de calendarios externos — test 80
+TheSportsDB documenta un límite gratuito de tres eventos devueltos para Schedule Day; por ello, el calendario consultado durante 30 días puede ser incompleto y la interfaz debe mostrar una advertencia visible de cobertura parcial. Se reduce la concurrencia de consultas TheSportsDB a dos workers. El cambio de disciplina en «Otros deportes» reinicia la liga seleccionada a «featured», vuelve a renderizar los controles y actualiza la consulta. Se elimina «Motorsport» de la lista genérica porque Fórmula 1 y MotoGP disponen de pestañas dedicadas.
