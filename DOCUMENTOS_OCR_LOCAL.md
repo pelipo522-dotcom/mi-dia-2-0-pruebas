@@ -15,7 +15,7 @@
 
 - Escáner local con captura, ajuste manual de cuatro esquinas, corrección de perspectiva y filtros.
 - Adjuntos cifrados vinculados a registros y proyectos.
-- Generador PDF multipágina local sin librerías externas: imágenes convertidas a JPEG en memoria, páginas A4, ordenación y retirada de páginas antes de crear el documento.
+- Adaptador OCR local con detección de disponibilidad, cancelación y alternativa TextDetector cuando el navegador la ofrece; Tesseract queda preparado para activarse cuando se incorporen sus binarios y modelos, todavía pendientes.\n- Generador PDF multipágina local sin librerías externas: imágenes convertidas a JPEG en memoria, páginas A4, ordenación y retirada de páginas antes de crear el documento.
 - El PDF resultante entra en la cola de adjuntos del formulario y se cifra al guardar el registro.
 - Límite inicial de 30 páginas, 60 MB de imágenes de entrada y 100 MB para el PDF final, con reducción de resolución para controlar memoria.
 
@@ -23,7 +23,7 @@
 
 El OCR existente basado en la API experimental `TextDetector` no es una solución suficiente ni uniforme para Safari/iOS. No debe presentarse como OCR disponible en todos los iPhone.
 
-La opción principal a evaluar es Tesseract.js 7 con WebAssembly, empaquetando dentro de la propia aplicación:
+La arquitectura del adaptador OCR ya contempla Tesseract.js 7 con WebAssembly, pero sus archivos de distribución y modelos todavía no están presentes en el repositorio. Por tanto, Tesseract no está disponible en la instalación actual. No se debe mostrar como motor instalado. El adaptador solo intentará cargarlo cuando esos recursos se incorporen realmente. Como alternativa limitada, puede utilizar TextDetector si el navegador lo ofrece; esta API no es estándar ni está disponible de forma uniforme en Safari/iOS.\n\nPara activar Tesseract, será necesario empaquetar dentro de la propia aplicación:
 - API y worker de Tesseract.js.
 - Todas las variantes WASM requeridas por la versión elegida de `tesseract.js-core`.
 - Modelos de idioma `spa` y, opcionalmente, `eng`.
