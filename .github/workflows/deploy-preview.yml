@@ -26,7 +26,21 @@ jobs:
       - name: Preparar archivos de la vista previa
         run: |
           mkdir -p _site
-          cp index.html styles.css app.js sports.js health-import.js crypto.js db.js security.js sw.js manifest.json icon.svg apple-touch-icon.png _site/
+          cp index.html styles.css app.js sports.js health-import.js document-scanner.js document-pdf.js document-ocr.js crypto.js db.js security.js sw.js manifest.json icon.svg apple-touch-icon.png _site/
+          mkdir -p /tmp/tesseract-js /tmp/tesseract-core _site/vendor/ocr/core _site/vendor/ocr/lang
+          npm pack tesseract.js@7.0.0 --silent
+          npm pack tesseract.js-core@7.0.0 --silent
+          tar -xzf tesseract.js-7.0.0.tgz -C /tmp/tesseract-js --strip-components=1
+          tar -xzf tesseract.js-core-7.0.0.tgz -C /tmp/tesseract-core --strip-components=1
+          cp /tmp/tesseract-js/dist/tesseract.min.js /tmp/tesseract-js/dist/worker.min.js _site/vendor/ocr/
+          cp /tmp/tesseract-js/LICENSE _site/vendor/ocr/LICENSE-tesseract.js
+          cp /tmp/tesseract-core/LICENSE _site/vendor/ocr/LICENSE-tesseract.js-core
+          cp /tmp/tesseract-core/tesseract-core-lstm.wasm.js /tmp/tesseract-core/tesseract-core-lstm.wasm _site/vendor/ocr/core/
+          cp /tmp/tesseract-core/tesseract-core-simd-lstm.wasm.js /tmp/tesseract-core/tesseract-core-simd-lstm.wasm _site/vendor/ocr/core/
+          curl --fail --location --silent --show-error https://tessdata.projectnaptha.com/4.0.0_fast/spa.traineddata.gz --output _site/vendor/ocr/lang/spa.traineddata.gz
+          test -s _site/vendor/ocr/lang/spa.traineddata.gz
+          test -s _site/vendor/ocr/core/tesseract-core-lstm.wasm
+          test -s _site/vendor/ocr/core/tesseract-core-simd-lstm.wasm
 
       - name: Configurar GitHub Pages
         uses: actions/configure-pages@v6
