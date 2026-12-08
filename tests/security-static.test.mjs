@@ -389,13 +389,13 @@ test("Deportes limita el calendario a los 30 días seleccionados y reconoce esta
   assert.match(sports, /full time\|after extra time\|after penalties/);
 });
 
-test("ESPN consulta fútbol día a día para evitar rangos no admitidos y agrupa fallos por liga", () => {
-  assert.match(sports, /if\(sport\.path===\"soccer\"\|\|codes\.some\(id=>DAILY_SCOREBOARD_LEAGUES\.has\(id\)\)\)/);
-  assert.match(sports, /Array\.from\(\{length:30\}/);
-  assert.match(sports, /scoreboard\?dates=\"\+dateKey\(new Date\(task\.date\+\"T12:00:00\"\)\)/);
+test("ESPN consulta calendarios por mes para evitar rangos no admitidos y agrupa fallos por liga", () => {
+  assert.match(sports, /function monthsInWindow\(offset\)/);
+  assert.match(sports, /scoreboard\?dates=\"\+task\.month\+\"&limit=1000/);
+  assert.match(sports, /const tasks=codes\.flatMap\(id=>months\.map/);
   assert.match(sports, /length:4/);
   assert.match(sports, /Calendario incompleto:/);
-  assert.match(sports, /failedDays/);
+  assert.match(sports, /failedMonths/);
 });
 
 
@@ -413,8 +413,8 @@ test("Baloncesto amplía ligas ESPN y limita Principales competiciones a una sel
   }
   assert.match(sports, /const FEATURED_BASKETBALL=/);
   assert.match(sports, /sport\.id==="football"\?FEATURED_FOOTBALL:FEATURED_BASKETBALL/);
-  assert.match(sports, /DAILY_SCOREBOARD_LEAGUES=new Set/);
-  assert.match(sports, /codes\.some\(id=>DAILY_SCOREBOARD_LEAGUES\.has\(id\)\)/);
+  assert.match(sports, /function monthsInWindow\(offset\)/);
+  assert.match(sports, /scoreboard\?dates=\"\+task\.month\+\"&limit=1000/);
   assert.match(sports, /current\.sport==="basketball"\)\?"featured"/);
 });
 
