@@ -180,3 +180,9 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 #sessionLockGate .security-panel{max-width:420px}
 #sessionLockGate .security-field input{font-size:22px;letter-spacing:.35em;text-align:center}
 #sessionLockGate .security-error[hidden]{display:none}
+
+/* Aviso permanente de entorno de pruebas */
+.preview-warning{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:9px 14px;background:#fff0d9;color:#70420a;border-bottom:1px solid #e8c98e;font-size:12px;text-align:center}
+.preview-warning strong{letter-spacing:.07em;font-size:10px}
+.preview-warning span{font-weight:500}
+@media(max-width:600px){.preview-warning{gap:4px;padding:8px 10px}.preview-warning span{width:100%}}
