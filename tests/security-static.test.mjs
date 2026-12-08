@@ -57,7 +57,7 @@ test("la pantalla de bloqueo tiene estilos y no tapa controles con una capa ocul
 test("los datos y adjuntos cifrados siguen usando IndexedDB", () => {
   assert.match(db, /secureData/);
   assert.match(db, /secureAttachments/);
-  assert.match(app, /MiDiaStorage\.saveEncryptedData\(dataKey,snapshot\)/);
+  assert.match(app, /MiDiaStorage\.saveEncryptedData\(key,snapshot\)/);
   assert.match(app, /MiDiaStorage\.saveEncryptedAttachment|MiDiaStorage\.saveEncryptedAttachment/);
 });
 
