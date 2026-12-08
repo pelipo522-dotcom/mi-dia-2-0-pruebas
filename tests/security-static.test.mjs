@@ -136,7 +136,7 @@ test("bienestar resume sueño y actividad y documenta el límite de Apple Salud 
   assert.ok(app.includes("function wellbeingDuration(x)"));
   assert.ok(app.includes("Sueño medio"));
   assert.ok(app.includes("Apple Salud y Apple Watch"));
-  assert.ok(app.includes("no puede leer directamente los datos de Salud"));
+  assert.ok(app.includes("Mi Día no accede directamente a HealthKit"));
   assert.match(css, /\.routine-row/);
 });
 
@@ -280,6 +280,6 @@ test("la personalización permite elegir y conservar una paleta de color local",
 
 test("el panel explica que la previsión meteorológica requiere conexión y conserva caché local",()=>{assert.match(app,/Necesitas conexión para actualizarla; se conserva la última consulta en este dispositivo/)});
 
-test("Apple Salud se integra como importación local y queda en los recursos offline",()=>{assert.match(html,/health-import\.js\?v=1/);assert.match(sw,/health-import\.js\?v=1/);assert.match(app,/MiDiaHealthImport\.parseAppleHealthExport/);assert.match(app,/healthMetrics/);assert.match(app,/import-apple-health/);assert.match(app,/clear-apple-health/);assert.match(app,/El archivo original no se conserva/)});
+test("Apple Salud se integra como importación local y queda en los recursos offline",()=>{assert.match(html,/health-import\.js\?v=1/);assert.match(sw,/health-import\.js\?v=1/);assert.match(app,/MiDiaHealthImport\.parseAppleHealthExport/);assert.match(app,/healthMetrics/);assert.match(app,/import-apple-health/);assert.match(app,/clear-apple-health/);assert.match(app,/archivo original no se conserva/)});
 
 test("Apple Salud queda integrado en Bienestar con importación local y persistencia cifrada",()=>{assert.match(html,/health-import\.js\?v=1/);assert.match(sw,/health-import\.js\?v=1/);assert.match(app,/data-action="import-apple-health"/);assert.match(app,/id="healthExportPicker"/);assert.match(app,/document\.addEventListener\("change",async e=>\{if\(e\.target\?\.id!=="healthExportPicker"\)return/);assert.match(app,/MiDiaHealthImport\.parseAppleHealthExport\(file\)/);assert.match(app,/data\.healthMetrics=result\.metrics/);assert.match(app,/Se guardarán resúmenes cifrados/)});
