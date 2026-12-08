@@ -314,7 +314,7 @@ Movimiento a papelera con persistencia segura — 9 diciembre 2026:
 - Si no se puede guardar el traslado de un registro a la papelera, se revierte en memoria y se conserva el registro junto con sus adjuntos.
 - Añadida prueba estática de reversión ante fallo del almacenamiento cifrado.
 - Recursos versionados: app.js?v=106 y Service Worker mi-dia-2-0-v142.
-- Validación automatizada y publicación de esta revisión pendientes.
+- Validación estática completada: 221/221 pruebas superadas, 0 fallos (workflow 48188393151).\n- Publicación de esta revisión pendiente.
 
 
 Navegación y accesibilidad móvil — 9 diciembre 2026:
