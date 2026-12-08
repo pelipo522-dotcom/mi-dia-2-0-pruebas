@@ -199,6 +199,21 @@
         !Array.isArray(attachments) || attachments.length > 5000) {
       throw new Error("La copia cifrada no es válida.");
     }
+    const attachmentIds = new Map();
+    for (const item of attachments) {
+      if (!item || typeof item.id !== "string" || !item.id || attachmentIds.has(item.id)) {
+        throw new Error("La copia contiene identificadores de adjunto inválidos o duplicados.");
+      }
+      attachmentIds.set(item.id, item.documentId);
+    }
+    if (value.voiceNotes !== undefined && (!Array.isArray(value.voiceNotes) || value.voiceNotes.some(note =>
+      !note || typeof note !== "object" || Array.isArray(note) ||
+      typeof note.id !== "string" || !note.id ||
+      typeof note.attachmentId !== "string" || !note.attachmentId ||
+      attachmentIds.get(note.attachmentId) !== note.id
+    ))) {
+      throw new Error("La copia contiene notas de voz sin un archivo asociado válido.");
+    }
     const dataEnvelope = await MiDiaCrypto.encryptJson(dataKey, value, "main-data", "root");
     const verifiedData = await MiDiaCrypto.decryptJson(dataKey, dataEnvelope, "main-data", "root");
     if (JSON.stringify(verifiedData) !== JSON.stringify(value)) throw new Error("No se pudo verificar el registro principal de la copia.");
