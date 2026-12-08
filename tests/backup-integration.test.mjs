@@ -37,7 +37,7 @@ class FakeDatabase {
     if (mode === "readwrite") {
       db.writeTransactionCount++;
       fail = db.writeTransactionCount === db.failOnWriteTransaction;
-      for (const name of names) {
+      for (const name of (Array.isArray(names) ? names : [names])) {
         const rows = db.stores.get(name);
         if (rows) snapshots.set(name, new Map([...rows].map(([key, value]) => [key, structuredClone(value)])));
       }
