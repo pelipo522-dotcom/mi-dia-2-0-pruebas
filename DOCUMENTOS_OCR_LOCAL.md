@@ -1,84 +1,55 @@
-# Gestión documental, OCR y PDF local — diseño técnico
+# Gestión de fotografías, documentos, OCR y PDF local
 
-## Principios no negociables
+## Principios de arquitectura
 
-- Procesamiento de fotografías, escaneos, OCR y PDF en el propio iPhone.
-- Ninguna imagen, documento o texto reconocido se envía a APIs, CDN, OCR online ni servicios de terceros durante el uso.
-- Los originales y los PDF terminados se guardan mediante el almacenamiento cifrado de adjuntos de Mi Día.
-- El OCR nunca modifica ni sustituye el original. El texto reconocido se presenta para revisión y corrección antes de guardarlo.
-- Carga diferida: los motores pesados solo se inicializan cuando la persona solicita OCR o creación documental.
-- Si falta un recurso local, la función debe explicar que no está disponible; no debe recurrir silenciosamente a una alternativa remota.
+- El procesamiento de fotografías, documentos, OCR y PDF se ejecuta en el dispositivo.
+- Durante el uso no se envían imágenes, PDF ni texto reconocido a APIs, CDN o servicios externos.
+- El motor OCR, los modelos y los workers se empaquetan en la publicación y se sirven desde el mismo origen de la PWA.
+- El Service Worker precarga los recursos necesarios para que el OCR siga funcionando sin conexión después de instalar la actualización.
+- Los originales se conservan. El texto OCR solo se guarda cuando la persona lo revisa y confirma.
+- Los adjuntos y sus metadatos (favoritos, etiquetas, notas y texto OCR) se cifran en IndexedDB con la clave local de la aplicación.
 
-## Estado de esta fase
+## Fotografías y documentos — implementado
 
-### Incorporado
+- Adjuntos disponibles en los formularios de los módulos, con selección desde Fotos/Archivos y escáner de cámara.
+- Vista previa local de imágenes, vídeos, audio y PDF.
+- Biblioteca de archivos con búsqueda por nombre, etiqueta, nota, registro asociado y texto OCR.
+- Filtros por tipo de archivo y ordenación por fecha, nombre o favoritos.
+- Favoritos, etiquetas y notas descriptivas guardados como metadatos cifrados.
+- Galería de fotos y vídeos con búsqueda, filtros y favoritos.
+- El texto OCR guardado se incorpora al buscador global, sin indexar los datos fuera del dispositivo.
 
-- Escáner local con captura, ajuste manual de cuatro esquinas, corrección de perspectiva y filtros.
-- Adjuntos cifrados vinculados a registros y proyectos.
-- Adaptador OCR local con detección de disponibilidad, cancelación y alternativa TextDetector cuando el navegador la ofrece; Tesseract queda preparado para activarse cuando se incorporen sus binarios y modelos, todavía pendientes.\n- Generador PDF multipágina local sin librerías externas: imágenes convertidas a JPEG en memoria, páginas A4, ordenación y retirada de páginas antes de crear el documento.
-- El PDF resultante entra en la cola de adjuntos del formulario y se cifra al guardar el registro.
-- Límite inicial de 30 páginas, 60 MB de imágenes de entrada y 100 MB para el PDF final, con reducción de resolución para controlar memoria.
+## OCR local — implementado
 
-### OCR: decisión técnica pendiente de empaquetado local
+Motor principal: Tesseract.js 7.0.0 con WebAssembly y modelo español `spa`.
 
-El OCR principal utiliza Tesseract.js 7 + WebAssembly y el modelo español empaquetados en la publicación de GitHub Pages. El motor y el modelo se sirven desde el mismo origen y se precargan en la caché del Service Worker; no se descargan desde CDN durante el reconocimiento. TextDetector se mantiene solo como alternativa limitada cuando el navegador lo implementa.
+- El build empaqueta Tesseract.js, su worker, núcleos WebAssembly LSTM base y SIMD-LSTM, y el modelo español comprimido.
+- PDF.js 3.11.174 y su worker se empaquetan para poder renderizar PDF página por página.
+- Los recursos se sirven desde el mismo origen; el Service Worker los precarga.
+- Se selecciona el núcleo SIMD cuando el navegador lo admite y se utiliza el núcleo base como alternativa.
+- Si Tesseract no está disponible, solo se ofrece TextDetector como alternativa local cuando el navegador realmente lo implementa. La aplicación no finge que el OCR está disponible en navegadores sin motor.
+- El reconocimiento de PDF procesa cada página en memoria y une el texto con separadores de página.
+- Límites actuales: imagen 25 MB; PDF 60 MB; PDF de hasta 30 páginas; renderizado limitado aproximadamente a 5 megapíxeles por página.
+- Los PDF protegidos por contraseña deben desbloquearse previamente. La aplicación no pide ni transmite contraseñas.
+- El resultado muestra confianza estimada y permite revisar/corregir el texto antes de guardarlo cifrado junto al adjunto original.
+- Los workers, canvas y recursos temporales se liberan al finalizar o cancelar.
 
-La arquitectura del adaptador OCR ya contempla Tesseract.js 7 con WebAssembly, pero sus archivos de distribución y modelos todavía no están presentes en el repositorio. Por tanto, Tesseract no está disponible en la instalación actual. No se debe mostrar como motor instalado. El adaptador solo intentará cargarlo cuando esos recursos se incorporen realmente. Como alternativa limitada, puede utilizar TextDetector si el navegador lo ofrece; esta API no es estándar ni está disponible de forma uniforme en Safari/iOS.\n\nPara activar Tesseract, será necesario empaquetar dentro de la propia aplicación:
-- API y worker de Tesseract.js.
-- Todas las variantes WASM requeridas por la versión elegida de `tesseract.js-core`.
-- Modelos de idioma `spa` y, opcionalmente, `eng`.
-- Rutas locales explícitas para worker, core y modelos.
+## PDF multipágina — implementado
 
-La documentación de Tesseract.js indica que, por defecto, worker, core y modelos pueden descargarse desde CDN; para funcionamiento realmente offline hay que servirlos desde rutas locales y mantener todas las variantes del core disponibles. Por tanto, añadir solo el wrapper JavaScript o activar `TextDetector` no cumple el requisito.
+- Selección de varias imágenes, ordenación y retirada de páginas antes de crear el documento.
+- Cada imagen se optimiza en memoria y se compone en una página A4.
+- Límite inicial de 30 páginas, 60 MB de entrada y 100 MB para el PDF resultante.
+- El PDF se añade a la cola de adjuntos del registro y se cifra al guardar.
+- El generador actual crea PDF de imagen: el texto no es seleccionable por sí mismo.
 
-PDF.js 3.11.174 y su worker también se empaquetan localmente. El adaptador renderiza cada página a un canvas limitado en resolución y la envía al worker Tesseract local. Se admiten hasta 30 páginas y 60 MB por PDF. Los documentos protegidos con contraseña deben desbloquearse antes. No se conserva una capa OCR dentro del PDF original: el texto reconocido se muestra como resultado editable y se guarda como metadato cifrado tras la confirmación.
+## Límites y siguientes mejoras
 
-## Flujo de OCR previsto
+- El OCR reconoce texto y permite buscarlo, pero todavía no inserta una capa de texto invisible en el PDF para producir un PDF buscable.
+- La creación de PDF aún no ofrece rotación de página, recorte manual por página ni reordenación mediante arrastre.
+- No se promete PDF/A, firma digital, compresión avanzada ni accesibilidad PDF hasta implementar y probar esas capacidades.
+- La publicación y las pruebas automatizadas no sustituyen la comprobación en Safari iOS real: hay que validar uso offline, memoria, velocidad y calidad OCR en ambos iPhone.
+- Antes de procesar grandes lotes conviene comprobar cuota disponible y gestionar explícitamente `QuotaExceededError`; no se debe borrar un original si falla la generación o el cifrado.
 
-1. Seleccionar una imagen o un PDF desde Archivos/Fotos.
-2. Decodificar y limitar resolución/páginas para evitar agotar la memoria del iPhone.
-3. Ejecutar OCR en un Web Worker local; mostrar progreso y permitir cancelar.
-4. Devolver texto, idioma, confianza y, cuando se solicite, bloques/posiciones.
-5. Mostrar el resultado editable junto al original.
-6. Guardar el texto revisado como metadato cifrado vinculado al adjunto o al registro.
-7. Incorporar el texto revisado al buscador global sin indexar datos fuera del almacenamiento cifrado.
+## Pruebas
 
-## Requisitos de aceptación OCR
-
-- Funciona sin conexión después de instalar/actualizar la PWA y disponer de sus recursos locales.
-- Ninguna petición de red al seleccionar una imagen, inicializar el motor o reconocer texto.
-- Español disponible sin descarga en el primer uso; inglés opcional y también empaquetado.
-- Pruebas con fotografías de iPhone, documentos inclinados, baja luz, varias columnas, texto pequeño y capturas de pantalla.
-- Manejo de cancelación, cambio de pantalla, bloqueo de sesión, falta de memoria y error de carga WASM.
-- El texto reconocido no se guarda hasta que la persona lo revise y confirme.
-- Verificación real en Safari iOS en ambos iPhone.
-
-## PDF multipágina: alcance y límites
-
-- El generador actual crea PDF de imagen: cada página contiene una imagen optimizada y no una capa de texto seleccionable.
-- La creación, el orden y la composición se hacen en el dispositivo.
-- El siguiente refinamiento es permitir añadir páginas desde cámara/escáner además de Fotos, previsualizar miniaturas, rotar páginas y reordenarlas con controles accesibles.
-- La futura integración OCR podrá generar una capa de texto invisible para PDF buscables, siempre que se validen las coordenadas y el rendimiento en Safari.
-- No se debe prometer compresión avanzada, PDF/A, firma digital ni PDF accesible hasta implementar y probar expresamente esas capacidades.
-
-## Pruebas de almacenamiento y seguridad
-
-- Comprobar cuota disponible antes de procesar lotes grandes cuando el navegador lo permita; capturar siempre `QuotaExceededError`.
-- No borrar el original si falla la generación o el cifrado del PDF.
-- No marcar un adjunto como guardado hasta que la transacción IndexedDB haya terminado correctamente.
-- Limpiar URLs temporales, canvas y workers al cerrar, cancelar o bloquear la sesión.
-- Confirmar que copias cifradas y restauraciones conservan PDF, imágenes y metadatos asociados.
-
-
-## OCR local — primera integración técnica
-
-- Adaptador `document-ocr.js` basado en Tesseract.js 7.0.0.
-- Idioma español (`spa`) empaquetado con el sitio; no se solicita al usuario descargar un modelo desde un CDN.
-- El flujo de publicación descarga las dependencias de código y el modelo durante la compilación, y los publica en `vendor/ocr` bajo el mismo origen de la PWA.
-- Se incluyen los núcleos WebAssembly LSTM base y SIMD-LSTM; el adaptador selecciona el compatible mediante detección de WebAssembly SIMD.
-- El Service Worker precarga el motor, los dos núcleos y el modelo español para uso sin conexión después de instalar la actualización.
-- La vista previa de imágenes permite abrir el OCR, revisar/corregir el resultado y guardarlo cifrado en los metadatos del adjunto original.
-- El worker se termina al finalizar o cancelar; el resultado solo se persiste tras confirmación expresa.
-
-**Pendiente de validación en dispositivos:** reconocimiento sin conexión en Safari iOS, consumo de memoria/tiempo en ambos iPhone y calidad con documentos reales. La compilación y publicación de los recursos locales ya se ha completado correctamente.
-\n\n### OCR de PDF añadido\n\n- PDF.js 3.11.174 se empaqueta en el build junto con su worker; ambos se sirven desde el mismo origen y se precargan en la caché PWA.\n- Cada PDF se procesa en memoria, página por página, hasta 30 páginas; cada página se rasteriza con un límite aproximado de 5 megapíxeles y se reconoce con Tesseract en español.\n- Los documentos protegidos por contraseña requieren desbloqueo previo; no se solicita ni se transmite la contraseña.\n- El resultado incluye separadores de página y confianza media estimada, se revisa en la interfaz y solo se guarda cifrado cuando la persona confirma.\n- El PDF original permanece intacto. No se genera todavía un PDF con capa de texto seleccionable/buscable; esa será una fase posterior.\n
+Las pruebas automatizadas cubren generación PDF multipágina, selección de motor OCR, renderizado de PDF página a página con PDF.js simulado, cifrado de metadatos, ausencia de llamadas de red en los adaptadores y filtros de la biblioteca. La validación en dispositivos físicos sigue pendiente.
