@@ -160,3 +160,6 @@ Adjuntos en etapas y gastos — test 75: se amplían los formularios secundarios
 Validación test 75: se corrigen las expectativas estáticas de la versión app.js?v=81 y service worker mi-dia-2-0-v105. Las etapas y gastos de proyectos admiten adjuntos y escaneos cifrados vinculados a cada elemento. Pendiente completar validación y publicación.
 
 Corrección de test 75: la expresión regular de la prueba de caché también se actualiza para comprobar app.js?v=81. Repetir validación completa y despliegue de la misma versión.
+
+
+Corrección test 76: se corrigen atributos HTML de los selectores de archivo y cámara de las etapas y gastos de proyectos, que tenían una comilla de cierre ausente. Se actualiza la caché PWA a v106. Se mantiene la vinculación cifrada de adjuntos a cada etapa/gasto. Validación y despliegue pendientes.
