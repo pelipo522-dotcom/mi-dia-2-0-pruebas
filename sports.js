@@ -76,9 +76,9 @@ async function fetchTheSportsDB(sport,offset,otherSport){
   }
   return rows;
  });
- const groups=await Promise.all(workers),flat=groups.flat(),events=flat.filter(e=>!e.error),unique=[...new Map(events.map(e=>[e.id,e])).values()];
- if(!unique.length&&flat.some(e=>e.error))return [{id:"tsdb-unavailable",title:"No se pudo consultar el calendario de los próximos 30 días",competition:apiSport||sport.label,date:"",status:"Fuente no disponible",source:"TheSportsDB",error:true}];
- return unique.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+ const groups=await Promise.all(workers),flat=groups.flat(),events=flat.filter(e=>!e.error),unique=[...new Map(events.map(e=>[e.id,e])).values()],failures=flat.filter(e=>e.error);
+ if(!unique.length&&failures.length)return [{id:"tsdb-unavailable",title:"No se pudo consultar el calendario de los próximos 30 días",competition:apiSport||sport.label,date:"",status:"Fuente no disponible",source:"TheSportsDB",error:true}];
+ return [...unique,...failures].sort((a,b)=>String(a.date||"").localeCompare(String(b.date||"")));
 }
 async function fetchOpenF1(offset=0){
  const start=localDate(offset),end=localDate(offset+29),years=[...new Set([start.getFullYear(),end.getFullYear()])];
@@ -236,13 +236,25 @@ async function refresh(force){
  if(existing?.events?.length&&!force){renderFilteredEvents();status.textContent="Datos guardados: "+new Date(existing.fetchedAt).toLocaleString("es-ES");return}
  status.textContent="Consultando fuentes deportivas…";
  try{
-  const events=await fetchEvents(),fetchedAt=new Date().toISOString(),cache={...(mountedSettings.cache||{})};
+  const fetched=await fetchEvents(),failures=fetched.filter(e=>e.error),fresh=fetched.filter(e=>!e.error);
+  if(failures.length&&existing?.events?.length&&!fresh.length){
+   renderFilteredEvents();
+   status.textContent="No se pudo actualizar. Se conservan los últimos datos descargados ("+new Date(existing.fetchedAt).toLocaleString("es-ES")+").";
+   return;
+  }
+  const failedDates=new Set(failures.map(e=>e.date?dayISO(new Date(e.date)):null).filter(Boolean));
+  const failedCompetitions=new Set(failures.map(e=>e.competition).filter(Boolean));
+  const retained=(existing?.events||[]).filter(old=>{
+   const oldDate=old.date?dayISO(new Date(old.date)):null;
+   return (failedDates.has(oldDate)||failedCompetitions.has(old.competition))&&!fresh.some(item=>item.id===old.id);
+  });
+  const events=[...fresh,...retained,...failures],fetchedAt=new Date().toISOString(),cache={...(mountedSettings.cache||{})};
   cache[key]={fetchedAt,events:events.slice(0,250)};
   const keys=Object.keys(cache).sort((a,b)=>(cache[b].fetchedAt||"").localeCompare(cache[a].fetchedAt||""));
   for(const k of keys.slice(12))delete cache[k];
   mountedSettings={...mountedSettings,cache};await saveSettings();
   renderFilteredEvents();
-  status.textContent="Actualizado: "+new Date(fetchedAt).toLocaleString("es-ES")+" · "+(events.some(e=>e.error)?"Algunas fechas o competiciones no respondieron.":"Calendario de 30 días consultado correctamente.");
+  status.textContent="Actualizado: "+new Date(fetchedAt).toLocaleString("es-ES")+" · "+(failures.length?"Algunas fechas o competiciones no respondieron; se conservan sus últimos datos disponibles.":"Calendario de 30 días consultado correctamente.");
   count.textContent=filterEvents(events).length+" eventos";
   const pill=root.querySelector(".sports-toolbar-top .pill");if(pill)pill.textContent="Última consulta: "+new Date(fetchedAt).toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"});
  }catch(error){
