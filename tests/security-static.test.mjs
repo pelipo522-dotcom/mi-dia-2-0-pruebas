@@ -62,9 +62,9 @@ test("los datos y adjuntos cifrados siguen usando IndexedDB", () => {
 });
 
 test("la caché del service worker corresponde a la versión enlazada", () => {
-  assert.match(sw, /mi-dia-2-0-v42/);
+  assert.match(sw, /mi-dia-2-0-v43/);
   assert.ok(html.includes("styles.css?v=23"));
-  assert.ok(html.includes("app.js?v=37"));
+  assert.ok(html.includes("app.js?v=38"));
 });
 
 
@@ -141,8 +141,8 @@ test("bienestar resume sueño y actividad y documenta el límite de Apple Salud 
 });
 
 test("la versión de prueba y la caché se incrementan al ampliar hábitos", () => {
-  assert.match(sw, /mi-dia-2-0-v42/);
-  assert.ok(html.includes("app.js?v=37"));
+  assert.match(sw, /mi-dia-2-0-v43/);
+  assert.ok(html.includes("app.js?v=38"));
 });
 
 
@@ -156,7 +156,7 @@ test("el módulo Deportes integra fuentes públicas y caché en la configuració
   assert.match(html, /sports\.js\?v=5/);
   assert.match(app, /MiDiaSports\.mount\(sportsRoot/);
   assert.match(app, /function sportsPage\(\)\{return '<div id="sportsHubRoot"><\/div>'\}/);
-  assert.match(sw, /mi-dia-2-0-v42/);
+  assert.match(sw, /mi-dia-2-0-v43/);
   assert.match(sw, /"\.\/sports\.js"/);
   assert.match(sports, /NEWS_FEEDS/);
   assert.doesNotMatch(sports, /proxy\.cors\.dev/);
@@ -223,3 +223,5 @@ test("las tareas y eventos permiten recordatorios y documentan el límite de not
 test("Diario y recuerdos admiten adjuntos de vídeo cifrados con previsualización y galería mixta",()=>{assert.match(app,/accept="image\/\*,video\/\*/);assert.match(app,/type\?\.startsWith\("video\/"\)/);assert.match(app,/video\.controls=true/);assert.match(app,/const media=all\.filter/);assert.match(app,/Galería de fotos y vídeos/)});
 
 test("Viajes y proyectos incluyen etapas fechadas, registro de gastos y control del presupuesto local",()=>{assert.match(app,/function projectsPage\(/);assert.match(app,/data-project-entry-form="stop"/);assert.match(app,/data-project-entry-form="expense"/);assert.match(app,/project\.planItems\.push\(entry\)/);assert.match(app,/const spent=expenses\.reduce/);assert.match(app,/data-project-entry-delete/);assert.match(css,/\.project-budget-track/)});
+
+test("editar los datos generales de un viaje conserva las etapas y gastos que ya tenía asociados",()=>{assert.match(app,/key==="projects"&&existing\?\.planItems\?\{planItems:existing\.planItems\}:\{\}/)});
