@@ -152,6 +152,7 @@ test("la exportación general bloquea adjuntos duplicados y copias que superan 1
 test("una migración interrumpida conserva el origen sin cifrar y permite reintentar sin perder adjuntos", async () => {
   const legacyData = { tasks: [{ id: "legacy-task", title: "Dato antiguo" }] };
   const rt = await runtime({ legacyData }), { S, Migration, Security, nodes, localStorage } = rt;
+  await Migration.getAllAttachments(); // Inicializa IndexedDB antes de sembrar el estado antiguo.
   // Simula los registros preexistentes sin exponer una API de escritura en claro.
   rt.db.stores.get("attachments").set("legacy-a", {
     id: "legacy-a", documentId: "legacy-doc-a", name: "primero.txt", type: "text/plain",
