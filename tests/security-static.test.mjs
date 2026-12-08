@@ -62,9 +62,9 @@ test("los datos y adjuntos cifrados siguen usando IndexedDB", () => {
 });
 
 test("la caché del service worker corresponde a la versión enlazada", () => {
-  assert.match(sw, /mi-dia-2-0-v106/);
+  assert.match(sw, /mi-dia-2-0-v107/);
   assert.ok(html.includes("styles.css?v=35"));
-  assert.ok(html.includes("app.js?v=81"));
+  assert.ok(html.includes("app.js?v=82"));
 });
 
 
@@ -141,8 +141,8 @@ test("bienestar resume sueño y actividad y documenta el límite de Apple Salud 
 });
 
 test("la versión de prueba y la caché se incrementan al ampliar hábitos", () => {
-  assert.match(sw, /mi-dia-2-0-v106/);
-  assert.ok(html.includes("app.js?v=81"));
+  assert.match(sw, /mi-dia-2-0-v107/);
+  assert.ok(html.includes("app.js?v=82"));
 });
 
 
@@ -156,7 +156,7 @@ test("el módulo Deportes integra fuentes públicas y caché en la configuració
   assert.match(html, /sports\.js\?v=18/);
   assert.match(app, /MiDiaSports\.mount\(sportsRoot/);
   assert.match(app, /function sportsPage\(\)\{return '<div id="sportsHubRoot"><\/div>'\}/);
-  assert.match(sw, /mi-dia-2-0-v106/);
+  assert.match(sw, /mi-dia-2-0-v107/);
   assert.match(sw, /"\.\/sports\.js"/);
   assert.match(sports, /NEWS_FEEDS/);
   assert.doesNotMatch(sports, /proxy\.cors\.dev/);
@@ -515,3 +515,7 @@ test("el escáner valida cuadriláteros degenerados y tolera una matriz SVG no d
 
 
 test("las etapas y gastos de proyectos permiten adjuntar archivos y escaneos cifrados vinculados a cada elemento",()=>{assert.match(app,/data-attachment-list=.*esc\(x\.id\)/);assert.match(app,/data-scan-capture=\"true\"/);assert.match(app,/data-project-entry-form=\"stop\"/);assert.match(app,/data-project-entry-form=\"expense\"/);assert.match(app,/saveEncryptedAttachment\(dataKey,entry\.id,file\)/);assert.match(app,/input\.closest\(\"form\"\)/);});
+
+
+test("las etapas y gastos eliminan sus adjuntos cifrados y el vaciado de papelera limpia los adjuntos anidados",()=>{assert.match(app,/deleteEncryptedDocumentAttachments\(dataKey,entryId\)/);assert.match(app,/row\.collection==="projects"\)for\(const child of row\.item\?\.planItems\|\|\[\]\)/);});
+test("el filtro MIME de adjuntos secundarios admite archivos de texto",()=>{assert.match(app,/text\\\\?\//);});
