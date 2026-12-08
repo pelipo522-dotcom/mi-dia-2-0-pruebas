@@ -5,7 +5,7 @@
  */
 (() => {
   "use strict";
-  const MAX_PAGES = 30, MAX_TOTAL_BYTES = 60 * 1024 * 1024, MAX_PIXELS = 18_000_000;
+  const MAX_PAGES = 30, MAX_TOTAL_BYTES = 40 * 1024 * 1024, MAX_OUTPUT_BYTES = 40 * 1024 * 1024, MAX_PIXELS = 18_000_000;
   const MAX_WIDTH = 2200, MAX_HEIGHT = 3100, A4_WIDTH = 595.28, A4_HEIGHT = 841.89;
   const encoder = new TextEncoder(), ascii = value => encoder.encode(value);
   const concat = parts => {
@@ -118,7 +118,7 @@
     const selected = Array.from(files || []);
     if (!selected.length) throw new Error("Selecciona al menos una imagen.");
     if (selected.length > MAX_PAGES) throw new Error("Puedes crear un PDF de hasta " + MAX_PAGES + " páginas cada vez.");
-    if (selected.reduce((sum, file) => sum + Number(file.size || 0), 0) > MAX_TOTAL_BYTES) throw new Error("Las imágenes superan el límite conjunto de 60 MB.");
+    if (selected.reduce((sum, file) => sum + Number(file.size || 0), 0) > MAX_TOTAL_BYTES) throw new Error("Las imágenes superan el límite conjunto de 40 MB para preparar un PDF que pueda guardarse de forma segura.");
     const pages = [], searchable = options.searchable === true;
     if (searchable && (!window.MiDiaOCR || typeof window.MiDiaOCR.recognize !== "function")) throw new Error("El OCR local no está disponible. Desmarca la opción de PDF buscable o actualiza la aplicación.");
     for (let index = 0; index < selected.length; index++) {
@@ -134,7 +134,7 @@
       pages.push(page);
     }
     const blob = makePdf(pages);
-    if (blob.size > 100 * 1024 * 1024) throw new Error("El PDF resultante supera los 100 MB.");
+    if (blob.size > MAX_OUTPUT_BYTES) throw new Error("El PDF resultante supera el límite de 40 MB para archivos adjuntos. Reduce la resolución o el número de imágenes.");
     return new File([blob], safeName(selected[0].name) + (selected.length > 1 ? "-multipagina" : "") + ".pdf", { type: "application/pdf", lastModified: Date.now() });
   }
   function open(files) {
