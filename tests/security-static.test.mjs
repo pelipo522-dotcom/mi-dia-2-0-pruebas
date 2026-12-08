@@ -62,9 +62,9 @@ test("los datos y adjuntos cifrados siguen usando IndexedDB", () => {
 });
 
 test("la caché del service worker corresponde a la versión enlazada", () => {
-  assert.match(sw, /mi-dia-2-0-v44/);
+  assert.match(sw, /mi-dia-2-0-v45/);
   assert.ok(html.includes("styles.css?v=24"));
-  assert.ok(html.includes("app.js?v=39"));
+  assert.ok(html.includes("app.js?v=40"));
 });
 
 
@@ -141,8 +141,8 @@ test("bienestar resume sueño y actividad y documenta el límite de Apple Salud 
 });
 
 test("la versión de prueba y la caché se incrementan al ampliar hábitos", () => {
-  assert.match(sw, /mi-dia-2-0-v44/);
-  assert.ok(html.includes("app.js?v=39"));
+  assert.match(sw, /mi-dia-2-0-v45/);
+  assert.ok(html.includes("app.js?v=40"));
 });
 
 
@@ -156,7 +156,7 @@ test("el módulo Deportes integra fuentes públicas y caché en la configuració
   assert.match(html, /sports\.js\?v=5/);
   assert.match(app, /MiDiaSports\.mount\(sportsRoot/);
   assert.match(app, /function sportsPage\(\)\{return '<div id="sportsHubRoot"><\/div>'\}/);
-  assert.match(sw, /mi-dia-2-0-v44/);
+  assert.match(sw, /mi-dia-2-0-v45/);
   assert.match(sw, /"\.\/sports\.js"/);
   assert.match(sports, /NEWS_FEEDS/);
   assert.doesNotMatch(sports, /proxy\.cors\.dev/);
@@ -227,3 +227,6 @@ test("Viajes y proyectos incluyen etapas fechadas, registro de gastos y control 
 test("editar los datos generales de un viaje conserva las etapas y gastos que ya tenía asociados",()=>{assert.match(app,/key==="projects"&&existing\?\.planItems\?\{planItems:existing\.planItems\}:\{\}/)});
 
 test("la bóveda de documentos muestra vencimientos, permite buscar y explica el cifrado local y las copias",()=>{assert.match(app,/function filesPage\(/);assert.match(app,/const expired=docs\.filter/);assert.match(app,/soon=docs\.filter/);assert.match(app,/id="documentSearch"/);assert.match(app,/data-doc-search/);assert.match(app,/Bóveda local y privada/);assert.match(app,/No se envían a un servidor/)});
+
+
+test("el asistente local responde consultas con datos guardados en el dispositivo",()=>{assert.match(app,/function askAssistant\(question\)/);assert.match(app,/records\("tasks"\)\.filter/);assert.match(app,/records\("documents"\)/);assert.match(app,/records\("transactions"\)/);assert.match(app,/records\("shifts"\)/);assert.match(app,/aria-live="polite"/);assert.match(app,/data-assistant-prompt/);assert.match(app,/no env[ií]o tus datos a servicios externos/)});
