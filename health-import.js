@@ -13,6 +13,9 @@
     HKQuantityTypeIdentifierRespiratoryRate: { key: "respiratory", label: "Frecuencia respiratoria", unit: "resp/min", mode: "average" }
   };
 
+  const MAX_RECORDS = 1000000;
+  const MAX_METRICS = 100000;
+
   function decodeXml(value) {
     return String(value || "").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
   }
@@ -70,7 +73,7 @@
       const pattern = /<Record\b[^>]*\/>/g;
       let match, lastEnd = 0;
       while ((match = pattern.exec(buffer))) {
-        if (addRecord(match[0], buckets)) processed++;
+        if (addRecord(match[0], buckets)) { processed++; if (processed > MAX_RECORDS) throw new Error("El archivo contiene demasiados registros para importarlo con seguridad."); if (buckets.size > MAX_METRICS) throw new Error("El archivo genera demasiados resúmenes diarios para importarlo con seguridad."); }
         lastEnd = pattern.lastIndex;
       }
       if (lastEnd) buffer = buffer.slice(lastEnd);
