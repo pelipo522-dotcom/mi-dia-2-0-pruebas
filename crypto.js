@@ -31,7 +31,21 @@
   }
 
   function fromBase64(value) {
-    if (typeof value !== "string" || !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(value)) {
+    if (typeof value !== "string" || value.length % 4 !== 0) {
+      throw new Error("Dato Base64 no válido.");
+    }
+    const padding = value.endsWith("==") ? 2 : value.endsWith("=") ? 1 : 0;
+    const dataLength = value.length - padding;
+    for (let i = 0; i < dataLength; i++) {
+      const code = value.charCodeAt(i);
+      const valid = (code >= 65 && code <= 90) || (code >= 97 && code <= 122) ||
+        (code >= 48 && code <= 57) || code === 43 || code === 47;
+      if (!valid) throw new Error("Dato Base64 no válido.");
+    }
+    for (let i = dataLength; i < value.length; i++) {
+      if (value.charCodeAt(i) !== 61) throw new Error("Dato Base64 no válido.");
+    }
+    if ((padding === 2 && dataLength % 4 !== 2) || (padding === 1 && dataLength % 4 !== 3)) {
       throw new Error("Dato Base64 no válido.");
     }
     const binary = atob(value);
