@@ -521,60 +521,72 @@ const weatherLabels={0:"Despejado",1:"Mayormente despejado",2:"Parcialmente nubo
 async function loadWeather(force=false){const el=document.getElementById("weather");if(!el)return;const cache=data.settings.weatherCache,valid=cache&&Date.now()-Number(cache.savedAt||0)<21600000;if(valid&&!force){renderWeather(el,cache);return}el.innerHTML='<p class="muted">Consultando meteorología…</p>';try{const place=(data.settings.location||"Marbella").trim()||"Marbella";const geo=await fetch("https://geocoding-api.open-meteo.com/v1/search?name="+encodeURIComponent(place)+"&count=1&language=es&format=json",{headers:{Accept:"application/json"}});if(!geo.ok)throw Error("No se pudo localizar la localidad.");const found=(await geo.json()).results?.[0];if(!found)throw Error("No se encontraron coordenadas para "+place+".");const url="https://api.open-meteo.com/v1/forecast?latitude="+encodeURIComponent(found.latitude)+"&longitude="+encodeURIComponent(found.longitude)+"&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=5";const response=await fetch(url,{headers:{Accept:"application/json"}});if(!response.ok)throw Error("No se pudo obtener la previsión.");const forecast=await response.json(),record={place:found.name+(found.admin1?", "+found.admin1:""),current:forecast.current,daily:forecast.daily,savedAt:Date.now()};data.settings.weatherCache=record;await save();renderWeather(el,record)}catch(error){console.warn("Meteorología:",error);if(cache)renderWeather(el,cache,true);else el.innerHTML='<p class="muted">No se ha podido actualizar el tiempo. Comprueba la conexión o la localidad en Mi espacio.</p><button class="btn secondary" data-action="weather">Reintentar</button>'}}
 function renderWeather(el,record,stale=false){const c=record.current||{},d=record.daily||{},days=(d.time||[]).map((date,i)=>'<div class="weather-day"><b>'+new Date(date+"T12:00:00").toLocaleDateString("es-ES",{weekday:"short"})+'</b><span>'+esc(weatherLabels[d.weather_code?.[i]]||"Tiempo variable")+'</span><strong>'+Math.round(d.temperature_2m_max?.[i]??0)+'° / '+Math.round(d.temperature_2m_min?.[i]??0)+'°</strong></div>').join("");el.innerHTML='<div class="weather-current"><div><span class="weather-place">'+esc(record.place||data.settings.location)+'</span><h2>'+Math.round(c.temperature_2m??0)+'°</h2><b>'+esc(weatherLabels[c.weather_code]||"Tiempo variable")+'</b><p class="muted">Sensación '+Math.round(c.apparent_temperature??c.temperature_2m??0)+'° · Humedad '+Math.round(c.relative_humidity_2m??0)+'% · Viento '+Math.round(c.wind_speed_10m??0)+' km/h</p></div><span class="weather-symbol">'+(c.is_day?"☀":"☾")+'</span></div><div class="weather-forecast">'+days+'</div><small class="muted">'+(stale?"Última consulta guardada · ":"Actualizado · ")+new Date(record.savedAt).toLocaleString("es-ES")+'</small><div class="toolbar"><button class="btn secondary" data-action="weather">Actualizar</button></div>'}
 async function loadNews(force=false){
- const root=document.getElementById("dailyNews");if(!root)return;
- const cache=data.settings.newsCache,valid=cache&&Date.now()-Number(cache.savedAt||0)<14400000;
- if(valid&&!force){renderNews(root,cache);return}
- root.innerHTML='<p class="muted">Consultando periódicos y agencias…</p>';
- const feeds=[
-  {key:"malaga",title:"Málaga y provincia",sources:[
-   {url:"https://www.diariosur.es/rss/2.0/?section=ultima-hora",name:"Diario SUR"},
-   {url:"https://www.laopiniondemalaga.es/servicios/rss/rss.jsp",name:"La Opinión de Málaga"},
-   {url:"https://news.google.com/rss/search?q="+encodeURIComponent("Málaga Marbella provincia noticias")+"&hl=es&gl=ES&ceid=ES:es",name:"Google Noticias"}
-  ]},
-  {key:"andalucia",title:"Andalucía",sources:[
-   {url:"https://www.europapress.es/rss/rss.aspx?ch=00066",name:"Europa Press"},
-   {url:"https://news.google.com/rss/search?q="+encodeURIComponent("Andalucía noticias")+"&hl=es&gl=ES&ceid=ES:es",name:"Google Noticias"}
-  ]},
-  {key:"espana",title:"España",sources:[
-   {url:"https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/espana/portada",name:"El País"},
-   {url:"https://www.eldiario.es/rss/",name:"elDiario.es"},
-   {url:"https://www.europapress.es/rss/rss.aspx",name:"Europa Press"}
-  ]}
- ];
- const imageFrom=item=>{
-  const direct=item.thumbnail||item.enclosure?.link||item.enclosure?.url||item.enclosure?.["@url"]||"";
-  if(/^https?:\/\//i.test(direct))return direct;
-  const html=String(item.content||item.description||"");
-  const match=html.match(/<img[^>]+src=["']([^"']+)["']/i);
-  return match&&/^https?:\/\//i.test(match[1])?match[1]:"";
- };
- try{
-  const sections=await Promise.all(feeds.map(async feed=>{
-   const results=await Promise.allSettled(feed.sources.map(async source=>{
-    const endpoint="https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(source.url);
-    const response=await fetch(endpoint,{headers:{Accept:"application/json"},signal:AbortSignal.timeout(12000)});
-    if(!response.ok)throw Error("HTTP "+response.status);
-    const payload=await response.json();
-    if(payload.status!=="ok"||!Array.isArray(payload.items))throw Error(payload.message||"RSS no válido");
-    return payload.items.map(item=>({title:String(item.title||"Noticia").trim(),url:item.link||"",date:item.pubDate||"",source:item.author||source.name,image:imageFrom(item)})).filter(item=>/^https?:\/\//i.test(item.url));
+  const root=document.getElementById("dailyNews");if(!root)return;
+  const cache=data.settings.newsCache,valid=cache&&Date.now()-Number(cache.savedAt||0)<14400000;
+  if(valid&&!force){renderNews(root,cache);return}
+  root.innerHTML='<p class="muted">Consultando periódicos y agencias…</p>';
+  const feeds=[
+   {key:"malaga",title:"Málaga y provincia",sources:[
+    {url:"https://www.diariosur.es/rss/2.0/?section=ultima-hora",name:"Diario SUR"},
+    {url:"https://www.laopiniondemalaga.es/servicios/rss/rss.jsp",name:"La Opinión de Málaga"},
+    {url:"https://news.google.com/rss/search?q="+encodeURIComponent("Málaga Marbella provincia noticias")+"&hl=es&gl=ES&ceid=ES:es",name:"Google Noticias"}
+   ]},
+   {key:"andalucia",title:"Andalucía",sources:[
+    {url:"https://www.europapress.es/rss/rss.aspx?ch=00066",name:"Europa Press"},
+    {url:"https://news.google.com/rss/search?q="+encodeURIComponent("Andalucía noticias")+"&hl=es&gl=ES&ceid=ES:es",name:"Google Noticias"}
+   ]},
+   {key:"espana",title:"España",sources:[
+    {url:"https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/espana/portada",name:"El País"},
+    {url:"https://www.eldiario.es/rss/",name:"elDiario.es"},
+    {url:"https://www.europapress.es/rss/rss.aspx",name:"Europa Press"}
+   ]}
+  ];
+  const parseFeed=xmlText=>{
+   const xml=new DOMParser().parseFromString(xmlText,"application/xml");
+   if(xml.getElementsByTagName("parsererror").length)throw Error("El periódico ha devuelto un RSS no válido.");
+   const entries=[...xml.getElementsByTagName("item"),...xml.getElementsByTagName("entry")];
+   return entries.map(entry=>{
+    const nodes=[...entry.getElementsByTagName("*")],local=node=>(node.localName||node.nodeName.split(":").pop()).toLowerCase();
+    const field=(...names)=>nodes.find(node=>names.includes(local(node)))?.textContent?.trim()||"";
+    const linkNode=nodes.find(node=>local(node)==="link");
+    const url=linkNode?.getAttribute("href")||linkNode?.textContent?.trim()||"";
+    const imageNode=nodes.find(node=>{
+     const name=local(node),candidate=node.getAttribute("url")||node.getAttribute("href")||"",type=node.getAttribute("type")||"",medium=node.getAttribute("medium")||"";
+     return ["thumbnail","content","enclosure"].includes(name)&&/^https?:\/\//i.test(candidate)&&(name==="thumbnail"||medium==="image"||/^image\//i.test(type)||/\.(?:jpe?g|png|webp|gif)(?:[?#]|$)/i.test(candidate));
+    });
+    let image=imageNode?.getAttribute("url")||imageNode?.getAttribute("href")||"";
+    if(!image){
+     const markup=field("encoded","description","summary","content");
+     if(markup){const html=new DOMParser().parseFromString(markup,"text/html"),candidate=html.querySelector("img")?.getAttribute("src")||"";if(/^https?:\/\//i.test(candidate))image=candidate}
+    }
+    return {title:field("title")||"Noticia",url,date:field("pubdate","published","updated","date"),source:field("creator","author","source"),image};
+   }).filter(item=>/^https?:\/\//i.test(item.url));
+  };
+  try{
+   const sections=await Promise.all(feeds.map(async feed=>{
+    const results=await Promise.allSettled(feed.sources.map(async source=>{
+     const endpoint="https://proxy.cors.dev/"+source.url;
+     const response=await fetch(endpoint,{credentials:"omit",headers:{Accept:"application/rss+xml, application/atom+xml, application/xml, text/xml;q=0.9, */*;q=0.8"},signal:AbortSignal.timeout(20000)});
+     if(!response.ok)throw Error("HTTP "+response.status+" · "+(response.headers.get("X-Cors-Error")||source.name));
+     return parseFeed(await response.text()).map(item=>({...item,source:item.source||source.name}));
+    }));
+    const seen=new Set(),items=[];
+    for(const result of results)if(result.status==="fulfilled")for(const item of result.value)if(!seen.has(item.url)){seen.add(item.url);items.push(item)}
+    items.sort((a,b)=>(Date.parse(b.date)||0)-(Date.parse(a.date)||0));
+    return {key:feed.key,title:feed.title,items:items.slice(0,5),sourcesOk:results.filter(x=>x.status==="fulfilled").length};
    }));
-   const seen=new Set(),items=[];
-   for(const result of results)if(result.status==="fulfilled")for(const item of result.value)if(!seen.has(item.url)){seen.add(item.url);items.push(item)}
-   items.sort((a,b)=>(Date.parse(b.date)||0)-(Date.parse(a.date)||0));
-   return {key:feed.key,title:feed.title,items:items.slice(0,5),sourcesOk:results.filter(x=>x.status==="fulfilled").length};
-  }));
-  const usable=sections.filter(section=>section.items.length);
-  if(!usable.length)throw Error("Ninguna de las fuentes RSS ha devuelto noticias.");
-  const record={sections:usable,savedAt:Date.now()};data.settings.newsCache=record;await save();renderNews(root,record);
- }catch(error){
-  console.warn("Noticias:",error);
-  if(cache?.sections?.length)renderNews(root,cache,true);
-  else root.innerHTML='<p class="muted">No se ha podido conectar con los periódicos. Comprueba la conexión y vuelve a intentarlo.</p><button class="btn secondary" data-action="news">Reintentar</button>';
+   const usable=sections.filter(section=>section.items.length);
+   if(!usable.length)throw Error("Ninguna de las fuentes RSS ha devuelto noticias.");
+   const record={sections:usable,savedAt:Date.now()};data.settings.newsCache=record;await save();renderNews(root,record);
+  }catch(error){
+   console.warn("Noticias:",error);
+   if(cache?.sections?.length)renderNews(root,cache,true);
+   else root.innerHTML='<p class="muted">No se ha podido conectar con los periódicos. Comprueba la conexión y vuelve a intentarlo.</p><button class="btn secondary" data-action="news">Reintentar</button>';
+  }
  }
-}
 function renderNews(root,record,stale=false){
- root.innerHTML=(record.sections||[]).map(section=>'<section class="news-section"><div class="section-head"><div><h3>'+esc(section.title)+'</h3><p>Actualidad de medios y agencias · enlaces a los artículos originales</p></div></div>'+(section.items?.length?'<div class="news-list">'+section.items.slice(0,4).map(item=>'<article class="news-item">'+(item.image?'<a class="news-image-link" href="'+esc(item.url)+'" target="_blank" rel="noopener noreferrer"><img class="news-image" src="'+esc(item.image)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest(\'.news-image-link\').hidden=true"></a>':'')+'<div><b>'+esc(item.title)+'</b><small>'+esc(item.source||"Medio de comunicación")+' · '+esc(item.date?new Date(item.date).toLocaleString("es-ES"): "Fecha no indicada")+'</small><a href="'+esc(item.url)+'" target="_blank" rel="noopener noreferrer">Leer noticia ↗</a></div></article>').join("")+'</div>':'<p class="muted">No hay titulares disponibles en esta consulta.</p>')+'</section>').join("")+'<small class="muted">'+(stale?"Última descarga guardada · ":"Actualizado · ")+new Date(record.savedAt).toLocaleString("es-ES")+'</small><div class="toolbar"><button class="btn secondary" data-action="news">Actualizar noticias</button></div>';
-}
+  root.innerHTML=(record.sections||[]).map(section=>'<section class="news-section"><div class="section-head"><div><h3>'+esc(section.title)+'</h3><p>Actualidad de medios y agencias · enlaces a los artículos originales</p></div></div>'+(section.items?.length?'<div class="news-list">'+section.items.slice(0,4).map(item=>'<article class="news-item">'+(item.image?'<a class="news-image-link" href="'+esc(item.url)+'" target="_blank" rel="noopener noreferrer"><img class="news-image" src="'+esc(item.image)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest(\'.news-image-link\').hidden=true"></a>':'')+'<div><b>'+esc(item.title)+'</b><small>'+esc(item.source||"Medio de comunicación")+' · '+esc(item.date?new Date(item.date).toLocaleString("es-ES"): "Fecha no indicada")+'</small><a href="'+esc(item.url)+'" target="_blank" rel="noopener noreferrer">Leer noticia ↗</a></div></article>').join("")+'</div>':'<p class="muted">No hay titulares disponibles en esta consulta.</p>')+'</section>').join("")+'<small class="muted">'+(stale?"Última descarga guardada · ":"Actualizado · ")+new Date(record.savedAt).toLocaleString("es-ES")+'</small><div class="toolbar"><button class="btn secondary" data-action="news">Actualizar noticias</button></div>';
+ }
 async function importGalleryMedia(files){
  const selected=Array.from(files||[]);if(!selected.length)return;
  const valid=selected.filter(file=>(file.type.startsWith("image/")||file.type.startsWith("video/"))&&file.size<=50*1024*1024);
@@ -617,7 +629,7 @@ window.addEventListener("pageshow",()=>{if(needsReauth){needsReauth=false;startA
 setInterval(checkInactivity,10000);setInterval(checkReminders,30000);
 document.addEventListener("click",async e=>{const restore=e.target.closest("[data-restore-trash]");if(restore){const i=Number(restore.dataset.restoreTrash),entry=data.trash[i];if(entry?.item&&Array.isArray(data[entry.collection])){if(!data[entry.collection].some(x=>x.id===entry.item.id))data[entry.collection].push(entry.item);data.trash.splice(i,1);await save();render();toast("Elemento recuperado.")}return}const purge=e.target.closest("[data-purge-trash]");if(purge){const i=Number(purge.dataset.purgeTrash);if(confirm("¿Eliminar este elemento y sus archivos adjuntos definitivamente?")){try{const entry=data.trash[i];if(entry&&["documents","diary","memories","projects","lessons"].includes(entry.collection)&&entry.item?.id)await MiDiaStorage.deleteEncryptedDocumentAttachments(dataKey,entry.item.id);data.trash.splice(i,1);await save();render();toast("Elemento eliminado definitivamente.")}catch(error){toast("No se pudo completar la eliminación definitiva.")}}return}});
 document.addEventListener("submit",async e=>{const vaultForm=e.target.closest("[data-vault-form]");if(vaultForm){e.preventDefault();try{if(vaultForm.dataset.vaultForm==="access")await submitVaultAccess(vaultForm);else if(vaultForm.dataset.vaultForm==="entry")await submitVaultEntry(vaultForm);else if(vaultForm.dataset.vaultForm==="import")await submitVaultImport(vaultForm)}catch(error){toast(error?.message||"No se pudo guardar la entrada privada.")}return}const form=e.target.closest("[data-project-entry-form]");if(!form)return;e.preventDefault();const project=records("projects").find(x=>x.id===form.elements.projectId.value);if(!project){toast("No se encuentra el viaje o proyecto.");return}const fd=new FormData(form),type=form.dataset.projectEntryForm,title=String(fd.get("title")||"").trim();if(!title){toast("Escribe un nombre para el elemento.");return}const entry={id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),type,title,date:String(fd.get("date")||""),notes:String(fd.get("notes")||"")};if(type==="stop"){entry.time=String(fd.get("time")||"");entry.place=String(fd.get("place")||"")}else{entry.amount=Number(fd.get("amount")||0);entry.category=String(fd.get("category")||"");entry.status=String(fd.get("status")||"Pendiente");if(!Number.isFinite(entry.amount)||entry.amount<=0){toast("Introduce un importe válido.");return}}project.planItems=Array.isArray(project.planItems)?project.planItems:[];project.planItems.push(entry);if(!await save()){project.planItems.pop();toast("No se pudo guardar el elemento.");return}render();toast(type==="stop"?"Etapa añadida al itinerario.":"Gasto añadido al presupuesto.")});document.getElementById("itemForm").addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget,key=f.dataset.key,col=collections[key],id=f.dataset.id,fd=new FormData(f),existing=id?records(col).find(x=>x.id===id):null,item={id:id||(crypto.randomUUID?crypto.randomUUID():String(Date.now())),createdAt:existing?.createdAt||new Date().toISOString(),...(key==="projects"&&existing?.planItems?{planItems:existing.planItems}:{})};for(const [k,v] of fd.entries())if(k!=="attachments")item[k]=v;if(!col)return;if(id)data[col]=records(col).map(x=>x.id===id?item:x);else records(col).push(item);if(!await save()){toast("No se pudieron guardar los datos del documento.");return}const files=["documents","entries","memories","projects","lessons","dietPlans"].includes(key)?Array.from(f.querySelector('[name="attachments"]')?.files||[]):[];let saved=0;try{for(const file of files){await MiDiaStorage.saveEncryptedAttachment(dataKey,item.id,file);saved++}}catch(error){console.error("Adjunto:",error);toast("El documento se guardó, pero no se pudo adjuntar algún archivo.")}closeModal();render();if(saved)toast(saved+" archivo(s) guardado(s) en este dispositivo.");else toast(id?"Cambios guardados.":"Guardado en este dispositivo.")});
-document.addEventListener("change",async e=>{if(e.target?.id==="galleryMediaPicker"){const files=e.target.files;e.target.value="";await importGalleryMedia(files)}});
+document.addEventListener("change",async e=>{if(e.target?.id==="galleryMediaPicker"){const files=Array.from(e.target.files||[]);e.target.value="";await importGalleryMedia(files)}});
 document.addEventListener("change",e=>{if(e.target?.id==="healthTrendType"){const box=document.getElementById("healthTrendChart");if(box)box.innerHTML=healthTrendChart(e.target.value)}});
 document.addEventListener("change",async e=>{if(!e.target?.matches('[data-diet-photo="true"]'))return;const file=e.target.files?.[0];if(!file)return;if(!file.type.startsWith("image/")){toast("Selecciona una fotografía.");return}if(file.size>20*1024*1024){toast("La fotografía supera el límite de 20 MB.");e.target.value="";return}const field=document.querySelector('#itemForm [name="dietText"]');if(typeof window.TextDetector!=="function"||typeof createImageBitmap!=="function"){toast("La foto se guardará cifrada. Este navegador no ofrece OCR local compatible; puedes transcribir la pauta manualmente.");return}try{const bitmap=await createImageBitmap(file);let results;try{results=await new window.TextDetector().detect(bitmap)}finally{bitmap.close?.()}const text=Array.isArray(results)?results.map(x=>x.rawValue||"").filter(Boolean).join("\\n"):"";if(field&&text){field.value=(field.value?field.value+"\\n":"")+text;toast("Texto reconocido localmente. Revísalo y corrige cantidades antes de guardar.")}else toast("No se reconoció texto. Puedes transcribirlo manualmente.")}catch(error){console.warn("OCR local no disponible:",error);toast("No se pudo leer el texto localmente. La fotografía se conservará; puedes transcribirla.")}});
 document.addEventListener("change",async e=>{const toggle=e.target.closest("[data-home-widget]");if(toggle){const key=toggle.dataset.homeWidget,previous={...(data.settings.homeWidgets||{})};data.settings.homeWidgets={quote:true,photo:true,weather:true,saint:true,news:true,...previous,[key]:toggle.checked};if(!await save()){data.settings.homeWidgets=previous;toggle.checked=previous[key]!==false;return}if(active==="home")render();toast("Panel de Inicio actualizado.");return}});
