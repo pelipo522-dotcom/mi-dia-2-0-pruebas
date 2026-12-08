@@ -189,7 +189,7 @@ Este resumen refleja la rama de pruebas, no una declaración de producto termina
 - Datos principales, adjuntos y metadatos de adjuntos se cifran con AES-256-GCM; PBKDF2-HMAC-SHA-256 usa 310.000 iteraciones en el núcleo criptográfico.
 - Las copias v3 son manuales y cifradas; restauración con validación, respaldo previo y transacción IndexedDB.
 - El PIN solo es temporal y no sustituye a la contraseña maestra.
-- La última batería automatizada registrada ejecutó 115 pruebas con éxito, incluidas pruebas de Web Crypto en Node.js. No es una auditoría independiente ni sustituye las pruebas en iPhone.
+- La última batería automatizada registrada ejecutó 123 pruebas con éxito, incluidas pruebas de Web Crypto en Node.js. No es una auditoría independiente ni sustituye las pruebas en iPhone.
 
 
 ## 9. Bóveda privada — implementación test 52
@@ -235,7 +235,7 @@ La grabación de voz comprueba que la sesión y el módulo Diario siguen activos
 Santoral: módulo local con búsqueda por fecha y nombre y celebraciones destacadas de 158 fechas. No pretende ser un Martirologio completo ni sustituye los calendarios litúrgicos propios de cada diócesis o país.
 
 
-Estado vigente — 2.0.0-test.63: 115/115 pruebas automatizadas superadas. Incluye la consulta local del santoral por fecha y nombre y la conexión del bloque Santoral del Inicio al mismo calendario local. La selección contiene celebraciones destacadas de 158 fechas; no equivale a un Martirologio completo. Los widgets del Inicio pueden mostrarse u ocultarse por separado y sus preferencias quedan guardadas localmente. Pendiente ampliar la base de santoral y validar todos los módulos en Safari/iPhone.
+Estado histórico — 2.0.0-test.63: 115/115 pruebas automatizadas superadas. Incluye la consulta local del santoral por fecha y nombre y la conexión del bloque Santoral del Inicio al mismo calendario local. La selección contiene celebraciones destacadas de 158 fechas; no equivale a un Martirologio completo. Los widgets del Inicio pueden mostrarse u ocultarse por separado y sus preferencias quedan guardadas localmente. Pendiente ampliar la base de santoral y validar todos los módulos en Safari/iPhone.
 
 
 ### Lugares visitados — test 62
@@ -249,7 +249,7 @@ La restauración de copias generales cuenta con pruebas de integración de cifra
 
 
 ### Validación integrada — test 63
-La batería automatizada alcanza 114/115 pruebas. Incluye copia y restauración cifrada con Web Crypto y simulación de IndexedDB, gráficos locales de Apple Salud y ampliaciones de lugares visitados. Sigue pendiente la validación real en Safari/iPhone, así como la cobertura exhaustiva del santoral, OCR local de dietas y mapas/rutas más avanzados.
+La batería histórica alcanzó 114/115 pruebas. Incluye copia y restauración cifrada con Web Crypto y simulación de IndexedDB, gráficos locales de Apple Salud y ampliaciones de lugares visitados. Sigue pendiente la validación real en Safari/iPhone, así como la cobertura exhaustiva del santoral, OCR local de dietas y mapas/rutas más avanzados.
 
 
 La restauración del snapshot cifrado incluye una prueba simulada de aborto de la transacción IndexedDB: el contenido previo y sus adjuntos permanecen intactos si la sustitución no se completa. Es una comprobación de la lógica transaccional simulada; la cuota y el aborto real deben validarse en Safari/iPhone.
@@ -257,3 +257,6 @@ La restauración del snapshot cifrado incluye una prueba simulada de aborto de l
 
 ### Orden de módulos y accesos
 El usuario puede reordenar los módulos desde Ajustes. El orden afecta al menú lateral y a la cuadrícula de Inicio, se guarda localmente y puede restablecerse. La navegación inferior del iPhone conserva los cuatro accesos principales.
+
+
+Estado vigente — 2.0.0-test.64: 123/123 pruebas automatizadas superadas (run 48103075625). Se incorpora la ordenación local de módulos en el menú lateral y la cuadrícula de Inicio, con restablecimiento y accesos inferiores móviles fijos. Pendiente completar pruebas reales en Safari/iPhone, ampliar la cobertura del santoral y validar los límites del OCR local de dietas.
