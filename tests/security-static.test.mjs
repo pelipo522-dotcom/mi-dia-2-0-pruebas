@@ -712,3 +712,12 @@ test("la biblioteca de adjuntos descifra sus metadatos de forma secuencial", () 
   assert.match(db, /async function listAllEncryptedAttachments\(dataKey\)[\s\S]*for \(const record of rows\)[\s\S]*return items;/);
   assert.match(db, /async function listEncryptedAttachments\(dataKey, documentId\)[\s\S]*for \(const record of rows\)[\s\S]*if \(item\.documentId === documentId\) items\.push\(item\)/);
 });
+
+
+test("la biblioteca general pagina adjuntos y reinicia el límite al buscar o filtrar",()=>{
+  assert.match(app,/let attachmentLibraryVisibleCount=60/);
+  assert.match(app,/const visible=items\.slice\(0,attachmentLibraryVisibleCount\)/);
+  assert.match(app,/data-action="attachment-library-more"/);
+  assert.match(app,/case"attachment-library-more":attachmentLibraryVisibleCount\+=60;renderAttachmentLibrary\(\);break/);
+  assert.match(app,/attachmentLibraryVisibleCount=60;renderAttachmentLibrary\(\)/);
+});
