@@ -205,13 +205,15 @@ function redraw(){mountedRoot.innerHTML=render(mountedSettings,manualRecords)}
 function bind(root){
  root.addEventListener("click",async e=>{
   const tab=e.target.closest("[data-sport]");if(tab){current.sport=tab.dataset.sport;current.league=current.sport==="football"?"featured":(sportFor(current.sport).leagues?.[0]?.[0]||"featured");current.dateOffset=0;redraw();refresh(true);return}
-  if(e.target.closest("[data-sports-refresh]")){refresh(true);return}\n  if(e.target.closest("[data-news-refresh]")){refreshNews(true);return}
+  if(e.target.closest("[data-sports-refresh]")){refresh(true);return}
+  if(e.target.closest("[data-news-refresh]")){refreshNews(true);return}
   const day=e.target.closest("[data-sports-day]");if(day){current.dateOffset=day.dataset.sportsDay==="0"?0:current.dateOffset+Number(day.dataset.sportsDay);const input=root.querySelector("#sportsDate");if(input)input.value=dayISO(localDate(current.dateOffset));refresh(true);return}
   const team=e.target.closest("[data-fav-team]");if(team){const value=team.dataset.favTeam,items=favFor(mountedSettings,"favoriteTeams");mountedSettings.favoriteTeams=items.includes(value)?items.filter(x=>x!==value):[...items,value];await saveSettings();redraw();refresh(false);return}
   const comp=e.target.closest("[data-fav-comp]");if(comp){const value=comp.dataset.favComp,items=favFor(mountedSettings,"favoriteCompetitions");mountedSettings.favoriteCompetitions=items.includes(value)?items.filter(x=>x!==value):[...items,value];await saveSettings();redraw();refresh(false);return}
  });
  root.addEventListener("change",e=>{
-  if(e.target.id==="sportsLeague"){current.league=e.target.value;refresh(true)}\n  if(e.target.id==="sportsNewsFilter"){current.newsFilter=e.target.value;const list=root.querySelector("#sportsNewsList"),items=mountedSettings.newsCache?.items||[],filtered=items.filter(item=>current.newsFilter==="Todos"||item.sport===current.newsFilter||(current.newsFilter==="Otros"&&!["Fútbol","Baloncesto","Motor","Tenis","Ciclismo"].includes(item.sport)));if(list)list.innerHTML=filtered.length?filtered.map(newsCard).join(""):'<div class="empty">No hay noticias para este filtro.</div>'}
+  if(e.target.id==="sportsLeague"){current.league=e.target.value;refresh(true)}
+  if(e.target.id==="sportsNewsFilter"){current.newsFilter=e.target.value;const list=root.querySelector("#sportsNewsList"),items=mountedSettings.newsCache?.items||[],filtered=items.filter(item=>current.newsFilter==="Todos"||item.sport===current.newsFilter||(current.newsFilter==="Otros"&&!["Fútbol","Baloncesto","Motor","Tenis","Ciclismo"].includes(item.sport)));if(list)list.innerHTML=filtered.length?filtered.map(newsCard).join(""):'<div class="empty">No hay noticias para este filtro.</div>'}
   if(e.target.id==="sportsDate"){const picked=new Date(e.target.value+"T12:00:00"),base=new Date();base.setHours(12,0,0,0);current.dateOffset=Math.round((picked-base)/DAY_MS);refresh(true)}
   if(e.target.id==="sportsOther"){current.otherSport=e.target.value;refresh(true)}
  });
