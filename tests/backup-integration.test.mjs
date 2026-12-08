@@ -87,8 +87,8 @@ async function unlock(runtime, password, data) {
   nodes.get("masterPassword").value = password;
   await nodes.get("securityForm").handlers.submit({ preventDefault() {} });
   const result = await initializing;
-  assert.equal(result.dataKey, key);
-  return key;
+  assert.deepEqual(JSON.parse(JSON.stringify(result.data)), data);
+  return result.dataKey;
 }
 
 test("la copia general cifra datos y adjuntos, y restaura el contenido íntegro con la contraseña correcta", async () => {
