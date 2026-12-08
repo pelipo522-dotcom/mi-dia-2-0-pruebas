@@ -336,3 +336,12 @@ Ajuste de pruebas de navegación — 9 diciembre 2026:
 - Se alinearon las aserciones de caché con app.js?v=107, styles.css?v=40 y Service Worker v144.
 - Corregida una referencia de versión CSS obsoleta en las pruebas estáticas.
 - Validación automatizada: 219/219 pruebas superadas, 0 fallos (workflow 48187778066). La publicación de la vista previa terminó correctamente en build y deploy (workflow 48187778103).
+
+
+Experiencia de uso — navegación y sistema visual — 9 diciembre 2026:
+- Se implementa el acceso «Módulos» de la barra inferior: abre un directorio funcional con todos los módulos y descripciones; antes el control no tenía acción asociada.
+- El acceso Módulos refleja el estado activo mientras se navega por el directorio y las secciones secundarias.
+- Se unifican alturas de botones, radios de controles, estados de foco, tarjetas, campos y modales.
+- El directorio se adapta a escritorio, tablet y pantallas estrechas de iPhone.
+- Recursos: app.js?v=108, styles.css?v=41 y Service Worker mi-dia-2-0-v145.
+- Validación automatizada y publicación de esta revisión pendientes.
