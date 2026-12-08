@@ -513,12 +513,12 @@ function closeGalleryPhotoPicker(){document.getElementById("galleryPhotoPicker")
 async function openGalleryPhotoPicker(recordId){
  try{
   closeGalleryPhotoPicker();
-  const all=await MiDiaStorage.getAllEncryptedAttachments(dataKey);
-  const photos=all.filter(a=>a.documentId==="__gallery__"&&a.type?.startsWith("image/")&&a.blob);
+  const all=await MiDiaStorage.listAllEncryptedAttachments(dataKey);
+  const photos=all.filter(a=>a.documentId==="__gallery__"&&a.type?.startsWith("image/"));
   if(!photos.length){toast("Todavía no hay fotografías en Galería. Añade alguna primero.");return}
   const overlay=document.createElement("div");overlay.id="galleryPhotoPicker";overlay.className="attachment-viewer";
-  overlay.innerHTML='<section class="attachment-viewer-panel gallery-picker-panel" role="dialog" aria-modal="true" aria-label="Elegir una foto de Galería"><header><div><b>Añadir una foto al recuerdo</b><small>Elige una fotografía de tu galería privada</small></div><button class="icon-btn" data-close-gallery-picker aria-label="Cerrar">×</button></header><div class="attachment-viewer-content"><div class="photo-gallery-grid">'+photos.map(photo=>{const url=URL.createObjectURL(photo.blob);galleryPickerUrls.push(url);return '<button class="photo-card" data-link-gallery-photo="'+esc(photo.id)+'"><img src="'+url+'" alt="'+esc(photo.name)+'"><span>'+esc(photo.name)+'</span></button>'}).join("")+'</div></div><footer><button class="btn secondary" data-close-gallery-picker>Cerrar</button></footer></section>';
-  overlay.dataset.recordId=recordId;document.body.appendChild(overlay);
+  overlay.innerHTML='<section class="attachment-viewer-panel gallery-picker-panel" role="dialog" aria-modal="true" aria-label="Elegir una foto de Galería"><header><div><b>Añadir una foto al recuerdo</b><small>Elige una fotografía de tu galería privada</small></div><button class="icon-btn" data-close-gallery-picker aria-label="Cerrar">×</button></header><div class="attachment-viewer-content"><div class="photo-gallery-grid">'+photos.map(photo=>{return '<button class="photo-card" data-link-gallery-photo="'+esc(photo.id)+'"><img data-lazy-attachment="'+esc(photo.id)+'" loading="lazy" alt="'+esc(photo.name)+'"><span>'+esc(photo.name)+'</span></button>'}).join("")+'</div></div><footer><button class="btn secondary" data-close-gallery-picker>Cerrar</button></footer></section>';
+  overlay.dataset.recordId=recordId;document.body.appendChild(overlay);hydrateLazyAttachmentImages(overlay);
  }catch(error){console.error("Selector de galería:",error);toast("No se pudieron cargar las fotografías de la galería.")}
 }
 async function linkGalleryPhotoToRecord(attachmentId,recordId){
