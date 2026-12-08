@@ -148,8 +148,8 @@
     const id = options.id || makeId();
     const normalizedDocumentId = String(documentId);
     if (typeof id !== "string" || !id || id.length > 256 || normalizedDocumentId.length > 256) throw new Error("Identificador de archivo o documento no válido.");
-    if (typeof file.arrayBuffer !== "function" || !Number.isSafeInteger(file.size) || file.size < 0 || file.size > 40 * 1024 * 1024) {
-      throw new Error("El archivo supera el límite de 40 MB o no se puede leer en este navegador.");
+    if (typeof file.arrayBuffer !== "function" || !Number.isSafeInteger(file.size) || file.size < 0 || file.size > 50 * 1024 * 1024) {
+      throw new Error("El archivo supera el límite de 50 MB o no se puede leer en este navegador.");
     }
     const createdAt = String(options.createdAt || new Date().toISOString());
     const name = String(file.name || "archivo"), type = String(file.type || "application/octet-stream");
