@@ -62,7 +62,7 @@ test("los datos y adjuntos cifrados siguen usando IndexedDB", () => {
 });
 
 test("la caché del service worker corresponde a la versión enlazada", () => {
-  assert.match(sw, /mi-dia-2-0-v108/);
+  assert.match(sw, /mi-dia-2-0-v109/);
   assert.ok(html.includes("styles.css?v=35"));
   assert.ok(html.includes("app.js?v=82"));
 });
@@ -535,4 +535,13 @@ test("Deportes ofrece calendarios y previas de periódicos gratuitos según la d
  assert.match(sports,/Mundo Deportivo · Calendario ACB/);
  assert.match(sports,/pressCalendarsPanel\(current\.sport\)/);
  assert.match(sports,/target=\"_blank\" rel=\"noopener noreferrer\"/);
+});
+
+
+test("el generador PDF local está cargado y cacheado sin dependencias externas",()=>{
+  assert.match(html,/document-pdf\\.js\\?v=1/);
+  assert.match(sw,/document-pdf\\.js\\?v=1/);
+  assert.match(app,/MiDiaPDF\\.open\\(files\\)/);
+  assert.match(app,/data-pdf-create|documentPdfCapture/);
+  assert.doesNotMatch(read("document-pdf.js"),/fetch\\(|XMLHttpRequest|https?:\\/\\//);
 });
