@@ -432,3 +432,12 @@ body[data-accent="sage"]{--accent:#718b72;--accent-dark:#526d55}body.dark[data-a
 .md-pdf-status{font-size:.85rem;color:var(--muted,#687386);min-height:2.5em}
 .md-pdf-panel>footer{justify-content:flex-end;flex-wrap:wrap}
 @media(max-width:480px){.md-pdf-overlay{padding:10px}.md-pdf-panel{padding:14px;border-radius:17px}.md-pdf-page-actions button{width:29px;height:29px}}
+
+
+/* Editor de texto reconocido localmente */
+.ocr-viewer-panel{width:min(100%,760px);max-height:min(92dvh,900px);overflow:auto}
+.ocr-privacy-note{font-size:.86rem;line-height:1.45}
+.ocr-progress{padding:10px 12px;border-radius:10px;background:var(--surface-soft,#f3f5f8);font-size:.85rem;min-height:42px}
+.ocr-text-result{display:block;width:100%;min-height:240px;resize:vertical;margin:12px 0;padding:13px;border:1px solid var(--line,#dfe3e8);border-radius:12px;background:var(--input-bg,#fff);color:var(--text,#18202d);font:inherit;line-height:1.5}
+.ocr-viewer-panel footer{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+@media(max-width:520px){.ocr-viewer-panel footer .btn{flex:1 1 100%}.ocr-text-result{min-height:190px}}
