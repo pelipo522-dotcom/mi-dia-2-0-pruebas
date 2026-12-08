@@ -25,7 +25,15 @@
   function isPdf(file) {
     return file?.type === "application/pdf" || /\.pdf$/i.test(file?.name || "");
   }
-  function extractWords(result) {\n    return (Array.isArray(result?.data?.words) ? result.data.words : []).map(word => ({\n      text: String(word?.text || "").trim(),\n      bbox: { x0: Number(word?.bbox?.x0), y0: Number(word?.bbox?.y0), x1: Number(word?.bbox?.x1), y1: Number(word?.bbox?.y1) },\n      confidence: Number.isFinite(word?.confidence) ? word.confidence : null\n    })).filter(word => word.text && Object.values(word.bbox).every(Number.isFinite) && word.bbox.x1 > word.bbox.x0 && word.bbox.y1 > word.bbox.y0 && (word.confidence === null || word.confidence >= 10));\n  }\n\n  function availability(file) {
+  function extractWords(result) {
+    return (Array.isArray(result?.data?.words) ? result.data.words : []).map(word => ({
+      text: String(word?.text || "").trim(),
+      bbox: { x0: Number(word?.bbox?.x0), y0: Number(word?.bbox?.y0), x1: Number(word?.bbox?.x1), y1: Number(word?.bbox?.y1) },
+      confidence: Number.isFinite(word?.confidence) ? word.confidence : null
+    })).filter(word => word.text && Object.values(word.bbox).every(Number.isFinite) && word.bbox.x1 > word.bbox.x0 && word.bbox.y1 > word.bbox.y0 && (word.confidence === null || word.confidence >= 10));
+  }
+
+  function availability(file) {
     const pdf = isPdf(file);
     const hasTesseract = !!(window.Tesseract && typeof window.Tesseract.createWorker === "function");
     const hasNative = typeof window.TextDetector === "function" && typeof createImageBitmap === "function";
@@ -134,7 +142,10 @@
           notify(pdf ? "Reconociendo página " + pageNumber + " de " + total : "Reconociendo imagen", (pageNumber - 1) / total);
           const result = await worker.recognize(input);
           checkCancelled();
-          const pageText = String(result?.data?.text || "").trim();\n          const words = extractWords(result);\n          pageLayouts.push({ page: pageNumber, words });\n          if (!pdf) imageWords = words;
+          const pageText = String(result?.data?.text || "").trim();
+          const words = extractWords(result);
+          pageLayouts.push({ page: pageNumber, words });
+          if (!pdf) imageWords = words;
           if (pageText) text += (text ? "\n\n" : "") + (pdf ? "[Página " + pageNumber + "]\n" : "") + pageText;
           if (Number.isFinite(result?.data?.confidence)) {
             confidenceSum += result.data.confidence;
@@ -149,12 +160,14 @@
           const result = await worker.recognize(file);
           checkCancelled();
           text = String(result?.data?.text || "").trim();
+          imageWords = extractWords(result);
           if (Number.isFinite(result?.data?.confidence)) { confidenceSum = result.data.confidence; confidenceCount = 1; }
         }
         checkCancelled();
         return {
           text, confidence: confidenceCount ? Math.max(0, Math.min(100, confidenceSum / confidenceCount)) : null,
-          language: "spa", engine: "Tesseract.js local", pages: pdf ? pagesDone : 1,\n          words: pdf ? [] : imageWords, pageLayouts: pdf ? pageLayouts : []
+          language: "spa", engine: "Tesseract.js local", pages: pdf ? pagesDone : 1,
+          words: pdf ? [] : imageWords, pageLayouts: pdf ? pageLayouts : []
         };
       }
 
