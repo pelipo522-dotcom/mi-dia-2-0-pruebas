@@ -21,7 +21,7 @@
 
 ### OCR: decisión técnica pendiente de empaquetado local
 
-El OCR existente basado en la API experimental `TextDetector` no es una solución suficiente ni uniforme para Safari/iOS. No debe presentarse como OCR disponible en todos los iPhone.
+El OCR principal utiliza Tesseract.js 7 + WebAssembly y el modelo español empaquetados en la publicación de GitHub Pages. El motor y el modelo se sirven desde el mismo origen y se precargan en la caché del Service Worker; no se descargan desde CDN durante el reconocimiento. TextDetector se mantiene solo como alternativa limitada cuando el navegador lo implementa.
 
 La arquitectura del adaptador OCR ya contempla Tesseract.js 7 con WebAssembly, pero sus archivos de distribución y modelos todavía no están presentes en el repositorio. Por tanto, Tesseract no está disponible en la instalación actual. No se debe mostrar como motor instalado. El adaptador solo intentará cargarlo cuando esos recursos se incorporen realmente. Como alternativa limitada, puede utilizar TextDetector si el navegador lo ofrece; esta API no es estándar ni está disponible de forma uniforme en Safari/iOS.\n\nPara activar Tesseract, será necesario empaquetar dentro de la propia aplicación:
 - API y worker de Tesseract.js.
@@ -31,7 +31,7 @@ La arquitectura del adaptador OCR ya contempla Tesseract.js 7 con WebAssembly, p
 
 La documentación de Tesseract.js indica que, por defecto, worker, core y modelos pueden descargarse desde CDN; para funcionamiento realmente offline hay que servirlos desde rutas locales y mantener todas las variantes del core disponibles. Por tanto, añadir solo el wrapper JavaScript o activar `TextDetector` no cumple el requisito.
 
-Tesseract.js procesa imágenes, no PDF directamente. Para reconocer PDF existentes hará falta una fase adicional con un renderizador PDF empaquetado localmente (por ejemplo, PDF.js) que convierta cada página a canvas y entregue esas imágenes al motor OCR. No se debe afirmar que un PDF tiene OCR hasta que se haya procesado página a página.
+PDF.js 3.11.174 y su worker también se empaquetan localmente. El adaptador renderiza cada página a un canvas limitado en resolución y la envía al worker Tesseract local. Se admiten hasta 30 páginas y 60 MB por PDF. Los documentos protegidos con contraseña deben desbloquearse antes. No se conserva una capa OCR dentro del PDF original: el texto reconocido se muestra como resultado editable y se guarda como metadato cifrado tras la confirmación.
 
 ## Flujo de OCR previsto
 
@@ -81,3 +81,4 @@ Tesseract.js procesa imágenes, no PDF directamente. Para reconocer PDF existent
 - El worker se termina al finalizar o cancelar; el resultado solo se persiste tras confirmación expresa.
 
 **Pendiente de validación:** publicación real de los recursos, reconocimiento sin conexión en Safari iOS, consumo de memoria/tiempo en ambos iPhone y pruebas con documentos reales. El OCR de PDF existentes todavía no está implementado: el adaptador actual procesa imágenes.
+\n\n### OCR de PDF añadido\n\n- PDF.js 3.11.174 se empaqueta en el build junto con su worker; ambos se sirven desde el mismo origen y se precargan en la caché PWA.\n- Cada PDF se procesa en memoria, página por página, hasta 30 páginas; cada página se rasteriza con un límite aproximado de 5 megapíxeles y se reconoce con Tesseract en español.\n- Los documentos protegidos por contraseña requieren desbloqueo previo; no se solicita ni se transmite la contraseña.\n- El resultado incluye separadores de página y confianza media estimada, se revisa en la interfaz y solo se guarda cifrado cuando la persona confirma.\n- El PDF original permanece intacto. No se genera todavía un PDF con capa de texto seleccionable/buscable; esa será una fase posterior.\n
