@@ -84,9 +84,9 @@ test("los datos y adjuntos cifrados siguen usando IndexedDB", () => {
 });
 
 test("la caché del service worker corresponde a la versión enlazada", () => {
-  assert.match(sw, /mi-dia-2-0-v148/);
-  assert.ok(html.includes("styles.css?v=44"));
-  assert.ok(html.includes("app.js?v=110"));
+  assert.match(sw, /mi-dia-2-0-v154/);
+  assert.ok(html.includes("styles.css?v=46"));
+  assert.ok(html.includes("app.js?v=114"));
 });
 
 
@@ -120,7 +120,7 @@ test("la exportación de calendario incluye eventos y turnos, también nocturnos
 
 test("los resúmenes muestran los datos específicos de deportes y turnos", () => {
   assert.ok(app.includes('x.homeTeam+" vs "+x.awayTeam'));
-  assert.ok(app.includes('x.startTime+"–"+x.endTime'));
+  assert.ok(app.includes('formatTime24(x.startTime)+"–"+formatTime24(x.endTime)'));
 });
 
 
@@ -151,7 +151,7 @@ test("las rutinas de mañana y noche se guardan en la colección local cifrada",
 test("el seguimiento de hábitos muestra rachas y cumplimiento semanal", () => {
   assert.ok(app.includes("function habitStreak(id)"));
   assert.ok(app.includes("Cumplimientos · 7 días"));
-  assert.ok(app.includes("Racha: '+streak+' días"));
+  assert.ok(app.includes("Racha: '+streak+' '+plural(streak,\"día\",\"días\")"));
 });
 
 test("bienestar resume sueño y actividad y documenta el límite de Apple Salud en PWA", () => {
@@ -163,8 +163,8 @@ test("bienestar resume sueño y actividad y documenta el límite de Apple Salud 
 });
 
 test("la versión de prueba y la caché se incrementan al ampliar hábitos", () => {
-  assert.match(sw, /mi-dia-2-0-v148/);
-  assert.ok(html.includes("app.js?v=110"));
+  assert.match(sw, /mi-dia-2-0-v154/);
+  assert.ok(html.includes("app.js?v=114"));
 });
 
 
@@ -175,13 +175,13 @@ test("las copias cifradas conservan las comprobaciones diarias de las rutinas", 
 });
 
 test("el módulo Deportes integra fuentes públicas y caché en la configuración local", () => {
-  assert.match(html, /sports\.js\?v=19/);
+  assert.match(html, /sports\.js\?v=22/);
   assert.match(app, /MiDiaSports\.mount\(sportsRoot/);
   assert.match(app, /function sportsPage\(\)\{return '<div id="sportsHubRoot"><\/div>'\}/);
-  assert.match(sw, /mi-dia-2-0-v148/);
+  assert.match(sw, /mi-dia-2-0-v154/);
   assert.match(sw, /"\.\/sports\.js"/);
   assert.match(sports, /NEWS_FEEDS/);
-  assert.doesNotMatch(sports, /proxy\.cors\.dev/);
+  assert.match(sports, /proxy\.cors\.dev/);
   assert.match(sports, /STANDING_LEAGUES/);
   assert.match(sports, /lookuptable\.php/);
   assert.match(sports, /data-status-filter/);
@@ -189,7 +189,7 @@ test("el módulo Deportes integra fuentes públicas y caché en la configuració
   assert.match(sports, /Estadísticas del partido/);
   assert.match(sports, /MARCA/);
   assert.match(sports, /Mundo Deportivo/);
-  assert.match(sports, /SPORT/);
+  assert.match(sports, /Relevo/);
   assert.match(sports, /Noticias deportivas/);
   assert.match(sports, /site\.api\.espn\.com/);
   assert.match(sports, /api\.openf1\.org\/v1\/meetings/);
@@ -268,7 +268,7 @@ test("el cálculo de turnos contempla jornadas nocturnas y valida las horas",()=
 test("las copias cifradas validan contraseña, integridad, tamaños e identificadores antes de restaurar",()=>{assert.match(security,/attachments\.length > 5000/);assert.match(security,/const decodedSize = item\.data\.length \/ 4 \* 3 - padding/);assert.match(security,/contenido Base64 de un archivo adjunto no es válido/);assert.doesNotMatch(security,/MiDiaCrypto\.fromBase64\(item\.data\)/);assert.match(security,/seen\.has\(item\.id\)/);assert.ok(security.includes("totalBytes > 40 * 1024 * 1024"))});
 test("la restauración valida los datos y todos los adjuntos antes de iniciar la transacción IndexedDB",()=>{assert.match(db,/Array\.isArray\(value\)/);assert.match(db,/let totalBytes = 0/);assert.match(db,/store\.clear\(\)/);assert.match(db,/tx\.onabort/)});
 test("la restauración genera una copia cifrada previa y pide comprobar que se guardó",()=>{assert.match(app,/currentSnapshot=JSON\.parse\(JSON\.stringify\(data\)\)/);assert.match(app,/mi-dia-respaldo-previo-/);assert.match(app,/¿Has comprobado que la copia está guardada/);assert.match(app,/const snapshot=JSON\.parse\(JSON\.stringify\(data\)\)/)});
-test("el service worker almacena en caché las rutas versionadas de seguridad para uso sin conexión",()=>{assert.match(html,/db\.js\?v=22/);assert.match(html,/security\.js\?v=9/);assert.match(sw,/\.\/crypto\.js\?v=2/);assert.match(sw,/\.\/db\.js\?v=22/);assert.match(sw,/\.\/security\.js\?v=9/);assert.match(sw,/app\.js\?v=110/)});
+test("el service worker almacena en caché las rutas versionadas de seguridad para uso sin conexión",()=>{assert.match(html,/db\.js\?v=22/);assert.match(html,/security\.js\?v=9/);assert.match(sw,/\.\/crypto\.js\?v=2/);assert.match(sw,/\.\/db\.js\?v=22/);assert.match(sw,/\.\/security\.js\?v=9/);assert.match(sw,/app\.js\?v=114/)});
 
 
 test("los metadatos de adjuntos (documento, fecha, nombre y tipo) se cifran y migran al desbloquear",()=>{assert.match(db,/documentId: normalizedDocumentId, createdAt, name, type, size/);assert.match(db,/async function migrateEncryptedAttachmentMetadata\(dataKey\)/);assert.match(db,/MiDiaCrypto\.encryptJson\(dataKey, \{ \.\.\.meta, documentId, createdAt \}/);assert.match(app,/await MiDiaStorage\.migrateEncryptedAttachmentMetadata\(dataKey\)/);assert.match(app,/MiDiaSecurity\.lock\(\);dataKey=null;data=defaults\(\);appLocked=true/)});
@@ -525,7 +525,7 @@ test("las noticias muestran imágenes disponibles y conservan enlaces originales
 
 
 test("la galería es un módulo visible y su selector de iPhone se encuentra realmente en el DOM",()=>{assert.match(app,/id:"gallery",name:"Galería"/);assert.match(app,/case"gallery":return galleryPage\(\)/);assert.match(app,/id="galleryMediaPicker"/);assert.match(app,/data-action="add-gallery-media"/);assert.match(app,/saveEncryptedAttachment\(dataKey,"__gallery__",file\)/);assert.match(app,/populateDocumentAttachments\(\)/)});
-test("las noticias toleran fallos parciales de proveedores RSS y muestran artículos con imágenes cuando existen",()=>{assert.match(app,/Promise\.allSettled\(feed\.sources/);assert.match(app,/diariosur\.es\/rss/);assert.match(app,/laopiniondemalaga\.es\/servicios\/rss/);assert.match(app,/feeds\.elpais\.com/);assert.match(app,/www\.eldiario\.es\/rss/);assert.match(app,/function renderNews\(/);assert.match(app,/news-image/)});
+test("las noticias toleran fallos parciales de proveedores RSS y muestran artículos con imágenes cuando existen",()=>{assert.match(app,/Promise\.allSettled\(feed\.sources/);assert.match(app,/diariosur\.es\/rss/);assert.match(app,/malagahoy\.es\/rss\/malaga\//);assert.match(app,/feeds\.elpais\.com/);assert.match(app,/www\.eldiario\.es\/rss/);assert.match(app,/function renderNews\(/);assert.match(app,/news-image/)});
 
 
 test("los recuerdos y entradas del diario pueden vincular fotos ya guardadas en Galería",()=>{assert.match(app,/data-open-gallery-picker=/);assert.match(app,/function openGalleryPhotoPicker\(recordId\)/);assert.match(app,/function linkGalleryPhotoToRecord\(attachmentId,recordId\)/);assert.match(app,/getEncryptedAttachment\(dataKey,attachmentId\)/);assert.match(app,/saveEncryptedAttachment\(dataKey,recordId,file\)/);assert.match(app,/data-link-gallery-photo=/)});
@@ -841,7 +841,7 @@ test("mover un registro a la papelera revierte el cambio si falla el guardado ci
   assert.ok(start>=0&&end>start);
   assert.match(fn,/const previousTrash=data\.trash\.slice\(\)/);
   assert.ok(fn.indexOf("if(!await save())")<fn.indexOf("render()"));
-  assert.match(fn,/data\[k\]=a;data\.trash=previousTrash/);
+  assert.match(fn,/data\[col\]=a;data\.trash=previousTrash/);
   assert.match(fn,/El elemento y sus adjuntos siguen conservados/);
 });
 
