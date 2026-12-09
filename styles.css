@@ -617,6 +617,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 @media(max-width:650px){
   /* Safari amplía la vista al enfocar campos con fuente menor de 16px; con 16px no hay auto-zoom */
   .search-input,.global-search{font-size:16px}
+  /* Puerta de seguridad: los campos de contraseña estaban a 13px y Safari hacía zoom al tocarlos */
+  .security-field input{font-size:16px}
+  .field input[type=file]{font-size:16px}
   .sports-standings-controls select,.sports-news-controls select{font-size:16px;min-width:0;max-width:100%}
   /* Que ningún bloque de Deportes imponga un ancho mínimo que empuje la página */
   .sports-standings,.sports-news,.sports-results{min-width:0}

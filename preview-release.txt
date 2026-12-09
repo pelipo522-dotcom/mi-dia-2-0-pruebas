@@ -1,8 +1,8 @@
 Mi Día 2.0 — preview-release
 Fecha: 2026-12-09
-Build: 2.0.0-test.80
+Build: 2.0.0-test.81
 Rama: mi-dia-2-0
 
 Cambios de esta versión:
-- Direcciones web de los módulos: en Noticias de Inicio, Málaga Hoy sustituye a La Opinión de Málaga, cuyo RSS ya no responde; las noticias deportivas de MARCA y Mundo Deportivo se leen ahora a través del proxy, para que no las bloquee Safari.
-- Service Worker actualizado a v150 (caché renovada).
+- Ajuste a la pantalla del iPhone al desbloquear: los campos de la contraseña estaban a 13 px y Safari hacía zoom al tocarlos; ahora están a 16 px para que no amplíe la vista.
+- Service Worker actualizado a v151 (caché renovada).
