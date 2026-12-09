@@ -687,3 +687,16 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .reminder-row b{font-size:12px;display:block;overflow-wrap:anywhere}
 .reminder-row small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
 .reminders-card .section-head{margin-top:0}
+
+/* Pegatinas · 2026-12-09 */
+.sticker-picker{display:flex;flex-wrap:wrap;gap:8px}
+.sticker-opt{position:relative}
+.sticker-opt input{position:absolute;opacity:0;pointer-events:none}
+.sticker-opt span{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:64px;min-height:56px;padding:8px 10px;border:2px solid var(--line);border-radius:14px;background:var(--surface);cursor:pointer;font-size:24px;line-height:1}
+.sticker-opt small{font-size:10px;color:var(--muted);font-weight:700}
+.sticker-opt input:checked+span{border-color:var(--accent);background:var(--surface2);box-shadow:0 0 0 2px var(--accent)}
+.sticker-opt input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+.sticker-badge{display:inline-block;font-size:12px;background:var(--surface2);border-radius:20px;padding:3px 9px;margin-left:6px;vertical-align:middle;white-space:nowrap}
+.sticker-summary{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 16px;font-size:12px}
+.sticker-summary .pill{font-size:12px;padding:6px 10px}
+@media(max-width:650px){.sticker-opt span{min-width:60px;min-height:56px;font-size:22px}.sticker-opt{font-size:16px}}
