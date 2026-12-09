@@ -1,9 +1,10 @@
 Mi Día 2.0 — preview-release
 Fecha: 2026-12-09
-Build: 2.0.0-test.89
+Build: 2.0.0-test.90
 Rama: mi-dia-2-0
 
 Cambios de esta versión:
+- El botón «Actualizar noticias» de la tarjeta de aviso del Asesor en Inicio ya responde al instante: al pulsarlo muestra «Actualizando las noticias…» y luego el resultado o el error concreto, y ningún fallo queda en silencio. Además, loadNews ya no puede lanzar excepciones fuera de control y el botón del Asesor queda protegido igual.
 - La app ya no se queda en una versión vieja: comprueba su versión al abrirla y al volver a ella, avisa con un cartel si hay una más reciente y permite actualizar desde Ajustes ("Comprobar actualización"). Ajustes y el Asesor muestran la versión instalada en este dispositivo.
 - Corregida la carga de stickers.js (una etiqueta script sin cerrar en index.html impedía que se cargara el módulo de pegatinas).
 - El temporizador de las noticias ya no depende de AbortSignal.timeout, que no existe en Safari antiguo: usa un temporizador compatible.
