@@ -32,6 +32,16 @@ const SPORTS=[
  {id:"other",label:"Otros deportes",emoji:"🏆",kind:"tsdb",api:"All"}
 ];
 const DAY_MS=86400000;
+// Corrección de ciudad del recinto: las fuentes devuelven "Paris" para el
+// Stade de l'Aube, pero el estadio está en Troyes, no en París.
+const VENUE_CITY_FIX={"Stade de l'Aube":"Troyes"};
+function normalizeVenue(venue,city){
+ const name=String(venue||"").trim().toLowerCase();
+ for(const [known,correctCity] of Object.entries(VENUE_CITY_FIX)){
+  if(name===known.toLowerCase())return correctCity;
+ }
+ return city;
+}
 let current={sport:"football",league:"featured",query:"",dateOffset:0,otherSport:"Baseball",newsFilter:"Todos",statusFilter:"Todos",standingsLeague:"4335"};
 let mountedRoot=null, mountedSettings={}, persistSettings=async()=>{}, manualRecords=[], refreshGeneration=0;
 const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -69,7 +79,7 @@ function normalizeESPN(event,leagueName){
  const a=away?.team?.displayName||away?.team?.name||away?.athlete?.displayName||"Por confirmar";
  const teamStats=teams.map(t=>({team:t.team?.displayName||t.team?.name||"Equipo",stats:(t.statistics||[]).map(x=>({name:x.abbreviation||x.name||"",value:x.displayValue||x.value||""})).filter(x=>x.name&&x.value)})).filter(t=>t.stats.length);
  const leaders=(comp.leaders||event.leaders||[]).map(group=>({name:group.displayName||group.name||"",leaders:(group.leaders||[]).slice(0,2).map(x=>({name:x.athlete?.displayName||x.athlete?.fullName||"Jugador",value:x.displayValue||x.value||""}))})).filter(x=>x.leaders.length);
- return {id:"espn-"+event.id,title:h+" vs "+a,home:h,away:a,date:event.date||comp.date||"",status:state,result:score(home)!==""||score(away)!==""?score(home)+" - "+score(away):"",competition:leagueName,venue:comp.venue?.fullName||"",city:comp.venue?.address?.city||"",url:comp.links?.find(x=>x.href)?.href||event.links?.find(x=>x.href)?.href||"https://www.espn.com/",source:"ESPN (fuente no oficial)",sport:"",teamStats,leaders};
+ return {id:"espn-"+event.id,title:h+" vs "+a,home:h,away:a,date:event.date||comp.date||"",status:state,result:score(home)!==""||score(away)!==""?score(home)+" - "+score(away):"",competition:leagueName,venue:comp.venue?.fullName||"",city:normalizeVenue(comp.venue?.fullName||"",comp.venue?.address?.city||""),url:comp.links?.find(x=>x.href)?.href||event.links?.find(x=>x.href)?.href||"https://www.espn.com/",source:"ESPN (fuente no oficial)",sport:"",teamStats,leaders};
 }
 function monthKey(date){return date.getFullYear()+String(date.getMonth()+1).padStart(2,"0")}
 function monthsInWindow(offset){
@@ -112,7 +122,7 @@ async function fetchTheSportsDB(sport,offset,otherSport,selectedLeague="featured
    try{
     const json=await fetchJSON(url,10000);
     if(!json||!(json.events===null||Array.isArray(json.events)))throw new Error("Respuesta TheSportsDB no válida");
-    rows.push(...(json.events||[]).filter(e=>e&&e.idEvent).map(e=>({id:"tsdb-"+e.idEvent,title:e.strEvent||"Evento deportivo",home:e.strHomeTeam||"",away:e.strAwayTeam||"",date:e.strTimestamp||((e.dateEvent||d)+"T"+(e.strTime||"12:00:00")),status:e.strStatus||"Programado",result:[e.intHomeScore,e.intAwayScore].filter(x=>x!==null&&x!==undefined&&x!=="").join(" - "),competition:e.strLeague||leagueName||apiSport,venue:e.strVenue||"",city:e.strCity||"",url:"https://www.thesportsdb.com/event/"+e.idEvent,source:"TheSportsDB",sport:apiSport})));
+    rows.push(...(json.events||[]).filter(e=>e&&e.idEvent).map(e=>({id:"tsdb-"+e.idEvent,title:e.strEvent||"Evento deportivo",home:e.strHomeTeam||"",away:e.strAwayTeam||"",date:e.strTimestamp||((e.dateEvent||d)+"T"+(e.strTime||"12:00:00")),status:e.strStatus||"Programado",result:[e.intHomeScore,e.intAwayScore].filter(x=>x!==null&&x!==undefined&&x!=="").join(" - "),competition:e.strLeague||leagueName||apiSport,venue:e.strVenue||"",city:normalizeVenue(e.strVenue||"",e.strCity||""),url:"https://www.thesportsdb.com/event/"+e.idEvent,source:"TheSportsDB",sport:apiSport})));
    }catch(error){rows.push({id:"tsdb-error-"+d,title:"No se pudo consultar el calendario del "+d,competition:apiSport||sport.label,date:d,status:"Fuente no disponible",source:"TheSportsDB",error:true})}
   }
   return rows;
@@ -245,7 +255,7 @@ function inferNewsSport(feedSport,title,summary){
  return "Otros";
 }
 function newsCard(item){
- const image=isHttpUrl(item.image)?'<img src="'+safe(item.image)+'" alt="" loading="lazy">':"";
+ const image=isHttpUrl(item.image)?'<img src="'+safe(item.image)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">':"";
  return '<article class="sports-news-item">'+(image?'<div class="sports-news-image">'+image+'</div>':"")+'<div class="sports-news-copy"><div class="sports-news-meta"><b>'+safe(item.publisher)+'</b><span>'+safe(item.sport)+'</span><time>'+safe(formatDate(item.date))+'</time></div><a class="sports-news-title" href="'+safe(item.url)+'" target="_blank" rel="noopener noreferrer">'+safe(item.title)+'</a>'+(item.summary?'<p>'+safe(item.summary)+'</p>':"")+'<a class="sports-news-link" href="'+safe(item.url)+'" target="_blank" rel="noopener noreferrer">Leer en el medio ↗</a></div></article>';
 }
 function newsPanel(settings){
@@ -342,7 +352,7 @@ async function refreshNews(force){
   await saveSettings();
   const filtered=unique.filter(item=>current.newsFilter==="Todos"||item.sport===current.newsFilter||(current.newsFilter==="Otros"&&!["Fútbol","Baloncesto","Motor","Tenis","Ciclismo"].includes(item.sport)));
   if(list)list.innerHTML=filtered.length?filtered.map(newsCard).join(""):'<div class="empty">No hay noticias para este filtro.</div>';
-  if(status)status.textContent="Actualizado: "+new Date(fetchedAt).toLocaleString("es-ES")+(errors.length?" · Fuentes pendientes: "+errors.join(", "):" · Todas las fuentes respondieron.");
+  if(status)status.textContent="Actualizado: "+new Date(fetchedAt).toLocaleString("es-ES")+(errors.length?" · Fuentes pendientes: "+errors.join(", ")+". No se pudieron leer directamente desde Safari (posible restricción CORS); no usamos un proxy externo, puedes abrirlas desde Fuentes.":" · Todas las fuentes respondieron.");
  }else{
   if(status)status.textContent="No se pudieron leer algunos RSS directamente desde Safari (posible restricción CORS). No usamos un proxy externo; puedes abrir los periódicos desde Fuentes."+(errors.length?" Fuentes: "+errors.join(", "):"");
   mountedSettings={...mountedSettings,newsCache:{...existing,fetchedAt,items:existing.items||[],errors}};await saveSettings();
