@@ -31,7 +31,7 @@ jobs:
       - name: Preparar archivos de la vista previa
         run: |
           mkdir -p _site
-          cp index.html styles.css app.js sports.js health-import.js document-scanner.js document-pdf.js document-ocr.js crypto.js db.js security.js sw.js manifest.json icon.svg apple-touch-icon.png favicon.ico icon-192.png icon-512.png _site/
+          cp index.html styles.css app.js sports.js health-import.js document-scanner.js document-pdf.js document-ocr.js crypto.js db.js security.js sw.js manifest.json icon.svg apple-touch-icon.png favicon.ico icon-192.png icon-512.png lottery.js reminders.js reports.js _site/
           mkdir -p /tmp/tesseract-js /tmp/tesseract-core /tmp/pdfjs-dist _site/vendor/ocr/core _site/vendor/ocr/lang _site/vendor/pdfjs
           npm pack tesseract.js@7.0.0 --silent
           npm pack tesseract.js-core@7.0.0 --silent
