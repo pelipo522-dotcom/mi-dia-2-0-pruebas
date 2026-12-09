@@ -1,8 +1,11 @@
 Mi Día 2.0 — preview-release
 Fecha: 2026-12-09
-Build: 2.0.0-test.84
+Build: 2.0.0-test.86
 Rama: mi-dia-2-0
 
 Cambios de esta versión:
-- Iconos propios de la app publicados: favicon.ico e iconos PWA 192/512, ya incluidos en el despliegue.
-- Service Worker actualizado a v154 (caché renovada).
+- Nuevo módulo Lotería (16ª sección): comprueba décimos y apuestas de Lotería Nacional (jueves, sábado, Navidad y El Niño), Primitiva, Bonoloto, Euromillones, El Gordo, EuroDreams, Lototurf, Quiniela, Quinigol y Quíntuple Plus con los resultados oficiales de SELAE (fuente pública gratuita Loterias API, sin clave). Incluye escaneo del décimo con el OCR de la app e historial de consultas guardado en local.
+- Nuevo módulo Asesor (17ª sección): asesor por escrito y por voz (dictado y lectura en voz alta) que analiza tus datos en local y da consejos profesionales con cifras, sugerencias proactivas, avisos si algo va mal y resúmenes diario, semanal, mensual y anual de todos los módulos, descargables en PDF. Sin enviar datos a ningún servidor.
+- Nuevo módulo Informes y gráficos: evolución de gastos por subgrupos, notas de alumnos, peso, sueño y hábitos, con comparativa por periodos (7 días, mes, periodo libre) y descarga en PDF.
+- Calendario y recordatorios: panel en Agenda para llevar tareas, eventos, turnos, clases particulares y partidos a Apple Calendar mediante un archivo .ics (con aviso configurable y actualización por reimportación, sin duplicados); tarjeta «Hoy y próximos avisos» en Inicio; avisos de clases y turnos que empiezan pronto mientras la app está abierta. Sin servidor: sin suscripción en vivo (webcal) y sin avisos con la app cerrada salvo por Apple Calendar.
+- Service Worker actualizado a v156 (caché renovada).

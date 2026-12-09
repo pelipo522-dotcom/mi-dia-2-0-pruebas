@@ -631,3 +631,59 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 @media(max-width:900px){
   .stats-grid,.module-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* --- Asesor local · 2026-12-09 --- */
+.advisor-tip-card{border-left:4px solid var(--accent)}
+.advisor-tip-text{font-size:13px;line-height:1.6;color:var(--muted);margin:0 0 14px}
+.advisor-alert-card{border-left-color:#c44}
+.advisor-ok-card{border-left:4px solid #77a47c}
+.advisor-alert-list{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.advisor-alert-list li{border-top:1px solid var(--line);padding-top:12px}
+.advisor-alert-list li:first-child{border-top:0;padding-top:0}
+.advisor-alert-list b{font-size:12px;display:block}
+.advisor-alert-list p{font-size:12px;line-height:1.6;color:var(--muted);margin:5px 0 9px}
+.advisor-item{border-top:1px solid var(--line);padding:12px 0}
+.advisor-item:first-of-type{border-top:0}
+.advisor-item b{display:block;font-size:12px;margin:7px 0 5px}
+.advisor-item p{font-size:12px;line-height:1.6;color:var(--muted);margin:0 0 6px}
+.advisor-item small{font-size:11px;color:var(--muted);line-height:1.5;display:block}
+.advisor-priority-alta{background:#f7e3e0;color:#8a2f26}
+.advisor-priority-media{background:#f6ecd9;color:#7a5a17}
+.advisor-priority-baja{background:var(--surface2);color:var(--accent-dark)}
+.advisor-list{margin:0;padding-left:18px;display:grid;gap:8px}
+.advisor-list li{font-size:12px;line-height:1.6;color:var(--muted)}
+.advisor-form{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.advisor-form .advisor-input{flex:1;min-width:180px;max-width:none}
+.advisor-mic.is-listening{background:#c44;color:#fff;border-color:#c44}
+.advisor-voice-controls{margin-top:12px}
+.advisor-voice-option{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--muted);font-weight:700}
+.advisor-voice-option select{border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:8px;color:var(--text);font-size:12px}
+.advisor-voice-option input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.advisor-privacy{border-left:4px solid var(--accent)}
+@media(max-width:650px){
+ .advisor-input{font-size:16px}
+ .advisor-form .btn{min-height:44px}
+}
+
+/* --- Asesor: resúmenes periódicos · 2026-12-09 --- */
+.advisor-summary-row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:flex-start}
+.advisor-summary-row:last-child{border-bottom:0}
+.advisor-summary-row b{font-size:12px;display:block}
+.advisor-summary-row span{font-size:12px;color:var(--muted);display:block;margin-top:3px}
+.advisor-summary-row small{font-size:11px;color:var(--muted);text-align:right;max-width:45%;line-height:1.5}
+.advisor-summary-tabs{margin-bottom:4px}
+
+/* Calendario y recordatorios · 2026-12-09 */
+.calendar-sync-panel{margin-top:16px}
+.calendar-sync-checks{display:grid;gap:8px;margin:14px 0}
+.calendar-sync-check{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.4;min-height:44px}
+.calendar-sync-check input{width:20px;height:20px;accent-color:var(--accent);flex-shrink:0;margin-top:1px}
+.calendar-sync-check small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+.reminders-card{margin-bottom:16px}
+.reminders-list{display:grid;gap:8px;margin-bottom:10px}
+.reminder-row{display:flex;gap:11px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line)}
+.reminder-row:last-child{border:0}
+.reminder-time{min-width:64px;font-weight:700;font-size:12px;flex-shrink:0}
+.reminder-row b{font-size:12px;display:block;overflow-wrap:anywhere}
+.reminder-row small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
+.reminders-card .section-head{margin-top:0}
