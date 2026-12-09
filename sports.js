@@ -230,7 +230,7 @@ function cleanNewsText(value){
 async function fetchNewsFeed(feed){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),18000);
  let xml;
- try{const response=await fetch(feed.url,{signal:controller.signal,cache:"no-store",headers:{Accept:"application/rss+xml, application/xml, text/xml"}});if(!response.ok)throw new Error("HTTP "+response.status);xml=await response.text()}finally{clearTimeout(timer)}
+ try{const response=await fetch("https://proxy.cors.dev/"+feed.url,{signal:controller.signal,cache:"no-store",headers:{Accept:"application/rss+xml, application/xml, text/xml"}});if(!response.ok)throw new Error("HTTP "+response.status);xml=await response.text()}finally{clearTimeout(timer)}
  const doc=new DOMParser().parseFromString(xml,"application/xml");
  if(doc.querySelector("parsererror"))throw new Error("El RSS de "+feed.name+" no tiene un formato válido");
  const nodes=[...doc.getElementsByTagName("item"),...doc.getElementsByTagName("entry")];
@@ -289,7 +289,7 @@ function render(settings,manual){
  newsPanel(settings)+pressCalendarsPanel(current.sport)+(current.sport==="football"?standingsPanel(settings):"")+
  '<section class="card sports-results"><div class="sports-results-head"><div><h3>Eventos y partidos</h3><p class="muted">Todos los eventos disponibles durante los próximos 30 días</p></div><span class="pill" id="sportsCount">'+(cache?.events?.length||0)+' eventos guardados</span></div>'+statusFilterHTML()+'<div id="sportsLiveStatus" class="sports-live-status">'+(cache?"Mostrando los últimos datos guardados.":"Pulsa Actualizar para consultar las fuentes públicas.")+'</div><div id="sportsEventList">'+(cache?.events?.length?cache.events.filter(e=>!current.query||JSON.stringify(e).toLowerCase().includes(current.query.toLowerCase())).map(e=>eventCard(e,settings)).join(""):'<div class="empty"><b>Aún no hay datos descargados</b>Conéctate a Internet y pulsa Actualizar. Los calendarios manuales siguen disponibles.</div>')+'</div></section>'+
  '<section class="card sports-manual"><div class="sports-results-head"><div><h3>Mis eventos guardados</h3><p class="muted">Registros manuales de esta instalación</p></div><button class="btn secondary" data-new="sports">Añadir evento</button></div>'+(manualRows.length?manualRows.map(e=>'<article class="sports-event"><div class="sports-event-date">'+safe(e.date||"")+'</div><div class="sports-event-main"><b>'+safe(e.title||"Evento")+'</b><small>'+safe([e.sport,e.competition,e.homeTeam,e.awayTeam,e.time].filter(Boolean).join(" · "))+'</small></div><span class="pill">'+safe(e.status||"Guardado")+'</span></article>').join(""):'<p class="muted">Todavía no tienes eventos manuales.</p>')+'</section>'+
- '<p class="sports-disclaimer">Las fuentes externas son independientes y pueden ofrecer coberturas distintas. ESPN es una interfaz pública no oficial; TheSportsDB tiene límites en su modalidad gratuita; las clasificaciones se consultan bajo demanda y se limitan a cinco intentos diarios. Los RSS se consultan directamente, sin proxy, por lo que algunos medios pueden bloquear la lectura desde Safari. OpenF1 ofrece datos históricos desde 2023 y reserva el directo para planes de pago. La aplicación no garantiza marcadores en directo ni actualizaciones en segundo plano.</p>';
+ '<p class="sports-disclaimer">Las fuentes externas son independientes y pueden ofrecer coberturas distintas. ESPN es una interfaz pública no oficial; TheSportsDB tiene límites en su modalidad gratuita; las clasificaciones se consultan bajo demanda y se limitan a cinco intentos diarios. Los RSS de noticias se leen a través de un proxy público (proxy.cors.dev) porque los medios no permiten la lectura directa desde Safari; si un medio bloquea también al proxy, aparece en Fuentes sin respuesta y se puede abrir desde Fuentes. OpenF1 ofrece datos históricos desde 2023 y reserva el directo para planes de pago. La aplicación no garantiza marcadores en directo ni actualizaciones en segundo plano.</p>';
 }
 async function saveSettings(){
  mountedSettings={...mountedSettings};
@@ -352,9 +352,9 @@ async function refreshNews(force){
   await saveSettings();
   const filtered=unique.filter(item=>current.newsFilter==="Todos"||item.sport===current.newsFilter||(current.newsFilter==="Otros"&&!["Fútbol","Baloncesto","Motor","Tenis","Ciclismo"].includes(item.sport)));
   if(list)list.innerHTML=filtered.length?filtered.map(newsCard).join(""):'<div class="empty">No hay noticias para este filtro.</div>';
-  if(status)status.textContent="Actualizado: "+new Date(fetchedAt).toLocaleString("es-ES")+(errors.length?" · Fuentes pendientes: "+errors.join(", ")+". No se pudieron leer directamente desde Safari (posible restricción CORS); no usamos un proxy externo, puedes abrirlas desde Fuentes.":" · Todas las fuentes respondieron.");
+  if(status)status.textContent="Actualizado: "+new Date(fetchedAt).toLocaleString("es-ES")+(errors.length?" · Fuentes sin respuesta: "+errors.join(", ")+". Puedes abrirlas desde Fuentes.":" · Todas las fuentes respondieron.");
  }else{
-  if(status)status.textContent="No se pudieron leer algunos RSS directamente desde Safari (posible restricción CORS). No usamos un proxy externo; puedes abrir los periódicos desde Fuentes."+(errors.length?" Fuentes: "+errors.join(", "):"");
+  if(status)status.textContent="No se pudo leer ningún RSS a través del proxy. Comprueba la conexión y vuelve a intentarlo; puedes abrir los periódicos desde Fuentes."+(errors.length?" Fuentes: "+errors.join(", "):"");
   mountedSettings={...mountedSettings,newsCache:{...existing,fetchedAt,items:existing.items||[],errors}};await saveSettings();
   if(list&&!existing.items?.length)list.innerHTML='<div class="empty"><b>Noticias no disponibles</b>Los enlaces a los periódicos siguen disponibles en Fuentes.</div>';
  }

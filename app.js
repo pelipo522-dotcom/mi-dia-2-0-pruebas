@@ -816,7 +816,7 @@ async function loadNews(force=false){
   const feeds=[
    {key:"malaga",title:"Málaga y provincia",sources:[
     {url:"https://www.diariosur.es/rss/2.0/?section=ultima-hora",name:"Diario SUR"},
-    {url:"https://www.laopiniondemalaga.es/servicios/rss/rss.jsp",name:"La Opinión de Málaga"},
+    {url:"https://www.malagahoy.es/rss/malaga/",name:"Málaga Hoy"},
     {url:"https://news.google.com/rss/search?q="+encodeURIComponent("Málaga Marbella provincia noticias")+"&hl=es&gl=ES&ceid=ES:es",name:"Google Noticias"}
    ]},
    {key:"andalucia",title:"Andalucía",sources:[
