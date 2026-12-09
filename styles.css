@@ -612,3 +612,19 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .confirm-dialog-actions .btn{min-height:44px}
 
 .news-image-fallback{display:inline-grid;place-items:center;width:64px;height:48px;border-radius:10px;background:var(--surface2);font-size:22px;flex-shrink:0}
+
+/* Ajuste a pantalla iPhone · 2026-12-09: la app debe encajar en el ancho del iPhone sin tener que alejarla con los dedos */
+@media(max-width:650px){
+  /* Safari amplía la vista al enfocar campos con fuente menor de 16px; con 16px no hay auto-zoom */
+  .search-input,.global-search{font-size:16px}
+  .sports-standings-controls select,.sports-news-controls select{font-size:16px;min-width:0;max-width:100%}
+  /* Que ningún bloque de Deportes imponga un ancho mínimo que empuje la página */
+  .sports-standings,.sports-news,.sports-results{min-width:0}
+  .sports-table-team{min-width:0}
+  .calendar-toolbar>b{min-width:0}
+  /* Títulos largos sin espacios que puedan desbordar: que se partan en cualquier punto */
+  .news-item b,.sports-news-title,.sports-event-main>b{overflow-wrap:anywhere}
+}
+@media(max-width:900px){
+  .stats-grid,.module-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
