@@ -1,6 +1,6 @@
 Mi Día 2.0 — preview-release
 Fecha: 2026-12-09
-Build: 2.0.0-test.87
+Build: 2.0.0-test.88
 Rama: mi-dia-2-0
 
 Cambios de esta versión:
@@ -10,4 +10,5 @@ Cambios de esta versión:
 - Calendario y recordatorios: panel en Agenda para llevar tareas, eventos, turnos, clases particulares y partidos a Apple Calendar mediante un archivo .ics (con aviso configurable y actualización por reimportación, sin duplicados); tarjeta «Hoy y próximos avisos» en Inicio; avisos de clases y turnos que empiezan pronto mientras la app está abierta. Sin servidor: sin suscripción en vivo (webcal) y sin avisos con la app cerrada salvo por Apple Calendar.
 - Pegatinas en todos los módulos: cada registro puede llevar una pegatina (emoji del sistema, sin descargas) elegida en el formulario; en Clases particulares la pegatina dice cómo fue la clase (¡Increíble!, Genial, Bien, Regular, Mal…) y se ve en el historial, en la ficha del alumno y en un resumen con la última clase; en notas según el resultado, en gastos según el tipo, en el diario según el ánimo, y así en cada módulo. Todo local, sin enviar datos.
 - Nuevo módulo Tarot: baraja completa de 78 cartas (Rider-Waite) con tiradas de una carta, tres cartas (pasado, presente y futuro) y Cruz Celta (10 cartas). Interpretaciones profesionales con estructura (situación, obstáculo, apoyo, consejo y resultado probable), combinaciones entre cartas y referencias a las circunstancias reales a partir de los datos locales. Lecturas guardadas en local. El tarot es entretenimiento y orientación simbólica, no una predicción.
-- Service Worker actualizado a v157 (caché renovada).
+- Noticias y Asesor: «Actualizar noticias» funciona desde la sección del Asesor (antes no hacía nada fuera de Inicio) y actualiza también las noticias deportivas, mostrando cuántas fuentes respondieron; cada fuente reintenta una vez si el proxy falla. El Asesor entiende órdenes: actualizar noticias, copia de seguridad, gastos de la semana, borrar tareas completadas, recordatorios, vaciar la papelera, resumen en PDF y abrir módulos, con confirmación para borrar.
+- Service Worker actualizado a v158 (caché renovada).

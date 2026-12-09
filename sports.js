@@ -234,13 +234,15 @@ const NEWS_PROXIES=[
 async function fetchRSSWithFallback(url){
  let lastError=null;
  for(const proxy of NEWS_PROXIES){
-  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
-  try{
-   const target=proxy.prefix.endsWith("=")?proxy.prefix+encodeURIComponent(url):proxy.prefix+url;
-   const response=await fetch(target,{signal:controller.signal,cache:"no-store",headers:{Accept:"application/rss+xml, application/xml, text/xml"}});
-   if(!response.ok)throw new Error(proxy.name+" HTTP "+response.status);
-   return await response.text();
-  }catch(error){lastError=error}finally{clearTimeout(timer)}
+  for(let attempt=0;attempt<2;attempt++){
+   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
+   try{
+    const target=proxy.prefix.endsWith("=")?proxy.prefix+encodeURIComponent(url):proxy.prefix+url;
+    const response=await fetch(target,{signal:controller.signal,cache:"no-store",headers:{Accept:"application/rss+xml, application/xml, text/xml"}});
+    if(!response.ok)throw new Error(proxy.name+" HTTP "+response.status);
+    return await response.text();
+   }catch(error){lastError=error;if(attempt===0)await new Promise(r=>setTimeout(r,1200))}finally{clearTimeout(timer)}
+  }
  }
  throw lastError||new Error("Sin respuesta de los proxies");
 }
@@ -356,6 +358,13 @@ async function refresh(force){
  }
 }
 
+async function fetchSportsNews(){
+ const results=await Promise.allSettled(NEWS_FEEDS.map(fetchNewsFeed));
+ const items=[],errors=[];
+ results.forEach((result,index)=>{if(result.status==="fulfilled")items.push(...result.value);else errors.push(NEWS_FEEDS[index].name)});
+ const unique=[...new Map(items.sort((a,b)=>new Date(b.date||0)-new Date(a.date||0)).map(item=>[item.url,item])).values()].slice(0,100);
+ return {fetchedAt:new Date().toISOString(),items:unique,errors,total:NEWS_FEEDS.length};
+}
 async function refreshNews(force){
  const root=mountedRoot;if(!root)return;
  current.newsShown=NEWS_SHOWN_FIRST;
@@ -366,11 +375,7 @@ async function refreshNews(force){
   if(status)status.textContent="Mostrando la última descarga guardada.";
   return;
  }
- const results=await Promise.allSettled(NEWS_FEEDS.map(fetchNewsFeed));
- const items=[],errors=[];
- results.forEach((result,index)=>{if(result.status==="fulfilled")items.push(...result.value);else errors.push(NEWS_FEEDS[index].name)});
- const unique=[...new Map(items.sort((a,b)=>new Date(b.date||0)-new Date(a.date||0)).map(item=>[item.url,item])).values()].slice(0,100);
- const fetchedAt=new Date().toISOString();
+ const {items:unique,errors,fetchedAt}=await fetchSportsNews();
  if(unique.length){
   mountedSettings={...mountedSettings,newsCache:{fetchedAt,items:unique,errors}};
   await saveSettings();
@@ -418,5 +423,5 @@ async function mount(root,settings,onSave,manual){
  if(!cache?.fetchedAt||!cache?.events?.length||hasFailedEntries||!Number.isFinite(cacheAge)||cacheAge>15*60*1000)await refresh(true);
  else await refresh(false);
 }
-window.MiDiaSports={render, mount, version:"1.0.0"};
+window.MiDiaSports={render, mount, refreshNewsCache:fetchSportsNews, version:"1.0.0"};
 })();
