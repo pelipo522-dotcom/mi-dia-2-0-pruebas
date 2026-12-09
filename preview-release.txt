@@ -1,9 +1,15 @@
 Mi Día 2.0 — preview-release
 Fecha: 2026-12-09
-Build: 2.0.0-test.88
+Build: 2.0.0-test.89
 Rama: mi-dia-2-0
 
 Cambios de esta versión:
+- La app ya no se queda en una versión vieja: comprueba su versión al abrirla y al volver a ella, avisa con un cartel si hay una más reciente y permite actualizar desde Ajustes ("Comprobar actualización"). Ajustes y el Asesor muestran la versión instalada en este dispositivo.
+- Corregida la carga de stickers.js (una etiqueta script sin cerrar en index.html impedía que se cargara el módulo de pegatinas).
+- El temporizador de las noticias ya no depende de AbortSignal.timeout, que no existe en Safari antiguo: usa un temporizador compatible.
+- Service Worker actualizado a v159 (caché renovada, con activación bajo demanda).
+
+Cambios anteriores (ya incluidos):
 - Nuevo módulo Lotería (16ª sección): comprueba décimos y apuestas de Lotería Nacional (jueves, sábado, Navidad y El Niño), Primitiva, Bonoloto, Euromillones, El Gordo, EuroDreams, Lototurf, Quiniela, Quinigol y Quíntuple Plus con los resultados oficiales de SELAE (fuente pública gratuita Loterias API, sin clave). Incluye escaneo del décimo con el OCR de la app e historial de consultas guardado en local.
 - Nuevo módulo Asesor (17ª sección): asesor por escrito y por voz (dictado y lectura en voz alta) que analiza tus datos en local y da consejos profesionales con cifras, sugerencias proactivas, avisos si algo va mal y resúmenes diario, semanal, mensual y anual de todos los módulos, descargables en PDF. Sin enviar datos a ningún servidor.
 - Nuevo módulo Informes y gráficos: evolución de gastos por subgrupos, notas de alumnos, peso, sueño y hábitos, con comparativa por periodos (7 días, mes, periodo libre) y descarga en PDF.
@@ -11,4 +17,3 @@ Cambios de esta versión:
 - Pegatinas en todos los módulos: cada registro puede llevar una pegatina (emoji del sistema, sin descargas) elegida en el formulario; en Clases particulares la pegatina dice cómo fue la clase (¡Increíble!, Genial, Bien, Regular, Mal…) y se ve en el historial, en la ficha del alumno y en un resumen con la última clase; en notas según el resultado, en gastos según el tipo, en el diario según el ánimo, y así en cada módulo. Todo local, sin enviar datos.
 - Nuevo módulo Tarot: baraja completa de 78 cartas (Rider-Waite) con tiradas de una carta, tres cartas (pasado, presente y futuro) y Cruz Celta (10 cartas). Interpretaciones profesionales con estructura (situación, obstáculo, apoyo, consejo y resultado probable), combinaciones entre cartas y referencias a las circunstancias reales a partir de los datos locales. Lecturas guardadas en local. El tarot es entretenimiento y orientación simbólica, no una predicción.
 - Noticias y Asesor: «Actualizar noticias» funciona desde la sección del Asesor (antes no hacía nada fuera de Inicio) y actualiza también las noticias deportivas, mostrando cuántas fuentes respondieron; cada fuente reintenta una vez si el proxy falla. El Asesor entiende órdenes: actualizar noticias, copia de seguridad, gastos de la semana, borrar tareas completadas, recordatorios, vaciar la papelera, resumen en PDF y abrir módulos, con confirmación para borrar.
-- Service Worker actualizado a v158 (caché renovada).
