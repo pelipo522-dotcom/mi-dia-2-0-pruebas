@@ -39,7 +39,10 @@ const OPTIONAL_FILES = [
   "./vendor/ocr/core/tesseract-core-simd-lstm.wasm.js",
   "./vendor/ocr/core/tesseract-core-simd-lstm.wasm",
   "./vendor/ocr/lang/spa.traineddata.gz",
-  "./apple-touch-icon.png"
+  "./apple-touch-icon.png",
+  "./icon-192.png",
+  "./icon-512.png",
+  "./favicon.ico"
 ];
 
 self.addEventListener("install", event => {
