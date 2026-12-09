@@ -1,8 +1,11 @@
 Mi Día 2.0 — preview-release
 Fecha: 2026-12-09
-Build: 2.0.0-test.81
+Build: 2.0.0-test.82
 Rama: mi-dia-2-0
 
 Cambios de esta versión:
-- Ajuste a la pantalla del iPhone al desbloquear: los campos de la contraseña estaban a 13 px y Safari hacía zoom al tocarlos; ahora están a 16 px para que no amplíe la vista.
-- Service Worker actualizado a v151 (caché renovada).
+- Quitado SPORT de las noticias deportivas: su RSS ya no responde.
+- Gastos compartidos sin nombre propio: "Yo / Otra persona / Otro" y balance neutro.
+- Búsqueda global: ahora encuentra gastos por su importe tal como se ve ("12,34 €").
+- Noticias con proxy de respaldo si el principal falla.
+- Service Worker actualizado a v152 (caché renovada).
