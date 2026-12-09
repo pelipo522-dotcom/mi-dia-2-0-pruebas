@@ -1,11 +1,10 @@
 Mi Día 2.0 — preview-release
 Fecha: 2026-12-09
-Build: 2.0.0-test.82
+Build: 2.0.0-test.83
 Rama: mi-dia-2-0
 
 Cambios de esta versión:
-- Quitado SPORT de las noticias deportivas: su RSS ya no responde.
-- Gastos compartidos sin nombre propio: "Yo / Otra persona / Otro" y balance neutro.
-- Búsqueda global: ahora encuentra gastos por su importe tal como se ve ("12,34 €").
-- Noticias con proxy de respaldo si el principal falla.
-- Service Worker actualizado a v152 (caché renovada).
+- El tiempo se adapta a tu ubicación actual: pide permiso una vez y, si dices que no, puedes elegir la ciudad. Ya no hay localidad fija.
+- Relevo sustituye a SPORT en las noticias deportivas.
+- Noticias deportivas: solo se ven 3 al principio, con botón "Ver más".
+- Service Worker actualizado a v153 (caché renovada).

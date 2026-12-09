@@ -42,7 +42,7 @@ function normalizeVenue(venue,city){
  }
  return city;
 }
-let current={sport:"football",league:"featured",query:"",dateOffset:0,otherSport:"Baseball",newsFilter:"Todos",statusFilter:"Todos",standingsLeague:"4335"};
+let current={sport:"football",league:"featured",query:"",dateOffset:0,otherSport:"Baseball",newsFilter:"Todos",newsShown:3,statusFilter:"Todos",standingsLeague:"4335"};
 let mountedRoot=null, mountedSettings={}, persistSettings=async()=>{}, manualRecords=[], refreshGeneration=0;
 const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const dateKey=d=>{const x=new Date(d);return x.getFullYear()+String(x.getMonth()+1).padStart(2,"0")+String(x.getDate()).padStart(2,"0")};
@@ -212,6 +212,7 @@ const NEWS_FEEDS=[
  {name:"AS · Baloncesto",sport:"Baloncesto",url:"https://feeds.as.com/mrss-s/pages/as/site/as.com/section/baloncesto/portada/",home:"https://as.com/"},
  {name:"AS · Tenis",sport:"Tenis",url:"https://feeds.as.com/mrss-s/pages/as/site/as.com/section/tenis/portada/",home:"https://as.com/"},
  {name:"Mundo Deportivo",sport:"General",url:"https://www.mundodeportivo.com/feed/rss/home/",home:"https://www.mundodeportivo.com/"},
+ {name:"Relevo",sport:"General",url:"https://www.relevo.com/rss/",home:"https://www.relevo.com/"},
 ];
 const NEWS_FILTERS=["Todos","Fútbol","Baloncesto","Motor","Tenis","Ciclismo","Otros"];
 function xmlText(node,names){for(const name of names){const el=node.getElementsByTagName(name)[0];if(el)return (el.textContent||el.getAttribute("href")||"").trim()}return ""}
@@ -272,10 +273,18 @@ function newsCard(item){
  const image=isHttpUrl(item.image)?'<img src="'+safe(item.image)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">':"";
  return '<article class="sports-news-item">'+(image?'<div class="sports-news-image">'+image+'</div>':"")+'<div class="sports-news-copy"><div class="sports-news-meta"><b>'+safe(item.publisher)+'</b><span>'+safe(item.sport)+'</span><time>'+safe(formatDate(item.date))+'</time></div><a class="sports-news-title" href="'+safe(item.url)+'" target="_blank" rel="noopener noreferrer">'+safe(item.title)+'</a>'+(item.summary?'<p>'+safe(item.summary)+'</p>':"")+'<a class="sports-news-link" href="'+safe(item.url)+'" target="_blank" rel="noopener noreferrer">Leer en el medio ↗</a></div></article>';
 }
+const NEWS_SHOWN_FIRST=3,NEWS_SHOWN_STEP=10;
+function newsFiltered(items){return items.filter(item=>current.newsFilter==="Todos"||item.sport===current.newsFilter||(current.newsFilter==="Otros"&&!["Fútbol","Baloncesto","Motor","Tenis","Ciclismo"].includes(item.sport)))}
+function newsListHTML(filtered,emptyHTML){
+ if(!filtered.length)return emptyHTML;
+ const shown=filtered.slice(0,current.newsShown||NEWS_SHOWN_FIRST);
+ const rest=filtered.length-shown.length;
+ return shown.map(newsCard).join("")+(rest>0?'<div style="display:flex;justify-content:center;margin:12px 0 4px"><button class="btn secondary" data-news-more>Ver más ('+rest+' restantes)</button></div>':"");
+}
 function newsPanel(settings){
  const cache=settings?.newsCache||{},items=(Array.isArray(cache.items)?cache.items:[]).filter(item=>item.publisher!=="SPORT");
- const filtered=items.filter(item=>current.newsFilter==="Todos"||item.sport===current.newsFilter||(current.newsFilter==="Otros"&&!["Fútbol","Baloncesto","Motor","Tenis","Ciclismo"].includes(item.sport)));
- return '<section class="card sports-news"><div class="sports-results-head"><div><h3>Noticias deportivas</h3><p class="muted">Titulares y enlaces de medios deportivos</p></div><button class="btn secondary" data-news-refresh>↻ Actualizar noticias</button></div><div class="sports-news-controls"><label for="sportsNewsFilter">Deporte</label><select id="sportsNewsFilter">'+NEWS_FILTERS.map(x=>'<option '+(current.newsFilter===x?"selected":"")+'>'+safe(x)+'</option>').join("")+'</select><span class="pill">'+(cache.fetchedAt?"Actualizado "+safe(new Date(cache.fetchedAt).toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"})):"Sin descargar")+'</span></div><div class="sports-live-status" id="sportsNewsStatus">'+(cache.errors?.length?"Algunas fuentes no han respondido. ":"")+(items.length?"Mostrando la última descarga.":"Pulsa Actualizar noticias para consultar los medios.")+'</div><div id="sportsNewsList">'+(filtered.length?filtered.map(newsCard).join(""):'<div class="empty"><b>Aún no hay noticias descargadas</b>Conéctate a Internet y pulsa Actualizar noticias.</div>')+'</div><div class="sports-news-sources"><span>Fuentes:</span> '+NEWS_FEEDS.map(f=>'<a href="'+safe(f.home)+'" target="_blank" rel="noopener noreferrer">'+safe(f.name.split(" · ")[0])+'</a>').filter((x,i,a)=>a.indexOf(x)===i).join(" · ")+'</div></section>';
+ const filtered=newsFiltered(items);
+ return '<section class="card sports-news"><div class="sports-results-head"><div><h3>Noticias deportivas</h3><p class="muted">Titulares y enlaces de medios deportivos</p></div><button class="btn secondary" data-news-refresh>↻ Actualizar noticias</button></div><div class="sports-news-controls"><label for="sportsNewsFilter">Deporte</label><select id="sportsNewsFilter">'+NEWS_FILTERS.map(x=>'<option '+(current.newsFilter===x?"selected":"")+'>'+safe(x)+'</option>').join("")+'</select><span class="pill">'+(cache.fetchedAt?"Actualizado "+safe(new Date(cache.fetchedAt).toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"})):"Sin descargar")+'</span></div><div class="sports-live-status" id="sportsNewsStatus">'+(cache.errors?.length?"Algunas fuentes no han respondido. ":"")+(items.length?"Mostrando la última descarga.":"Pulsa Actualizar noticias para consultar los medios.")+'</div><div id="sportsNewsList">'+newsListHTML(filtered,'<div class="empty"><b>Aún no hay noticias descargadas</b>Conéctate a Internet y pulsa Actualizar noticias.</div>')+'</div><div class="sports-news-sources"><span>Fuentes:</span> '+NEWS_FEEDS.map(f=>'<a href="'+safe(f.home)+'" target="_blank" rel="noopener noreferrer">'+safe(f.name.split(" · ")[0])+'</a>').filter((x,i,a)=>a.indexOf(x)===i).join(" · ")+'</div></section>';
 }
 
 const PRESS_CALENDARS=[
@@ -349,6 +358,7 @@ async function refresh(force){
 
 async function refreshNews(force){
  const root=mountedRoot;if(!root)return;
+ current.newsShown=NEWS_SHOWN_FIRST;
  const status=root.querySelector("#sportsNewsStatus"),list=root.querySelector("#sportsNewsList");
  if(status)status.textContent="Consultando noticias de los medios…";
  const existing=mountedSettings.newsCache||{};
@@ -364,8 +374,8 @@ async function refreshNews(force){
  if(unique.length){
   mountedSettings={...mountedSettings,newsCache:{fetchedAt,items:unique,errors}};
   await saveSettings();
-  const filtered=unique.filter(item=>current.newsFilter==="Todos"||item.sport===current.newsFilter||(current.newsFilter==="Otros"&&!["Fútbol","Baloncesto","Motor","Tenis","Ciclismo"].includes(item.sport)));
-  if(list)list.innerHTML=filtered.length?filtered.map(newsCard).join(""):'<div class="empty">No hay noticias para este filtro.</div>';
+  const filtered=newsFiltered(unique);
+  if(list)list.innerHTML=newsListHTML(filtered,'<div class="empty">No hay noticias para este filtro.</div>');
   if(status)status.textContent="Actualizado: "+new Date(fetchedAt).toLocaleString("es-ES")+(errors.length?" · Fuentes sin respuesta: "+errors.join(", ")+". Puedes abrirlas desde Fuentes.":" · Todas las fuentes respondieron.");
  }else{
   if(status)status.textContent="No se pudo leer ningún RSS a través de los proxies. Comprueba la conexión y vuelve a intentarlo; puedes abrir los periódicos desde Fuentes."+(errors.length?" Fuentes: "+errors.join(", "):"");
@@ -380,6 +390,7 @@ function bind(root){
   const tab=e.target.closest("[data-sport]");if(tab){current.sport=tab.dataset.sport;current.league=(current.sport==="football"||current.sport==="basketball")?"featured":(sportFor(current.sport).leagues?.[0]?.[0]||"featured");current.dateOffset=0;redraw();refresh(true);return}
   if(e.target.closest("[data-sports-refresh]")){refresh(true);return}
   if(e.target.closest("[data-news-refresh]")){refreshNews(true);return}
+  const moreBtn=e.target.closest("[data-news-more]");if(moreBtn){current.newsShown=(current.newsShown||NEWS_SHOWN_FIRST)+NEWS_SHOWN_STEP;const list=root.querySelector("#sportsNewsList"),items=mountedSettings.newsCache?.items||[];if(list)list.innerHTML=newsListHTML(newsFiltered(items),'<div class="empty">No hay noticias para este filtro.</div>');return}
   if(e.target.closest("[data-standings-refresh]")){refreshStandings(true);return}
   const statusButton=e.target.closest("[data-status-filter]");if(statusButton){current.statusFilter=statusButton.dataset.statusFilter;renderFilteredEvents();return}
   const day=e.target.closest("[data-sports-day]");if(day){current.dateOffset=day.dataset.sportsDay==="0"?0:current.dateOffset+Number(day.dataset.sportsDay);const input=root.querySelector("#sportsDate");if(input)input.value=dayISO(localDate(current.dateOffset));refresh(true);return}
@@ -389,7 +400,7 @@ function bind(root){
  root.addEventListener("change",e=>{
   if(e.target.id==="sportsLeague"){current.league=e.target.value;refresh(true)}
   if(e.target.id==="sportsStandingsLeague"){current.standingsLeague=e.target.value;const chosen=mountedSettings.standingsCache?.[current.standingsLeague],content=root.querySelector("#sportsStandingsContent"),status=root.querySelector("#sportsStandingsStatus");if(content)content.innerHTML=standingsTableHTML(chosen);if(status)status.textContent=chosen?"Mostrando la última clasificación guardada.":"Pulsa «Consultar clasificación» para descargarla."}
-  if(e.target.id==="sportsNewsFilter"){current.newsFilter=e.target.value;const list=root.querySelector("#sportsNewsList"),items=mountedSettings.newsCache?.items||[],filtered=items.filter(item=>current.newsFilter==="Todos"||item.sport===current.newsFilter||(current.newsFilter==="Otros"&&!["Fútbol","Baloncesto","Motor","Tenis","Ciclismo"].includes(item.sport)));if(list)list.innerHTML=filtered.length?filtered.map(newsCard).join(""):'<div class="empty">No hay noticias para este filtro.</div>'}
+  if(e.target.id==="sportsNewsFilter"){current.newsFilter=e.target.value;current.newsShown=NEWS_SHOWN_FIRST;const list=root.querySelector("#sportsNewsList"),items=mountedSettings.newsCache?.items||[];if(list)list.innerHTML=newsListHTML(newsFiltered(items),'<div class="empty">No hay noticias para este filtro.</div>')}
   if(e.target.id==="sportsDate"){const picked=new Date(e.target.value+"T12:00:00"),base=new Date();base.setHours(12,0,0,0);current.dateOffset=Math.round((picked-base)/DAY_MS);refresh(true)}
   if(e.target.id==="sportsOther"){current.otherSport=e.target.value;current.league="featured";redraw();refresh(true)}
  });
