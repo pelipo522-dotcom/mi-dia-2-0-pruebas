@@ -750,3 +750,171 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .stored-thumb img{width:100%;height:100%;object-fit:cover;display:block}
 .stored-row>div:nth-child(2){flex:1;min-width:0}
 .stored-del{min-width:44px;min-height:44px;font-size:20px;line-height:1}
+
+/* --- Reorganización: capa visual del directorio de módulos · 2026-12-10 ---
+   Contrato de clases para el JS del coordinador. Solo CSS, sin recursos externos.
+   Tema oscuro: sigue el mecanismo del archivo (clase .dark + variables). */
+
+/* El filtro oculta tarjetas con hidden; .module-card es flex dentro del
+   directorio, y el display:flex del autor anularía el [hidden] del navegador. */
+.module-card[hidden],.module-group[hidden],.module-recent[hidden],.bottom-nav-picker[hidden]{display:none!important}
+
+/* 1. Grupos del directorio: cada modificador define --group-color y --group-tint.
+   Los descendientes (cabecera, chip del icono) heredan estas variables. */
+.module-group{display:grid;gap:10px;min-width:0}
+.module-group>.module-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.group-daily{--group-color:#8a5a10;--group-tint:#fdf0d0}
+.group-money{--group-color:#526d55;--group-tint:#e8eee5}
+.group-leisure{--group-color:#66527f;--group-tint:#efeaf6}
+.group-things{--group-color:#8d503c;--group-tint:#f7e9e2}
+.group-tools{--group-color:#315f72;--group-tint:#e6f0f4}
+.dark .group-daily{--group-color:#f2c56d;--group-tint:#453a1e}
+.dark .group-money{--group-color:#b5c9b0;--group-tint:#263f30}
+.dark .group-leisure{--group-color:#d1c2eb;--group-tint:#3a2d4b}
+.dark .group-things{--group-color:#edb39c;--group-tint:#472e24}
+.dark .group-tools{--group-color:#a8d1df;--group-tint:#26364e}
+.module-group-head{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid color-mix(in srgb,var(--group-color) 28%,transparent);border-left:4px solid var(--group-color);border-radius:13px;background:var(--group-tint);color:var(--group-color);min-width:0}
+.module-group-head .module-group-emoji,.module-group-head>span:first-child{font-size:18px;line-height:1;flex-shrink:0}
+.module-group-head b,.module-group-head strong,.module-group-head .module-group-name{flex:1;min-width:0;font-size:13px;font-weight:800;line-height:1.35;overflow-wrap:anywhere}
+.module-group-head .module-group-count,.module-group-head small,.module-group-head .pill{flex-shrink:0;font-size:10px;font-weight:800;padding:4px 8px;border-radius:999px;background:var(--surface);color:var(--group-color);white-space:nowrap}
+.module-group-head .pill{background:var(--surface)}
+
+/* 2. Tarjetas de módulo: el icono es un chip de color suave que hereda el
+   tinte del grupo cuando la tarjeta está dentro de un .module-group. */
+.module-card .module-icon{background:var(--group-tint,var(--surface2));border:1px solid color-mix(in srgb,var(--group-color,var(--accent)) 30%,transparent);color:var(--group-color,var(--text))}
+.module-group .module-card{border-color:color-mix(in srgb,var(--group-color) 22%,var(--line))}
+.module-count{display:block;font-size:10px;line-height:1.4;color:var(--muted);margin-top:6px;overflow-wrap:anywhere}
+.module-count:empty{display:none}
+.module-card .module-count:empty{display:none}
+
+/* 3. Fila de Recientes: título a todo el ancho y píldoras que envuelven. */
+.module-recent{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-width:0}
+.module-recent h2,.module-recent h3,.module-recent .module-recent-title{flex-basis:100%;margin:0;font-size:12px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted)}
+.module-recent .recent-chips{display:flex;flex-wrap:wrap;gap:8px;min-width:0}
+.recent-chip{display:inline-flex;align-items:center;gap:7px;min-height:40px;max-width:100%;padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--text);font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.recent-chip span:first-child{font-size:16px;line-height:1;flex-shrink:0}
+.recent-chip:hover{border-color:var(--accent);background:var(--surface2)}
+.recent-chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* 4. Filtro del directorio: mismo aspecto que .search-input. */
+.module-filter{display:flex;gap:8px;align-items:center;min-width:0}
+.module-filter input,.module-filter .search-input{flex:1;min-width:0;max-width:none;width:100%;border:1px solid var(--line);background:#fbfcf9;border-radius:11px;padding:12px;color:var(--text);outline:none;font-size:13px;min-height:44px}
+.module-filter input:focus,.module-filter .search-input:focus{border-color:var(--accent)}
+.dark .module-filter input,.dark .module-filter .search-input{background:#26332b;color:var(--text)}
+
+/* 5. Tono del encabezado de Inicio según la hora (el JS pone una clase). */
+.welcome-strip.tone-morning{background:linear-gradient(115deg,#fdeec9,#e9efe6)}
+.welcome-strip.tone-morning .eyebrow{color:#8a6d2b}
+.welcome-strip.tone-afternoon{background:linear-gradient(115deg,#dcebf2,#f2ead9)}
+.welcome-strip.tone-afternoon .eyebrow{color:#4d6d7d}
+.welcome-strip.tone-evening{background:linear-gradient(115deg,#f3e3ee,#f9e9dd)}
+.welcome-strip.tone-evening .eyebrow{color:#7a5570}
+.welcome-strip.tone-night{background:linear-gradient(115deg,#dfe6f5,#e9e4f2)}
+.welcome-strip.tone-night .eyebrow{color:#5a648f}
+.dark .welcome-strip.tone-morning{background:linear-gradient(115deg,#4a3d22,#35473a)}
+.dark .welcome-strip.tone-afternoon{background:linear-gradient(115deg,#2c3f4d,#35473a)}
+.dark .welcome-strip.tone-evening{background:linear-gradient(115deg,#46354e,#4a3527)}
+.dark .welcome-strip.tone-night{background:linear-gradient(115deg,#2b324e,#33284a)}
+.dark .welcome-strip.tone-morning .eyebrow,.dark .welcome-strip.tone-afternoon .eyebrow,.dark .welcome-strip.tone-evening .eyebrow,.dark .welcome-strip.tone-night .eyebrow{color:#c0cfbd}
+
+/* 6. Tamaño de texto: el JS pone document.documentElement.dataset.textSize.
+   "normal" no cambia nada; "large" sube la base (escala todo lo medido en rem).
+   Los campos quedan siempre en 16px o más para que iOS no haga auto-zoom. */
+html[data-text-size="normal"]{font-size:100%}
+html[data-text-size="large"]{font-size:112.5%}
+html[data-text-size="large"] input,html[data-text-size="large"] select,html[data-text-size="large"] textarea{font-size:16px}
+
+/* 7. Barra inferior móvil con 5 botones: reparto equitativo, sin desbordar.
+   flex:1 1 0 + min-width:0 hace que 5 botones de ~76px quepan a 390px. */
+@media(max-width:650px){
+  .mobile-nav{padding:6px 4px calc(6px + env(safe-area-inset-bottom));gap:2px}
+  .mobile-nav .nav-link{flex:1 1 0;min-width:0;max-width:78px;padding:4px 1px;font-size:9px}
+  .mobile-nav .nav-link span{font-size:18px}
+  .mobile-nav .nav-link small{font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .module-filter input,.module-filter .search-input{font-size:16px}
+  .module-group>.module-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+}
+@media(max-width:390px){
+  .mobile-nav .nav-link{max-width:none}
+  .mobile-nav .nav-link small{font-size:8px}
+}
+@media(max-width:360px){
+  .module-group>.module-grid{grid-template-columns:1fr}
+}
+
+/* 8. Panel de Ajustes para elegir los 4 accesos de la barra inferior. */
+.bottom-nav-picker{display:grid;gap:8px;padding:16px;background:var(--surface);border:1px solid var(--line);border-radius:18px;min-width:0}
+.bottom-nav-picker .picker-count{font-size:12px;font-weight:700;color:var(--muted);margin:0 0 4px}
+.bottom-nav-picker label,.bottom-nav-picker .picker-row{display:flex;align-items:center;gap:12px;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface2);cursor:pointer;font-size:13px;font-weight:600;color:var(--text)}
+.bottom-nav-picker label>span:first-child,.bottom-nav-picker .picker-row>span:first-child{font-size:20px;line-height:1;flex-shrink:0}
+.bottom-nav-picker label b,.bottom-nav-picker label strong,.bottom-nav-picker .picker-row b,.bottom-nav-picker .picker-row .picker-name{flex:1;min-width:0;overflow-wrap:anywhere}
+.bottom-nav-picker input[type="checkbox"]{width:20px;height:20px;flex-shrink:0;accent-color:var(--accent);margin:0}
+.bottom-nav-picker label:has(input:checked),.bottom-nav-picker .picker-row:has(input:checked){border-color:var(--accent);background:var(--group-tint,var(--surface2))}
+.bottom-nav-picker label:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+
+/* 9. Tamaño de texto "Grande": reglas explícitas en px (2026-12-10).
+   El font-size:112.5% de la sección 6 solo escala lo medido en rem, y casi
+   toda la app usa px; estas reglas suben ~12–15% los textos principales
+   para que "Grande" se note de verdad. Los campos quedan en 16px (mínimo
+   anti auto-zoom de iOS, como en la sección 6). A 390px las etiquetas de
+   la barra inferior y los textos de tarjeta pueden envolver en dos líneas
+   en vez de recortarse con ellipsis. Sin cambios de color: el tema oscuro
+   (.dark) sigue funcionando igual. */
+html[data-text-size="large"] body{font-size:18px}
+html[data-text-size="large"] .muted{font-size:15px}
+html[data-text-size="large"] .brand b{font-size:21px}
+html[data-text-size="large"] .brand small{font-size:12.5px}
+html[data-text-size="large"] .side-label,html[data-text-size="large"] .eyebrow{font-size:11.5px}
+html[data-text-size="large"] .nav-link{font-size:15px}
+html[data-text-size="large"] .welcome-strip h1{font-size:clamp(31px,4.5vw,45px)}
+html[data-text-size="large"] .welcome-strip .eyebrow{font-size:11.5px}
+html[data-text-size="large"] .section-head h2{font-size:28px}
+html[data-text-size="large"] .section-head p{font-size:14px}
+html[data-text-size="large"] .modal-head h2{font-size:28px}
+html[data-text-size="large"] .card h3{font-size:16px}
+html[data-text-size="large"] .card p,html[data-text-size="large"] .feature-card p{font-size:14px}
+html[data-text-size="large"] .stat-card small{font-size:12.5px}
+html[data-text-size="large"] .stat-card strong{font-size:28px}
+html[data-text-size="large"] .btn{font-size:14px}
+html[data-text-size="large"] .pill{font-size:11.5px}
+html[data-text-size="large"] .toast{font-size:14px}
+/* Tarjetas de módulo: nombre y descripción más grandes, con wrap (no ellipsis). */
+html[data-text-size="large"] .module-card b{font-size:15px;line-height:1.35;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+html[data-text-size="large"] .module-card small{font-size:11.5px;line-height:1.5;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+html[data-text-size="large"] .module-count{font-size:11.5px;white-space:normal;overflow:visible;text-overflow:clip}
+html[data-text-size="large"] .module-group-head b,html[data-text-size="large"] .module-group-head strong,html[data-text-size="large"] .module-group-head .module-group-name{font-size:15px}
+html[data-text-size="large"] .module-group-head .module-group-count,html[data-text-size="large"] .module-group-head small,html[data-text-size="large"] .module-group-head .pill{font-size:11.5px}
+html[data-text-size="large"] .module-recent h2,html[data-text-size="large"] .module-recent h3,html[data-text-size="large"] .module-recent .module-recent-title{font-size:14px}
+html[data-text-size="large"] .recent-chip{font-size:14px}
+html[data-text-size="large"] .bottom-nav-picker .picker-count{font-size:14px}
+html[data-text-size="large"] .bottom-nav-picker label,html[data-text-size="large"] .bottom-nav-picker .picker-row{font-size:15px}
+/* Listas y filas: título y detalle. */
+html[data-text-size="large"] .item-main b{font-size:14px}
+html[data-text-size="large"] .item-main small{font-size:11.5px}
+html[data-text-size="large"] .item-detail{font-size:12.5px}
+html[data-text-size="large"] .item-action{font-size:12.5px}
+html[data-text-size="large"] .habit-row b{font-size:15px}
+html[data-text-size="large"] .habit-row small{font-size:11.5px}
+html[data-text-size="large"] .task-step{font-size:14px}
+html[data-text-size="large"] .empty{font-size:14px}
+html[data-text-size="large"] .empty b{font-size:15px}
+html[data-text-size="large"] .news-row b{font-size:14px}
+html[data-text-size="large"] .news-row small{font-size:11.5px}
+html[data-text-size="large"] .news-tag{font-size:10.5px}
+html[data-text-size="large"] .calendar-day{font-size:13.5px}
+html[data-text-size="large"] .calendar-day small{font-size:10.5px}
+html[data-text-size="large"] .weekday{font-size:11.5px}
+/* Formularios: etiquetas más grandes; los campos se quedan en 16px
+   (reafirma la regla de la sección 6 y evita que iOS haga auto-zoom). */
+html[data-text-size="large"] .field label{font-size:12.5px}
+html[data-text-size="large"] .search-input,html[data-text-size="large"] .field input,html[data-text-size="large"] .field textarea,html[data-text-size="large"] .field select,html[data-text-size="large"] .module-filter input,html[data-text-size="large"] .module-filter .search-input{font-size:16px}
+/* Barra inferior: etiquetas un 11% más grandes, con wrap permitido para
+   que no se recorten a 390px (los 5 botones siguen repartiéndose con
+   flex:1 1 0 + min-width:0 de la sección 7). */
+html[data-text-size="large"] .mobile-nav .nav-link{font-size:10px}
+html[data-text-size="large"] .mobile-nav .nav-link small{font-size:10px;line-height:1.15;white-space:normal;overflow:visible;text-overflow:clip}
+@media(max-width:390px){
+  html[data-text-size="large"] .mobile-nav .nav-link small{font-size:9px;line-height:1.15}
+  html[data-text-size="large"] .module-card b{font-size:14px}
+  html[data-text-size="large"] .module-card small{font-size:11px}
+}

@@ -87,9 +87,9 @@ test("los datos y adjuntos cifrados siguen usando IndexedDB", () => {
 });
 
 test("la caché del service worker corresponde a la versión enlazada", () => {
-  assert.match(sw, /mi-dia-2-0-v167/);
-  assert.ok(html.includes("styles.css?v=51"));
-  assert.ok(html.includes("app.js?v=127"));
+  assert.match(sw, /mi-dia-2-0-v168/);
+  assert.ok(html.includes("styles.css?v=52"));
+  assert.ok(html.includes("app.js?v=128"));
 });
 
 
@@ -166,8 +166,8 @@ test("bienestar resume sueño y actividad y documenta el límite de Apple Salud 
 });
 
 test("la versión de prueba y la caché se incrementan al ampliar hábitos", () => {
-  assert.match(sw, /mi-dia-2-0-v167/);
-  assert.ok(html.includes("app.js?v=127"));
+  assert.match(sw, /mi-dia-2-0-v168/);
+  assert.ok(html.includes("app.js?v=128"));
 });
 
 
@@ -183,7 +183,7 @@ test("el módulo Deportes integra fuentes públicas y caché en la configuració
   assert.match(html, /sports\.js\?v=24/);
   assert.match(app, /MiDiaSports\.mount\(sportsRoot/);
   assert.match(app, /function sportsPage\(\)\{return '<div id="sportsHubRoot"><\/div>'\}/);
-  assert.match(sw, /mi-dia-2-0-v167/);
+  assert.match(sw, /mi-dia-2-0-v168/);
   assert.match(sw, /"\.\/sports\.js"/);
   assert.match(sports, /NEWS_FEEDS/);
   assert.match(sports, /proxy\.cors\.dev/);
@@ -273,7 +273,7 @@ test("el cálculo de turnos contempla jornadas nocturnas y valida las horas",()=
 test("las copias cifradas validan contraseña, integridad, tamaños e identificadores antes de restaurar",()=>{assert.match(security,/attachments\.length > 5000/);assert.match(security,/const decodedSize = item\.data\.length \/ 4 \* 3 - padding/);assert.match(security,/contenido Base64 de un archivo adjunto no es válido/);assert.doesNotMatch(security,/MiDiaCrypto\.fromBase64\(item\.data\)/);assert.match(security,/seen\.has\(item\.id\)/);assert.ok(security.includes("totalBytes > 40 * 1024 * 1024"))});
 test("la restauración valida los datos y todos los adjuntos antes de iniciar la transacción IndexedDB",()=>{assert.match(db,/Array\.isArray\(value\)/);assert.match(db,/let totalBytes = 0/);assert.match(db,/store\.clear\(\)/);assert.match(db,/tx\.onabort/)});
 test("la restauración genera una copia cifrada previa y pide comprobar que se guardó",()=>{assert.match(app,/currentSnapshot=JSON\.parse\(JSON\.stringify\(data\)\)/);assert.match(app,/mi-dia-respaldo-previo-/);assert.match(app,/¿Has comprobado que la copia está guardada/);assert.match(app,/const snapshot=JSON\.parse\(JSON\.stringify\(data\)\)/)});
-test("el service worker almacena en caché las rutas versionadas de seguridad para uso sin conexión",()=>{assert.match(html,/db\.js\?v=22/);assert.match(html,/security\.js\?v=9/);assert.match(sw,/\.\/crypto\.js\?v=2/);assert.match(sw,/\.\/db\.js\?v=22/);assert.match(sw,/\.\/security\.js\?v=9/);assert.match(sw,/app\.js\?v=127/)});
+test("el service worker almacena en caché las rutas versionadas de seguridad para uso sin conexión",()=>{assert.match(html,/db\.js\?v=22/);assert.match(html,/security\.js\?v=9/);assert.match(sw,/\.\/crypto\.js\?v=2/);assert.match(sw,/\.\/db\.js\?v=22/);assert.match(sw,/\.\/security\.js\?v=9/);assert.match(sw,/app\.js\?v=128/)});
 
 
 test("los metadatos de adjuntos (documento, fecha, nombre y tipo) se cifran y migran al desbloquear",()=>{assert.match(db,/documentId: normalizedDocumentId, createdAt, name, type, size/);assert.match(db,/async function migrateEncryptedAttachmentMetadata\(dataKey\)/);assert.match(db,/MiDiaCrypto\.encryptJson\(dataKey, \{ \.\.\.meta, documentId, createdAt \}/);assert.match(app,/await MiDiaStorage\.migrateEncryptedAttachmentMetadata\(dataKey\)/);assert.match(app,/MiDiaSecurity\.lock\(\);dataKey=null;data=defaults\(\);appLocked=true/)});
@@ -352,7 +352,7 @@ test("las dietas se incluyen en búsqueda y papelera locales",()=>{assert.match(
 
 test("los módulos se ordenan con una lista validada y recuperan los apartados omitidos",()=>{assert.ok(app.includes("function getModuleOrder()"));assert.ok(app.includes("saved.filter((id,index)=>defaults.includes(id)&&saved.indexOf(id)===index)"));assert.ok(app.includes("defaults.filter(id=>!valid.includes(id))"))});
 test("el orden personalizado se aplica al menú lateral y a la cuadrícula de inicio",()=>{assert.ok(app.includes("const ordered=[modules[0],...getModuleOrder()]"));assert.ok(app.includes("function moduleGrid(){return")&&app.includes("getModuleOrder().map(m=>"))});
-test("la configuración permite mover y restablecer módulos sin alterar los cuatro accesos inferiores",()=>{assert.match(app,/data-module-move/);assert.match(app,/case"reset-module-order"/);assert.match(app,/Los cuatro accesos de la barra inferior del iPhone se mantienen fijos/);assert.match(app,/data\.settings\.moduleOrder=order/)});
+test("la configuración permite mover y restablecer módulos y elegir los accesos inferiores",()=>{assert.match(app,/data-module-move/);assert.match(app,/case"reset-module-order"/);assert.match(app,/Elige hasta 4 accesos/);assert.match(app,/data-bottom-nav=/);assert.match(app,/case"reset-bottom-nav"/);assert.match(app,/data\.settings\.bottomNav=checked/);assert.match(app,/data\.settings\.moduleOrder=order/)});
 
 
 test("la API pública no expone operaciones de adjuntos sin cifrar", () => {
@@ -874,7 +874,11 @@ test("la navegación mantiene objetivos táctiles mínimos y estados visibles de
 test("el acceso Módulos de la barra inferior abre un directorio funcional y mantiene el estado activo", () => {
   assert.match(app,/case"all-modules":setActive\("modules"\);break/);
   assert.match(app,/active==="modules"\?modulesPage\(\)/);
-  assert.match(app,/function modulesPage\(\)[\s\S]*modules\.filter\(m=>m\.id!=="home"\)/);
+  assert.match(app,/function modulesPage\(\)[\s\S]*MODULE_GROUPS\.map\(moduleGroupHtml\)/);
+  assert.match(app,/function moduleGroupHtml\(g\)/);
+  assert.match(app,/class="module-group /);
+  assert.match(app,/id="moduleFilter"/);
+  assert.match(app,/recentModulesHtml\(\)/);
   assert.match(app,/data-go=.*m\.id/);
   assert.match(app,/moreActive=active==="modules"\|\|\(!primaryIds\.includes\(active\)&&active!=="settings"\)/);
 });
@@ -1378,13 +1382,13 @@ test("Inicio muestra conexión y último guardado, y el resumen semanal", () => 
   assert.match(css, /\.status-dot\.offline/);
 });
 
-test("la versión 2.0.0-test.97 y la caché v167 son coherentes", () => {
-  assert.match(app, /const APP_BUILD="2\.0\.0-test\.97"/);
-  assert.match(sw, /mi-dia-2-0-v167/);
-  assert.ok(html.includes("app.js?v=127"));
-  assert.ok(html.includes("styles.css?v=51"));
-  assert.match(sw, /"\.\/app\.js\?v=127"/);
-  assert.match(sw, /"\.\/styles\.css\?v=51"/);
+test("la versión 2.0.0-test.98 y la caché v168 son coherentes", () => {
+  assert.match(app, /const APP_BUILD="2\.0\.0-test\.98"/);
+  assert.match(sw, /mi-dia-2-0-v168/);
+  assert.ok(html.includes("app.js?v=128"));
+  assert.ok(html.includes("styles.css?v=52"));
+  assert.match(sw, /"\.\/app\.js\?v=128"/);
+  assert.match(sw, /"\.\/styles\.css\?v=52"/);
 });
 
 test("test.95: pasos de tareas (añadir, marcar, quitar) y progreso", () => {
@@ -1599,11 +1603,11 @@ test("test.96: asistencia, intercambios y precios por tienda montan y guardan", 
   assert.match(app, /Recordatorios de hábitos no válidos/);
 });
 
-test("test.97: aviso de copia, tiempo a 7 días, conversor, acento, música, juegos y «A suertes»", () => {
-  assert.match(app, /2\.0\.0-test\.97/);
-  assert.match(sw, /mi-dia-2-0-v167/);
-  assert.ok(html.includes("app.js?v=127"));
-  assert.ok(html.includes("styles.css?v=51"));
+test("test.98: se conservan el aviso de copia, el tiempo a 7 días, el conversor, el acento, la música, los juegos y «A suertes»", () => {
+  assert.match(app, /2\.0\.0-test\.98/);
+  assert.match(sw, /mi-dia-2-0-v168/);
+  assert.ok(html.includes("app.js?v=128"));
+  assert.ok(html.includes("styles.css?v=52"));
   /* 53 · Aviso de copia de seguridad */
   assert.ok(app.includes("MiDiaBackup97.backupWarningStatus"));
   assert.ok(app.includes("MiDiaBackup97.hasUserData"));
