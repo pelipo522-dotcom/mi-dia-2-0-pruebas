@@ -230,6 +230,15 @@ async function fetchText(url, timeoutMs = 15000) {
   throw lastError || new Error("Sin respuesta");
 }
 
+// Decisión de publicación: si ninguna fuente de Inicio devuelve titulares,
+// NO se publica nada nuevo y la ejecución termina SIN fallo. Las fuentes
+// pueden estar caídas ese rato; se conserva el news.json anterior y la app
+// usa los proxies como respaldo. Solo un error propio del robot (excepción)
+// marca la ejecución como fallida, para que Josemi sea avisado.
+export function homePublishDecision(totalHome) {
+  return totalHome > 0;
+}
+
 async function main() {
   const nowMs = Date.now();
   const homeInput = await Promise.all(HOME_FEEDS.map(async section => ({
@@ -250,9 +259,8 @@ async function main() {
     console.log(`Inicio · ${section.title}: ${section.items.length} titulares, ${section.sourcesOk}/${section.sourcesTotal} fuentes${section.sourceErrors.length ? " · sin respuesta: " + section.sourceErrors.join(", ") : ""}`);
   }
   console.log(`Deportes: ${sports.items.length} titulares, ${sports.total - sports.errors.length}/${sports.total} fuentes${sports.errors.length ? " · sin respuesta: " + sports.errors.join(", ") : ""}`);
-  if (totalHome === 0) {
-    console.error("Robot de noticias: ninguna fuente de Inicio ha devuelto titulares. No se sobrescribe news.json.");
-    process.exitCode = 1;
+  if (!homePublishDecision(totalHome)) {
+    console.warn("Robot de noticias: ninguna fuente de Inicio ha devuelto titulares. Se conserva el news.json anterior y la app seguirá usando los proxies como respaldo. La ejecución termina sin fallo.");
     return;
   }
   const doc = { version: 1, generatedAt: new Date(nowMs).toISOString(), home, sports };

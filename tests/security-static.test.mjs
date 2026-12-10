@@ -1,13 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import vm from "node:vm";
-import { parseRssFeed, buildHomeRecord, buildSportsRecord, isFreshRobotNews } from "../scripts/fetch-news.mjs";
+import { parseRssFeed, buildHomeRecord, buildSportsRecord, isFreshRobotNews, homePublishDecision } from "../scripts/fetch-news.mjs";
 import { readFile } from "node:fs/promises";
 
 const read = (path) => readFile(new URL("../" + path, import.meta.url), "utf8");
-const [security, app, html, css, sw, db, sports, scanner, lottery] = await Promise.all([
+const [security, app, html, css, sw, db, sports, scanner, lottery, script] = await Promise.all([
   read("security.js"), read("app.js"), read("index.html"),
-  read("styles.css"), read("sw.js"), read("db.js"), read("sports.js"), read("document-scanner.js"), read("lottery.js")
+  read("styles.css"), read("sw.js"), read("db.js"), read("sports.js"), read("document-scanner.js"), read("lottery.js"),
+  read("scripts/fetch-news.mjs")
 ]);
 
 test("el PIN solo acepta entre cuatro y seis cifras", () => {
@@ -1147,6 +1148,15 @@ test("isFreshRobotNews acepta un archivo reciente y rechaza viejo, vacío o sin 
   assert.equal(isFreshRobotNews({ ...fresh, home: { sections: [{ items: [] }] } }, now), false);
   assert.equal(isFreshRobotNews({ ...fresh, home: {} }, now), false);
   assert.equal(isFreshRobotNews(null, now), false);
+});
+
+test("homePublishDecision no publica sin titulares de Inicio y sí publica con ellos", () => {
+  assert.equal(homePublishDecision(0), false);
+  assert.equal(homePublishDecision(1), true);
+  assert.equal(homePublishDecision(15), true);
+  assert.match(script, /if \(!homePublishDecision\(totalHome\)\) \{/);
+  assert.match(script, /Se conserva el news\.json anterior/);
+  assert.match(script, /La ejecución termina sin fallo/);
 });
 
 test("la app lee news.json del robot antes que los proxies y conserva el respaldo", () => {
