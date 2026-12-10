@@ -1,6 +1,6 @@
 "use strict";
 (() => {
-const APP_BUILD="2.0.0-test.90";
+const APP_BUILD="2.0.0-test.91";
 let updateAvailableBuild=null,updateDismissed=false;
 const officialHolidays2027=[
 {date:"2027-01-01",name:"Año Nuevo",scope:"Nacional"},

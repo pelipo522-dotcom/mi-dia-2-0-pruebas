@@ -1,6 +1,6 @@
 Mi Día 2.0 — preview-release
 Fecha: 2026-12-09
-Build: 2.0.0-test.90
+Build: 2.0.0-test.91
 Rama: mi-dia-2-0
 
 Cambios de esta versión:
