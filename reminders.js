@@ -1,4 +1,4 @@
-// Mi Día 2.0 · Calendario y recordatorios (reminders.js v1)
+// Mi Día 2.0 · Calendario y recordatorios (reminders.js v2)
 // Llevar eventos deportivos, tareas, avisos y turnos a Apple Calendar
 // mediante un archivo .ics generado en el dispositivo, y avisos dentro
 // de la propia app (tarjeta «Hoy y próximos avisos» + notificaciones
@@ -344,7 +344,10 @@
     var up = upcomingItems(data, new Date());
     if (!up.overdue.length && !up.today.length && !up.next.length) return "";
     function rowHtml(r) {
-      return '<div class="reminder-row"><span class="reminder-time">' + escHtml(r.time || "Todo el día") + '</span>' +
+      var linkAttr = "";
+      if (r.kind === "sport" && r.id) linkAttr = ' data-match-detail="' + escHtml(r.id) + '"';
+      else if (r.kind === "event" && r.id) linkAttr = ' data-event-detail="' + escHtml(r.id) + '"';
+      return '<div class="reminder-row' + (linkAttr ? " reminder-row--link" : "") + '"' + linkAttr + '><span class="reminder-time">' + escHtml(r.time || "Todo el día") + '</span>' +
         '<div><b>' + escHtml(r.title) + '</b><small>' + escHtml([kindLabel(r.kind), r.detail].filter(Boolean).join(" · ")) + '</small></div></div>';
     }
     var html = '<section class="card reminders-card"><div class="section-head"><div><h3>Hoy y próximos avisos</h3>' +
