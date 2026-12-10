@@ -23,7 +23,7 @@ test("el service worker precarga el icono iOS y versiona la caché", () => {
 });
 
 test("la publicación de GitHub Pages incluye el icono iOS", () => {
-  assert.match(deploy, /icon\.svg apple-touch-icon\.png favicon\.ico icon-192\.png icon-512\.png _site\//);
+  assert.match(deploy, /icon\.svg apple-touch-icon\.png favicon\.ico icon-192\.png icon-512\.png lottery\.js reminders\.js reports\.js stickers\.js tarot\.js preview-release\.txt _site\//);
 });
 
 test("la hoja móvil contempla áreas seguras y evita desbordamiento horizontal", () => {
