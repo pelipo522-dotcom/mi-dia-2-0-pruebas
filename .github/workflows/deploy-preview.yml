@@ -1,4 +1,4 @@
-                                                  name: Deploy preview to GitHub Pages
+name: Deploy preview to GitHub Pages
 
 on:
   push:
