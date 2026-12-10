@@ -147,6 +147,7 @@ function itemHtml(it){
     "<div class=\"item-meta\">" + priorityPill(it.priority) + (bought ? " <span class=\"pill\">✓ Comprado</span>" : "") + "</div></div>" +
     "<div class=\"item-controls\">" +
     "<button type=\"button\" class=\"btn " + (bought ? "secondary" : "primary") + "\" data-wish-toggle=\"" + esc(it.id) + "\" aria-pressed=\"" + bought + "\">" + (bought ? "✓ Comprado" : "Marcar comprado") + "</button>" +
+    "<button type=\"button\" class=\"item-action\" data-wish-share=\"" + esc(it.id) + "\" aria-label=\"Compartir " + esc(it.name) + " por WhatsApp\">💬</button>" +
     "<button type=\"button\" class=\"item-action\" data-wish-delete=\"" + esc(it.id) + "\" aria-label=\"Eliminar " + esc(it.name) + "\">×</button>" +
     "</div></article>";
 }
@@ -297,14 +298,22 @@ function onChange(e){
   if (t && t.id === "wishPriority") state.form.priority = t.value;
 }
 
+async function shareWish(id){
+  var it = state.items.find(function (x) { return x.id === id; });
+  if (!it) return;
+  if (!window.MiDiaWhatsAppShare) { if (api.toast) api.toast("No se ha podido cargar el componente para compartir por WhatsApp."); return; }
+  await window.MiDiaWhatsAppShare.shareRecord("wishlist", it, { money: api.money, dateText: api.dateText }, { confirm: api.confirm, toast: api.toast });
+}
+
 async function onClick(e){
   var t = e.target && e.target.closest
-    ? e.target.closest("[data-wish-add],[data-wish-toggle],[data-wish-delete],[data-wish-clear-bought]")
+    ? e.target.closest("[data-wish-add],[data-wish-toggle],[data-wish-share],[data-wish-delete],[data-wish-clear-bought]")
     : null;
   if (!t) return;
   try {
     if (t.hasAttribute("data-wish-add")) { await addWish(); return; }
     if (t.hasAttribute("data-wish-toggle")) { await toggleBought(t.getAttribute("data-wish-toggle")); return; }
+    if (t.hasAttribute("data-wish-share")) { await shareWish(t.getAttribute("data-wish-share")); return; }
     if (t.hasAttribute("data-wish-delete")) { await deleteWish(t.getAttribute("data-wish-delete")); return; }
     if (t.hasAttribute("data-wish-clear-bought")) { await clearBought(); return; }
   } catch (err) {

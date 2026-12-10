@@ -194,6 +194,7 @@ function ticketRow(item, isPast) {
     (meta.length ? "<small><b>" + esc(label) + "</b></small>" : "") +
     detail + "</div>" +
     "<div class=\"item-controls\">" + pills +
+    "<button type=\"button\" class=\"btn secondary item-action\" data-tkt-share=\"" + esc(item.id) + "\" aria-label=\"Compartir " + esc(item.event || "esta entrada") + " por WhatsApp\">💬</button>" +
     "<button type=\"button\" class=\"btn secondary item-action\" data-tkt-delete=\"" + esc(item.id) + "\" aria-label=\"Eliminar " + esc(item.event || "esta entrada") + "\">Eliminar</button>" +
     "</div></div>";
 }
@@ -367,13 +368,21 @@ function onInput(e) {
   else if (t.id === "tktNotes") state.form.notes = t.value;
 }
 
+function shareTicket(id) {
+  var item = state.items.find(function (x) { return x.id === id; });
+  if (!item) return;
+  if (!window.MiDiaWhatsAppShare) { if (api.toast) api.toast("No se ha podido cargar el componente para compartir por WhatsApp."); return; }
+  window.MiDiaWhatsAppShare.shareRecord("ticket", item, { money: api.money, dateText: api.dateText }, { confirm: api.confirm, toast: api.toast });
+}
+
 function onClick(e) {
   var t = e.target && e.target.closest
-    ? e.target.closest("[data-tkt-add],[data-tkt-delete],[data-tkt-clear-past]")
+    ? e.target.closest("[data-tkt-add],[data-tkt-share],[data-tkt-delete],[data-tkt-clear-past]")
     : null;
   if (!t) return;
   if (t.hasAttribute("data-tkt-add")) { addTicket(); return; }
   if (t.hasAttribute("data-tkt-delete")) { deleteTicket(t.getAttribute("data-tkt-delete")); return; }
+  if (t.hasAttribute("data-tkt-share")) { shareTicket(t.getAttribute("data-tkt-share")); return; }
   if (t.hasAttribute("data-tkt-clear-past")) { clearPast(); return; }
 }
 

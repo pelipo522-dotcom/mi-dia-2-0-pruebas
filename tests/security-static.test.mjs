@@ -5,10 +5,10 @@ import { parseRssFeed, buildHomeRecord, buildSportsRecord, isFreshRobotNews, hom
 import { readFile } from "node:fs/promises";
 
 const read = (path) => readFile(new URL("../" + path, import.meta.url), "utf8");
-const [security, app, html, css, sw, db, sports, scanner, lottery, script] = await Promise.all([
+const [security, app, html, css, sw, db, sports, scanner, lottery, script, wa] = await Promise.all([
   read("security.js"), read("app.js"), read("index.html"),
   read("styles.css"), read("sw.js"), read("db.js"), read("sports.js"), read("document-scanner.js"), read("lottery.js"),
-  read("scripts/fetch-news.mjs")
+  read("scripts/fetch-news.mjs"), read("whatsapp-share.js")
 ]);
 
 test("el PIN solo acepta entre cuatro y seis cifras", () => {
@@ -87,9 +87,9 @@ test("los datos y adjuntos cifrados siguen usando IndexedDB", () => {
 });
 
 test("la caché del service worker corresponde a la versión enlazada", () => {
-  assert.match(sw, /mi-dia-2-0-v165/);
+  assert.match(sw, /mi-dia-2-0-v166/);
   assert.ok(html.includes("styles.css?v=50"));
-  assert.ok(html.includes("app.js?v=125"));
+  assert.ok(html.includes("app.js?v=126"));
 });
 
 
@@ -166,22 +166,24 @@ test("bienestar resume sueño y actividad y documenta el límite de Apple Salud 
 });
 
 test("la versión de prueba y la caché se incrementan al ampliar hábitos", () => {
-  assert.match(sw, /mi-dia-2-0-v165/);
-  assert.ok(html.includes("app.js?v=125"));
+  assert.match(sw, /mi-dia-2-0-v166/);
+  assert.ok(html.includes("app.js?v=126"));
 });
 
 
 test("las copias cifradas conservan las comprobaciones diarias de las rutinas", () => {
-  assert.ok(app.includes('key==="settings"||key==="habitChecks"||key==="routineChecks"'));
+  assert.ok(app.includes('key==="settings"||key==="habitChecks"||key==="habitReminders"||key==="routineChecks"'));
   assert.ok(app.includes("clean.routineChecks=candidate.routineChecks"));
   assert.ok(app.includes("routineChecks:loaded.routineChecks||{}"));
+  assert.ok(app.includes("clean.habitReminders=candidate.habitReminders"));
+  assert.ok(app.includes("habitReminders:loaded.habitReminders||{}"));
 });
 
 test("el módulo Deportes integra fuentes públicas y caché en la configuración local", () => {
   assert.match(html, /sports\.js\?v=24/);
   assert.match(app, /MiDiaSports\.mount\(sportsRoot/);
   assert.match(app, /function sportsPage\(\)\{return '<div id="sportsHubRoot"><\/div>'\}/);
-  assert.match(sw, /mi-dia-2-0-v165/);
+  assert.match(sw, /mi-dia-2-0-v166/);
   assert.match(sw, /"\.\/sports\.js"/);
   assert.match(sports, /NEWS_FEEDS/);
   assert.match(sports, /proxy\.cors\.dev/);
@@ -239,7 +241,7 @@ test("Finanzas calcula presupuestos del mes y compensación de gastos compartido
 
 test("la navegación mensual evita saltos por desbordamiento en meses de 28, 30 o 31 días",()=>{assert.match(app,/calendarDate\.setDate\(1\);calendarDate\.setMonth\(calendarDate\.getMonth\(\)-1\)/);assert.match(app,/calendarDate\.setDate\(1\);calendarDate\.setMonth\(calendarDate\.getMonth\(\)\+1\)/)});
 
-test("las plantillas de WhatsApp requieren revisar y confirmar antes de abrir la aplicación",()=>{assert.match(app,/function createWhatsAppTemplate\(/);assert.match(app,/window\.prompt\("Revisa o modifica el mensaje/);assert.match(app,/if\(!confirm\("¿Abrir WhatsApp/);assert.match(app,/https:\/\/wa\.me\/\?text=/)});
+test("las plantillas de WhatsApp requieren revisar y confirmar antes de abrir la aplicación",()=>{assert.match(app,/async function createWhatsAppTemplate\(/);assert.match(app,/buildClassReminderText\(next,/);assert.match(app,/openWhatsAppShare\(text,\{confirm:confirmDialog,toast:toast\}\)/);assert.doesNotMatch(app,/window\.prompt\("Revisa o modifica el mensaje/);assert.doesNotMatch(app,/if\(!confirm\("¿Abrir WhatsApp/);});
 
 test("el calendario incluye festivos oficiales de Andalucía y Marbella 2027 y permite registrar vacaciones por periodo",()=>{assert.match(app,/officialHolidays2027/);assert.match(app,/2027-06-11/);assert.match(app,/2027-10-19/);assert.match(app,/eventCoversDate\(x,key\)/);assert.match(app,/data-action="new-vacation"/);assert.match(app,/function openVacationForm\(/);assert.match(app,/juntadeandalucia\.es\/boja\/2026\/210\/25\.html/)});
 
@@ -255,7 +257,7 @@ test("Diario, recuerdos y Galería admiten vídeo y filtros de biblioteca multim
   assert.match(app,/video-placeholder/);
 });
 
-test("Viajes y proyectos incluyen etapas fechadas, registro de gastos y control del presupuesto local",()=>{assert.match(app,/function projectsPage\(/);assert.match(app,/data-project-entry-form="stop"/);assert.match(app,/data-project-entry-form="expense"/);assert.match(app,/project\.planItems\.push\(entry\)/);assert.match(app,/const spent=expenses\.reduce/);assert.match(app,/data-project-entry-delete/);assert.match(css,/\.project-budget-track/)});
+test("Viajes y proyectos incluyen etapas fechadas, registro de gastos y control del presupuesto local",()=>{assert.match(app,/function projectsPage\(/);assert.match(app,/data-project-entry-form="stop"/);assert.match(app,/data-project-entry-form="expense"/);assert.match(app,/project\.planItems\.push\(entry\)/);assert.match(app,/function tripBudgetBlock\(p,expenses\)/);assert.match(app,/tripBudgetBlock\(p, expenses\)/);assert.match(app,/const spent=\(expenses\|\|\[\]\)\.reduce/);assert.match(app,/data-project-entry-delete/);assert.match(css,/\.project-budget-track/)});
 
 test("editar los datos generales de un viaje conserva las etapas y gastos que ya tenía asociados",()=>{assert.match(app,/key==="projects"&&existing\?\.planItems\?\{planItems:existing\.planItems\}:\{\}/)});
 
@@ -271,7 +273,7 @@ test("el cálculo de turnos contempla jornadas nocturnas y valida las horas",()=
 test("las copias cifradas validan contraseña, integridad, tamaños e identificadores antes de restaurar",()=>{assert.match(security,/attachments\.length > 5000/);assert.match(security,/const decodedSize = item\.data\.length \/ 4 \* 3 - padding/);assert.match(security,/contenido Base64 de un archivo adjunto no es válido/);assert.doesNotMatch(security,/MiDiaCrypto\.fromBase64\(item\.data\)/);assert.match(security,/seen\.has\(item\.id\)/);assert.ok(security.includes("totalBytes > 40 * 1024 * 1024"))});
 test("la restauración valida los datos y todos los adjuntos antes de iniciar la transacción IndexedDB",()=>{assert.match(db,/Array\.isArray\(value\)/);assert.match(db,/let totalBytes = 0/);assert.match(db,/store\.clear\(\)/);assert.match(db,/tx\.onabort/)});
 test("la restauración genera una copia cifrada previa y pide comprobar que se guardó",()=>{assert.match(app,/currentSnapshot=JSON\.parse\(JSON\.stringify\(data\)\)/);assert.match(app,/mi-dia-respaldo-previo-/);assert.match(app,/¿Has comprobado que la copia está guardada/);assert.match(app,/const snapshot=JSON\.parse\(JSON\.stringify\(data\)\)/)});
-test("el service worker almacena en caché las rutas versionadas de seguridad para uso sin conexión",()=>{assert.match(html,/db\.js\?v=22/);assert.match(html,/security\.js\?v=9/);assert.match(sw,/\.\/crypto\.js\?v=2/);assert.match(sw,/\.\/db\.js\?v=22/);assert.match(sw,/\.\/security\.js\?v=9/);assert.match(sw,/app\.js\?v=125/)});
+test("el service worker almacena en caché las rutas versionadas de seguridad para uso sin conexión",()=>{assert.match(html,/db\.js\?v=22/);assert.match(html,/security\.js\?v=9/);assert.match(sw,/\.\/crypto\.js\?v=2/);assert.match(sw,/\.\/db\.js\?v=22/);assert.match(sw,/\.\/security\.js\?v=9/);assert.match(sw,/app\.js\?v=126/)});
 
 
 test("los metadatos de adjuntos (documento, fecha, nombre y tipo) se cifran y migran al desbloquear",()=>{assert.match(db,/documentId: normalizedDocumentId, createdAt, name, type, size/);assert.match(db,/async function migrateEncryptedAttachmentMetadata\(dataKey\)/);assert.match(db,/MiDiaCrypto\.encryptJson\(dataKey, \{ \.\.\.meta, documentId, createdAt \}/);assert.match(app,/await MiDiaStorage\.migrateEncryptedAttachmentMetadata\(dataKey\)/);assert.match(app,/MiDiaSecurity\.lock\(\);dataKey=null;data=defaults\(\);appLocked=true/)});
@@ -1067,7 +1069,7 @@ test("Inicio tiene acciones rápidas, incluido escanear ticket", () => {
   assert.match(app, /function quickActionsCard\(\)/);
   assert.match(app, /Acciones rápidas/);
   assert.match(app, /data-new="transactions">＋ Gasto/);
-  assert.match(app, /quickActionsCard\(\)\+weeklySummaryCard\(\)\+favoriteTeamsCard\(\)\+onThisDayCard\(\)\+savedNewsCard\(\)\+remindersHomeCard\(\)/);
+  assert.match(app, /quickActionsCard\(\)\+weeklySummaryCard\(\)\+favoriteTeamsCard\(\)\+tripCountdownCard\(\)\+onThisDayCard\(\)\+savedNewsCard\(\)\+remindersHomeCard\(\)\+habitRemindersHomeCard\(\)/);
   assert.match(css, /\.quick-actions-card/);
 });
 
@@ -1367,7 +1369,7 @@ test("Inicio muestra conexión y último guardado, y el resumen semanal", () => 
   assert.match(app, /function weeklySummaryCard\(\)/);
   assert.match(app, /advisorSummaryData\("week"\)/);
   assert.match(app, /Tu semana, en resumen/);
-  assert.match(app, /quickActionsCard\(\)\+weeklySummaryCard\(\)\+favoriteTeamsCard\(\)\+onThisDayCard\(\)\+savedNewsCard\(\)\+remindersHomeCard\(\)/);
+  assert.match(app, /quickActionsCard\(\)\+weeklySummaryCard\(\)\+favoriteTeamsCard\(\)\+tripCountdownCard\(\)\+onThisDayCard\(\)\+savedNewsCard\(\)\+remindersHomeCard\(\)\+habitRemindersHomeCard\(\)/);
   assert.match(html, /id="localStatusText"/);
   assert.match(html, /id="localStatusLine"/);
   assert.match(css, /\.weekly-summary-card/);
@@ -1376,12 +1378,12 @@ test("Inicio muestra conexión y último guardado, y el resumen semanal", () => 
   assert.match(css, /\.status-dot\.offline/);
 });
 
-test("la versión 2.0.0-test.95 y la caché v165 son coherentes", () => {
-  assert.match(app, /const APP_BUILD="2\.0\.0-test\.95"/);
-  assert.match(sw, /mi-dia-2-0-v165/);
-  assert.ok(html.includes("app.js?v=125"));
+test("la versión 2.0.0-test.96 y la caché v166 son coherentes", () => {
+  assert.match(app, /const APP_BUILD="2\.0\.0-test\.96"/);
+  assert.match(sw, /mi-dia-2-0-v166/);
+  assert.ok(html.includes("app.js?v=126"));
   assert.ok(html.includes("styles.css?v=50"));
-  assert.match(sw, /"\.\/app\.js\?v=125"/);
+  assert.match(sw, /"\.\/app\.js\?v=126"/);
   assert.match(sw, /"\.\/styles\.css\?v=50"/);
 });
 
@@ -1464,20 +1466,28 @@ test("test.95: los nueve módulos nuevos están en el menú, con página y monta
     ["year", "Tu año en Mi Día", "yearRoot", "MiDiaYear"],
     ["stored", "Dónde guardé…", "storedRoot", "MiDiaStored"],
     ["packing", "Checklist de maleta", "packingRoot", "MiDiaPacking"],
+    ["attendance", "Asistencia en clases", "attendanceRoot", "MiDiaAttendance"],
+    ["shiftSwaps", "Intercambio de turnos", "shiftSwapsRoot", "MiDiaShiftSwaps"],
+    ["storePrices", "Precios por tienda", "storePricesRoot", "MiDiaStorePrices"],
   ]) {
     assert.ok(app.includes(`{id:"${id}",name:"${name}"`), "Falta el módulo " + name + " en el menú");
     assert.ok(app.includes(`case"${id}":`), "Falta el caso de módulo " + id);
     assert.ok(app.includes(`id="${root}"`), "Falta la raíz " + root);
     assert.ok(app.includes(`window.${global}`), "Falta el montaje de " + global);
-    assert.ok(html.includes(`./${id === "house" ? "home" : id}.js?v=1`) || (id === "house" && html.includes("./home.js?v=1")), "Falta el script de " + id + " en index.html");
+    const file = { house: "home", shiftSwaps: "swaps", storePrices: "store-prices" }[id] || id;
+    assert.ok(html.includes(`./${file}.js?v=1`), "Falta el script de " + id + " en index.html");
   }
   assert.ok(html.includes("./class-receipt.js?v=1"));
   assert.match(sw, /"\.\/media\.js\?v=1"/);
   assert.match(sw, /"\.\/class-receipt\.js\?v=1"/);
+  for (const f of ["finance96.js", "scheduling.js", "attendance.js", "swaps.js", "trips96.js", "diary96.js", "lottery96.js", "news96.js", "store-prices.js", "places-map.js", "whatsapp-share.js"]) {
+    assert.ok(html.includes("./" + f + "?v=1"), "Falta el script " + f + " en index.html");
+    assert.match(sw, new RegExp('"\\./' + f.replace(".", "\\.") + '\\?v=1"'), "Falta " + f + " en el Service Worker");
+  }
 });
 
 test("test.95: metas, facturas y vacaciones tienen colección, esquema y formulario", () => {
-  for (const col of ["goals", "bills", "vacationRequests", "mediaItems", "cinemaVisits", "homeItems", "homeMaintenance", "workouts", "wishlist", "courses", "tickets", "storedItems", "packingLists", "savedNews"]) {
+  for (const col of ["goals", "bills", "vacationRequests", "mediaItems", "cinemaVisits", "homeItems", "homeMaintenance", "workouts", "wishlist", "courses", "tickets", "storedItems", "packingLists", "savedNews", "attendance", "shiftSwaps", "storePrices"]) {
     assert.ok(app.includes(col + ":[]"), "Falta la colección " + col + " en defaults()");
   }
   assert.match(app, /goals:\[\["title","Meta"/);
@@ -1502,4 +1512,86 @@ test("test.95: metas, facturas y vacaciones tienen colección, esquema y formula
   assert.match(css, /\.task-steps/);
   assert.match(css, /\.recipe-favorite-row/);
   assert.match(css, /\.stored-row/);
+});
+
+test("test.96: CSV, tareas repetidas, recordatorio de hábitos y foto del ticket", () => {
+  assert.match(app, /data-action="export-csv"/);
+  assert.match(app, /case"export-csv"/);
+  assert.match(app, /transactionsToCsv\(/);
+  assert.match(app, /downloadCsv\(/);
+  assert.match(app, /defaultCsvFilename\(/);
+  assert.match(app, /generateRecurringTasks\(records\("tasks"\),today\(\)\)/);
+  assert.match(app, /checkReminders\(\);/);
+  assert.match(app, /habitReminders:\{\}/);
+  assert.match(app, /habitReminders:loaded\.habitReminders\|\|\{\}/);
+  assert.match(app, /\["reminderHour","Hora del recordatorio","time"\]/);
+  assert.match(app, /habitsDueForReminder\(/);
+  assert.match(app, /markHabitsReminded\(/);
+  assert.match(app, /function habitRemindersHomeCard\(\)/);
+  assert.match(app, /attachReceiptPhoto\(form,file\)/);
+  assert.match(app, /He guardado la foto con el gasto/);
+  assert.ok(!/window\.prompt\(/.test(app.slice(app.indexOf("function scanReceiptFile"))), "el escaneo no usa prompt nativo");
+});
+
+test("test.96: viajes (presupuesto, cuenta atrás, tripId) y pregunta del día", () => {
+  assert.match(app, /\["tripId","Viaje \(opcional\)","trips",0\]/);
+  assert.match(app, /name==="longitude"\?'min="-180" max="180" step="0.01"\'/);
+  assert.match(app, /name==="latitude"\?'min="-90" max="90" step="0.01"\'/);
+  assert.match(app, /type==="trips"\?/);
+  assert.match(app, /function tripBudgetBlock\(p,expenses\)/);
+  assert.match(app, /tripBudgetBlock\(p, expenses\)/);
+  assert.match(app, /function tripCountdownCard\(\)/);
+  assert.match(app, /tripCountdownHomeCard\(records\("projects"\),today\(\)\)/);
+  assert.match(app, /function dailyQuestionCard\(\)/);
+  assert.match(app, /dailyQuestionCard\(\)\+'<div class="content-grid">/);
+  assert.match(app, /questionOfDay\(today\(\)\)/);
+});
+
+test("test.96: lotería (aviso de sorteo), noticias por voz y mapa de lugares", () => {
+  assert.match(app, /function lotteryDrawReminderCard\(\)/);
+  assert.match(app, /upcomingDraws\(data\.lotteryChecks\|\|\[\],today\(\),\{\}\)/);
+  assert.match(app, /lotteryDrawReminderCardHtml\(draws\)/);
+  assert.match(app, /listenButtonsHtml\(\)/);
+  assert.match(app, /case"news-listen"/);
+  assert.match(app, /case"news-stop-speech"/);
+  assert.match(app, /headlinesFromNewsCache\(data\.settings\.newsCache\|\|null\)/);
+  assert.match(app, /speakHeadlines\(headlines,\{rate:advisorRate\(\),toast:toast\}\)/);
+  assert.match(app, /placesMapHtml\(records\("places"\)\)/);
+  assert.match(app, /MiDiaPlacesMap/);
+});
+
+test("test.96: WhatsApp en casi todos los módulos, con enlace real", () => {
+  assert.match(app, /async function createWhatsAppTemplate\(\)/);
+  assert.match(app, /case"whatsapp-template":await createWhatsAppTemplate\(\);/);
+  assert.match(app, /case"whatsapp-share"/);
+  assert.match(app, /case"whatsapp-share-finance"/);
+  assert.match(app, /shareRecord\(kind,rec,/);
+  assert.match(app, /buildMonthSummaryText\(/);
+  assert.match(app, /function whatsappKindFor\(k\)/);
+  assert.match(app, /function confirmDialog\(message,title,okLabel\)/);
+  assert.match(app, /okBtn\.textContent=okLabel\|\|"Eliminar"/);
+  assert.match(app, /data-action="whatsapp-share" data-kind="/);
+  assert.match(app, /whatsapp-share-finance/);
+  assert.ok(html.includes('id="whatsappShareDialog"'), "Falta el diálogo de WhatsApp en index.html");
+  assert.ok(html.includes('id="whatsappShareOpen"'), "Falta el enlace de abrir WhatsApp en index.html");
+  assert.ok(html.includes('href="https://wa.me/?text="'), "El enlace de WhatsApp debe apuntar a wa.me");
+  assert.ok(!/window\.prompt\(/.test(app.slice(app.indexOf("function createWhatsAppTemplate"), app.indexOf("function createWhatsAppTemplate") + 1200)), "la plantilla de clases no usa prompt nativo");
+  assert.ok(!wa.includes("window.open"), "whatsapp-share.js no debe usar window.open");
+});
+
+test("test.96: asistencia, intercambios y precios por tienda montan y guardan", () => {
+  assert.match(app, /window\.MiDiaAttendance\.mount\(r,\{items:data\.attendance/);
+  assert.match(app, /window\.MiDiaShiftSwaps\.mount\(r,\{items:data\.shiftSwaps/);
+  assert.match(app, /window\.MiDiaStorePrices\.mount\(r,\{items:data\.storePrices/);
+  assert.match(app, /lessons:records\("lessons"\),students:records\("students"\)/);
+  assert.match(app, /data\.attendance=list;await save\(\)/);
+  assert.match(app, /data\.shiftSwaps=list;await save\(\)/);
+  assert.match(app, /data\.storePrices=list;await save\(\)/);
+  assert.match(app, /id="attendanceRoot"/);
+  assert.match(app, /id="shiftSwapsRoot"/);
+  assert.match(app, /id="storePricesRoot"/);
+  assert.match(app, /id="finance96Root"/);
+  assert.match(app, /MiDiaFinance96\.mount\(r,\{transactions:/);
+  assert.match(app, /habitReminders/);
+  assert.match(app, /Recordatorios de hábitos no válidos/);
 });

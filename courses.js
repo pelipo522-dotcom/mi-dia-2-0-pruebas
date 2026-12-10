@@ -122,6 +122,7 @@ function itemHtml(item, todayIso){
     "<span class=\"pill\">" + esc(status) + "</span>" +
     (item.certificate ? "<span class=\"pill\">🎓 Certificado</span>" : "<span class=\"pill\">Sin certificado</span>") +
     "</div></div>" +
+    "<button type=\"button\" class=\"btn secondary\" data-course-share=\"" + esc(item.id) + "\" aria-label=\"Compartir el curso " + esc(item.title) + " por WhatsApp\">💬</button>" +
     "<button type=\"button\" class=\"btn secondary\" data-course-delete=\"" + esc(item.id) + "\" aria-label=\"Eliminar el curso " + esc(item.title) + "\">Eliminar</button></div>";
 }
 
@@ -256,11 +257,19 @@ async function deleteCourse(id){
   }
 }
 
+function shareCourse(id){
+  var item = state.items.find(function (x) { return x.id === id; });
+  if (!item) return;
+  if (!window.MiDiaWhatsAppShare) { if (api.toast) api.toast("No se ha podido cargar el componente para compartir por WhatsApp."); return; }
+  window.MiDiaWhatsAppShare.shareRecord("course", item, { money: api.money, dateText: api.dateText }, { confirm: api.confirm, toast: api.toast });
+}
+
 function onClick(e){
-  var t = e.target && e.target.closest ? e.target.closest("[data-course-add],[data-course-delete]") : null;
+  var t = e.target && e.target.closest ? e.target.closest("[data-course-add],[data-course-share],[data-course-delete]") : null;
   if (!t) return;
   if (t.hasAttribute("data-course-add")) { addCourse(); return; }
   if (t.hasAttribute("data-course-delete")) { deleteCourse(t.getAttribute("data-course-delete")); }
+  if (t.hasAttribute("data-course-share")) { shareCourse(t.getAttribute("data-course-share")); }
 }
 
 /* ---------- Montaje (lo llama app.js, como con Lotería y Tarot) ---------- */

@@ -1,9 +1,27 @@
 Mi Día 2.0 — preview-release
 Fecha: 2026-12-10
-Build: 2.0.0-test.95
+Build: 2.0.0-test.96
 Rama: mi-dia-2-0
 
 Cambios de esta versión:
+- Exportar gastos a CSV: descarga los movimientos del mes en un archivo para abrirlos en una hoja de cálculo.
+- Tareas repetidas: las tareas con repetición (diaria, semanal o mensual) se crean solas cuando toca.
+- Recordatorio de hábitos a una hora: elige a qué hora te avisa cada hábito y márcalo desde Inicio.
+- Foto del ticket con el gasto: al escanear un ticket, la foto queda guardada junto al gasto.
+- Asistencia en clases: pasa lista por alumno en cada clase y consulta el resumen.
+- Presupuesto del viaje: en cada viaje, lo gastado (plan y movimientos vinculados) frente a su presupuesto.
+- Cuenta atrás del viaje en Inicio: «Faltan X días» para tu próximo viaje.
+- Pregunta del día en el Diario: una pregunta distinta cada día para inspirar tu entrada.
+- Aviso antes del sorteo: si tienes números guardados, Inicio te avisa cuando se acerca el sorteo.
+- Escuchar las noticias: los titulares de Inicio leídos en voz alta, con botón para detener la lectura.
+- Intercambio de turnos: registra con quién cambiaste el turno y cuándo.
+- Liquidación de gastos compartidos en Gastos: quién debe a quién y cuánto, con el reparto del mes.
+- Precios por tienda: compara dónde sale más barato cada producto habitual.
+- Mapa de lugares visitados: tus lugares con coordenadas en un esquema dentro de Lugares.
+- Compartir por WhatsApp en casi todos los módulos: revisa el texto dentro de la app antes de abrir WhatsApp.
+- Service Worker actualizado a v166 (caché renovada, con activación bajo demanda).
+
+Cambios de la versión anterior (test.95, ya incluidos):
 - Nueve módulos nuevos: Cine, series y libros (con registro de visitas al cine: fecha y película vista), Hogar y mantenimiento (inventario con fecha de compra y lista de lo que hay y lo que falta, más revisiones con vencimiento), Mis entrenamientos (con datos de Apple Salud cuando los hay), Lista de deseos, Formación y cursos, Entradas y eventos (con cuenta atrás), Tu año en Mi Día (resumen anual automático con PDF), Dónde guardé… (con búsqueda y foto opcional) y Checklist de maleta por viaje (enlazada con Viajes).
 - Metas y retos en Mi espacio: objetivos con progreso, barra y fecha límite.
 - Facturas y recibos dentro de Gastos: concepto, importe, vencimiento y aviso de vencidas; se pueden escanear con el OCR local como los tickets (se rellena el formulario para revisarlo, nada se guarda solo).
