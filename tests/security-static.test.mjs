@@ -87,9 +87,9 @@ test("los datos y adjuntos cifrados siguen usando IndexedDB", () => {
 });
 
 test("la caché del service worker corresponde a la versión enlazada", () => {
-  assert.match(sw, /mi-dia-2-0-v163/);
-  assert.ok(html.includes("styles.css?v=48"));
-  assert.ok(html.includes("app.js?v=123"));
+  assert.match(sw, /mi-dia-2-0-v164/);
+  assert.ok(html.includes("styles.css?v=49"));
+  assert.ok(html.includes("app.js?v=124"));
 });
 
 
@@ -166,8 +166,8 @@ test("bienestar resume sueño y actividad y documenta el límite de Apple Salud 
 });
 
 test("la versión de prueba y la caché se incrementan al ampliar hábitos", () => {
-  assert.match(sw, /mi-dia-2-0-v163/);
-  assert.ok(html.includes("app.js?v=123"));
+  assert.match(sw, /mi-dia-2-0-v164/);
+  assert.ok(html.includes("app.js?v=124"));
 });
 
 
@@ -181,7 +181,7 @@ test("el módulo Deportes integra fuentes públicas y caché en la configuració
   assert.match(html, /sports\.js\?v=24/);
   assert.match(app, /MiDiaSports\.mount\(sportsRoot/);
   assert.match(app, /function sportsPage\(\)\{return '<div id="sportsHubRoot"><\/div>'\}/);
-  assert.match(sw, /mi-dia-2-0-v163/);
+  assert.match(sw, /mi-dia-2-0-v164/);
   assert.match(sw, /"\.\/sports\.js"/);
   assert.match(sports, /NEWS_FEEDS/);
   assert.match(sports, /proxy\.cors\.dev/);
@@ -271,7 +271,7 @@ test("el cálculo de turnos contempla jornadas nocturnas y valida las horas",()=
 test("las copias cifradas validan contraseña, integridad, tamaños e identificadores antes de restaurar",()=>{assert.match(security,/attachments\.length > 5000/);assert.match(security,/const decodedSize = item\.data\.length \/ 4 \* 3 - padding/);assert.match(security,/contenido Base64 de un archivo adjunto no es válido/);assert.doesNotMatch(security,/MiDiaCrypto\.fromBase64\(item\.data\)/);assert.match(security,/seen\.has\(item\.id\)/);assert.ok(security.includes("totalBytes > 40 * 1024 * 1024"))});
 test("la restauración valida los datos y todos los adjuntos antes de iniciar la transacción IndexedDB",()=>{assert.match(db,/Array\.isArray\(value\)/);assert.match(db,/let totalBytes = 0/);assert.match(db,/store\.clear\(\)/);assert.match(db,/tx\.onabort/)});
 test("la restauración genera una copia cifrada previa y pide comprobar que se guardó",()=>{assert.match(app,/currentSnapshot=JSON\.parse\(JSON\.stringify\(data\)\)/);assert.match(app,/mi-dia-respaldo-previo-/);assert.match(app,/¿Has comprobado que la copia está guardada/);assert.match(app,/const snapshot=JSON\.parse\(JSON\.stringify\(data\)\)/)});
-test("el service worker almacena en caché las rutas versionadas de seguridad para uso sin conexión",()=>{assert.match(html,/db\.js\?v=22/);assert.match(html,/security\.js\?v=9/);assert.match(sw,/\.\/crypto\.js\?v=2/);assert.match(sw,/\.\/db\.js\?v=22/);assert.match(sw,/\.\/security\.js\?v=9/);assert.match(sw,/app\.js\?v=123/)});
+test("el service worker almacena en caché las rutas versionadas de seguridad para uso sin conexión",()=>{assert.match(html,/db\.js\?v=22/);assert.match(html,/security\.js\?v=9/);assert.match(sw,/\.\/crypto\.js\?v=2/);assert.match(sw,/\.\/db\.js\?v=22/);assert.match(sw,/\.\/security\.js\?v=9/);assert.match(sw,/app\.js\?v=124/)});
 
 
 test("los metadatos de adjuntos (documento, fecha, nombre y tipo) se cifran y migran al desbloquear",()=>{assert.match(db,/documentId: normalizedDocumentId, createdAt, name, type, size/);assert.match(db,/async function migrateEncryptedAttachmentMetadata\(dataKey\)/);assert.match(db,/MiDiaCrypto\.encryptJson\(dataKey, \{ \.\.\.meta, documentId, createdAt \}/);assert.match(app,/await MiDiaStorage\.migrateEncryptedAttachmentMetadata\(dataKey\)/);assert.match(app,/MiDiaSecurity\.lock\(\);dataKey=null;data=defaults\(\);appLocked=true/)});
@@ -1067,7 +1067,7 @@ test("Inicio tiene acciones rápidas, incluido escanear ticket", () => {
   assert.match(app, /function quickActionsCard\(\)/);
   assert.match(app, /Acciones rápidas/);
   assert.match(app, /data-new="transactions">＋ Gasto/);
-  assert.match(app, /quickActionsCard\(\)\+remindersHomeCard\(\)/);
+  assert.match(app, /quickActionsCard\(\)\+weeklySummaryCard\(\)\+remindersHomeCard\(\)/);
   assert.match(css, /\.quick-actions-card/);
 });
 
@@ -1197,8 +1197,190 @@ test("la auto-actualización corre al arrancar y al volver, y Deportes al abrirs
   assert.match(app, /autoNewsLastAt/);
   assert.match(app, /checkAppUpdate\(\);maybeAutoRefreshNews\(\);/);
   assert.match(app, /if\(!document\.hidden\)\{checkAppUpdate\(\);maybeAutoRefreshNews\(\)\}/);
-  assert.match(app, /Noticias solas: un robot en GitHub trae los titulares cada hora/);
+  assert.match(app, /Actualizado por el robot/);
   assert.match(sports, /newsAge/);
   assert.match(sports, /refreshNews\(true\)\.catch/);
   assert.match(sports, /robot de GitHub/);
+});
+
+/* --- Asesor con memoria, órdenes nuevas y «Cuéntame mi día» · 2026-12-10 (versión 2.0.0-test.94) --- */
+
+test("parseEsAmount entiende importes en formato es-ES", () => {
+  const { parseEsAmount } = pureHelpers();
+  assert.equal(parseEsAmount("20"), 20);
+  assert.equal(parseEsAmount("20,50"), 20.5);
+  assert.equal(parseEsAmount("20 €"), 20);
+  assert.equal(parseEsAmount("20,50 €"), 20.5);
+  assert.equal(parseEsAmount("1.234,56"), 1234.56);
+  assert.equal(parseEsAmount("12.34"), 12.34);
+  assert.equal(parseEsAmount("3,5"), 3.5);
+  assert.equal(parseEsAmount(""), null);
+  assert.equal(parseEsAmount("abc"), null);
+});
+
+test("parseAdvisorExpense lee importe y categoría de la frase", () => {
+  const { parseAdvisorExpense } = pureHelpers();
+  assert.equal(JSON.stringify(parseAdvisorExpense("Apunta un gasto de 20 € en comida")), JSON.stringify({ amount: 20, category: "Alimentación", title: "Gasto en comida" }));
+  const t = parseAdvisorExpense("Apunta un gasto de 20,50 en transporte");
+  assert.equal(t.amount, 20.5);
+  assert.equal(t.category, "Transporte");
+  const o = parseAdvisorExpense("Apunta un gasto de 3,5 en ocio");
+  assert.equal(o.amount, 3.5);
+  assert.equal(o.category, "Ocio");
+  assert.equal(parseAdvisorExpense("Apunta un gasto en comida"), null);
+  assert.equal(parseAdvisorExpense("Apunta un gasto de 0 € en comida"), null);
+});
+
+test("advisorDetectFollowUp distingue seguimientos de preguntas nuevas", () => {
+  const { advisorDetectFollowUp } = pureHelpers();
+  assert.equal(JSON.stringify(advisorDetectFollowUp("¿y eso cuánto era en total?")), JSON.stringify({ kind: "total", period: null }));
+  assert.equal(JSON.stringify(advisorDetectFollowUp("¿y la semana pasada?")), JSON.stringify({ kind: "prev-period", period: "last-week" }));
+  assert.equal(JSON.stringify(advisorDetectFollowUp("¿y el mes pasado?")), JSON.stringify({ kind: "prev-period", period: "last-month" }));
+  assert.equal(JSON.stringify(advisorDetectFollowUp("¿y eso?")), JSON.stringify({ kind: "detail", period: null }));
+  assert.equal(advisorDetectFollowUp("¿cuánto he gastado esta semana?"), null);
+  assert.equal(advisorDetectFollowUp("¿qué tareas tengo hoy?"), null);
+  assert.equal(advisorDetectFollowUp("¿cómo puedo ahorrar este mes?"), null);
+});
+
+test("advisorParseDateTime extrae fecha, hora y texto de la frase", () => {
+  const { advisorParseDateTime } = pureHelpers();
+  const now = new Date("2026-12-10T12:00:00");
+  const r = advisorParseDateTime("Añade una tarea para mañana a las 10:30", now);
+  assert.equal(r.date, "2026-12-11");
+  assert.equal(r.hh, "10");
+  assert.equal(r.mm, "30");
+  assert.equal(r.label, "mañana");
+  assert.equal(r.text, "");
+  const r2 = advisorParseDateTime("Añade una tarea: llamar al médico mañana a las 10:30", now);
+  assert.equal(r2.date, "2026-12-11");
+  assert.equal(r2.text, "llamar al médico");
+  const r3 = advisorParseDateTime("Ponme un recordatorio para llamar al médico el lunes a las 9", now);
+  assert.equal(r3.date, "2026-12-14");
+  assert.equal(r3.hh, "09");
+  assert.equal(r3.text, "llamar al médico");
+});
+
+test("el Asesor muestra la conversación en burbujas y permite borrarla", () => {
+  assert.match(app, /let advisorChat=\[\],advisorContext=null/);
+  assert.match(app, /function advisorChatHtml\(\)/);
+  assert.match(app, /function advisorRenderChat\(\)/);
+  assert.match(app, /function advisorPushMessage\(role,text\)/);
+  assert.match(app, /id="advisorChat" class="advisor-chat-log"/);
+  assert.match(app, /advisor-bubble-user/);
+  assert.match(app, /advisor-bubble-advisor/);
+  assert.match(app, /data-action="advisor-clear-chat"/);
+  assert.match(app, /Borrar conversación/);
+  assert.match(app, /case"advisor-clear-chat"/);
+  assert.match(app, /advisorChat=\[\];advisorContext=null/);
+  assert.doesNotMatch(app, /id="advisorAnswer"/);
+});
+
+test("el Asesor sigue el hilo con gastos, tareas, turnos y clases", () => {
+  assert.match(app, /function advisorDetectFollowUp\(q\)/);
+  assert.match(app, /function advisorFollowUpAnswer\(follow,ctx\)/);
+  assert.match(app, /function advisorRemember\(question,answer,kind\)/);
+  assert.match(app, /const follow=advisorDetectFollowUp\(q\)/);
+  assert.match(app, /No puedo seguir ese hilo/);
+  assert.match(app, /Aún no hemos hablado de eso en esta conversación/);
+  assert.match(app, /ctx\.topic==="expenses"/);
+  assert.match(app, /ctx\.topic==="tasks"/);
+  assert.match(app, /ctx\.topic==="shifts"/);
+  assert.match(app, /ctx\.topic==="lessons"/);
+});
+
+test("las órdenes nuevas de gasto y diario rellenan el formulario sin guardar solas", () => {
+  assert.match(app, /"expense-add"/);
+  assert.match(app, /"task-add"/);
+  assert.match(app, /"diary-add"/);
+  assert.match(app, /"weather-tomorrow"/);
+  assert.match(app, /"tell-day"/);
+  const eStart = app.indexOf('kind==="expense-add"');
+  const eEnd = app.indexOf('kind==="task-add"', eStart);
+  const eFn = app.slice(eStart, eEnd);
+  assert.ok(eStart >= 0 && eEnd > eStart);
+  assert.match(eFn, /openForm\("transactions"\)/);
+  assert.match(eFn, /parseAdvisorExpense\(q\)/);
+  assert.match(eFn, /No he guardado nada todavía/);
+  assert.doesNotMatch(eFn, /records\("transactions"\)\.push/);
+  assert.doesNotMatch(eFn, /await save\(\)/);
+  const dStart = app.indexOf('kind==="diary-add"');
+  const dEnd = app.indexOf('kind==="weather-tomorrow"', dStart);
+  const dFn = app.slice(dStart, dEnd);
+  assert.ok(dStart >= 0 && dEnd > dStart);
+  assert.match(dFn, /openForm\("entries"\)/);
+  assert.match(dFn, /No he guardado nada todavía/);
+  assert.doesNotMatch(dFn, /records\("diary"\)\.push/);
+  assert.doesNotMatch(dFn, /await save\(\)/);
+});
+
+test("la orden de tarea crea la tarea con fecha y hora y confirma", () => {
+  const tStart = app.indexOf('kind==="task-add"');
+  const tEnd = app.indexOf('kind==="diary-add"', tStart);
+  const tFn = app.slice(tStart, tEnd);
+  assert.ok(tStart >= 0 && tEnd > tStart);
+  assert.match(tFn, /advisorParseDateTime\(q,new Date\(\)\)/);
+  assert.match(tFn, /records\("tasks"\)\.push/);
+  assert.match(tFn, /he añadido la tarea/);
+  assert.match(tFn, /openForm\("tasks"\)/);
+});
+
+test("«Cuéntame mi día» resume el día y se lee en voz alta", () => {
+  assert.match(app, /function advisorTellMyDay\(\)/);
+  assert.match(app, /data-advisor-prompt="Cuéntame mi día"/);
+  assert.match(app, /kind==="tell-day"/);
+  assert.match(app, /No tienes tareas con fecha de hoy/);
+  assert.match(app, /Hoy tienes turno/);
+  assert.match(app, /Clases de hoy/);
+  assert.match(app, /El tiempo de hoy en/);
+  assert.match(app, /Titulares de hoy/);
+  assert.match(app, /tarea vencida/);
+  assert.match(app, /advisorSpeak\(result\)/);
+});
+
+test("la previsión de mañana usa la caché del tiempo o la consulta con ubicación", () => {
+  assert.match(app, /function advisorWeatherTomorrow\(\)/);
+  assert.match(app, /kind==="weather-tomorrow"/);
+  assert.match(app, /Mañana, /);
+  assert.match(app, /getCurrentPositionOnce\(\)/);
+  assert.match(app, /fetchForecast\(coords\.latitude,coords\.longitude\)/);
+  assert.match(app, /No tengo la previsión de mañana guardada/);
+});
+
+test("el tema puede seguir al sistema y fijarse a mano en Mi espacio", () => {
+  assert.match(app, /theme:"auto"/);
+  assert.match(app, /function themeIsDark\(\)/);
+  assert.match(app, /function applyTheme\(\)/);
+  assert.match(app, /prefers-color-scheme: dark/);
+  assert.match(app, /id="profileTheme"/);
+  assert.match(app, /Según el sistema/);
+  assert.match(app, /data\.settings\.theme=themeChoice/);
+});
+
+test("Inicio muestra conexión y último guardado, y el resumen semanal", () => {
+  assert.match(app, /function updateLocalStatus\(\)/);
+  assert.match(app, /getElementById\("localStatusText"\)/);
+  assert.match(app, /getElementById\("localStatusLine"\)/);
+  assert.match(app, /getElementById\("localStatusDot"\)/);
+  assert.match(app, /addEventListener\("online"/);
+  assert.match(app, /addEventListener\("offline"/);
+  assert.match(app, /Sin conexión · Los cambios se guardan en este dispositivo/);
+  assert.match(app, /function weeklySummaryCard\(\)/);
+  assert.match(app, /advisorSummaryData\("week"\)/);
+  assert.match(app, /Tu semana, en resumen/);
+  assert.match(app, /quickActionsCard\(\)\+weeklySummaryCard\(\)\+remindersHomeCard\(\)/);
+  assert.match(html, /id="localStatusText"/);
+  assert.match(html, /id="localStatusLine"/);
+  assert.match(css, /\.weekly-summary-card/);
+  assert.match(css, /\.advisor-chat-log/);
+  assert.match(css, /\.advisor-bubble-user/);
+  assert.match(css, /\.status-dot\.offline/);
+});
+
+test("la versión 2.0.0-test.94 y la caché v164 son coherentes", () => {
+  assert.match(app, /const APP_BUILD="2\.0\.0-test\.94"/);
+  assert.match(sw, /mi-dia-2-0-v164/);
+  assert.ok(html.includes("app.js?v=124"));
+  assert.ok(html.includes("styles.css?v=49"));
+  assert.match(sw, /"\.\/app\.js\?v=124"/);
+  assert.match(sw, /"\.\/styles\.css\?v=49"/);
 });

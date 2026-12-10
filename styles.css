@@ -712,3 +712,19 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .shopping-preview-list{list-style:none;margin:8px 0;padding:0}
 .shopping-preview-list li{padding:8px 0;border-bottom:1px solid var(--border,#e5e5e5)}
 .shopping-preview-list li:last-child{border-bottom:0}
+
+/* --- Asesor con memoria, resumen semanal e indicador de conexión · 2026-12-10 (versión 2.0.0-test.94) --- */
+.advisor-chat-log{display:grid;gap:10px;margin:16px 0;max-height:420px;overflow:auto;padding:2px}
+.advisor-chat-empty{margin:0}
+.advisor-bubble{max-width:88%;padding:11px 13px;border-radius:14px}
+.advisor-bubble p{margin:0;font-size:12px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.advisor-bubble-user{justify-self:end;background:var(--accent);color:#fff}
+.advisor-bubble-advisor{justify-self:start;background:var(--surface2);color:var(--text)}
+.weekly-summary-card .weekly-summary-rows{display:grid;gap:10px}
+.weekly-summary-row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:flex-start}
+.weekly-summary-row:last-child{border-bottom:0}
+.weekly-summary-row b{font-size:12px}
+.weekly-summary-row span{font-size:12px;color:var(--muted);text-align:right}
+.status-dot.offline{background:#c98a2d}
+#localStatusLine{margin-top:4px;font-size:11px}
+@media(max-width:650px){.advisor-bubble{max-width:94%}}

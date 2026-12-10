@@ -1,9 +1,18 @@
 Mi Día 2.0 — preview-release
 Fecha: 2026-12-10
-Build: 2.0.0-test.93
+Build: 2.0.0-test.94
 Rama: mi-dia-2-0
 
 Cambios de esta versión:
+- El Asesor recuerda la conversación: muestra el historial en burbujas, recuerda el tema de la última respuesta y entiende seguimientos como «¿y eso cuánto era en total?» o «¿y la semana pasada?» (gastos, tareas, turnos y clases). Si no puede seguir el hilo, lo dice en vez de inventar. La memoria es solo de la sesión y se borra con «Borrar conversación».
+- Órdenes nuevas del Asesor: apuntar un gasto («Apunta un gasto de 20 € en comida», con importe en formato es-ES y categoría por palabra clave), añadir una tarea con fecha y hora, anotar en el diario y la previsión de mañana para la ubicación actual. Los gastos y el diario se rellenan para revisarlos antes de guardar; nada se guarda solo.
+- «Cuéntame mi día»: resumen hablado y escrito de hoy — tareas, eventos, turno, clases, tiempo, titulares y pendientes.
+- El tema puede seguir al sistema del iPhone (claro u oscuro según los ajustes) o fijarse a mano en Mi espacio.
+- Inicio muestra si estás sin conexión y cuándo se guardaron los datos por última vez.
+- Resumen semanal automático en Inicio: gastos, tareas, hábitos y horas de trabajo de esta semana, comparado con la anterior.
+- Service Worker actualizado a v164 (caché renovada, con activación bajo demanda).
+
+Cambios de la versión anterior (test.93, ya incluidos):
 - Noticias solas: un robot en GitHub trae los titulares cada hora (scripts/fetch-news.mjs) y guarda news.json en el repo; la app lee ese archivo directamente, sin pasar por los proxies que se saturaban. Si el archivo no existe o está viejo, la app usa los proxies como antes.
 - Auto-actualización al abrir: si las noticias guardadas (Inicio y deportes) tienen más de 60 minutos, la app las actualiza sola en segundo plano al arrancar y al volver a primer plano, sin pulsar nada y sin molestar con avisos.
 - Service Worker actualizado a v163 (caché renovada, con activación bajo demanda).
