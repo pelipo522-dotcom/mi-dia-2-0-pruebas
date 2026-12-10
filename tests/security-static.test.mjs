@@ -1,11 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import vm from "node:vm";
 import { readFile } from "node:fs/promises";
 
 const read = (path) => readFile(new URL("../" + path, import.meta.url), "utf8");
-const [security, app, html, css, sw, db, sports, scanner] = await Promise.all([
+const [security, app, html, css, sw, db, sports, scanner, lottery] = await Promise.all([
   read("security.js"), read("app.js"), read("index.html"),
-  read("styles.css"), read("sw.js"), read("db.js"), read("sports.js"), read("document-scanner.js")
+  read("styles.css"), read("sw.js"), read("db.js"), read("sports.js"), read("document-scanner.js"), read("lottery.js")
 ]);
 
 test("el PIN solo acepta entre cuatro y seis cifras", () => {
@@ -84,9 +85,9 @@ test("los datos y adjuntos cifrados siguen usando IndexedDB", () => {
 });
 
 test("la caché del service worker corresponde a la versión enlazada", () => {
-  assert.match(sw, /mi-dia-2-0-v161/);
+  assert.match(sw, /mi-dia-2-0-v162/);
   assert.ok(html.includes("styles.css?v=48"));
-  assert.ok(html.includes("app.js?v=121"));
+  assert.ok(html.includes("app.js?v=122"));
 });
 
 
@@ -163,8 +164,8 @@ test("bienestar resume sueño y actividad y documenta el límite de Apple Salud 
 });
 
 test("la versión de prueba y la caché se incrementan al ampliar hábitos", () => {
-  assert.match(sw, /mi-dia-2-0-v161/);
-  assert.ok(html.includes("app.js?v=121"));
+  assert.match(sw, /mi-dia-2-0-v162/);
+  assert.ok(html.includes("app.js?v=122"));
 });
 
 
@@ -178,7 +179,7 @@ test("el módulo Deportes integra fuentes públicas y caché en la configuració
   assert.match(html, /sports\.js\?v=23/);
   assert.match(app, /MiDiaSports\.mount\(sportsRoot/);
   assert.match(app, /function sportsPage\(\)\{return '<div id="sportsHubRoot"><\/div>'\}/);
-  assert.match(sw, /mi-dia-2-0-v161/);
+  assert.match(sw, /mi-dia-2-0-v162/);
   assert.match(sw, /"\.\/sports\.js"/);
   assert.match(sports, /NEWS_FEEDS/);
   assert.match(sports, /proxy\.cors\.dev/);
@@ -268,7 +269,7 @@ test("el cálculo de turnos contempla jornadas nocturnas y valida las horas",()=
 test("las copias cifradas validan contraseña, integridad, tamaños e identificadores antes de restaurar",()=>{assert.match(security,/attachments\.length > 5000/);assert.match(security,/const decodedSize = item\.data\.length \/ 4 \* 3 - padding/);assert.match(security,/contenido Base64 de un archivo adjunto no es válido/);assert.doesNotMatch(security,/MiDiaCrypto\.fromBase64\(item\.data\)/);assert.match(security,/seen\.has\(item\.id\)/);assert.ok(security.includes("totalBytes > 40 * 1024 * 1024"))});
 test("la restauración valida los datos y todos los adjuntos antes de iniciar la transacción IndexedDB",()=>{assert.match(db,/Array\.isArray\(value\)/);assert.match(db,/let totalBytes = 0/);assert.match(db,/store\.clear\(\)/);assert.match(db,/tx\.onabort/)});
 test("la restauración genera una copia cifrada previa y pide comprobar que se guardó",()=>{assert.match(app,/currentSnapshot=JSON\.parse\(JSON\.stringify\(data\)\)/);assert.match(app,/mi-dia-respaldo-previo-/);assert.match(app,/¿Has comprobado que la copia está guardada/);assert.match(app,/const snapshot=JSON\.parse\(JSON\.stringify\(data\)\)/)});
-test("el service worker almacena en caché las rutas versionadas de seguridad para uso sin conexión",()=>{assert.match(html,/db\.js\?v=22/);assert.match(html,/security\.js\?v=9/);assert.match(sw,/\.\/crypto\.js\?v=2/);assert.match(sw,/\.\/db\.js\?v=22/);assert.match(sw,/\.\/security\.js\?v=9/);assert.match(sw,/app\.js\?v=121/)});
+test("el service worker almacena en caché las rutas versionadas de seguridad para uso sin conexión",()=>{assert.match(html,/db\.js\?v=22/);assert.match(html,/security\.js\?v=9/);assert.match(sw,/\.\/crypto\.js\?v=2/);assert.match(sw,/\.\/db\.js\?v=22/);assert.match(sw,/\.\/security\.js\?v=9/);assert.match(sw,/app\.js\?v=122/)});
 
 
 test("los metadatos de adjuntos (documento, fecha, nombre y tipo) se cifran y migran al desbloquear",()=>{assert.match(db,/documentId: normalizedDocumentId, createdAt, name, type, size/);assert.match(db,/async function migrateEncryptedAttachmentMetadata\(dataKey\)/);assert.match(db,/MiDiaCrypto\.encryptJson\(dataKey, \{ \.\.\.meta, documentId, createdAt \}/);assert.match(app,/await MiDiaStorage\.migrateEncryptedAttachmentMetadata\(dataKey\)/);assert.match(app,/MiDiaSecurity\.lock\(\);dataKey=null;data=defaults\(\);appLocked=true/)});
@@ -319,7 +320,7 @@ test("Lugares visitados solo solicita geolocalización tras acción expresa y pe
 test("las notas de voz se graban con permiso explícito y se guardan como adjuntos cifrados",()=>{assert.match(app,/const defaults=\(\)=>\(\{[^\n]*voiceNotes:\[\]/);assert.match(app,/navigator\.mediaDevices\?\.getUserMedia/);assert.match(app,/dataKey!==sessionKey/);assert.match(app,/active!=="diary"\|\|!sessionKey/);assert.match(app,/new Recorder\(stream/);assert.match(app,/MiDiaStorage\.saveEncryptedAttachment\(dataKey,id,file/);assert.match(app,/data\.voiceNotes\.unshift\(note\)/);assert.match(app,/data-action="toggle-voice-recording"/);assert.match(app,/case"toggle-voice-recording":await toggleVoiceRecording\(\)/);assert.match(app,/blob\.size>25\*1024\*1024/)});
 test("las notas de voz se bloquean al salir, se reproducen localmente y admiten eliminación",()=>{assert.match(app,/function discardVoiceRecording\(\)/);assert.match(app,/function clearPrivateViews\(\)\{discardVoiceRecording\(\);clearVoiceAudio\(\)/);assert.match(app,/function playVoiceNote\(id\)/);assert.match(app,/function deleteVoiceNote\(id\)/);assert.match(app,/item\.type\?\.startsWith\("audio\/"\)/);assert.match(app,/audio\/\*,application\/pdf/)});
 
-test("Inicio permite personalizar widgets locales y evita cargar fuentes ocultas",()=>{assert.match(app,/homeWidgets:\{quote:true,photo:true,weather:true,saint:true,news:true\}/);assert.match(app,/data-home-widget="quote"/);assert.match(app,/data-home-widget="news"/);assert.match(app,/widgets\.quote===false/);assert.match(app,/widgets\.photo===false/);assert.match(app,/widgets\.weather===false/);assert.match(app,/widgets\.saint===false/);assert.match(app,/widgets\.news===false/);assert.match(app,/if\(active==="home"\)\{if\(data\.settings\.homeWidgets\?\.weather!==false\)loadWeather\(\);if\(data\.settings\.homeWidgets\?\.news!==false\)loadNews\(\)\}/)});
+test("Inicio permite personalizar widgets locales y evita cargar fuentes ocultas",()=>{assert.match(app,/homeWidgets:\{quote:true,photo:true,weather:true,saint:true,news:true\}/);assert.match(app,/data-home-widget="quote"/);assert.match(app,/data-home-widget="news"/);assert.match(app,/widgets\.quote===false/);assert.match(app,/widgets\.photo===false/);assert.match(app,/widgets\.weather===false/);assert.match(app,/widgets\.saint===false/);assert.match(app,/widgets\.news===false/);assert.match(app,/if\(active==="home"\)\{if\(data\.settings\.homeWidgets\?\.weather!==false\)loadWeather\(\);if\(data\.settings\.homeWidgets\?\.news!==false\)loadNews\(\);maybeCheckLotteryAlerts\(\)\}/)});
 
 test("el santoral es un módulo local consultable por fecha y nombre",()=>{assert.match(app,/id:"saints",name:"Santoral"/);assert.match(app,/const saintsCalendar=\[/);assert.match(app,/function saintsPage\(\)/);assert.match(app,/function saintResults\(\)/);assert.match(app,/case"saints":return saintsPage\(\)/);assert.match(app,/id="saintDate"/);assert.match(app,/id="saintSearch"/);assert.match(app,/normalizeText\(x\.names\)\.includes\(query\)/);assert.match(app,/Calendario local de referencia/)});
 test("el santoral filtra al cambiar fecha o escribir un nombre sin enviar consultas externas",()=>{assert.match(app,/e\.target\?\.id==="saintSearch"/);assert.match(app,/e\.target\?\.id==="saintDate"/);assert.doesNotMatch(app,/fetch\([^)]*saint|fetch\([^)]*santoral/i)});
@@ -940,4 +941,130 @@ test("los formularios móviles mantienen accesibles las acciones y respetan las 
   assert.match(css,/\.field input,\.field select\{min-height:44px\}/);
   assert.match(css,/\.item-controls \.item-action\{min-height:40px\}/);
   assert.match(css,/--app-safe-bottom/);
+});
+
+/* --- Novedades, lotería, tickets y compra · 2026-12-10 (versión 2.0.0-test.92) --- */
+
+test("la tarjeta de novedades aparece al cambiar de versión y se puede descartar", () => {
+  assert.match(app, /Novedades de la versión/);
+  assert.match(app, /function releaseNotesCard\(\)/);
+  assert.match(app, /data-action="dismiss-release-notes"/);
+  assert.match(app, /data-action="show-release-notes"/);
+  assert.match(app, /data\.settings\.seenBuild/);
+  assert.match(app, /const RELEASE_NOTES=\[/);
+  assert.match(css, /\.release-notes-card/);
+});
+
+test("los avisos de lotería re-comprueban los números guardados con la misma fuente", () => {
+  assert.match(lottery, /function checkSavedNumbers\(checks\)/);
+  assert.match(lottery, /function parseSavedNumbers\(entry\)/);
+  assert.match(lottery, /checkSaved: checkSavedNumbers/);
+  assert.match(lottery, /Comprobar mis números guardados/);
+  assert.match(lottery, /data-lot-check-saved/);
+  assert.match(app, /maybeCheckLotteryAlerts\(\)/);
+  assert.match(app, /lottery-win-card/);
+  assert.match(app, /¡Tienes un premio de lotería!/);
+  assert.match(css, /\.lottery-win-card/);
+});
+
+test("parseSavedNumbers entiende los números guardados de cada juego", () => {
+  const ctx = { window: {}, console };
+  vm.runInNewContext(lottery, ctx);
+  const parse = ctx.window.MiDiaLottery._test.parseSavedNumbers;
+  const same = (a, b) => assert.equal(JSON.stringify(a), JSON.stringify(b));
+  same(parse({ game: "nacional", numbersText: "Décimo 46448" }), { game: "nacional", decimo: "46448" });
+  same(parse({ game: "primitiva", numbersText: "Números: 03 - 12 - 25 - 31 - 40 - 44 · Reintegro: 07" }), { game: "primitiva", main: [3, 12, 25, 31, 40, 44], extra: 7, extras: null });
+  same(parse({ game: "euromillones", numbersText: "Números: 05 - 11 - 23 - 34 - 49 · Estrellas: 02 - 09" }), { game: "euromillones", main: [5, 11, 23, 34, 49], extra: null, extras: [2, 9] });
+  same(parse({ game: "quiniela", numbersText: "Quiniela: 1 X 2 1 X 2 1 X 2 1 X 2 1 X 2" }).signs, ["1", "X", "2", "1", "X", "2", "1", "X", "2", "1", "X", "2", "1", "X", "2"]);
+  same(parse({ game: "quinigol", numbersText: "Quinigol: 1-0  2-1  0-0  1-1  2-0  0-2" }).picks, [{ l: "1", v: "0" }, { l: "2", v: "1" }, { l: "0", v: "0" }, { l: "1", v: "1" }, { l: "2", v: "0" }, { l: "0", v: "2" }]);
+  assert.equal(parse({ game: "nacional", numbersText: "" }), null);
+});
+
+test("el ticket escaneado rellena el gasto sin guardarlo solo", () => {
+  assert.match(app, /data-action="scan-receipt"/);
+  assert.match(app, /id="receiptScanFile"/);
+  assert.match(app, /function scanReceiptFile\(file\)/);
+  assert.match(app, /function openReceiptForm\(p,text\)/);
+  assert.match(app, /MiDiaOCR\.recognize\(file,\{lang:"spa"\}\)/);
+  const start = app.indexOf("function openReceiptForm(p,text){");
+  const end = app.indexOf("async function scanReceiptFile", start);
+  const fn = app.slice(start, end);
+  assert.ok(start >= 0 && end > start);
+  assert.match(fn, /openForm\("transactions"\)/);
+  assert.doesNotMatch(fn, /\.push\(/);
+  assert.doesNotMatch(fn, /await save\(\)/);
+});
+
+function pureHelpers() {
+  const m = app.match(/\/\* PURE-START \*\/([\s\S]*?)\/\* PURE-END \*\//);
+  assert.ok(m, "Falta el bloque de funciones puras");
+  const ctx = {};
+  vm.runInNewContext(m[1], ctx);
+  return ctx;
+}
+
+test("parseReceiptText lee el total y el comercio de un ticket", () => {
+  const { parseReceiptText } = pureHelpers();
+  const ticket = "MERCADONA S.A.\n09/12/2026 10:15\nPan 1,20\nLeche 2,50\nTOTAL 12,34 €\nIVA incluido\n";
+  const r = parseReceiptText(ticket);
+  assert.equal(r.merchant, "MERCADONA S.A.");
+  assert.equal(r.total, 12.34);
+  const sinTotal = "SUPER FICTICIO\nArroz 3,20\nAceite 5,10\n";
+  const r2 = parseReceiptText(sinTotal);
+  assert.equal(r2.merchant, "SUPER FICTICIO");
+  assert.equal(r2.total, 5.10);
+  const conFecha = "TIENDA FICTICIA\n09/12/2026\nCafé 4,50\n";
+  assert.equal(parseReceiptText(conFecha).total, 4.50);
+  assert.equal(parseReceiptText("").total, null);
+});
+
+test("la lista de la compra agrupa cantidades y enseña vista previa antes de añadir", () => {
+  assert.match(app, /function buildShoppingPreview\(/);
+  assert.match(app, /function shoppingPreviewCard\(\)/);
+  assert.match(app, /data-action="shopping-preview-add"/);
+  assert.match(app, /data-action="shopping-preview-cancel"/);
+  const gStart = app.indexOf('case"generate-shopping-list"');
+  const gEnd = app.indexOf('case"shopping-preview-add"', gStart);
+  const gFn = app.slice(gStart, gEnd);
+  assert.ok(gStart >= 0 && gEnd > gStart);
+  assert.doesNotMatch(gFn, /records\("shopping"\)\.push/);
+  assert.match(gFn, /shoppingPreview=items/);
+  assert.match(css, /\.shopping-preview-card/);
+});
+
+test("parseShoppingIngredient y buildShoppingPreview agrupan y suman", () => {
+  const { parseShoppingIngredient, buildShoppingPreview } = pureHelpers();
+  const same = (a, b) => assert.equal(JSON.stringify(a), JSON.stringify(b));
+  same(parseShoppingIngredient("500 g de arroz"), { qty: 500, unit: "g", name: "arroz" });
+  same(parseShoppingIngredient("2 huevos"), { qty: 2, unit: "", name: "huevos" });
+  same(parseShoppingIngredient("arroz"), { qty: 1, unit: "", name: "arroz" });
+  const preview = buildShoppingPreview(
+    ["500 g de arroz", "500 g de arroz", "2 huevos", "1 kg de arroz"],
+    ["Leche"], ["Aceite"]
+  );
+  const arrozG = preview.find((x) => x.title === "arroz" && x.unit === "g");
+  assert.equal(arrozG.qty, 1000);
+  assert.equal(arrozG.qtyText, "1000 g");
+  assert.ok(preview.find((x) => x.title === "huevos" && x.qty === 2));
+  assert.ok(preview.find((x) => x.title === "arroz" && x.unit === "kg"));
+  const sinDuplicados = buildShoppingPreview(["Leche", "Arroz"], ["leche"], []);
+  assert.equal(sinDuplicados.length, 1);
+  assert.equal(sinDuplicados[0].title, "Arroz");
+  const enDespensa = buildShoppingPreview(["Aceite", "Arroz"], [], ["aceite"]);
+  assert.equal(enDespensa.length, 1);
+});
+
+test("los gastos fijos mensuales avisan en el Asesor si faltan este mes", () => {
+  assert.match(app, /\["fixed","Gasto fijo mensual","select",0,\["No","Sí"\]\]/);
+  assert.match(app, /missingFixed/);
+  assert.match(app, /Faltan gastos fijos de este mes/);
+  assert.match(app, /go:"finance",goLabel:"Revisar en Gastos"/);
+});
+
+test("Inicio tiene acciones rápidas, incluido escanear ticket", () => {
+  assert.match(app, /function quickActionsCard\(\)/);
+  assert.match(app, /Acciones rápidas/);
+  assert.match(app, /data-new="transactions">＋ Gasto/);
+  assert.match(app, /quickActionsCard\(\)\+remindersHomeCard\(\)/);
+  assert.match(css, /\.quick-actions-card/);
 });

@@ -99,6 +99,7 @@ async function mcpCall(tool, args){
     return parseMcpText(await res.text());
   } catch (err) {
     if (err && err.name === "AbortError") throw new Error("La fuente de resultados tarda demasiado en responder. Comprueba la conexión e inténtalo de nuevo.");
+    if (err && err.name === "TypeError") throw new Error("No se pudo conectar con la fuente de resultados. Comprueba la conexión e inténtalo de nuevo.");
     throw err;
   } finally {
     if (timer) clearTimeout(timer);
@@ -236,6 +237,159 @@ function evalQuintuple(userNums, draw){
     detail: "Has acertado " + hits + " de 5 carreras. Combinación ganadora: " + win.join(" - ") + "." };
 }
 
+/* ---------- Re-comprobación de números guardados (avisos de premio) ----------
+   Re-evalúa cada número guardado contra el ÚLTIMO sorteo publicado de su
+   juego, con la misma fuente gratuita sin clave del módulo. Nunca inventa
+   resultados: si la fuente falla, el error se recoge y se muestra. */
+function parseSavedNumbers(entry){
+  var game = gameBySlug(entry && entry.game);
+  var text = String((entry && entry.numbersText) || "");
+  if (!text) return null;
+  if (game.kind === "nacional") {
+    var m = text.match(/(\d{5})/);
+    return m ? { game: game.slug, decimo: m[1] } : null;
+  }
+  if (game.kind === "numbers" || game.kind === "quintuple") {
+    var parts = text.split("·");
+    var mainPart = (parts[0] || "").replace(/^Números:\s*/, "");
+    var main = mainPart.split("-").map(function(v){ return parseInt(v, 10); }).filter(function(n){ return Number.isFinite(n); });
+    if (main.length !== game.main) return null;
+    var out = { game: game.slug, main: main, extra: null, extras: null };
+    for (var i = 1; i < parts.length; i++) {
+      var p = parts[i].trim();
+      var nums = p.split("-").map(function(v){ return parseInt(v.replace(/[^0-9]/g, ""), 10); }).filter(function(n){ return Number.isFinite(n); });
+      if (/^Reintegro:/i.test(p) && nums.length) out.extra = nums[0];
+      else if (/^Estrellas:/i.test(p) && nums.length) out.extras = nums;
+      else if (/^Número clave:/i.test(p) && nums.length) out.extra = nums[0];
+      else if (/^Número sueño:/i.test(p) && nums.length) out.extra = nums[0];
+    }
+    return out;
+  }
+  if (game.kind === "quiniela") {
+    var signs = text.replace(/^Quiniela:\s*/, "").trim().split(/\s+/);
+    if (signs.length < 15) return null;
+    return { game: game.slug, signs: signs.slice(0, 15) };
+  }
+  if (game.kind === "quinigol") {
+    var picks = text.replace(/^Quinigol:\s*/, "").trim().split(/\s+/).map(function(t){ var a = t.split("-"); return { l: a[0] || "", v: a[1] || "" }; });
+    if (picks.length !== 6) return null;
+    return { game: game.slug, picks: picks };
+  }
+  return null;
+}
+
+async function checkSavedNumbers(checks){
+  var list = Array.isArray(checks) ? checks.slice() : [];
+  var seen = {}, unique = [];
+  list.sort(function(a, b){ return String(b.createdAt || "").localeCompare(String(a.createdAt || "")); });
+  for (var i = 0; i < list.length && unique.length < 20; i++) {
+    var key = (list[i].game || "") + "|" + (list[i].numbersText || "");
+    if (!seen[key]) { seen[key] = true; unique.push(list[i]); }
+  }
+  var wins = [], noPrize = [], errors = [];
+  var byGame = {};
+  unique.forEach(function(e){
+    var p = parseSavedNumbers(e);
+    if (!p) return;
+    (byGame[p.game] = byGame[p.game] || []).push({ entry: e, parsed: p });
+  });
+  var slugs = Object.keys(byGame);
+  for (var g = 0; g < slugs.length; g++) {
+    var game = gameBySlug(slugs[g]);
+    var draw = null;
+    try {
+      var entry = await getDraws(game);
+      draw = (entry.draws || [])[0] || null;
+      if (!draw) throw new Error("La fuente no tiene resultados publicados para " + game.name + " todavía.");
+    } catch (err) {
+      byGame[slugs[g]].forEach(function(it){ errors.push(game.name + ": " + ((err && err.message) || "sin resultados")); });
+      continue;
+    }
+    for (var j = 0; j < byGame[slugs[g]].length; j++) {
+      var it = byGame[slugs[g]][j];
+      try {
+        if (game.kind === "nacional") {
+          var decimoNum = parseInt(it.parsed.decimo, 10);
+          var res = await mcpCall("check_numbers", { game: "nacional", numbers: [decimoNum], drawDate: draw.drawDate });
+          var dec = (res.additionalData && res.additionalData.decimos && res.additionalData.decimos[0]) || null;
+          var cents = dec && Number.isFinite(Number(dec.prize)) ? Number(dec.prize)
+            : (res.prize && Number.isFinite(Number(res.prize.prizeAmount)) ? Number(res.prize.prizeAmount) : 0);
+          var isWin = !!(res.isWinner && cents > 0);
+          var item = { gameName: game.name, numbersText: it.entry.numbersText, drawDate: draw.drawDate,
+            category: isWin ? ((res.prize && res.prize.categoryName) || "Premio por décimo") : "Sin premio",
+            prizeText: isWin ? ("Premio por décimo: " + moneyFmt(cents)) : "" };
+          if (isWin) wins.push(item); else noPrize.push(item);
+        } else if (game.kind === "numbers") {
+          var ev = evalNumbers(game, { main: it.parsed.main, extra: it.parsed.extra, extras: it.parsed.extras }, draw);
+          var itemN = { gameName: game.name, numbersText: it.entry.numbersText, drawDate: draw.drawDate, category: ev.category, prizeText: "" };
+          if (ev.win) wins.push(itemN); else noPrize.push(itemN);
+        } else if (game.kind === "quiniela") {
+          var q = evalQuiniela(it.parsed.signs, draw);
+          var itemQ = { gameName: game.name, numbersText: it.entry.numbersText, drawDate: draw.drawDate, category: q.category, prizeText: "" };
+          if (q.win) wins.push(itemQ); else noPrize.push(itemQ);
+        } else if (game.kind === "quinigol") {
+          var qg = evalQuinigol(it.parsed.picks.map(function(p){ return [p.l, p.v]; }), draw);
+          var itemG = { gameName: game.name, numbersText: it.entry.numbersText, drawDate: draw.drawDate, category: qg.category, prizeText: "" };
+          if (qg.win) wins.push(itemG); else noPrize.push(itemG);
+        } else if (game.kind === "quintuple") {
+          var qt = evalQuintuple(it.parsed.main, draw);
+          var itemT = { gameName: game.name, numbersText: it.entry.numbersText, drawDate: draw.drawDate, category: qt.category, prizeText: "" };
+          if (qt.win) wins.push(itemT); else noPrize.push(itemT);
+        }
+      } catch (err) {
+        errors.push(game.name + " (" + it.entry.numbersText + "): " + ((err && err.message) || "sin resultados"));
+      }
+    }
+  }
+  return { checked: unique.length, wins: wins, noPrize: noPrize, errors: errors };
+}
+
+function alertsHtml(){
+  var a = state.alerts;
+  if (!a) return "";
+  var html = "";
+  if (a.wins && a.wins.length) {
+    html += "<div class=\"lot-result\" role=\"status\"><h3>¡Tienes premio!</h3>" + a.wins.map(function(w){
+      return "<p><b>" + esc(w.gameName) + " · " + esc(w.numbersText) + "</b><br>" + esc(w.category) + (w.prizeText ? " · " + esc(w.prizeText) : "") + " · sorteo del " + esc(dateFmt(w.drawDate)) + "</p>";
+    }).join("") + "<p class=\"muted\">Lo único válido para cobrar es la lista oficial de SELAE y el décimo o resguardo físico.</p></div>";
+  } else if (a.checked) {
+    html += "<div class=\"lot-result lost\" role=\"status\"><h3>Sin premio esta vez</h3><p>He comprobado " + a.checked + " " + (a.checked === 1 ? "número guardado" : "números guardados") + " con los últimos resultados y ninguno tiene premio.</p></div>";
+  }
+  if (a.errors && a.errors.length) {
+    html += "<p class=\"muted\">No se pudieron comprobar todos: " + esc(a.errors.slice(0, 3).join("; ")) + (a.errors.length > 3 ? " y " + (a.errors.length - 3) + " más" : "") + ".</p>";
+  }
+  if (!a.checked && !(a.errors && a.errors.length)) {
+    html += "<p class=\"muted\">No tienes números guardados para comprobar. Comprueba un número y aparecerá en «Mis consultas».</p>";
+  }
+  return html;
+}
+
+async function runSavedCheck(){
+  if (state.checkingSaved) return;
+  if (!(state.history || []).length) {
+    state.alerts = { checked: 0, wins: [], noPrize: [], errors: [] };
+    render();
+    if (api && api.toast) api.toast("No tienes números guardados para comprobar.");
+    return;
+  }
+  state.checkingSaved = true;
+  state.alerts = null;
+  render();
+  if (api && api.toast) api.toast("Comprobando tus números guardados…");
+  try {
+    state.alerts = await checkSavedNumbers(state.history);
+  } catch (err) {
+    state.alerts = { checked: 0, wins: [], noPrize: [], errors: [(err && err.message) || "No se pudieron comprobar tus números."] };
+  } finally {
+    state.checkingSaved = false;
+    render();
+    if (state.alerts && state.alerts.wins.length && api && api.toast) api.toast("¡Tienes premio en " + state.alerts.wins.length + (state.alerts.wins.length === 1 ? " número!" : " números!"));
+    else if (state.alerts && state.alerts.checked && api && api.toast) api.toast("Tus números no tienen premio en el último sorteo.");
+    else if (state.alerts && state.alerts.errors.length && api && api.toast) api.toast("No se pudieron comprobar tus números: " + state.alerts.errors[0]);
+  }
+}
+
+
 /* ---------- Estado y presentación ---------- */
 var api = null;
 var rootEl = null;
@@ -247,6 +401,8 @@ var state = {
   loading: false,
   error: "",
   result: null,
+  alerts: null,
+  checkingSaved: false,
   ocrCandidates: [],
   ocrBusy: false,
   ocrNote: "",
@@ -507,6 +663,8 @@ function render(){
     "<section class=\"card\"><h3>" + game.icon + " " + esc(game.name) + "</h3><p class=\"muted\">" + esc(game.desc) + "</p>" +
     (state.draws ? formHtml(game, inp) : "<p class=\"muted\">Cargando los últimos sorteos…</p>") +
     "<div style=\"margin-top:14px\"><button type=\"button\" class=\"btn primary\" data-lot-check " + (state.loading ? "disabled" : "") + ">Comprobar si tiene premio</button></div>" +
+    "<div style=\"margin-top:10px\"><button type=\"button\" class=\"btn secondary\" data-lot-check-saved " + (state.checkingSaved ? "disabled" : "") + ">" + (state.checkingSaved ? "Comprobando tus números…" : "🎉 Comprobar mis números guardados") + "</button></div>" +
+    alertsHtml() +
     loading + error + resultHtml() + "</section>" +
     drawInfoHtml(game) + historyHtml() +
     "<section class=\"card\"><h3>Importante</h3><p class=\"muted\">Esta comprobación es <b>informativa</b>. Los resultados proceden de la API pública y gratuita de Loterias API, con datos oficiales de SELAE. Lo único válido para cobrar un premio es la lista oficial de SELAE y el décimo o resguardo físico.</p>" +
@@ -743,7 +901,7 @@ function onChange(e){
 }
 
 async function onClick(e){
-  var t = e.target && e.target.closest ? e.target.closest("[data-lot-game],[data-lot-sign],[data-lot-check],[data-lot-scan],[data-lot-candidate],[data-lot-delete],[data-lot-clear],[data-lot-retry],[data-lot-refresh]") : null;
+  var t = e.target && e.target.closest ? e.target.closest("[data-lot-game],[data-lot-sign],[data-lot-check],[data-lot-scan],[data-lot-candidate],[data-lot-delete],[data-lot-clear],[data-lot-retry],[data-lot-refresh],[data-lot-check-saved]") : null;
   if (!t) return;
   if (t.hasAttribute("data-lot-game")) { loadGame(t.getAttribute("data-lot-game")); return; }
   if (t.hasAttribute("data-lot-sign")) {
@@ -754,6 +912,7 @@ async function onClick(e){
     return;
   }
   if (t.hasAttribute("data-lot-check")) { runCheck(); return; }
+  if (t.hasAttribute("data-lot-check-saved")) { runSavedCheck(); return; }
   if (t.hasAttribute("data-lot-scan")) {
     var picker = document.getElementById("lotScanFile");
     if (picker) picker.click();
@@ -814,10 +973,11 @@ function mount(root, opts){
 
 window.MiDiaLottery = Object.freeze({
   mount: mount,
+  checkSaved: checkSavedNumbers,
   version: VERSION,
   games: GAMES,
   /* Expuestos solo para pruebas automatizadas (node --test / node --check). */
-  _test: { evalNumbers: evalNumbers, evalQuiniela: evalQuiniela, evalQuinigol: evalQuinigol, evalQuintuple: evalQuintuple, parseAmount: parseAmount, GAMES: GAMES }
+  _test: { parseSavedNumbers: parseSavedNumbers, evalNumbers: evalNumbers, evalQuiniela: evalQuiniela, evalQuinigol: evalQuinigol, evalQuintuple: evalQuintuple, parseAmount: parseAmount, GAMES: GAMES }
 });
 
 })();

@@ -700,3 +700,15 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .sticker-summary{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 16px;font-size:12px}
 .sticker-summary .pill{font-size:12px;padding:6px 10px}
 @media(max-width:650px){.sticker-opt span{min-width:60px;min-height:56px;font-size:22px}.sticker-opt{font-size:16px}}
+
+/* --- Novedades, avisos de lotería, acciones rápidas y vista previa · 2026-12-10 --- */
+.release-notes-card{border-left:5px solid var(--accent,#2f6b4f)}
+.release-notes-list{margin:8px 0 0;padding-left:20px}
+.release-notes-list li{margin:6px 0}
+.lottery-win-card{border-left:5px solid #b8860b}
+.quick-actions-card .quick-actions{display:flex;flex-wrap:wrap;gap:8px}
+.quick-actions-card .quick-actions .btn{flex:1 1 auto;min-height:44px}
+.shopping-preview-card{border-left:5px solid var(--accent,#2f6b4f)}
+.shopping-preview-list{list-style:none;margin:8px 0;padding:0}
+.shopping-preview-list li{padding:8px 0;border-bottom:1px solid var(--border,#e5e5e5)}
+.shopping-preview-list li:last-child{border-bottom:0}
