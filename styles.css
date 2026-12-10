@@ -728,3 +728,23 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .status-dot.offline{background:#c98a2d}
 #localStatusLine{margin-top:4px;font-size:11px}
 @media(max-width:650px){.advisor-bubble{max-width:94%}}
+
+/* --- test.95: pasos de tareas, recetas favoritas, dónde guardé --- */
+.task-steps{display:grid;gap:6px;margin-top:8px}
+.task-steps-head small{color:var(--muted);font-size:10px}
+.task-step{display:flex;align-items:center;gap:8px;font-size:12px}
+.task-step .check{flex-shrink:0}
+.task-step span{flex:1;min-width:0;overflow-wrap:anywhere}
+.task-step-done{text-decoration:line-through;opacity:.6}
+.task-step-add{display:flex;gap:8px}
+.task-step-add input{flex:1;min-width:0}
+.recipe-favorites{display:grid;gap:8px;margin-bottom:12px}
+.recipe-favorite-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface2)}
+.recipe-favorite-row b{font-size:12px;flex:1;min-width:0;overflow-wrap:anywhere}
+.recipe-favorite-row small{color:var(--muted);font-size:10px}
+.stored-row{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid var(--line)}
+.stored-row:last-child{border:0}
+.stored-thumb{width:64px;height:64px;flex-shrink:0;border-radius:12px;background:var(--surface2);display:grid;place-items:center;overflow:hidden;font-size:28px}
+.stored-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.stored-row>div:nth-child(2){flex:1;min-width:0}
+.stored-del{min-width:44px;min-height:44px;font-size:20px;line-height:1}

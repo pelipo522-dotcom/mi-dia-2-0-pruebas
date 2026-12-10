@@ -15,15 +15,21 @@ test("la instalación en iPhone declara un icono Apple Touch PNG de 180 px", () 
 });
 
 test("el service worker precarga el icono iOS y versiona la caché", () => {
-  assert.match(sw, /mi-dia-2-0-v164/);
+  assert.match(sw, /mi-dia-2-0-v165/);
   assert.match(sw, /"\.\/apple-touch-icon\.png"/);
-  assert.match(sw, /"\.\/app\.js\?v=124"/);
+  assert.match(sw, /"\.\/app\.js\?v=125"/);
   assert.match(sw, /"\.\/db\.js\?v=22"/);
   assert.match(sw, /"\.\/security\.js\?v=9"/);
 });
 
-test("la publicación de GitHub Pages incluye el icono iOS", () => {
-  assert.match(deploy, /icon\.svg apple-touch-icon\.png favicon\.ico icon-192\.png icon-512\.png lottery\.js reminders\.js reports\.js stickers\.js tarot\.js preview-release\.txt _site\//);
+test("la publicación de GitHub Pages incluye el icono iOS y los 10 módulos nuevos de test.95", () => {
+  assert.match(deploy, /icon\.svg apple-touch-icon\.png favicon\.ico icon-192\.png icon-512\.png lottery\.js reminders\.js reports\.js stickers\.js tarot\.js/);
+  const copyLine = deploy.split("\n").find(line => line.includes("cp index.html"));
+  assert.ok(copyLine, "Debe existir la copia de los archivos de la aplicación");
+  for (const asset of ["class-receipt.js", "courses.js", "home.js", "media.js", "packing.js", "stored.js", "tickets.js", "wishlist.js", "workouts.js", "year.js"]) {
+    assert.ok(copyLine.includes(asset), "La publicación debe incluir " + asset);
+  }
+  assert.match(deploy, /preview-release\.txt _site\//);
 });
 
 test("la hoja móvil contempla áreas seguras y evita desbordamiento horizontal", () => {
@@ -62,7 +68,7 @@ test("la caché distingue el shell esencial de OCR/PDF opcionales y solo incluye
   };
   const core = readCacheText("CORE_FILES");
   const optional = readCacheText("OPTIONAL_FILES");
-  for (const asset of ["./index.html", "./styles.css?v=49", "./app.js?v=124", "./db.js?v=22", "./security.js?v=9"]) {
+  for (const asset of ["./index.html", "./styles.css?v=50", "./app.js?v=125", "./db.js?v=22", "./security.js?v=9"]) {
     assert.ok(core.includes('"' + asset + '"'), "El shell debe incluir " + asset);
   }
   for (const asset of ["./document-ocr.js?v=2", "./document-pdf.js?v=3", "./vendor/ocr/worker.min.js", "./vendor/ocr/lang/spa.traineddata.gz", "./vendor/pdfjs/pdf.worker.min.js"]) {
@@ -86,7 +92,7 @@ test("el Service Worker limita la caché a GET del mismo origen y recupera recur
 test("la publicación empaqueta los módulos locales y construye los motores OCR/PDF sin CDN en tiempo de uso", () => {
   const copyLine = deploy.split("\n").find(line => line.includes("cp index.html"));
   assert.ok(copyLine, "Debe existir la copia de los archivos de la aplicación");
-  for (const asset of ["index.html", "styles.css", "app.js", "crypto.js", "db.js", "security.js", "sports.js", "health-import.js", "document-scanner.js", "document-pdf.js", "document-ocr.js", "sw.js", "manifest.json", "icon.svg", "apple-touch-icon.png", "favicon.ico", "icon-192.png", "icon-512.png"]) {
+  for (const asset of ["index.html", "styles.css", "app.js", "crypto.js", "db.js", "security.js", "sports.js", "health-import.js", "document-scanner.js", "document-pdf.js", "document-ocr.js", "sw.js", "manifest.json", "icon.svg", "apple-touch-icon.png", "favicon.ico", "icon-192.png", "icon-512.png", "lottery.js", "reminders.js", "reports.js", "stickers.js", "tarot.js", "class-receipt.js", "courses.js", "home.js", "media.js", "packing.js", "stored.js", "tickets.js", "wishlist.js", "workouts.js", "year.js"]) {
     assert.ok(copyLine.includes(asset), "La publicación debe incluir " + asset);
   }
   assert.ok(deploy.includes("npm pack tesseract.js@7.0.0"));

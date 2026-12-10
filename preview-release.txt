@@ -1,18 +1,23 @@
 Mi Día 2.0 — preview-release
 Fecha: 2026-12-10
-Build: 2.0.0-test.94
+Build: 2.0.0-test.95
 Rama: mi-dia-2-0
 
 Cambios de esta versión:
-- El Asesor recuerda la conversación: muestra el historial en burbujas, recuerda el tema de la última respuesta y entiende seguimientos como «¿y eso cuánto era en total?» o «¿y la semana pasada?» (gastos, tareas, turnos y clases). Si no puede seguir el hilo, lo dice en vez de inventar. La memoria es solo de la sesión y se borra con «Borrar conversación».
-- Órdenes nuevas del Asesor: apuntar un gasto («Apunta un gasto de 20 € en comida», con importe en formato es-ES y categoría por palabra clave), añadir una tarea con fecha y hora, anotar en el diario y la previsión de mañana para la ubicación actual. Los gastos y el diario se rellenan para revisarlos antes de guardar; nada se guarda solo.
-- «Cuéntame mi día»: resumen hablado y escrito de hoy — tareas, eventos, turno, clases, tiempo, titulares y pendientes.
-- El tema puede seguir al sistema del iPhone (claro u oscuro según los ajustes) o fijarse a mano en Mi espacio.
-- Inicio muestra si estás sin conexión y cuándo se guardaron los datos por última vez.
-- Resumen semanal automático en Inicio: gastos, tareas, hábitos y horas de trabajo de esta semana, comparado con la anterior.
-- Service Worker actualizado a v164 (caché renovada, con activación bajo demanda).
+- Nueve módulos nuevos: Cine, series y libros (con registro de visitas al cine: fecha y película vista), Hogar y mantenimiento (inventario con fecha de compra y lista de lo que hay y lo que falta, más revisiones con vencimiento), Mis entrenamientos (con datos de Apple Salud cuando los hay), Lista de deseos, Formación y cursos, Entradas y eventos (con cuenta atrás), Tu año en Mi Día (resumen anual automático con PDF), Dónde guardé… (con búsqueda y foto opcional) y Checklist de maleta por viaje (enlazada con Viajes).
+- Metas y retos en Mi espacio: objetivos con progreso, barra y fecha límite.
+- Facturas y recibos dentro de Gastos: concepto, importe, vencimiento y aviso de vencidas; se pueden escanear con el OCR local como los tickets (se rellena el formulario para revisarlo, nada se guarda solo).
+- Mis recetas completa el módulo de Compras y menús: favoritas con tiempos de preparación y cocción, y botón «A la compra» que añade los ingredientes a la lista tras una vista previa.
+- Mis vacaciones dentro de Turnos: saldo de días (días por año configurables, pedidos y disfrutados) y recuento por mes de días de descanso, horas trabajadas y días trabajados.
+- Tareas con pasos: cada tarea puede tener una lista de pasos marcables uno a uno.
+- Rachas de hábitos: racha actual y mejor racha por hábito, con aviso si la racha está a punto de romperse.
+- Recibo en PDF para clases: en Clases particulares, genera el recibo del mes por alumno en PDF, en el dispositivo.
+- Mis equipos favoritos: marca tus equipos en Deportes y en Inicio verás cuándo juegan.
+- «Tal día como hoy» en Inicio: recuerdos y entradas de diario de años anteriores en esta misma fecha.
+- Guardar noticias para después: marca titulares en Inicio y léelos cuando quieras desde la tarjeta de noticias guardadas.
+- Service Worker actualizado a v165 (caché renovada, con activación bajo demanda).
 
-Cambios de la versión anterior (test.93, ya incluidos):
+Cambios de la versión anterior (test.94, ya incluidos):
 - Noticias solas: un robot en GitHub trae los titulares cada hora (scripts/fetch-news.mjs) y guarda news.json en el repo; la app lee ese archivo directamente, sin pasar por los proxies que se saturaban. Si el archivo no existe o está viejo, la app usa los proxies como antes.
 - Auto-actualización al abrir: si las noticias guardadas (Inicio y deportes) tienen más de 60 minutos, la app las actualiza sola en segundo plano al arrancar y al volver a primer plano, sin pulsar nada y sin molestar con avisos.
 - Service Worker actualizado a v163 (caché renovada, con activación bajo demanda).
