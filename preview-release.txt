@@ -1,9 +1,17 @@
 Mi Día 2.0 — preview-release
 Fecha: 2026-12-10
-Build: 2.0.0-test.99
+Build: 2.0.0-test.100
 Rama: mi-dia-2-0
 
 Cambios de esta versión:
+- Cartelera TV: programación de hoy y mañana de 23 cadenas de la TDT (La 1, La 2, 24 Horas, Clan, Teledeporte, Antena 3, laSexta, Neox, Nova, Mega, Atreseries, Telecinco, Cuatro, FDF, Divinity, Energy, Boing, Be Mad, DMAX, DKISS, Paramount Network, TRECE y Real Madrid TV), con el programa de ahora y el siguiente marcados, hora de inicio y fin, título y descripción.
+- Selector de día Hoy/Mañana, filtro por canal y búsqueda de programas (sin distinguir acentos).
+- Toca un programa para ver su descripción y añadirlo a la Agenda con su hora y su canal.
+- La programación se descarga como mucho una vez al día y se guarda en este dispositivo; siempre se muestra la fecha y la hora de los datos. Si la fuente no responde, se muestra el error «Programación no disponible temporalmente» y se conservan los últimos datos guardados, indicando que son antiguos. La programación nunca se inventa.
+- Paramount Network no trae programas en la guía: ese canal muestra «Sin datos de programación».
+- Service Worker actualizado a v170 (caché renovada, con activación bajo demanda).
+
+Cambios de la versión anterior (test.99, ya incluidos):
 - Partidos y eventos tocables en Inicio: toca un partido de «Tus equipos juegan» y verás equipos, liga, fecha y hora, estadio, estado y resultado, con botones para verlo en Deportes o añadirlo a la Agenda.
 - Detalle de evento: toca un evento en Inicio o en la Agenda y verás sus datos (fecha, hora, categoría, lugar y notas), con botones para verlo en la Agenda o editarlo.
 - Los partidos aparecen en la Agenda: en la vista de día y en las celdas del mes, con su marca propia; tocar uno abre su detalle. Si ya añadiste el partido a la Agenda, se muestra el vínculo, no dos filas.

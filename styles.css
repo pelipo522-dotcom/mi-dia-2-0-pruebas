@@ -934,3 +934,25 @@ html[data-text-size="large"] .mobile-nav .nav-link small{font-size:10px;line-hei
 .detail-list{margin:0 0 16px;padding-left:18px;font-size:12px;line-height:1.7}
 .detail-dialog-card{width:min(480px,100%)}
 .detail-dialog-card .confirm-dialog-actions{flex-wrap:wrap}
+
+/* Cartelera TV · test.100 */
+.tv-status{margin:0 0 4px}
+.tv-stale{margin:0 0 8px;padding:10px 12px;border-radius:10px;background:#fff4d6;color:#6b4e00;font-size:12px;line-height:1.5}
+.tv-error{margin:0 0 8px;padding:10px 12px;border-radius:10px;background:#fde8e8;color:#8c1d1d;font-size:12px;line-height:1.5}
+.tv-day-row{display:flex;gap:8px;margin-top:12px}
+.tv-day-row .btn{flex:1}
+.tv-controls .form-grid{margin-bottom:0}
+.tv-channel{margin-top:14px}
+.tv-channel .section-head{margin-bottom:6px}
+.tv-program-list{display:grid}
+.tv-program{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;align-items:start;padding:11px 0;border-top:1px solid var(--line);cursor:pointer}
+.tv-program-time{font-size:11px;color:var(--muted);line-height:1.5}
+.tv-program-main{min-width:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tv-program-main>b{font-size:13px;line-height:1.4;overflow-wrap:anywhere}
+.tv-program--now{background:var(--surface2);border-radius:10px;padding-left:8px;padding-right:8px}
+.tv-pill-now{background:#1d7a3d;color:#fff}
+.tv-program-detail{grid-column:1/-1;font-size:12px;line-height:1.55}
+.tv-program-detail p{margin:0 0 10px;overflow-wrap:anywhere}
+.tv-no-data{margin:0;padding:10px 0}
+.tv-note{margin:16px 0 0}
+@media(max-width:600px){.tv-program{grid-template-columns:84px minmax(0,1fr);gap:8px}}
