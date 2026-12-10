@@ -1,9 +1,20 @@
 Mi Día 2.0 — preview-release
 Fecha: 2026-12-10
-Build: 2.0.0-test.96
+Build: 2.0.0-test.97
 Rama: mi-dia-2-0
 
 Cambios de esta versión:
+- Aviso de copia de seguridad: Inicio y el Asesor te avisan si llevas más de 30 días sin confirmar una copia cifrada (y nunca en una instalación nueva sin datos).
+- El tiempo a 7 días: el widget del tiempo muestra la previsión de toda la semana, con máxima, mínima y símbolo por día.
+- Conversor de moneda en Viajes: convierte cantidades con los tipos de cambio del día (fuente gratuita sin clave, con respaldo); sin conexión muestra los últimos tipos guardados.
+- Color a tu gusto: elige el color principal de la app en Mi espacio: salvia, océano, lavanda, terracota, ámbar o rosa; se aplica a toda la app, también en tema oscuro.
+- Mi música: tus discos, artistas y listas favoritas, con valoración y pegatinas; solo registro local, sin Spotify ni reproducción.
+- Juegos: Memoria (parejas, con mejor puntuación), Sudoku (fácil, medio y difícil, con la partida guardada) y Quiz de cultura general (49 preguntas originales, con categorías y rachas).
+- «A suertes» en Juegos: deja que el azar decida: tus propias opciones (guardadas para reutilizarlas), atajos rápidos (pizza o tortilla, ir de fiesta o quedarse en casa, cara o cruz, sí o no, número al azar), dados, cara o cruz, número al azar, sí o no, y piedra, papel o tijera contra la app.
+- Gasolineras: la gasolina 95 más barata cerca de ti, con los precios oficiales del Ministerio (MITERD), actualizados a diario; cambia de carburante (95, 98, diésel…) y de radio de búsqueda, guarda tus favoritas y ve siempre la fecha de los datos.
+- Service Worker actualizado a v167 (caché renovada, con activación bajo demanda).
+
+Cambios de la versión anterior (test.96, ya incluidos):
 - Exportar gastos a CSV: descarga los movimientos del mes en un archivo para abrirlos en una hoja de cálculo.
 - Tareas repetidas: las tareas con repetición (diaria, semanal o mensual) se crean solas cuando toca.
 - Recordatorio de hábitos a una hora: elige a qué hora te avisa cada hábito y márcalo desde Inicio.
