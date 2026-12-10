@@ -1,6 +1,6 @@
 "use strict";
 (() => {
-const APP_BUILD="2.0.0-test.92";
+const APP_BUILD="2.0.0-test.93";
 let updateAvailableBuild=null,updateDismissed=false;
 const officialHolidays2027=[
 {date:"2027-01-01",name:"Año Nuevo",scope:"Nacional"},
@@ -236,6 +236,23 @@ function buildShoppingPreview(ingredientLines,existingTitles,pantryTitles){
    const qtyText=(it.qty%1===0?String(it.qty):String(it.qty).replace(".",","))+(it.unit?" "+it.unit:"");
    return {title:it.title,qty:it.qty,unit:it.unit,qtyText:qtyText,category:it.category,notes:it.notes.join("; ")};
  });
+}
+const NEWS_AUTO_REFRESH_MS=60*60*1000;
+const NEWS_ROBOT_MAX_AGE_MS=6*3600000;
+function newsAutoRefreshDue(savedAtMs, nowMs){
+ const age=(savedAtMs==null||savedAtMs===undefined||savedAtMs==="")?Infinity:nowMs-Number(savedAtMs);
+ return age>=NEWS_AUTO_REFRESH_MS;
+}
+function isUsableRobotNews(doc, nowMs){
+ if(!doc||typeof doc!=="object"||Array.isArray(doc))return false;
+ if(doc.version!==1)return false;
+ const generatedAt=Date.parse(doc.generatedAt||"");
+ if(!Number.isFinite(generatedAt))return false;
+ const age=nowMs-generatedAt;
+ if(age<0||age>=NEWS_ROBOT_MAX_AGE_MS)return false;
+ const sections=doc.home&&doc.home.sections;
+ if(!Array.isArray(sections))return false;
+ return sections.some(s=>Array.isArray(s.items)&&s.items.length>0);
 }
 /* PURE-END */
 /* --- Escanear ticket de compra · 2026-12-10 ---
@@ -985,6 +1002,19 @@ const NEWS_PROXIES=[
  {name:"proxy.cors.dev",prefix:"https://proxy.cors.dev/"},
  {name:"AllOrigins",prefix:"https://api.allorigins.win/raw?url="}
 ];
+/* --- Noticias por robot (news.json) · 2026-12-10 ---
+   Cada hora, un trabajo de GitHub Actions descarga los RSS en el servidor
+   y guarda news.json en el repo. La app lee ese archivo directamente
+   (raw.githubusercontent.com permite leerlo desde el navegador) y solo usa
+   los proxies si el archivo no existe, está viejo o no se puede leer. */
+const NEWS_ROBOT_URL="https://raw.githubusercontent.com/pelipo522-dotcom/mi-dia-2-0-pruebas/mi-dia-2-0/news.json";
+async function fetchRobotNews(){
+ const response=await fetch(NEWS_ROBOT_URL,{cache:"no-store",headers:{Accept:"application/json"},signal:timeoutSignal(15000)});
+ if(!response.ok)throw new Error("Robot de noticias HTTP "+response.status);
+ const doc=await response.json();
+ if(!isUsableRobotNews(doc,Date.now()))throw new Error("El archivo de noticias del robot está viejo o vacío.");
+ return doc;
+}
 function timeoutSignal(ms){if(typeof AbortSignal!=="undefined"&&typeof AbortSignal.timeout==="function")return AbortSignal.timeout(ms);const c=new AbortController();setTimeout(()=>{try{c.abort()}catch(e){}},ms);return c.signal}
 async function fetchNewsRSS(source){
  let lastError=null;
@@ -1007,6 +1037,12 @@ async function loadNews(force=false){
   const cache=data.settings.newsCache,valid=cache&&Date.now()-Number(cache.savedAt||0)<(cache.partial?1800000:14400000);
   if(valid&&!force){if(root)renderNews(root,cache);return newsSummary(cache)}
   if(root)root.innerHTML='<p class="muted">Consultando periódicos y agencias…</p>';
+  try{
+   const robot=await fetchRobotNews();
+   const record={...robot.home,savedAt:Date.parse(robot.generatedAt)||Date.now(),viaRobot:true};
+   if(!(record.sections||[]).some(s=>(s.items||[]).length))throw new Error("El archivo de noticias del robot no trae titulares.");
+   data.settings.newsCache=record;await save();if(root)renderNews(root,record);return newsSummary(record);
+  }catch(robotError){console.warn("Noticias robot:",robotError)}
   const feeds=[
    {key:"malaga",title:"Málaga y provincia",sources:[
     {url:"https://www.diariosur.es/rss/2.0/?section=ultima-hora",name:"Diario SUR"},
@@ -1071,8 +1107,36 @@ async function loadNews(force=false){
   }
  }
 function renderNews(root,record,stale=false){
-  root.innerHTML=(record.sections||[]).map(section=>'<section class="news-section"><div class="section-head"><div><h3>'+esc(section.title)+'</h3><p>'+(section.items?.length||0)+'/3 titulares disponibles · '+(section.sourcesOk??0)+'/'+(section.sourcesTotal??section.sourcesOk??0)+' fuentes consultadas</p></div></div>'+(section.items?.length?'<div class="news-list">'+section.items.slice(0,3).map(item=>'<article class="news-item">'+(item.image?'<a class="news-image-link" href="'+esc(item.url)+'" target="_blank" rel="noopener noreferrer"><img class="news-image" src="'+esc(item.image)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="var l=this.closest(\'.news-image-link\');if(l){var s=document.createElement(\'span\');s.className=\'news-image-fallback\';s.textContent=\'📰\';l.replaceWith(s)}"></a>':'')+'<div><b>'+esc(item.title)+'</b><small>'+esc(item.source||"Medio de comunicación")+' · '+esc(item.date?new Date(item.date).toLocaleString("es-ES"): "Fecha no indicada")+'</small><a href="'+esc(item.url)+'" target="_blank" rel="noopener noreferrer">Leer noticia ↗</a></div></article>').join("")+'</div>':'<p class="muted">No hay titulares disponibles en esta consulta.</p>')+(section.sourceErrors?.length?'<p class="muted">Fuentes sin respuesta: '+esc(section.sourceErrors.join(", "))+'</p>':"")+'</section>').join("")+'<small class="muted">'+(stale?"Última descarga guardada · ":"Actualizado · ")+(record.partial?"Cobertura parcial: faltan titulares en alguna zona · ":"Tres titulares por zona disponibles · ")+new Date(record.savedAt).toLocaleString("es-ES")+'</small><div class="toolbar"><button class="btn secondary" data-action="news">Actualizar noticias</button></div>';
+  root.innerHTML=(record.sections||[]).map(section=>'<section class="news-section"><div class="section-head"><div><h3>'+esc(section.title)+'</h3><p>'+(section.items?.length||0)+'/3 titulares disponibles · '+(section.sourcesOk??0)+'/'+(section.sourcesTotal??section.sourcesOk??0)+' fuentes consultadas</p></div></div>'+(section.items?.length?'<div class="news-list">'+section.items.slice(0,3).map(item=>'<article class="news-item">'+(item.image?'<a class="news-image-link" href="'+esc(item.url)+'" target="_blank" rel="noopener noreferrer"><img class="news-image" src="'+esc(item.image)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="var l=this.closest(\'.news-image-link\');if(l){var s=document.createElement(\'span\');s.className=\'news-image-fallback\';s.textContent=\'📰\';l.replaceWith(s)}"></a>':'')+'<div><b>'+esc(item.title)+'</b><small>'+esc(item.source||"Medio de comunicación")+' · '+esc(item.date?new Date(item.date).toLocaleString("es-ES"): "Fecha no indicada")+'</small><a href="'+esc(item.url)+'" target="_blank" rel="noopener noreferrer">Leer noticia ↗</a></div></article>').join("")+'</div>':'<p class="muted">No hay titulares disponibles en esta consulta.</p>')+(section.sourceErrors?.length?'<p class="muted">Fuentes sin respuesta: '+esc(section.sourceErrors.join(", "))+'</p>':"")+'</section>').join("")+'<small class="muted">'+(stale?"Última descarga guardada · ":(record.viaRobot?"Actualizado por el robot · ":"Actualizado · "))+(record.partial?"Cobertura parcial: faltan titulares en alguna zona · ":"Tres titulares por zona disponibles · ")+new Date(record.savedAt).toLocaleString("es-ES")+'</small><div class="toolbar"><button class="btn secondary" data-action="news">Actualizar noticias</button></div>';
  }
+/* --- Auto-actualizar noticias al abrir · 2026-12-10 ---
+   Si las noticias guardadas tienen más de 60 minutos, la app las actualiza
+   sola en segundo plano al arrancar y al volver a primer plano. Discreto:
+   sin toasts; el widget muestra "Consultando periódicos…" mientras tanto y
+   conserva la última descarga si algo falla. Como mucho un intento por
+   apertura y nunca en bucle. */
+let autoNewsRunning=false,autoNewsLastAt=0;
+async function maybeAutoRefreshNews(){
+ if(autoNewsRunning)return;
+ if(Date.now()-autoNewsLastAt<NEWS_AUTO_REFRESH_MS)return;
+ const homeDue=newsAutoRefreshDue(data.settings.newsCache?.savedAt,Date.now());
+ const sportsFetchedAt=data.settings.sportsHub?.newsCache?.fetchedAt?new Date(data.settings.sportsHub.newsCache.fetchedAt).getTime():null;
+ const sportsDue=newsAutoRefreshDue(sportsFetchedAt,Date.now());
+ if(!homeDue&&!sportsDue)return;
+ autoNewsRunning=true;autoNewsLastAt=Date.now();
+ try{
+  if(homeDue){try{await loadNews(true)}catch(error){console.warn("Auto-actualizar noticias:",error)}}
+  if(sportsDue&&window.MiDiaSports&&typeof window.MiDiaSports.refreshNewsCache==="function"){
+   try{
+    const cache=await window.MiDiaSports.refreshNewsCache();
+    const prev=data.settings.sportsHub||{};
+    data.settings.sportsHub={...prev,newsCache:cache};
+    await save();
+    if(active==="sports")render();
+   }catch(error){console.warn("Auto-actualizar noticias deportivas:",error)}
+  }
+ }finally{autoNewsRunning=false}
+}
 async function importGalleryMedia(files){
  const selected=Array.from(files||[]);if(!selected.length)return;
  const valid=selected.filter(file=>(file.type.startsWith("image/")||file.type.startsWith("video/"))&&file.size<=40*1024*1024);
@@ -1412,6 +1476,7 @@ function advisorNextTip(){
    reales de la versión nueva. Se guarda la última versión vista en local. */
 let releaseNotesOpen=false;
 const RELEASE_NOTES=[
+"Noticias solas: un robot en GitHub trae los titulares cada hora y la app los actualiza sola al abrirla si tienen más de una hora.",
 "Tarjeta de novedades: al actualizar, Inicio te cuenta qué ha cambiado en la versión nueva.",
 "Avisos de lotería: la app vuelve a comprobar tus números guardados con los últimos resultados oficiales y te avisa si hay premio.",
 "Escanear ticket: fotografía un ticket en Gastos y el importe y el comercio se rellenan solos; lo revisas antes de guardar.",
@@ -1832,7 +1897,7 @@ document.addEventListener("click",e=>{const prompt=e.target.closest("[data-advis
 document.addEventListener("submit",e=>{if(e.target&&e.target.id==="advisorForm"){e.preventDefault();answerAdvisor(document.getElementById("advisorInput").value.trim())}});
 document.addEventListener("change",e=>{if(e.target&&e.target.id==="advisorVoiceToggle"){data.settings.advisorVoice=e.target.checked;if(!e.target.checked)advisorStopSpeech();save()}if(e.target&&e.target.id==="advisorRate"){const v=Number(e.target.value);if([0.8,1,1.2].includes(v)){data.settings.advisorRate=v;save()}}});
 document.addEventListener("change",e=>{if(e.target&&e.target.id==="receiptScanFile"){const f=e.target.files&&e.target.files[0];e.target.value="";if(f)scanReceiptFile(f)}});
-async function startApp(){const lifecycle=++appLifecycle;try{const session=await MiDiaSecurity.initialize();if(lifecycle!==appLifecycle){return}dataKey=session.dataKey;await MiDiaStorage.migrateEncryptedAttachmentMetadata(dataKey);if(lifecycle!==appLifecycle){return}appLocked=false;lastActivity=Date.now();hiddenAt=0;const loaded=session.data||{};data={...defaults(),...loaded,settings:{...defaults().settings,...(loaded.settings||{}),homeWidgets:{...defaults().settings.homeWidgets,...(loaded.settings?.homeWidgets||{})}},habitChecks:loaded.habitChecks||{},routineChecks:loaded.routineChecks||{},trash:loaded.trash||[],favoriteQuotes:Array.isArray(loaded.favoriteQuotes)?loaded.favoriteQuotes:[]};if(!data.settings.seenBuild&&!isExistingInstall()){data.settings.seenBuild=APP_BUILD;save()}document.body.classList.toggle("dark",data.settings.theme==="dark");applyAccent();nav();render();checkAppUpdate();const privacyCurtain=document.getElementById("privacyCurtain");if(privacyCurtain)privacyCurtain.hidden=true;if(session.migrated)toast("Datos protegidos y migración verificada.")}catch(error){if(lifecycle!==appLifecycle)return;MiDiaSecurity.lock();dataKey=null;data=defaults();appLocked=true;clearPrivateViews();console.error("Inicio seguro:",error);const view=document.getElementById("view");const privacyCurtain=document.getElementById("privacyCurtain");if(privacyCurtain)privacyCurtain.hidden=true;if(view)view.innerHTML="<section class=\"card\"><h2>No se pudo iniciar Mi Día</h2><p>"+esc(error?.message||"Comprueba el almacenamiento del navegador y vuelve a intentarlo.")+"</p></section>"}}startApp();
+async function startApp(){const lifecycle=++appLifecycle;try{const session=await MiDiaSecurity.initialize();if(lifecycle!==appLifecycle){return}dataKey=session.dataKey;await MiDiaStorage.migrateEncryptedAttachmentMetadata(dataKey);if(lifecycle!==appLifecycle){return}appLocked=false;lastActivity=Date.now();hiddenAt=0;const loaded=session.data||{};data={...defaults(),...loaded,settings:{...defaults().settings,...(loaded.settings||{}),homeWidgets:{...defaults().settings.homeWidgets,...(loaded.settings?.homeWidgets||{})}},habitChecks:loaded.habitChecks||{},routineChecks:loaded.routineChecks||{},trash:loaded.trash||[],favoriteQuotes:Array.isArray(loaded.favoriteQuotes)?loaded.favoriteQuotes:[]};if(!data.settings.seenBuild&&!isExistingInstall()){data.settings.seenBuild=APP_BUILD;save()}document.body.classList.toggle("dark",data.settings.theme==="dark");applyAccent();nav();render();checkAppUpdate();maybeAutoRefreshNews();const privacyCurtain=document.getElementById("privacyCurtain");if(privacyCurtain)privacyCurtain.hidden=true;if(session.migrated)toast("Datos protegidos y migración verificada.")}catch(error){if(lifecycle!==appLifecycle)return;MiDiaSecurity.lock();dataKey=null;data=defaults();appLocked=true;clearPrivateViews();console.error("Inicio seguro:",error);const view=document.getElementById("view");const privacyCurtain=document.getElementById("privacyCurtain");if(privacyCurtain)privacyCurtain.hidden=true;if(view)view.innerHTML="<section class=\"card\"><h2>No se pudo iniciar Mi Día</h2><p>"+esc(error?.message||"Comprueba el almacenamiento del navegador y vuelve a intentarlo.")+"</p></section>"}}startApp();
 /* --- Actualización de la app · 2026-12-09 ---
    La PWA instalada puede quedarse en una versión vieja si iOS reanuda el
    proceso suspendido sin navegar: el service worker no se revisa y los
@@ -1862,5 +1927,5 @@ async function checkAppUpdate(manual=false){
  }
 }
 if("serviceWorker" in navigator&&location.protocol.startsWith("http"))window.addEventListener("load",()=>{navigator.serviceWorker.register("./sw.js").then(reg=>{try{if(reg&&reg.update)reg.update().catch(()=>{})}catch(e){}}).catch(()=>{});});
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkAppUpdate()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){checkAppUpdate();maybeAutoRefreshNews()}});
 })();

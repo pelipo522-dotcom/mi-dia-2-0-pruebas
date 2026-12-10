@@ -1,9 +1,14 @@
 Mi Día 2.0 — preview-release
 Fecha: 2026-12-10
-Build: 2.0.0-test.92
+Build: 2.0.0-test.93
 Rama: mi-dia-2-0
 
 Cambios de esta versión:
+- Noticias solas: un robot en GitHub trae los titulares cada hora (scripts/fetch-news.mjs) y guarda news.json en el repo; la app lee ese archivo directamente, sin pasar por los proxies que se saturaban. Si el archivo no existe o está viejo, la app usa los proxies como antes.
+- Auto-actualización al abrir: si las noticias guardadas (Inicio y deportes) tienen más de 60 minutos, la app las actualiza sola en segundo plano al arrancar y al volver a primer plano, sin pulsar nada y sin molestar con avisos.
+- Service Worker actualizado a v163 (caché renovada, con activación bajo demanda).
+
+Cambios de la versión anterior (test.92, ya incluidos):
 - Tarjeta «Novedades de la versión»: al actualizar, Inicio muestra los cambios reales de la versión nueva y se puede descartar; Ajustes permite volver a verla.
 - Avisos de lotería: la app vuelve a comprobar los números guardados con los últimos resultados oficiales (misma fuente gratuita sin clave) y avisa en Inicio y en Lotería si hay premio; si no hay premio, también lo dice.
 - Escanear ticket en Gastos: fotografía un ticket y el OCR local rellena el importe y el comercio en el formulario del gasto; nada se guarda sin revisar y confirmar.

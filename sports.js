@@ -231,6 +231,25 @@ const NEWS_PROXIES=[
  {name:"proxy.cors.dev",prefix:"https://proxy.cors.dev/"},
  {name:"AllOrigins",prefix:"https://api.allorigins.win/raw?url="}
 ];
+/* Noticias por robot (news.json) · 2026-12-10: misma dirección que en app.js.
+   Cada hora, un trabajo de GitHub Actions descarga los RSS en el servidor
+   y guarda news.json en el repo. Si el archivo no existe, está viejo o no
+   se puede leer, se usan los proxies como antes. */
+const NEWS_ROBOT_URL="https://raw.githubusercontent.com/pelipo522-dotcom/mi-dia-2-0-pruebas/mi-dia-2-0/news.json";
+async function fetchRobotSportsNews(){
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
+ try{
+  const response=await fetch(NEWS_ROBOT_URL,{signal:controller.signal,cache:"no-store",headers:{Accept:"application/json"}});
+  if(!response.ok)throw new Error("Robot de noticias HTTP "+response.status);
+  const doc=await response.json();
+  if(!doc||doc.version!==1)throw new Error("El archivo de noticias del robot no es válido.");
+  const generatedAt=Date.parse(doc.generatedAt||"");
+  if(!Number.isFinite(generatedAt)||Date.now()-generatedAt<0||Date.now()-generatedAt>=6*3600000)throw new Error("El archivo de noticias del robot está viejo.");
+  const sports=doc.sports;
+  if(!sports||!Array.isArray(sports.items)||!sports.items.length)throw new Error("El archivo de noticias del robot no trae deportes.");
+  return {fetchedAt:doc.generatedAt,items:sports.items,errors:Array.isArray(sports.errors)?sports.errors:[],total:sports.total||NEWS_FEEDS.length};
+ }finally{clearTimeout(timer)}
+}
 async function fetchRSSWithFallback(url){
  let lastError=null;
  for(const proxy of NEWS_PROXIES){
@@ -314,7 +333,7 @@ function render(settings,manual){
  newsPanel(settings)+pressCalendarsPanel(current.sport)+(current.sport==="football"?standingsPanel(settings):"")+
  '<section class="card sports-results"><div class="sports-results-head"><div><h3>Eventos y partidos</h3><p class="muted">Todos los eventos disponibles durante los próximos 30 días</p></div><span class="pill" id="sportsCount">'+(cache?.events?.length||0)+' eventos guardados</span></div>'+statusFilterHTML()+'<div id="sportsLiveStatus" class="sports-live-status">'+(cache?"Mostrando los últimos datos guardados.":"Pulsa Actualizar para consultar las fuentes públicas.")+'</div><div id="sportsEventList">'+(cache?.events?.length?cache.events.filter(e=>!current.query||JSON.stringify(e).toLowerCase().includes(current.query.toLowerCase())).map(e=>eventCard(e,settings)).join(""):'<div class="empty"><b>Aún no hay datos descargados</b>Conéctate a Internet y pulsa Actualizar. Los calendarios manuales siguen disponibles.</div>')+'</div></section>'+
  '<section class="card sports-manual"><div class="sports-results-head"><div><h3>Mis eventos guardados</h3><p class="muted">Registros manuales de esta instalación</p></div><button class="btn secondary" data-new="sports">Añadir evento</button></div>'+(manualRows.length?manualRows.map(e=>'<article class="sports-event"><div class="sports-event-date">'+safe(e.date||"")+'</div><div class="sports-event-main"><b>'+safe(e.title||"Evento")+'</b><small>'+safe([e.sport,e.competition,e.homeTeam,e.awayTeam,e.time].filter(Boolean).join(" · "))+'</small></div><span class="pill">'+safe(e.status||"Guardado")+'</span></article>').join(""):'<p class="muted">Todavía no tienes eventos manuales.</p>')+'</section>'+
- '<p class="sports-disclaimer">Las fuentes externas son independientes y pueden ofrecer coberturas distintas. ESPN es una interfaz pública no oficial; TheSportsDB tiene límites en su modalidad gratuita; las clasificaciones se consultan bajo demanda y se limitan a cinco intentos diarios. Los RSS de noticias se leen a través de proxies públicos (proxy.cors.dev, con AllOrigins como respaldo) porque los medios no permiten la lectura directa desde Safari; si un medio no responde en ninguno, aparece en Fuentes sin respuesta y se puede abrir desde Fuentes. OpenF1 ofrece datos históricos desde 2023 y reserva el directo para planes de pago. La aplicación no garantiza marcadores en directo ni actualizaciones en segundo plano.</p>';
+ '<p class="sports-disclaimer">Las fuentes externas son independientes y pueden ofrecer coberturas distintas. ESPN es una interfaz pública no oficial; TheSportsDB tiene límites en su modalidad gratuita; las clasificaciones se consultan bajo demanda y se limitan a cinco intentos diarios. Las noticias se leen del archivo que actualiza cada hora el robot de GitHub; si el archivo no está disponible, los RSS se leen a través de proxies públicos (proxy.cors.dev, con AllOrigins como respaldo) porque los medios no permiten la lectura directa desde Safari; si un medio no responde en ninguno, aparece en Fuentes sin respuesta y se puede abrir desde Fuentes. OpenF1 ofrece datos históricos desde 2023 y reserva el directo para planes de pago. La aplicación no garantiza marcadores en directo ni actualizaciones en segundo plano.</p>';
 }
 async function saveSettings(){
  mountedSettings={...mountedSettings};
@@ -359,6 +378,10 @@ async function refresh(force){
 }
 
 async function fetchSportsNews(){
+ try{
+  const robot=await fetchRobotSportsNews();
+  if(robot)return robot;
+ }catch(error){console.warn("Noticias deportivas robot:",error)}
  const results=await Promise.allSettled(NEWS_FEEDS.map(fetchNewsFeed));
  const items=[],errors=[];
  results.forEach((result,index)=>{if(result.status==="fulfilled")items.push(...result.value);else errors.push(NEWS_FEEDS[index].name)});
@@ -422,6 +445,8 @@ async function mount(root,settings,onSave,manual){
  const cacheAge=cache?.fetchedAt?Date.now()-new Date(cache.fetchedAt).getTime():Infinity;
  if(!cache?.fetchedAt||!cache?.events?.length||hasFailedEntries||!Number.isFinite(cacheAge)||cacheAge>15*60*1000)await refresh(true);
  else await refresh(false);
+ const newsAge=mountedSettings.newsCache?.fetchedAt?Date.now()-new Date(mountedSettings.newsCache.fetchedAt).getTime():Infinity;
+ if(newsAge>60*60*1000)refreshNews(true).catch(error=>console.warn("Noticias deportivas:",error));
 }
 window.MiDiaSports={render, mount, refreshNewsCache:fetchSportsNews, version:"1.0.0"};
 })();

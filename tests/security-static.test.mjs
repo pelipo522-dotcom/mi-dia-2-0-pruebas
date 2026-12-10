@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import vm from "node:vm";
+import { parseRssFeed, buildHomeRecord, buildSportsRecord, isFreshRobotNews } from "../scripts/fetch-news.mjs";
 import { readFile } from "node:fs/promises";
 
 const read = (path) => readFile(new URL("../" + path, import.meta.url), "utf8");
@@ -85,9 +86,9 @@ test("los datos y adjuntos cifrados siguen usando IndexedDB", () => {
 });
 
 test("la caché del service worker corresponde a la versión enlazada", () => {
-  assert.match(sw, /mi-dia-2-0-v162/);
+  assert.match(sw, /mi-dia-2-0-v163/);
   assert.ok(html.includes("styles.css?v=48"));
-  assert.ok(html.includes("app.js?v=122"));
+  assert.ok(html.includes("app.js?v=123"));
 });
 
 
@@ -164,8 +165,8 @@ test("bienestar resume sueño y actividad y documenta el límite de Apple Salud 
 });
 
 test("la versión de prueba y la caché se incrementan al ampliar hábitos", () => {
-  assert.match(sw, /mi-dia-2-0-v162/);
-  assert.ok(html.includes("app.js?v=122"));
+  assert.match(sw, /mi-dia-2-0-v163/);
+  assert.ok(html.includes("app.js?v=123"));
 });
 
 
@@ -176,10 +177,10 @@ test("las copias cifradas conservan las comprobaciones diarias de las rutinas", 
 });
 
 test("el módulo Deportes integra fuentes públicas y caché en la configuración local", () => {
-  assert.match(html, /sports\.js\?v=23/);
+  assert.match(html, /sports\.js\?v=24/);
   assert.match(app, /MiDiaSports\.mount\(sportsRoot/);
   assert.match(app, /function sportsPage\(\)\{return '<div id="sportsHubRoot"><\/div>'\}/);
-  assert.match(sw, /mi-dia-2-0-v162/);
+  assert.match(sw, /mi-dia-2-0-v163/);
   assert.match(sw, /"\.\/sports\.js"/);
   assert.match(sports, /NEWS_FEEDS/);
   assert.match(sports, /proxy\.cors\.dev/);
@@ -269,7 +270,7 @@ test("el cálculo de turnos contempla jornadas nocturnas y valida las horas",()=
 test("las copias cifradas validan contraseña, integridad, tamaños e identificadores antes de restaurar",()=>{assert.match(security,/attachments\.length > 5000/);assert.match(security,/const decodedSize = item\.data\.length \/ 4 \* 3 - padding/);assert.match(security,/contenido Base64 de un archivo adjunto no es válido/);assert.doesNotMatch(security,/MiDiaCrypto\.fromBase64\(item\.data\)/);assert.match(security,/seen\.has\(item\.id\)/);assert.ok(security.includes("totalBytes > 40 * 1024 * 1024"))});
 test("la restauración valida los datos y todos los adjuntos antes de iniciar la transacción IndexedDB",()=>{assert.match(db,/Array\.isArray\(value\)/);assert.match(db,/let totalBytes = 0/);assert.match(db,/store\.clear\(\)/);assert.match(db,/tx\.onabort/)});
 test("la restauración genera una copia cifrada previa y pide comprobar que se guardó",()=>{assert.match(app,/currentSnapshot=JSON\.parse\(JSON\.stringify\(data\)\)/);assert.match(app,/mi-dia-respaldo-previo-/);assert.match(app,/¿Has comprobado que la copia está guardada/);assert.match(app,/const snapshot=JSON\.parse\(JSON\.stringify\(data\)\)/)});
-test("el service worker almacena en caché las rutas versionadas de seguridad para uso sin conexión",()=>{assert.match(html,/db\.js\?v=22/);assert.match(html,/security\.js\?v=9/);assert.match(sw,/\.\/crypto\.js\?v=2/);assert.match(sw,/\.\/db\.js\?v=22/);assert.match(sw,/\.\/security\.js\?v=9/);assert.match(sw,/app\.js\?v=122/)});
+test("el service worker almacena en caché las rutas versionadas de seguridad para uso sin conexión",()=>{assert.match(html,/db\.js\?v=22/);assert.match(html,/security\.js\?v=9/);assert.match(sw,/\.\/crypto\.js\?v=2/);assert.match(sw,/\.\/db\.js\?v=22/);assert.match(sw,/\.\/security\.js\?v=9/);assert.match(sw,/app\.js\?v=123/)});
 
 
 test("los metadatos de adjuntos (documento, fecha, nombre y tipo) se cifran y migran al desbloquear",()=>{assert.match(db,/documentId: normalizedDocumentId, createdAt, name, type, size/);assert.match(db,/async function migrateEncryptedAttachmentMetadata\(dataKey\)/);assert.match(db,/MiDiaCrypto\.encryptJson\(dataKey, \{ \.\.\.meta, documentId, createdAt \}/);assert.match(app,/await MiDiaStorage\.migrateEncryptedAttachmentMetadata\(dataKey\)/);assert.match(app,/MiDiaSecurity\.lock\(\);dataKey=null;data=defaults\(\);appLocked=true/)});
@@ -1067,4 +1068,127 @@ test("Inicio tiene acciones rápidas, incluido escanear ticket", () => {
   assert.match(app, /data-new="transactions">＋ Gasto/);
   assert.match(app, /quickActionsCard\(\)\+remindersHomeCard\(\)/);
   assert.match(css, /\.quick-actions-card/);
+});
+
+/* --- Noticias por robot y auto-actualización · 2026-12-10 (versión 2.0.0-test.93) --- */
+
+test("parseRssFeed entiende RSS 2.0 con CDATA, medios y entidades", () => {
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/" xmlns:dc="http://purl.org/dc/elements/1.1/">
+<channel><title>Prueba</title>
+<item><title><![CDATA[Gol del Málaga &amp; victoria]]></title><link>https://ejemplo.test/noticia-1</link><pubDate>Wed, 10 Dec 2026 08:00:00 GMT</pubDate><description><![CDATA[El Málaga gana <img src="https://ejemplo.test/foto.jpg"> en casa.]]></description><dc:creator>Diario Prueba</dc:creator><media:content url="https://ejemplo.test/media.jpg" type="image/jpeg" /></item>
+<item><title>Sin enlace</title><description>Sin URL válida</description></item>
+<item><title>Repetida</title><link>https://ejemplo.test/noticia-2</link><pubDate>Wed, 10 Dec 2026 09:00:00 GMT</pubDate><description>Duplicada por URL</description></item>
+</channel></rss>`;
+  const items = parseRssFeed(xml);
+  assert.equal(items.length, 2);
+  assert.equal(items[0].title, "Gol del Málaga & victoria");
+  assert.equal(items[0].url, "https://ejemplo.test/noticia-1");
+  assert.equal(items[0].source, "Diario Prueba");
+  assert.equal(items[0].image, "https://ejemplo.test/media.jpg");
+  assert.equal(items[1].title, "Repetida");
+});
+
+test("parseRssFeed entiende Atom con enlace href", () => {
+  const xml = `<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>Entrada Atom</title><link href="https://ejemplo.test/atom-1" /><updated>2026-12-10T07:00:00Z</updated><summary>Resumen atom</summary></entry></feed>`;
+  const items = parseRssFeed(xml);
+  assert.equal(items.length, 1);
+  assert.equal(items[0].url, "https://ejemplo.test/atom-1");
+  assert.equal(items[0].date, "2026-12-10T07:00:00Z");
+  assert.throws(() => parseRssFeed("<rss><parsererror>mal</parsererror></rss>"), /formato válido/);
+});
+
+test("buildHomeRecord agrupa por sección, dedupica y corta a 3 titulares", () => {
+  const now = Date.now();
+  const item = (title, url, date) => ({ title, url, date, source: "", image: "", description: "" });
+  const rec = buildHomeRecord([
+    { key: "malaga", title: "Málaga y provincia", sources: [{ name: "A" }, { name: "B" }], settled: [
+      { status: "fulfilled", value: [item("T1", "https://x.test/1", "2026-12-10T08:00:00Z"), item("T2", "https://x.test/2", "2026-12-10T09:00:00Z"), item("T3", "https://x.test/3", "2026-12-10T07:00:00Z"), item("T4", "https://x.test/4", "2026-12-10T06:00:00Z")] },
+      { status: "rejected", reason: new Error("caída") }
+    ]},
+    { key: "espana", title: "España", sources: [{ name: "C" }], settled: [
+      { status: "fulfilled", value: [item("T2", "https://x.test/9", "2026-12-10T10:00:00Z")] }
+    ]}
+  ], now);
+  assert.equal(rec.sections[0].items.length, 3);
+  assert.equal(rec.sections[0].items[0].title, "T2");
+  assert.equal(rec.sections[0].sourcesOk, 1);
+  assert.equal(rec.sections[0].sourcesTotal, 2);
+  assert.deepEqual(rec.sections[0].sourceErrors, ["B"]);
+  assert.equal(rec.sections[1].items.length, 0);
+  assert.equal(rec.partial, true);
+  assert.equal(rec.savedAt, now);
+});
+
+test("buildSportsRecord deduce el deporte y dedupica por URL", () => {
+  const now = Date.now();
+  const rec = buildSportsRecord([
+    { feed: { name: "MARCA", sport: "General", home: "https://marca.test/" }, status: "fulfilled", value: [
+      { title: "Alcaraz gana el torneo de tenis", url: "https://x.test/a", date: "2026-12-10T08:00:00Z", source: "", image: "", description: "" },
+      { title: "Alcaraz gana el torneo de tenis", url: "https://x.test/a", date: "2026-12-10T08:00:00Z", source: "", image: "", description: "" }
+    ]},
+    { feed: { name: "AS · Fútbol", sport: "Fútbol", home: "https://as.test/" }, status: "rejected", reason: new Error("x") }
+  ], now);
+  assert.equal(rec.items.length, 1);
+  assert.equal(rec.items[0].sport, "Tenis");
+  assert.equal(rec.items[0].publisher, "MARCA");
+  assert.deepEqual(rec.errors, ["AS · Fútbol"]);
+  assert.equal(rec.total, 2);
+  assert.equal(rec.fetchedAt, new Date(now).toISOString());
+});
+
+test("isFreshRobotNews acepta un archivo reciente y rechaza viejo, vacío o sin versión", () => {
+  const now = Date.now();
+  const fresh = { version: 1, generatedAt: new Date(now).toISOString(), home: { sections: [{ items: [{ title: "x" }] }] } };
+  assert.equal(isFreshRobotNews(fresh, now), true);
+  assert.equal(isFreshRobotNews({ ...fresh, generatedAt: new Date(now - 7 * 3600000).toISOString() }, now), false);
+  assert.equal(isFreshRobotNews({ ...fresh, generatedAt: new Date(now + 3600000).toISOString() }, now), false);
+  assert.equal(isFreshRobotNews({ ...fresh, version: 2 }, now), false);
+  assert.equal(isFreshRobotNews({ ...fresh, home: { sections: [{ items: [] }] } }, now), false);
+  assert.equal(isFreshRobotNews({ ...fresh, home: {} }, now), false);
+  assert.equal(isFreshRobotNews(null, now), false);
+});
+
+test("la app lee news.json del robot antes que los proxies y conserva el respaldo", () => {
+  assert.match(app, /raw\.githubusercontent\.com\/pelipo522-dotcom\/mi-dia-2-0-pruebas\/mi-dia-2-0\/news\.json/);
+  assert.match(app, /const NEWS_ROBOT_URL=/);
+  assert.match(app, /function fetchRobotNews\(\)/);
+  assert.match(app, /isUsableRobotNews\(doc,Date\.now\(\)\)/);
+  assert.match(app, /await fetchRobotNews\(\)/);
+  assert.match(app, /viaRobot:true/);
+  assert.match(app, /Actualizado por el robot/);
+  assert.match(app, /function fetchNewsRSS\(source\)/);
+  assert.match(app, /proxy\.cors\.dev/);
+  const robotUrl = (src) => src.match(/raw\.githubusercontent\.com\/pelipo522-dotcom\/mi-dia-2-0-pruebas\/mi-dia-2-0\/news\.json/)[0];
+  assert.equal(robotUrl(app), robotUrl(sports));
+  assert.match(sports, /function fetchRobotSportsNews\(\)/);
+  assert.match(sports, /await fetchRobotSportsNews\(\)/);
+});
+
+test("newsAutoRefreshDue solo pide actualizar si han pasado 60 minutos o no hay caché", () => {
+  const { newsAutoRefreshDue, isUsableRobotNews } = pureHelpers();
+  const now = Date.now();
+  assert.equal(newsAutoRefreshDue(now - 59 * 60 * 1000, now), false);
+  assert.equal(newsAutoRefreshDue(now - 60 * 60 * 1000, now), true);
+  assert.equal(newsAutoRefreshDue(now - 5 * 3600000, now), true);
+  assert.equal(newsAutoRefreshDue(null, now), true);
+  assert.equal(newsAutoRefreshDue(undefined, now), true);
+  assert.equal(newsAutoRefreshDue(now - 1000, now), false);
+  const fresh = { version: 1, generatedAt: new Date(now).toISOString(), home: { sections: [{ items: [{ title: "x" }] }] } };
+  assert.equal(isUsableRobotNews(fresh, now), true);
+  assert.equal(isUsableRobotNews({ ...fresh, generatedAt: new Date(now - 7 * 3600000).toISOString() }, now), false);
+  assert.equal(isUsableRobotNews({ ...fresh, version: 0 }, now), false);
+  assert.equal(isUsableRobotNews({ ...fresh, home: { sections: [] } }, now), false);
+});
+
+test("la auto-actualización corre al arrancar y al volver, y Deportes al abrirse", () => {
+  assert.match(app, /function maybeAutoRefreshNews\(\)/);
+  assert.match(app, /autoNewsRunning/);
+  assert.match(app, /autoNewsLastAt/);
+  assert.match(app, /checkAppUpdate\(\);maybeAutoRefreshNews\(\);/);
+  assert.match(app, /if\(!document\.hidden\)\{checkAppUpdate\(\);maybeAutoRefreshNews\(\)\}/);
+  assert.match(app, /Noticias solas: un robot en GitHub trae los titulares cada hora/);
+  assert.match(sports, /newsAge/);
+  assert.match(sports, /refreshNews\(true\)\.catch/);
+  assert.match(sports, /robot de GitHub/);
 });
