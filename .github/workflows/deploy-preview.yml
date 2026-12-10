@@ -31,7 +31,7 @@ jobs:
       - name: Preparar archivos de la vista previa
         run: |
           mkdir -p _site
-          cp index.html styles.css app.js sports.js health-import.js document-scanner.js document-pdf.js document-ocr.js crypto.js db.js security.js sw.js manifest.json icon.svg apple-touch-icon.png favicon.ico icon-192.png icon-512.png lottery.js reminders.js reports.js stickers.js tarot.js class-receipt.js courses.js home.js media.js packing.js stored.js tickets.js wishlist.js workouts.js year.js finance96.js scheduling.js attendance.js swaps.js trips96.js diary96.js lottery96.js news96.js store-prices.js places-map.js whatsapp-share.js preview-release.txt _site/
+          cp index.html styles.css app.js sports.js health-import.js document-scanner.js document-pdf.js document-ocr.js crypto.js db.js security.js sw.js manifest.json icon.svg apple-touch-icon.png favicon.ico icon-192.png icon-512.png lottery.js reminders.js reports.js stickers.js tarot.js class-receipt.js courses.js home.js media.js packing.js stored.js tickets.js wishlist.js workouts.js year.js finance96.js scheduling.js attendance.js swaps.js trips96.js diary96.js lottery96.js news96.js store-prices.js places-map.js whatsapp-share.js accent97.js backup97.js currency.js decide.js games.js gas.js memory.js music.js quiz.js sudoku.js weather7.js preview-release.txt _site/
           mkdir -p /tmp/tesseract-js /tmp/tesseract-core /tmp/pdfjs-dist _site/vendor/ocr/core _site/vendor/ocr/lang _site/vendor/pdfjs
           npm pack tesseract.js@7.0.0 --silent
           npm pack tesseract.js-core@7.0.0 --silent
