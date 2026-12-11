@@ -1,4 +1,4 @@
-/* Mi Día 2.0 — Módulo Precios por tienda.
+/* Mi Todo — Módulo Precios por tienda.
    Registra cuánto cuesta un producto en cada tienda, destaca la
    tienda más barata por producto y guarda el historial de precios
    por producto y por tienda, para decidir dónde comprar.

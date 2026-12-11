@@ -62,7 +62,7 @@
         resolve(db);
       };
       request.onerror = () => { opening = null; reject(request.error || new Error("No se pudo abrir el almacenamiento local.")); };
-      request.onblocked = () => { wasBlocked = true; opening = null; reject(new Error("Cierra otras pestañas de Mi Día y vuelve a intentarlo. El navegador ha bloqueado la actualización del almacenamiento.")); };
+      request.onblocked = () => { wasBlocked = true; opening = null; reject(new Error("Cierra otras pestañas de Mi Todo y vuelve a intentarlo. El navegador ha bloqueado la actualización del almacenamiento.")); };
     });
     return opening;
   }
@@ -377,7 +377,7 @@
 
 
   // Bóveda privada independiente: registros y metadatos sensibles cifrados
-  // en un object store separado, fuera de las copias generales de Mi Día.
+  // en un object store separado, fuera de las copias generales de Mi Todo.
   async function getPrivateVaultConfig() {
     const db = await openDatabase(), tx = db.transaction(PRIVATE_VAULT, "readonly");
     return read(tx.objectStore(PRIVATE_VAULT).get("config"));

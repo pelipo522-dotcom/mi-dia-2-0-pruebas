@@ -4,20 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f4f5ef">
-<meta name="description" content="Mi Día 2.0, tu espacio personal y privado.">
+<meta name="description" content="Mi Todo, tu espacio personal y privado.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob:; connect-src 'self' https:; font-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="robots" content="noindex,nofollow">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="icon" href="./favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
-<link rel="stylesheet" href="./styles.css?v=55">
-<title>Mi Día 2.0</title>
+<link rel="stylesheet" href="./styles.css?v=56">
+<title>Mi Todo</title>
 </head>
 <body>
 <div id="app">
 <header class="topbar">
-  <button class="brand" data-action="home" aria-label="Ir al inicio"><span class="brand-mark">m</span><span><b>mi día</b><small>tu espacio personal</small></span></button>
+  <button class="brand" data-action="home" aria-label="Ir al inicio"><span class="brand-mark">m</span><span><b>Mi Todo</b><small>tu espacio personal</small></span></button>
   <div class="top-actions"><button class="icon-btn quick-add-trigger" data-action="global-add" aria-label="Crear nuevo elemento">＋</button><button class="icon-btn" data-action="search" aria-label="Buscar">⌕</button><button class="icon-btn" data-action="theme" aria-label="Cambiar tema">◐</button><button class="avatar" data-action="profile" aria-label="Perfil">M</button></div>
 </header>
 <div id="globalQuickAdd" class="quick-add-panel" hidden><div class="quick-add-head"><b>Crear rápidamente</b><button class="item-action" data-action="global-add-close" aria-label="Cerrar">×</button></div><div class="quick-add-grid"><button class="quick-add-option" data-new="tasks">Tarea</button><button class="quick-add-option" data-new="events">Evento</button><button class="quick-add-option" data-new="habits">Hábito</button><button class="quick-add-option" data-new="transactions">Gasto</button><button class="quick-add-option" data-new="entries">Diario</button><button class="quick-add-option" data-new="memories">Recuerdo</button><button class="quick-add-option" data-new="shopping">Compra</button><button class="quick-add-option" data-new="meals">Comida</button><button class="quick-add-option" data-new="students">Alumno</button><button class="quick-add-option" data-new="lessons">Clase</button><button class="quick-add-option" data-new="projects">Viaje / proyecto</button><button class="quick-add-option" data-new="documents">Documento</button><button class="quick-add-option" data-new="shifts">Turno</button><button class="quick-add-option" data-new="wellbeing">Bienestar</button></div></div>
@@ -34,8 +34,8 @@
 </div>
 <nav class="mobile-nav" id="mobileNav" aria-label="Navegación móvil"></nav>
 </div>
-<div class="modal-backdrop" id="modal" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><header class="modal-head"><div><p class="eyebrow">MI DÍA 2.0</p><h2 id="modalTitle">Nuevo elemento</h2></div><button class="icon-btn" data-action="close-modal" aria-label="Cerrar">×</button></header><form id="itemForm"><div id="formFields" class="form-grid"></div><footer class="modal-foot"><button type="button" class="btn secondary" data-action="close-modal">Cancelar</button><button class="btn primary" type="submit">Guardar</button></footer></form></section></div>
-<div id="privacyCurtain" class="privacy-curtain" aria-hidden="true" hidden><div class="privacy-curtain-card"><span class="security-mark">m</span><p class="eyebrow">MI DÍA 2.0</p><h2>Tu espacio está protegido</h2><p>Vuelve a la aplicación para continuar.</p></div></div>
+<div class="modal-backdrop" id="modal" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><header class="modal-head"><div><p class="eyebrow">MI TODO</p><h2 id="modalTitle">Nuevo elemento</h2></div><button class="icon-btn" data-action="close-modal" aria-label="Cerrar">×</button></header><form id="itemForm"><div id="formFields" class="form-grid"></div><footer class="modal-foot"><button type="button" class="btn secondary" data-action="close-modal">Cancelar</button><button class="btn primary" type="submit">Guardar</button></footer></form></section></div>
+<div id="privacyCurtain" class="privacy-curtain" aria-hidden="true" hidden><div class="privacy-curtain-card"><span class="security-mark">m</span><p class="eyebrow">MI TODO</p><h2>Tu espacio está protegido</h2><p>Vuelve a la aplicación para continuar.</p></div></div>
 <div id="securityGate" class="security-gate" aria-live="polite" hidden></div>
 <div id="backupPasswordGate" class="security-gate" aria-live="polite" hidden></div>
 <div id="sessionLockGate" class="security-gate" aria-live="polite" hidden></div>
@@ -44,55 +44,55 @@
 <input id="icsPicker" type="file" accept=".ics,text/calendar" hidden>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="./crypto.js?v=3" defer></script>
-<script src="./db.js?v=22" defer></script>
-<script src="./security.js?v=10" defer></script>
-<script src="./sports.js?v=26" defer></script>
-<script src="./lottery.js?v=1" defer></script>
-<script src="./lottery96.js?v=1" defer></script>
-<script src="./news96.js?v=1" defer></script>
-<script src="./reminders.js?v=3" defer></script>
-<script src="./reports.js?v=2" defer></script>
-<script src="./stickers.js?v=1" defer></script>
-<script src="./tarot.js?v=1" defer></script>
-<script src="./media.js?v=1" defer></script>
-<script src="./home.js?v=1" defer></script>
-<script src="./workouts.js?v=1" defer></script>
-<script src="./wishlist.js?v=1" defer></script>
-<script src="./courses.js?v=2" defer></script>
-<script src="./tickets.js?v=1" defer></script>
-<script src="./year.js?v=2" defer></script>
-<script src="./stored.js?v=1" defer></script>
-<script src="./packing.js?v=1" defer></script>
-<script src="./attendance.js?v=1" defer></script>
-<script src="./swaps.js?v=1" defer></script>
-<script src="./store-prices.js?v=1" defer></script>
-<script src="./places-map.js?v=1" defer></script>
-<script src="./class-receipt.js?v=1" defer></script>
-<script src="./scheduling.js?v=2" defer></script>
-<script src="./trips96.js?v=1" defer></script>
-<script src="./diary96.js?v=1" defer></script>
-<script src="./finance96.js?v=2" defer></script>
-<script src="./whatsapp-share.js?v=1" defer></script>
-<script src="./backup97.js?v=1" defer></script>
-<script src="./weather7.js?v=1" defer></script>
-<script src="./currency.js?v=1" defer></script>
-<script src="./accent97.js?v=1" defer></script>
-<script src="./music.js?v=1" defer></script>
-<script src="./sudoku.js?v=2" defer></script>
-<script src="./memory.js?v=1" defer></script>
-<script src="./quiz.js?v=1" defer></script>
-<script src="./games.js?v=1" defer></script>
-<script src="./decide.js?v=1" defer></script>
-<script src="./gas.js?v=1" defer></script>
+<script src="./db.js?v=23" defer></script>
+<script src="./security.js?v=11" defer></script>
+<script src="./sports.js?v=27" defer></script>
+<script src="./lottery.js?v=2" defer></script>
+<script src="./lottery96.js?v=2" defer></script>
+<script src="./news96.js?v=2" defer></script>
+<script src="./reminders.js?v=4" defer></script>
+<script src="./reports.js?v=3" defer></script>
+<script src="./stickers.js?v=2" defer></script>
+<script src="./tarot.js?v=2" defer></script>
+<script src="./media.js?v=2" defer></script>
+<script src="./home.js?v=2" defer></script>
+<script src="./workouts.js?v=2" defer></script>
+<script src="./wishlist.js?v=2" defer></script>
+<script src="./courses.js?v=3" defer></script>
+<script src="./tickets.js?v=2" defer></script>
+<script src="./year.js?v=3" defer></script>
+<script src="./stored.js?v=2" defer></script>
+<script src="./packing.js?v=2" defer></script>
+<script src="./attendance.js?v=2" defer></script>
+<script src="./swaps.js?v=2" defer></script>
+<script src="./store-prices.js?v=2" defer></script>
+<script src="./places-map.js?v=2" defer></script>
+<script src="./class-receipt.js?v=2" defer></script>
+<script src="./scheduling.js?v=3" defer></script>
+<script src="./trips96.js?v=2" defer></script>
+<script src="./diary96.js?v=2" defer></script>
+<script src="./finance96.js?v=3" defer></script>
+<script src="./whatsapp-share.js?v=2" defer></script>
+<script src="./backup97.js?v=2" defer></script>
+<script src="./weather7.js?v=2" defer></script>
+<script src="./currency.js?v=2" defer></script>
+<script src="./accent97.js?v=2" defer></script>
+<script src="./music.js?v=2" defer></script>
+<script src="./sudoku.js?v=3" defer></script>
+<script src="./memory.js?v=2" defer></script>
+<script src="./quiz.js?v=2" defer></script>
+<script src="./games.js?v=2" defer></script>
+<script src="./decide.js?v=2" defer></script>
+<script src="./gas.js?v=2" defer></script>
 <script src="./health-import.js?v=2" defer></script>
-<script src="./document-scanner.js?v=2" defer></script>
-  <script src="./document-pdf.js?v=3" defer></script>
+<script src="./document-scanner.js?v=3" defer></script>
+  <script src="./document-pdf.js?v=4" defer></script>
   <script src="./vendor/pdfjs/pdf.min.js?v=3" defer></script>
   <script src="./vendor/ocr/tesseract.min.js?v=7" defer></script>
-  <script src="./document-ocr.js?v=2" defer></script>
-<script src="./quotes.js?v=1" defer></script>
-<script src="./tv.js?v=2" defer></script>
-<script src="./app.js?v=131" defer></script>
+  <script src="./document-ocr.js?v=3" defer></script>
+<script src="./quotes.js?v=2" defer></script>
+<script src="./tv.js?v=3" defer></script>
+<script src="./app.js?v=132" defer></script>
 <div id="confirmDialog" class="confirm-dialog" hidden><section class="confirm-dialog-card" role="alertdialog" aria-modal="true" aria-labelledby="confirmDialogTitle" aria-describedby="confirmDialogMessage"><h2 id="confirmDialogTitle">Confirmar</h2><p id="confirmDialogMessage"></p><div class="confirm-dialog-actions"><button type="button" class="btn secondary" id="confirmDialogCancel">Cancelar</button><button type="button" class="btn primary" id="confirmDialogOk">Eliminar</button></div></section></div>
 <div id="whatsappShareDialog" class="confirm-dialog" hidden><section class="confirm-dialog-card" role="dialog" aria-modal="true" aria-labelledby="whatsappShareTitle"><h2 id="whatsappShareTitle">Compartir por WhatsApp</h2><p class="muted">Revisa el texto. Nada se envía automáticamente: al pulsar «Abrir WhatsApp» se abre WhatsApp con este texto y eres tú quien pulsa Enviar allí.</p><textarea id="whatsappShareText" rows="7" maxlength="2000" style="width:100%"></textarea><p id="whatsappShareCount" class="muted"></p><div class="confirm-dialog-actions"><button type="button" class="btn secondary" id="whatsappShareCancel">Cancelar</button><a id="whatsappShareOpen" class="btn primary" href="https://wa.me/?text=" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:inline-block">Abrir WhatsApp</a></div></section></div>
 <div id="detailDialog" class="confirm-dialog" hidden><section class="confirm-dialog-card detail-dialog-card" role="dialog" aria-modal="true" aria-labelledby="detailDialogTitle"><h2 id="detailDialogTitle">Detalle</h2><div id="detailDialogBody"></div><div class="confirm-dialog-actions" id="detailDialogActions"></div></section></div>

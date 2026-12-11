@@ -1,4 +1,4 @@
-/* Mi Día 2.0 — Módulo Mis entrenamientos.
+/* Mi Todo — Módulo Mis entrenamientos.
    Registra entrenamientos (tipo, duración, ejercicios y peso opcional),
    resume las sesiones y los minutos de los últimos 7 y 30 días y los
    minutos por tipo, y muestra un resumen informativo de los minutos de

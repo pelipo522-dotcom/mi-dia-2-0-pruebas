@@ -1,4 +1,4 @@
-/* Mi Día 2.0 — Módulo Informes y gráficos.
+/* Mi Todo — Módulo Informes y gráficos.
    Representa los datos de la app en gráficos y los exporta a PDF.
    - Gastos por categoría (subgrupos) y evolución; notas de los alumnos;
      peso; sueño; cumplimiento de hábitos.
@@ -628,7 +628,7 @@
     ctx.fillStyle = "#1f2937"; ctx.textBaseline = "alphabetic";
     var y = M + 40;
     ctx.font = "bold 44px sans-serif";
-    ctx.fillText("Mi Día 2.0 — Informe de " + vm.title, M, y);
+    ctx.fillText("Mi Todo — Informe de " + vm.title, M, y);
     y += 52;
     ctx.font = "28px sans-serif"; ctx.fillStyle = "#6b7280";
     ctx.fillText("Periodo: " + range.start + " a " + range.end + "   ·   Generado: " + generatedAt, M, y);
@@ -674,7 +674,7 @@
       });
     }
     ctx.font = "22px sans-serif"; ctx.fillStyle = "#9aa3ad";
-    ctx.fillText("Informe generado en el dispositivo con Mi Día 2.0. Datos informativos: consulta la fuente oficial cuando corresponda.", M, H - 60);
+    ctx.fillText("Informe generado en el dispositivo con Mi Todo. Datos informativos: consulta la fuente oficial cuando corresponda.", M, H - 60);
     ctx.fillText("Página " + (pageIndex + 1), W - M - 110, H - 60);
     return page;
   }

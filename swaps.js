@@ -1,4 +1,4 @@
-/* Mi Día 2.0 — Módulo Intercambio de turnos.
+/* Mi Todo — Módulo Intercambio de turnos.
    Registra los cambios de turno acordados con un compañero: fecha,
    con quién, tu turno y el turno de la otra persona, más notas.
    Almacenamiento: colección propia `shiftSwaps` con

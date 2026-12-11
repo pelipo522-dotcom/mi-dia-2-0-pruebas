@@ -1,4 +1,4 @@
-/* Mi Día 2.0 — Viajes: presupuesto del viaje y cuenta atrás (test.96).
+/* Mi Todo — Viajes: presupuesto del viaje y cuenta atrás (test.96).
    Funciones puras sobre los datos que ya guarda la app, sin escribir
    nada y sin enviar nada a ningún servidor (LOPD: todo local y cifrado,
    como el resto de módulos).

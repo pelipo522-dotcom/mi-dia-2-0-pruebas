@@ -1,4 +1,4 @@
-/* Mi Día 2.0 — Recibo en PDF para clases particulares.
+/* Mi Todo — Recibo en PDF para clases particulares.
    Genera el recibo mensual de un alumno: todas sus clases con estado
    "Asistió" en ese mes, con fecha, asignatura, duración e importe, el
    total del mes y cuánto está cobrado o pendiente de cobro.
@@ -211,7 +211,7 @@
     }
 
     ctx.font = "22px sans-serif"; ctx.fillStyle = "#9aa3ad";
-    ctx.fillText("Documento generado en el dispositivo con Mi Día 2.0.", MARGIN, PAGE_H - 60);
+    ctx.fillText("Documento generado en el dispositivo con Mi Todo.", MARGIN, PAGE_H - 60);
     ctx.fillText("Página " + (pageIndex + 1) + " de " + pageCount, PAGE_W - MARGIN - 170, PAGE_H - 60);
     return page;
   }

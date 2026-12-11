@@ -1,4 +1,4 @@
-/* Mi Día 2.0 · Cartelera TV (test.100)
+/* Mi Todo · Cartelera TV (test.100)
  * Programación de hoy y mañana de 23 cadenas de la TDT nacional.
  * Fuentes públicas y gratuitas, sin clave:
  *  - PRIMARIA: XMLTV gzip de EPGshare (epgshare01.online), horas en UTC.

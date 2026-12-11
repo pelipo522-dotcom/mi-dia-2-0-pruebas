@@ -1,4 +1,4 @@
-/* Mi Dia 2.0 - Frases motivadoras para el widget "UN PENSAMIENTO PARA HOY" de Inicio.
+/* Mi Todo - Frases motivadoras para el widget "UN PENSAMIENTO PARA HOY" de Inicio.
    1000 frases originales en español, escritas para esta app: no proceden de
    ninguna colección ni de internet. Cada vez que se abre la app se muestra
    una frase distinta, sin repetir ninguna hasta haber recorrido las 1000, y

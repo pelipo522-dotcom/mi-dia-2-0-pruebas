@@ -1,4 +1,4 @@
-/* Mi Día 2.0 — Conversor de moneda en Viajes.
+/* Mi Todo — Conversor de moneda en Viajes.
    Convierte cantidades entre monedas para preparar los gastos de un viaje,
    con los tipos de cambio del día. Fuente principal: exchangerate-api.com
    (v4, sin clave, base EUR). Respaldo: frankfurter.app y open.er-api.com.

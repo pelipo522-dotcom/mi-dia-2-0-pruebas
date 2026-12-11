@@ -1,4 +1,4 @@
-/* Mi Día 2.0 — Quiz de preguntas (cultura general).
+/* Mi Todo — Quiz de preguntas (cultura general).
    Partidas de 10 preguntas originales escritas para esta app, en
    español, con 4 opciones y exactamente una correcta. Hay categorías,
    puntuación con bonus por racha y resultado final.
@@ -18,7 +18,7 @@ var CATEGORIES = ["Historia", "Ciencia", "Geografía", "Arte", "Deportes", "Mús
 var QUESTIONS_PER_GAME = 10;
 var BEST_KEY = "mi-dia-quiz-best";
 
-/* Preguntas originales de cultura general, escritas para Mi Día 2.0.
+/* Preguntas originales de cultura general, escritas para Mi Todo.
    `answer` es el índice (0-3) de la opción correcta. */
 var QUESTIONS = [
   /* Historia */

@@ -1,4 +1,4 @@
-/* Mi Día 2.0 — Módulo Asistencia en clases.
+/* Mi Todo — Módulo Asistencia en clases.
    Pasar lista por alumno en cada clase registrada (Presente/Ausente),
    con un resumen de asistencias por alumno.
    Almacenamiento: colección propia `attendance` con

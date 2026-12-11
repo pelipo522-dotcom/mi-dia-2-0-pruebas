@@ -1,4 +1,4 @@
-/* Mi Día 2.0 · Centro deportivo conectado
+/* Mi Todo · Centro deportivo conectado
  * Fuentes públicas: ESPN scoreboard (no oficial), OpenF1 y TheSportsDB.
  * Preferencias y caché se guardan dentro de la configuración local cifrada.
  */

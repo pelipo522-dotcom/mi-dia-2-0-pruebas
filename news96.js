@@ -1,4 +1,4 @@
-/* Mi Día 2.0 — Escuchar las noticias (test.96, item 10).
+/* Mi Todo — Escuchar las noticias (test.96, item 10).
    Convierte los titulares de Inicio (data.settings.newsCache, los que
    carga loadNews en app.js) en un texto corto para leer en voz alta
    y los lee con el mismo patrón que advisorSpeak (app.js): la

@@ -190,8 +190,8 @@ test("genérico: tipo desconocido no falla y no inventa campos", () => {
   const text = W.buildShareText("cosa-rara", { title: "Elemento ficticio", date: "2026-12-10" }, helpers);
   assert.match(text, /Elemento ficticio/);
   assert.match(text, /10 dic 2026/);
-  assert.equal(W.buildShareText("cosa-rara", {}, helpers), "Elemento de Mi Día");
-  assert.equal(W.buildShareText(null, null, helpers), "Elemento de Mi Día");
+  assert.equal(W.buildShareText("cosa-rara", {}, helpers), "Elemento de Mi Todo");
+  assert.equal(W.buildShareText(null, null, helpers), "Elemento de Mi Todo");
 });
 
 test("sin ayudas externas también formatea en es-ES", () => {

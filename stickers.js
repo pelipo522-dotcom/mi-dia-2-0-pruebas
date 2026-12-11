@@ -1,4 +1,4 @@
-/* Mi Día 2.0 — Módulo Pegatinas.
+/* Mi Todo — Módulo Pegatinas.
    Pegatinas (emoji del propio sistema, sin imágenes externas ni descargas)
    para decorar y valorar los registros de la app: cómo fue una clase, cómo
    fue una nota, qué tipo de gasto, el ánimo del día, etc.

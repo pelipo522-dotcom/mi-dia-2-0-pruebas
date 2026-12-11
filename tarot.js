@@ -1,4 +1,4 @@
-/* Mi Día 2.0 — Módulo Tarot.
+/* Mi Todo — Módulo Tarot.
    Lectura de tarot con la baraja completa de 78 cartas (22 Arcanos Mayores
    y 56 Arcanos Menores), tiradas de 1 carta, 3 cartas y Cruz Celta.
    - Significados según la tradición clásica Rider-Waite, con el simbolismo

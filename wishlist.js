@@ -1,4 +1,4 @@
-/* Mi Día 2.0 — Módulo Lista de deseos.
+/* Mi Todo — Módulo Lista de deseos.
    Guarda las cosas que quieres comprar o regalar, con su precio, su
    prioridad, para quién es y en qué ocasión, para ver de un vistazo
    cuánto costaría todo lo pendiente y marcar lo que ya está comprado.

@@ -1,4 +1,4 @@
-/* Mi Día 2.0 — Mejoras de Gastos (test.96, items 1, 4 y 12).
+/* Mi Todo — Mejoras de Gastos (test.96, items 1, 4 y 12).
    1. Exportar gastos a CSV compatible con Excel en español
       (separador ";", coma decimal, BOM UTF-8).
    4. Foto del ticket con el gasto: el escaneo OCR ya existe en app.js

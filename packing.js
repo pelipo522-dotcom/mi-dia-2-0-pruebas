@@ -1,4 +1,4 @@
-/* Mi Día 2.0 — Módulo Checklist de maleta.
+/* Mi Todo — Módulo Checklist de maleta.
    Listas de equipaje para cada viaje: crea una lista (con un viaje
    opcional elegido entre tus viajes, o sin viaje, por ejemplo
    "Maleta de fin de semana"), añade cosas, marca lo que ya está

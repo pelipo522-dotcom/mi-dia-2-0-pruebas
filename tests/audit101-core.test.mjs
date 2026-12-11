@@ -124,7 +124,7 @@ test("A-13 wipeAllData pide la contraseña maestra y la verifica antes de borrar
 test("A-14 el borrado borra el registro de seguridad y el bloqueo avisa de cerrar pestañas", () => {
   assert.ok(app.includes("function deleteSecurityRecord()"), "falta deleteSecurityRecord");
   assert.ok(app.includes('tx.objectStore("security").delete("auth")'), "no se borra la clave auth del store security");
-  assert.ok(app.includes("Cierra las demás pestañas de Mi Día y repite el borrado"), "falta el aviso de bloqueo");
+  assert.ok(app.includes("Cierra las demás pestañas de Mi Todo y repite el borrado"), "falta el aviso de bloqueo");
 });
 
 /* ---------- A-06: panel de acciones rápidas ---------- */

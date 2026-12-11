@@ -1,4 +1,4 @@
-/* Mi Día 2.0 — Módulo Mi música.
+/* Mi Todo — Módulo Mi música.
    Lleva la cuenta de tus discos, artistas y listas favoritas: los que
    quieres escuchar, los que estás escuchando y los que ya has escuchado,
    con una valoración de 1 a 5 estrellas, notas personales y pegatinas.
@@ -27,7 +27,7 @@ function statusesFor(kind) {
 }
 
 /* "Escuchado" es el estado terminado: a partir de ahí el elemento cuenta
-   en "Tu año en Mi Día". */
+   en "Tu año en Mi Todo". */
 function isFinishedStatus(status) {
   return status === "Escuchado";
 }
@@ -35,7 +35,7 @@ function isFinishedStatus(status) {
 /* Fechas que acompañan a un elemento de Mi música:
    createdAt se sella al crear; finishedDate se sella cuando el estado
    pasa a terminado y se borra si vuelve a un estado pendiente, para que
-   "Tu año en Mi Día" cuente el elemento en el año en que se terminó y
+   "Tu año en Mi Todo" cuente el elemento en el año en que se terminó y
    no en el año en que se apuntó. */
 function musicDates(item, status, today) {
   var created = (item && item.createdAt) || today;

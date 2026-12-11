@@ -1,4 +1,4 @@
-/* Mi Día 2.0 — Módulo Sudoku (parte del módulo Juegos).
+/* Mi Todo — Módulo Sudoku (parte del módulo Juegos).
    Sudoku local, sin ninguna fuente externa: el tablero se genera en el
    propio dispositivo con un generador y un resolvedor por backtracking,
    con solución única verificada. Tres niveles (Fácil, Medio y Difícil)

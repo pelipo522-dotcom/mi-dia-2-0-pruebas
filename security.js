@@ -5,7 +5,7 @@
   let sessionGeneration = 0;
 
   function assertSessionCurrent(generation) {
-    if (generation !== sessionGeneration) throw new Error("La operación se interrumpió al bloquear la sesión. Vuelve a desbloquear Mi Día.");
+    if (generation !== sessionGeneration) throw new Error("La operación se interrumpió al bloquear la sesión. Vuelve a desbloquear Mi Todo.");
   }
 
   function gate() {
@@ -18,8 +18,8 @@
     const setup = mode === "setup";
     gate().hidden = false;
     gate().innerHTML = '<section class="security-panel" role="dialog" aria-modal="true" aria-labelledby="securityTitle">' +
-      '<div class="security-mark">m</div><p class="eyebrow">MI DÍA 2.0 · ESPACIO PRIVADO</p>' +
-      '<h1 id="securityTitle">' + (setup ? "Crea tu contraseña maestra" : "Desbloquea Mi Día") + '</h1>' +
+      '<div class="security-mark">m</div><p class="eyebrow">MI TODO · ESPACIO PRIVADO</p>' +
+      '<h1 id="securityTitle">' + (setup ? "Crea tu contraseña maestra" : "Desbloquea Mi Todo") + '</h1>' +
       '<p class="security-copy">' + (setup
         ? "Esta contraseña protegerá los datos de esta instalación. Elige una frase larga que puedas recordar."
         : "Introduce tu contraseña maestra para descifrar tus datos en este dispositivo.") + '</p>' +
@@ -102,7 +102,7 @@
       assertSessionCurrent(generation);
     } catch (cleanupError) {
       console.error("No se pudo borrar el almacenamiento antiguo sin cifrar.", cleanupError);
-      throw new Error("Los datos cifrados se han verificado, pero no se pudo borrar una copia antigua sin cifrar. Cierra otras pestañas de Mi Día y vuelve a intentarlo antes de continuar.");
+      throw new Error("Los datos cifrados se han verificado, pero no se pudo borrar una copia antigua sin cifrar. Cierra otras pestañas de Mi Todo y vuelve a intentarlo antes de continuar.");
     }
     assertSessionCurrent(generation);
     activeKey = dataKey;
@@ -162,7 +162,7 @@
       assertSessionCurrent(generation);
     } catch (cleanupError) {
       console.error("No se pudo borrar el almacenamiento antiguo sin cifrar.", cleanupError);
-      throw new Error("No se pudo borrar una copia antigua sin cifrar. Los datos cifrados no se han modificado; cierra otras pestañas de Mi Día y vuelve a intentarlo.");
+      throw new Error("No se pudo borrar una copia antigua sin cifrar. Los datos cifrados no se han modificado; cierra otras pestañas de Mi Todo y vuelve a intentarlo.");
     }
     assertSessionCurrent(generation);
     activeKey = dataKey;
@@ -258,7 +258,7 @@
     const generation = ++quickPinGeneration;
     const salt = crypto.getRandomValues(new Uint8Array(16));
     const verifier = await deriveEphemeralPinVerifier(String(pin), salt);
-    if (activeKey !== sessionKey || generation !== quickPinGeneration) throw new Error("La sesión se ha bloqueado. Desbloquea Mi Día antes de configurar el PIN.");
+    if (activeKey !== sessionKey || generation !== quickPinGeneration) throw new Error("La sesión se ha bloqueado. Desbloquea Mi Todo antes de configurar el PIN.");
     quickPinVerifier = verifier;
     quickPinSalt = salt;
     quickPinAttempts = 0;
@@ -332,7 +332,7 @@
     const backupKey = await MiDiaCrypto.createDataKey();
     const keyEnvelope = await MiDiaCrypto.wrapDataKey(backupKey, password);
     const payload = {
-      app: "Mi Día 2.0",
+      app: "Mi Todo",
       formatVersion: 3,
       exportedAt: new Date().toISOString(),
       data,
@@ -340,7 +340,7 @@
     };
     const encryptedPayload = await MiDiaCrypto.encryptJson(backupKey, payload, "backup-payload", "mi-dia-backup-v3");
     return {
-      app: "Mi Día 2.0 · Copia cifrada",
+      app: "Mi Todo · Copia cifrada",
       formatVersion: 3,
       crypto: { keyEnvelope },
       payload: encryptedPayload
@@ -348,13 +348,13 @@
   }
 
   async function decryptEncryptedBackup(raw, password) {
-    if (!raw || typeof raw !== "object" || Array.isArray(raw) || raw.app !== "Mi Día 2.0 · Copia cifrada" ||
+    if (!raw || typeof raw !== "object" || Array.isArray(raw) || (raw.app !== "Mi Todo · Copia cifrada" && raw.app !== "Mi Día 2.0 · Copia cifrada") ||
         raw.formatVersion !== 3 || !raw.crypto?.keyEnvelope || !raw.payload) {
-      throw new Error("El archivo no es una copia cifrada compatible de Mi Día 2.0.");
+      throw new Error("El archivo no es una copia cifrada compatible de Mi Todo.");
     }
     const backupKey = await MiDiaCrypto.unwrapDataKey(raw.crypto.keyEnvelope, password);
     const payload = await MiDiaCrypto.decryptJson(backupKey, raw.payload, "backup-payload", "mi-dia-backup-v3");
-    if (!payload || payload.app !== "Mi Día 2.0" || payload.formatVersion !== 3 ||
+    if (!payload || (payload.app !== "Mi Todo" && payload.app !== "Mi Día 2.0") || payload.formatVersion !== 3 ||
         !payload.data || typeof payload.data !== "object" || Array.isArray(payload.data) ||
         !Array.isArray(payload.attachments) || payload.attachments.length > 5000 ||
         !Number.isFinite(Date.parse(payload.exportedAt || ""))) {

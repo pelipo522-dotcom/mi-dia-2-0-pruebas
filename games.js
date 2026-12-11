@@ -1,4 +1,4 @@
-/* Mi Día 2.0 — Módulo Juegos: Memoria, Sudoku, Quiz y «A suertes».
+/* Mi Todo — Módulo Juegos: Memoria, Sudoku, Quiz y «A suertes».
    El hub solo presenta las pestañas y monta cada juego una vez en su
    contenedor; cambiar de pestaña no reinicia la partida en curso.
    Todo local y sin conexión (LOPD), sin confirm() ni prompt() nativos

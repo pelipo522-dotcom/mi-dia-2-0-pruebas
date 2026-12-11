@@ -1,4 +1,4 @@
-/* Mi Día 2.0 — Módulo Tu año en Mi Día (#20).
+/* Mi Todo — Módulo Tu año en Mi Todo (#20).
    Resumen anual automático de todo lo vivido y registrado en la app:
    dinero, tareas, hábitos, viajes y proyectos, cine y lectura, deporte,
    clases, turnos, diario y recuerdos, eventos y lugares.
@@ -438,7 +438,7 @@ function render() {
   try {
     state.stats = yearStats(api && api.data ? api.data : {}, state.year);
   } catch (err) {
-    rootEl.innerHTML = "<section class=\"card\" role=\"alert\"><h2>Tu año en Mi Día</h2>" +
+    rootEl.innerHTML = "<section class=\"card\" role=\"alert\"><h2>Tu año en Mi Todo</h2>" +
       "<p>No se ha podido calcular el resumen de " + esc(String(state.year)) + ": " +
       esc((err && err.message) || "error desconocido") + ". Tus datos no se han modificado.</p></section>";
     say("No se ha podido calcular el resumen de " + state.year + ".");
@@ -526,7 +526,7 @@ function render() {
     : emptyBlock("No hay entradas de diario, recuerdos, eventos ni lugares en " + s.year + ".");
 
   rootEl.innerHTML =
-    "<div class=\"section-head\"><div><h2>Tu año en Mi Día</h2><p>Tu resumen anual, calculado solo con tus datos de este dispositivo</p></div></div>" +
+    "<div class=\"section-head\"><div><h2>Tu año en Mi Todo</h2><p>Tu resumen anual, calculado solo con tus datos de este dispositivo</p></div></div>" +
     "<section class=\"card\"><div class=\"field\"><label for=\"yearSelect\">Año</label>" +
     "<select id=\"yearSelect\" data-year-select>" + options + "</select>" +
     "<small class=\"muted\">Se muestran los años con datos registrados. Cambia de año para ver su resumen.</small></div>" +
@@ -548,7 +548,7 @@ function render() {
     "<section class=\"card\"><h3>🏃 Deporte</h3>" + sportCard + "</section>" +
     "<section class=\"card\"><h3>💼 Trabajo</h3>" + workCard + "</section>" +
     "<section class=\"card\"><h3>♡ Diario y recuerdos</h3>" + diaryCard + "</section>" +
-    "<section class=\"card\"><h3>Privacidad</h3><p class=\"muted\">Este resumen se calcula en este dispositivo a partir de tus datos guardados en Mi Día. Nada se envía a ningún servidor ni se comparte con nadie. El PDF también se genera en local.</p></section>";
+    "<section class=\"card\"><h3>Privacidad</h3><p class=\"muted\">Este resumen se calcula en este dispositivo a partir de tus datos guardados en Mi Todo. Nada se envía a ningún servidor ni se comparte con nadie. El PDF también se genera en local.</p></section>";
 }
 
 /* ---------- Exportación a PDF (local, misma técnica que Informes) ----------
@@ -621,7 +621,7 @@ function drawYearPdfPage(stats, pageIndex, generatedAt) {
   ctx.fillStyle = "#1f2937"; ctx.textBaseline = "alphabetic";
   var y = M + 40;
   ctx.font = "bold 44px sans-serif";
-  ctx.fillText("Mi Día 2.0 — Tu año en Mi Día · " + stats.year, M, y);
+  ctx.fillText("Mi Todo — Tu año en Mi Todo · " + stats.year, M, y);
   y += 52;
   ctx.font = "28px sans-serif"; ctx.fillStyle = "#6b7280";
   ctx.fillText("Generado: " + generatedAt, M, y);
@@ -648,7 +648,7 @@ function drawYearPdfPage(stats, pageIndex, generatedAt) {
     ctx.fillText(NO_DATA + " en " + stats.year + ".", M, y);
   }
   ctx.font = "22px sans-serif"; ctx.fillStyle = "#9aa3ad";
-  ctx.fillText("Resumen generado en el dispositivo con Mi Día 2.0. Tus datos no salen de este dispositivo.", M, H - 60);
+  ctx.fillText("Resumen generado en el dispositivo con Mi Todo. Tus datos no salen de este dispositivo.", M, H - 60);
   ctx.fillText("Página " + (pageIndex + 1), W - M - 110, H - 60);
   return page;
 }

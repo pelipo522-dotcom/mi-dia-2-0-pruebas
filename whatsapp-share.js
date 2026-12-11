@@ -1,4 +1,4 @@
-/* Mi Día 2.0 — Compartir por WhatsApp.
+/* Mi Todo — Compartir por WhatsApp.
    Plantillas de texto para casi todos los módulos y flujo de revisión
    dentro de la app: diálogo de confirmación propio (confirmDialog) +
    editor de texto propio con un enlace real «Abrir WhatsApp».
@@ -266,7 +266,7 @@ function buildWishlist(r, h) {
 }
 
 function buildGeneric(r, h) {
-  var lines = [cleanText(r.title) || cleanText(r.name) || cleanText(r.event) || "Elemento de Mi Día"];
+  var lines = [cleanText(r.title) || cleanText(r.name) || cleanText(r.event) || "Elemento de Mi Todo"];
   if (hasValue(r.date)) lines.push(dateFmt(r.date, h));
   if (hasValue(r.start)) lines.push(dateFmt(r.start, h));
   if (hasAmount(r.amount)) lines.push(moneyFmt(r.amount, h));

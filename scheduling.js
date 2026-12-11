@@ -1,4 +1,4 @@
-/* Mi Día 2.0 — Programación: tareas repetidas y recordatorios de hábitos.
+/* Mi Todo — Programación: tareas repetidas y recordatorios de hábitos.
    Funciones puras, sin interfaz propia: la integración vive en app.js
    (startApp y checkReminders) y el aviso visible reutiliza la tarjeta
    «Hoy y próximos avisos» de reminders.js y el mecanismo de avisos con

@@ -1,4 +1,4 @@
-/* Mi Día 2.0 — Módulo Formación y cursos.
+/* Mi Todo — Módulo Formación y cursos.
    Lleva el registro de los cursos: qué curso es, quién lo imparte, cuándo
    empieza y termina, la fecha del examen, si tiene certificado y en qué
    estado está (Pendiente, En curso o Terminado). El estado se puede elegir

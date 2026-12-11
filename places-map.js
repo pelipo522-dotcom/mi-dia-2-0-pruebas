@@ -1,4 +1,4 @@
-/* Mi Día 2.0 — Mapa esquemático de lugares visitados.
+/* Mi Todo — Mapa esquemático de lugares visitados.
    Convierte los lugares guardados con latitud y longitud en
    coordenadas relativas y los dibuja en un mapa ESQUEMÁTICO en SVG:
    sin librerías externas, sin teselas de mapa y sin llamar a ningún

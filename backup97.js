@@ -1,4 +1,4 @@
-/* Mi Día 2.0 — Aviso de copia de seguridad (test.97).
+/* Mi Todo — Aviso de copia de seguridad (test.97).
    La app avisa en Inicio y en el Asesor cuando llevas tiempo sin hacer
    una copia de seguridad cifrada, para no perder nada si le pasa algo al
    móvil. Guarda la fecha de la última copia confirmada en
@@ -198,7 +198,7 @@ function backupWarningCardHtml(status, opts) {
   return '<section class="card expiry-alert expired-alert backup-reminder-card">' +
     '<div class="section-head"><div><h3>Es hora de guardar una copia</h3><p>' + detail + '</p></div>' +
     '<button class="btn primary" data-action="backup">Crear copia cifrada</button></div>' +
-    '<small class="muted">Recordatorio local: se muestra al abrir Mi Día; no se genera ninguna copia automáticamente.</small></section>';
+    '<small class="muted">Recordatorio local: se muestra al abrir Mi Todo; no se genera ninguna copia automáticamente.</small></section>';
 }
 
 /* ---------- Guardar la fecha de la última copia ---------- */

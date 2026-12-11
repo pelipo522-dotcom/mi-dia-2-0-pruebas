@@ -1,4 +1,4 @@
-/* Mi Día 2.0 — Gasolineras: la gasolina más barata cerca de ti.
+/* Mi Todo — Gasolineras: la gasolina más barata cerca de ti.
    Fuente oficial: API abierta del MITERD (Ministerio para la Transición
    Ecológica y el Reto Demográfico), sin clave:
    https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/

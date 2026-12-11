@@ -1,4 +1,4 @@
-/* Mi Día 2.0 · Escáner documental local
+/* Mi Todo · Escáner documental local
  * Captura, ajuste manual de esquinas, corrección de perspectiva y filtros.
  * Todo el procesamiento se realiza en el dispositivo; no carga librerías ni envía imágenes.
  */

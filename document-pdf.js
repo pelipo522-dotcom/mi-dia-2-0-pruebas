@@ -1,4 +1,4 @@
-/* Mi Día 2.0 · Generador local de PDF multipágina
+/* Mi Todo · Generador local de PDF multipágina
  * Convierte imágenes en páginas A4 y construye el PDF sin dependencias ni red.
  * Puede añadir una capa OCR invisible para que el PDF sea buscable y seleccionable.
  * Los datos permanecen en memoria hasta que la aplicación los cifra en IndexedDB.

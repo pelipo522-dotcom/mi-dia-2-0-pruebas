@@ -1,4 +1,4 @@
-/* Mi Día 2.0 — Módulo Lotería.
+/* Mi Todo — Módulo Lotería.
    Comprueba décimos y apuestas de los sorteos españoles con los resultados
    oficiales de SELAE, servidos por la API pública y gratuita de Loterias API
    (servidor MCP sin clave: https://api.loteriasapi.com/mcp).

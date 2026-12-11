@@ -1,4 +1,4 @@
-/* Mi Día 2.0 — Previsión del tiempo a 7 días.
+/* Mi Todo — Previsión del tiempo a 7 días.
    Pinta la tira de los 7 días siguientes en el widget del tiempo de Inicio,
    usando la misma fuente que ya usa la app (Open-Meteo) y el mismo mapeo
    código → etiqueta de app.js (weatherLabels). La app ya pide el bloque

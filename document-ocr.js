@@ -1,4 +1,4 @@
-/* Mi Día 2.0 · OCR local para imágenes y PDF
+/* Mi Todo · OCR local para imágenes y PDF
  * Tesseract.js + PDF.js se empaquetan en la publicación y se sirven desde el mismo origen.
  * TextDetector solo se usa como alternativa si el navegador lo implementa.
  * No usa CDN, fetch ni servicios remotos. Nunca envía documentos fuera del dispositivo.

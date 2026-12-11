@@ -1,4 +1,4 @@
-/* Mi Día 2.0 — «A suertes»: decide por mí con herramientas de azar.
+/* Mi Todo — «A suertes»: decide por mí con herramientas de azar.
    Dados, cara o cruz, número al azar, sí o no, elegir de una lista
    (la tuya, guardada para reutilizarla) y piedra, papel o tijera
    contra la app. Todo ocurre en este dispositivo, sin conexión y sin

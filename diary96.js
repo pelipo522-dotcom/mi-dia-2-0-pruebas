@@ -1,4 +1,4 @@
-/* Mi Día 2.0 — Diario: pregunta del día (test.96).
+/* Mi Todo — Diario: pregunta del día (test.96).
    Una pregunta distinta cada día para escribir en el diario, elegida
    de forma determinista a partir de la fecha: la misma fecha siempre
    da la misma pregunta, y las preguntas rotan sin repetirse dentro

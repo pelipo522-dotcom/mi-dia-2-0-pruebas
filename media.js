@@ -1,4 +1,4 @@
-/* Mi Día 2.0 — Módulo Cine, series y libros.
+/* Mi Todo — Módulo Cine, series y libros.
    Lleva la cuenta de las películas, series y libros que quieres ver o leer,
    los que estás viendo o leyendo y los que ya has visto o leído, con una
    valoración de 1 a 5 estrellas y notas personales. También registra las
@@ -24,7 +24,7 @@ function statusesFor(kind) {
 }
 
 /* "Visto" (películas y series) y "Leído" (libros) son los estados
-   terminados: a partir de ahí el elemento cuenta en "Tu año en Mi Día". */
+   terminados: a partir de ahí el elemento cuenta en "Tu año en Mi Todo". */
 function isFinishedStatus(status) {
   return status === "Visto" || status === "Leído";
 }
@@ -32,7 +32,7 @@ function isFinishedStatus(status) {
 /* Fechas que acompañan a un elemento de Cine, series y libros:
    createdAt se sella al crear; finishedDate se sella cuando el estado
    pasa a terminado y se borra si vuelve a un estado pendiente, para que
-   "Tu año en Mi Día" cuente el elemento en el año en que se terminó y
+   "Tu año en Mi Todo" cuente el elemento en el año en que se terminó y
    no en el año en que se apuntó. */
 function mediaDates(item, status, today) {
   var created = (item && item.createdAt) || today;

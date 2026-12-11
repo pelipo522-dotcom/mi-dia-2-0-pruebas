@@ -1,4 +1,4 @@
-/* Mi Día 2.0 — Aviso antes del sorteo (test.96, item 9).
+/* Mi Todo — Aviso antes del sorteo (test.96, item 9).
    A partir de los números guardados en Lotería (data.lotteryChecks),
    calcula qué sorteos caen hoy o en los próximos 2 días para avisar
    en Inicio con tiempo, y genera la tarjeta de aviso.

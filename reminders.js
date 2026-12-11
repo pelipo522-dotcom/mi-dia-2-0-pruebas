@@ -1,4 +1,4 @@
-// Mi Día 2.0 · Calendario y recordatorios (reminders.js v2)
+// Mi Todo · Calendario y recordatorios (reminders.js v2)
 // Llevar eventos deportivos, tareas, avisos y turnos a Apple Calendar
 // mediante un archivo .ics generado en el dispositivo, y avisos dentro
 // de la propia app (tarjeta «Hoy y próximos avisos» + notificaciones
@@ -72,7 +72,7 @@
       return {
         uid: uidFor(kind, x.id),
         kind: kind,
-        title: String(title || x.title || "").trim() || "Elemento de Mi Día",
+        title: String(title || x.title || "").trim() || "Elemento de Mi Todo",
         date: x.date,
         endDate: x.endDate || "",
         startTime: x.startTime || x.time || "",
@@ -208,7 +208,7 @@
       "T" + pad(date.getUTCHours()) + pad(date.getUTCMinutes()) + pad(date.getUTCSeconds()) + "Z";
   }
   function kindLabel(kind) {
-    return { task: "Tarea", event: "Evento", shift: "Turno", lesson: "Clase particular", sport: "Deporte" }[kind] || "Mi Día";
+    return { task: "Tarea", event: "Evento", shift: "Turno", lesson: "Clase particular", sport: "Deporte" }[kind] || "Mi Todo";
   }
 
   // items: salida de collectItems. opts: {alarmMinutes} (0 = sin aviso).
@@ -217,8 +217,8 @@
   function buildIcs(items, opts) {
     var alarmMinutes = Number((opts || {}).alarmMinutes) || 0;
     var stamp = icsDateTimeUtc(new Date());
-    var lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Mi Dia 2.0//ES",
-      "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "X-WR-CALNAME:Mi Día 2.0"];
+    var lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Mi Todo//ES",
+      "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "X-WR-CALNAME:Mi Todo"];
     arr(items).forEach(function (x) {
       if (!x || !isDateKey(x.date)) return;
       var timed = Boolean(x.utcStart || x.startTime);
@@ -241,10 +241,10 @@
         lines.push("DTEND;VALUE=DATE:" + addDays(inclusive, 1).replace(/-/g, ""));
       }
       lines.push("SUMMARY:" + escapeIcs(x.title));
-      var desc = ["Mi Día · " + kindLabel(x.kind), x.notes || ""].filter(Boolean).join(" — ");
+      var desc = ["Mi Todo · " + kindLabel(x.kind), x.notes || ""].filter(Boolean).join(" — ");
       lines.push("DESCRIPTION:" + escapeIcs(desc));
       if (x.place) lines.push("LOCATION:" + escapeIcs(x.place));
-      lines.push("CATEGORIES:Mi Día");
+      lines.push("CATEGORIES:Mi Todo");
       if (alarmMinutes > 0 || x.reminderAt) {
         lines.push("BEGIN:VALARM");
         if (x.reminderAt && Number.isFinite(Date.parse(x.reminderAt))) {
@@ -396,7 +396,7 @@
     });
     var more = up.overdue.length + up.today.length + up.next.reduce(function (s, d) { return s + d.items.length; }, 0);
     if (more > 10) html += '<small class="muted">Y ' + (more - 10) + ' más en tu agenda.</small>';
-    html += '<small class="muted">Los avisos con la app cerrada llegan por Apple Calendar, una vez importado el archivo .ics. Dentro de Mi Día, los recordatorios con fecha y hora suenan mientras la app está abierta.</small></section>';
+    html += '<small class="muted">Los avisos con la app cerrada llegan por Apple Calendar, una vez importado el archivo .ics. Dentro de Mi Todo, los recordatorios con fecha y hora suenan mientras la app está abierta.</small></section>';
     return html;
   }
 
@@ -481,9 +481,9 @@
       '<div class="toolbar"><button class="btn primary" data-sync-download>Descargar archivo .ics</button>' +
       '<button class="btn secondary" data-sync-open-calendar>Ir a la agenda</button></div>' +
       (lastExport ? '<small class="muted">Última exportación: ' + escHtml(lastExport) + '.</small>' : '') +
-      '<p class="muted"><b>En tu iPhone:</b> pulsa «Descargar archivo .ics», abre Archivos → Descargas → mi-dia-calendario.ics, pulsa «Añadir todos» y elige el calendario. A partir de ahí los avisos suenan en Apple Calendar aunque Mi Día esté cerrada.</p>' +
+      '<p class="muted"><b>En tu iPhone:</b> pulsa «Descargar archivo .ics», abre Archivos → Descargas → mi-dia-calendario.ics, pulsa «Añadir todos» y elige el calendario. A partir de ahí los avisos suenan en Apple Calendar aunque Mi Todo esté cerrada.</p>' +
       '<p class="muted"><b>Cuando cambien tus datos:</b> vuelve aquí, descarga el archivo de nuevo y vuelve a importarlo. Apple Calendar actualiza los eventos existentes porque cada uno conserva su identificador; no se duplican.</p>' +
-      '<p class="muted"><b>Importante:</b> no hay suscripción en vivo (webcal): sin servidor no es posible mantener el calendario actualizado solo. El archivo es una foto de tus datos en este momento. Dentro de Mi Día, los recordatorios con fecha y hora solo suenan mientras la app está abierta.</p>' +
+      '<p class="muted"><b>Importante:</b> no hay suscripción en vivo (webcal): sin servidor no es posible mantener el calendario actualizado solo. El archivo es una foto de tus datos en este momento. Dentro de Mi Todo, los recordatorios con fecha y hora solo suenan mientras la app está abierta.</p>' +
       '</section>';
   }
 

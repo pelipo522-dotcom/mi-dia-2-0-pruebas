@@ -1,9 +1,16 @@
-Mi Día 2.0 — preview-release
+Mi Todo — preview-release
 Fecha: 2026-12-11
-Build: 2.0.0-test.101
+Build: 2.0.0-test.102
 Rama: mi-dia-2-0
 
 Cambios de esta versión:
+- La app se llama ahora «Mi Todo»: nuevo nombre en el encabezado, el título, el manifiesto y todos los módulos. Tus datos y tus copias no cambian: las copias antiguas de «Mi Día 2.0» se siguen pudiendo restaurar.
+- Icono nuevo (v2): degradado amanecer (ámbar → coral → violeta) con cuatro teselas (agenda, dinero, salud y vida, ocio y asesor).
+- Interior con paleta cálida: predominan terracota, ámbar, coral y melocotón, con salvia, océano y lavanda como secundarios apagados, en coherencia con el icono nuevo.
+- Color de acento por defecto: terracota. Puedes cambiarlo en Mi espacio (Color principal) entre 8 colores: Terracota, Ámbar, Coral, Melocotón, Rosa, Verde salvia, Azul océano y Lavanda. Los ocho funcionan en tema claro y en tema oscuro.
+- Service Worker actualizado a v172 (caché renovada, con activación bajo demanda).
+
+Cambios de la versión anterior (test.101, ya incluidos):
 - Esta versión corrige los 33 hallazgos de la auditoría completa de la app (revisión de errores y posibles errores).
 - Bóveda arreglada: el botón «＋ Nueva entrada» ya abre el formulario, así que puedes guardar secretos cifrados; antes no se podía crear ninguna entrada.
 - Perfil: tocar el avatar «M» del encabezado ahora abre Mi espacio; antes no hacía nada.

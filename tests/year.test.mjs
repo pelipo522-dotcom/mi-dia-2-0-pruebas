@@ -293,7 +293,7 @@ test("el diario también se lee desde su alias entries cuando diary está vacío
 test("mount pinta el resumen del año con datos ficticios", () => {
   const root = fakeRoot();
   Y.mount(root, fakeDeps(fixture2026(), 2026));
-  assert.match(root.innerHTML, /Tu año en Mi Día/);
+  assert.match(root.innerHTML, /Tu año en Mi Todo/);
   assert.match(root.innerHTML, /2026/);
   assert.match(root.innerHTML, /EUR 190\.50/);
   assert.match(root.innerHTML, /Película ficticia A/);
@@ -310,5 +310,5 @@ test("mount con un año sin datos dice «Sin datos este año» en vez de inventa
 test("mount no falla sin deps ni datos", () => {
   const root = fakeRoot();
   assert.doesNotThrow(() => Y.mount(root, {}));
-  assert.match(root.innerHTML, /Tu año en Mi Día/);
+  assert.match(root.innerHTML, /Tu año en Mi Todo/);
 });

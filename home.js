@@ -1,4 +1,4 @@
-/* Mi Día 2.0 — Módulo Hogar y mantenimiento.
+/* Mi Todo — Módulo Hogar y mantenimiento.
    Inventario de la casa y revisiones de mantenimiento, en un solo lugar.
    - Inventario: qué se tiene y qué falta, por habitación, con la fecha de
      compra de cada cosa. Sirve como lista de lo que hay en casa y como

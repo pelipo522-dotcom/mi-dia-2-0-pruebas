@@ -1,4 +1,4 @@
-/* Mi Día 2.0 — Módulo «Dónde guardé…».
+/* Mi Todo — Módulo «Dónde guardé…».
    Anota dónde guardaste cada cosa (qué es y en qué lugar está) para
    encontrarla después sin rebuscar por toda la casa. Buscador por
    nombre o lugar, ficha con fecha y foto opcional del objeto o del

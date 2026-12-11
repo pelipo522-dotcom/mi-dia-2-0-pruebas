@@ -1,4 +1,4 @@
-/* Mi Día 2.0 — Módulo Entradas y eventos.
+/* Mi Todo — Módulo Entradas y eventos.
    Guarda las entradas compradas (conciertos, teatro, deporte, cine…)
    con su fecha, lugar, precio, código o localizador y notas, y muestra
    la cuenta atrás en días hasta cada evento.

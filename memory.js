@@ -1,4 +1,4 @@
-/* Mi Día 2.0 — Juego de Memoria (parejas).
+/* Mi Todo — Juego de Memoria (parejas).
    Encuentra todas las parejas de cartas iguales: cada carta muestra un
    emoji del sistema. Cuenta los movimientos y el tiempo, y guarda la
    mejor puntuación (menos movimientos; a igualdad, menos tiempo).
