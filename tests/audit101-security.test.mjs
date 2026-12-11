@@ -232,11 +232,13 @@ test("A-23: un sobre ya creado con 600 000 iteraciones no se re-escribe al desbl
   assert.equal(harness.getConfig().keyEnvelope.iterations, 600000);
 });
 
-test("A-07: el desbloqueo maestro usa el mismo esquema 5 intentos / 30 s que el PIN y la bóveda", () => {
+test("A-07/B-03: el desbloqueo maestro usa 5 intentos / 30 s la primera vez y 5 min al reincidir, con el bloqueo persistido", () => {
   assert.match(securitySrc, /let masterAttempts = 0;/);
   assert.match(securitySrc, /let masterBlockedUntil = 0;/);
+  assert.match(securitySrc, /let masterLockoutLevel = 0;/);
   assert.match(securitySrc, /masterAttempts >= 5/);
-  assert.match(securitySrc, /masterBlockedUntil = Date\.now\(\) \+ 30000;/);
+  assert.match(securitySrc, /masterBlockedUntil = Date\.now\(\) \+ masterLockoutDurationMs\(\);/);
+  assert.match(securitySrc, /function masterLockoutDurationMs\(\) \{\s*return masterLockoutLevel > 0 \? 300000 : 30000;\s*\}/);
   assert.match(securitySrc, /masterAttempts = 0;\s*masterBlockedUntil = 0;/);
   assert.match(securitySrc, /Demasiados intentos\. Espera/);
   assert.doesNotMatch(securitySrc, /\b(confirm|prompt|alert)\s*\(/);

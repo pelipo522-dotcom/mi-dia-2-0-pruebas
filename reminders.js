@@ -18,7 +18,7 @@
   "use strict";
 
   var TZID = "Europe/Madrid";
-  var FILENAME = "mi-dia-calendario.ics";
+  var FILENAME = "mi-todo-calendario.ics";
   var DEFAULT_PREFS = { tasks: true, events: true, shifts: true, lessons: true, sports: true, alarmMinutes: 60, days: 30 };
 
   function isObject(x) { return x !== null && typeof x === "object"; }
@@ -481,7 +481,7 @@
       '<div class="toolbar"><button class="btn primary" data-sync-download>Descargar archivo .ics</button>' +
       '<button class="btn secondary" data-sync-open-calendar>Ir a la agenda</button></div>' +
       (lastExport ? '<small class="muted">Última exportación: ' + escHtml(lastExport) + '.</small>' : '') +
-      '<p class="muted"><b>En tu iPhone:</b> pulsa «Descargar archivo .ics», abre Archivos → Descargas → mi-dia-calendario.ics, pulsa «Añadir todos» y elige el calendario. A partir de ahí los avisos suenan en Apple Calendar aunque Mi Todo esté cerrada.</p>' +
+      '<p class="muted"><b>En tu iPhone:</b> pulsa «Descargar archivo .ics», abre Archivos → Descargas → mi-todo-calendario.ics, pulsa «Añadir todos» y elige el calendario. A partir de ahí los avisos suenan en Apple Calendar aunque Mi Todo esté cerrada.</p>' +
       '<p class="muted"><b>Cuando cambien tus datos:</b> vuelve aquí, descarga el archivo de nuevo y vuelve a importarlo. Apple Calendar actualiza los eventos existentes porque cada uno conserva su identificador; no se duplican.</p>' +
       '<p class="muted"><b>Importante:</b> no hay suscripción en vivo (webcal): sin servidor no es posible mantener el calendario actualizado solo. El archivo es una foto de tus datos en este momento. Dentro de Mi Todo, los recordatorios con fecha y hora solo suenan mientras la app está abierta.</p>' +
       '</section>';

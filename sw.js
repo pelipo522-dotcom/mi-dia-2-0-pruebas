@@ -4,21 +4,21 @@
 // Los recursos esenciales deben estar disponibles para activar la PWA.
 // OCR/PDF y otros recursos pesados son opcionales: un fallo en ellos no
 // debe impedir instalar ni actualizar la aplicación principal.
-const CACHE_NAME = "mi-dia-2-0-v172";
+const CACHE_NAME = "mi-dia-2-0-v173";
 
 const CORE_FILES = [
   "./",
   "./index.html",
-  "./styles.css?v=56",
-  "./app.js?v=132",
+  "./styles.css?v=57",
+  "./app.js?v=133",
   "./crypto.js?v=3",
-  "./db.js?v=23",
-  "./security.js?v=11",
+  "./db.js?v=24",
+  "./security.js?v=12",
   "./sports.js?v=27",
   "./lottery.js?v=2",
   "./stickers.js?v=2",
   "./tarot.js?v=2",
-  "./reminders.js?v=4",
+  "./reminders.js?v=5",
   "./manifest.json",
   "./icon.svg"
 ];
@@ -43,7 +43,7 @@ const OPTIONAL_FILES = [
   "./wishlist.js?v=2",
   "./courses.js?v=3",
   "./tickets.js?v=2",
-  "./year.js?v=3",
+  "./year.js?v=4",
   "./stored.js?v=2",
   "./packing.js?v=2",
   "./attendance.js?v=2",
@@ -51,10 +51,10 @@ const OPTIONAL_FILES = [
   "./store-prices.js?v=2",
   "./places-map.js?v=2",
   "./class-receipt.js?v=2",
-  "./scheduling.js?v=3",
+  "./scheduling.js?v=4",
   "./trips96.js?v=2",
   "./diary96.js?v=2",
-  "./finance96.js?v=3",
+  "./finance96.js?v=4",
   "./whatsapp-share.js?v=2",
   "./backup97.js?v=2",
   "./weather7.js?v=2",
@@ -66,7 +66,7 @@ const OPTIONAL_FILES = [
   "./quiz.js?v=2",
   "./games.js?v=2",
   "./decide.js?v=2",
-  "./gas.js?v=2",
+  "./gas.js?v=3",
   "./tv.js?v=3",
   "./quotes.js?v=2",
   "./health-import.js?v=2",

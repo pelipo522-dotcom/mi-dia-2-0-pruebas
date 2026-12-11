@@ -258,6 +258,20 @@ function render() {
   html += '<p class="muted">Fuente: Ministerio para la Transición Ecológica y el Reto Demográfico (MITERD), datos abiertos sin clave. Los precios se descargan al abrir el módulo y se guardan solo en este dispositivo durante ' + CACHE_MINUTES + " minutos.</p>";
   rootEl.innerHTML = html;
 }
+/* Traduce un fallo de descarga a español claro (mismo patrón que
+   describeTvFailure en tv.js): los errores crudos del navegador o de
+   la red («Failed to fetch», «NetworkError», «HTTP 503»…) se traducen
+   a una frase comprensible, sin jerga técnica en inglés. Los mensajes
+   propios del módulo ya están en español y se conservan. */
+function describeGasFailure(error) {
+  var m = String((error && error.message) || "");
+  if (!m) return "No se pudo conectar con la fuente de precios. Comprueba la conexión a Internet e inténtalo más tarde.";
+  if (/failed to fetch|networkerror|network request failed|load failed/i.test(m)) return "No se pudo conectar con la fuente de precios. Comprueba la conexión a Internet e inténtalo más tarde.";
+  if (/abort|timeout|timed out/i.test(m)) return "La descarga tardó demasiado y se canceló. Inténtalo más tarde.";
+  var http = /^HTTP (\d+)/.exec(m);
+  if (http) return "La fuente de precios respondió con un error (HTTP " + http[1] + "). Inténtalo más tarde.";
+  return m;
+}
 function setError(message) {
   state.loading = false;
   state.error = message;
@@ -273,7 +287,7 @@ async function loadData(force) {
     state.data = data; state.dataAt = Date.now(); state.loading = false; state.error = "";
     render();
   } catch (e) {
-    setError((e && e.message) || "No se pudieron consultar los precios. Comprueba la conexión e inténtalo de nuevo.");
+    setError(describeGasFailure(e));
   }
 }
 function locate() {
@@ -380,6 +394,7 @@ window.MiDiaGas = Object.freeze({
   mapsUrl: mapsUrl,
   fetchFuelData: fetchFuelData,
   geocodePlace: geocodePlace,
+  describeGasFailure: describeGasFailure,
   /* Expuestos solo para pruebas automatizadas (node --test / node --check). */
   _test: { CACHE_MINUTES: CACHE_MINUTES, PAGE_SIZE: PAGE_SIZE, fuelById: fuelById }
 });

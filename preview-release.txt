@@ -1,9 +1,27 @@
 Mi Todo — preview-release
 Fecha: 2026-12-11
-Build: 2.0.0-test.102
+Build: 2.0.0-test.103
 Rama: mi-dia-2-0
 
 Cambios de esta versión:
+- Contraseña corta ya avisa (B-01): crear la protección o la Bóveda con menos de 12 caracteres muestra un error visible en español y conserva lo escrito; antes el botón no hacía nada en silencio (la validación nativa bloqueaba el envío antes de que corriera el código propio).
+- Dos pestañas ya no se pisan (B-02): cada guardado lleva un contador de versión; si una pestaña guarda con datos viejos, la app avisa «Otra pestaña ha guardado cambios más recientes; recarga antes de seguir» y no borra lo guardado en la otra pestaña. Al volver a primer plano, la vista se actualiza con los últimos datos. El aviso ya no lo tapa el mensaje genérico del formulario al guardar un documento (hallazgo de la verificación final).
+- El bloqueo de intentos sobrevive a recargar (B-03): tras 5 contraseñas incorrectas, el bloqueo (30 segundos la primera vez, 5 minutos si se reincide) se guarda en el dispositivo; recargar la página ya no lo anula.
+- Tarea mensual del 31 ya no salta febrero ni se duplica (B-04): la siguiente ocurrencia del 31 de enero es el 28 de febrero (y vuelve al 31 en marzo), calculada por calendario local; la generación de repetidas ya no crea duplicados al reiniciar.
+- La grabación de voz ya no se pierde (B-05): si cambias de módulo mientras grabas, la app pregunta antes de descartarla; el bloqueo por inactividad y el bloqueo al ocultar la app no se disparan mientras se graba.
+- Borrado explícito de la Bóveda (B-06): «Borrar todos los datos» borra todo el almacén de la Bóveda aunque no se haya desbloqueado en esta sesión.
+- Repetición de eventos por calendario local (B-10): diaria, semanal y mensual se calculan con el calendario local, también en el cambio de hora; el mensual conserva el día ancla (31 ene → 28 feb → 31 mar).
+- Directorio 36 (B-26): el directorio dice «36 módulos disponibles», que son las tarjetas que realmente se dibujan (34 de los grupos + Bóveda y Ajustes).
+- Nombres mi-todo- (B-27): las descargas ya usan el nombre nuevo — copia cifrada, calendario (.ics), gastos (CSV), Bóveda y «Tu año» en PDF.
+- Error de gasolineras en español (B-36): si la fuente de precios falla, el mensaje se explica en español claro, sin «Failed to fetch» ni códigos técnicos.
+- Barra inferior 44 px (B-29): los botones de la barra inferior en el móvil tienen altura mínima de 44 px y más aire.
+- Ventanas por calendario local (B-25, B-30): los avisos y la ventana de 7 días de Compras se calculan por calendario local, sin que el cambio de hora mueva la hora.
+- Avisos al escanear y al cancelar la restauración (B-34, B-42): si la vista no se actualiza tras escanear un ticket o una factura, la app lo dice; y si cancelas la contraseña durante una restauración, avisa de que nada se ha modificado.
+- Botón del Plan de comidas (B-13): el Plan de comidas tiene su botón «Nueva comida».
+- Dispatcher (B-12): el botón de informes en PDF ya no provoca un aviso espurio de «Acción no disponible».
+- Service Worker actualizado a v173 (caché renovada, con activación bajo demanda).
+
+Cambios de la versión anterior (test.102, ya incluidos):
 - La app se llama ahora «Mi Todo»: nuevo nombre en el encabezado, el título, el manifiesto y todos los módulos. Tus datos y tus copias no cambian: las copias antiguas de «Mi Día 2.0» se siguen pudiendo restaurar.
 - Icono nuevo (v2): degradado amanecer (ámbar → coral → violeta) con cuatro teselas (agenda, dinero, salud y vida, ocio y asesor).
 - Interior con paleta cálida: predominan terracota, ámbar, coral y melocotón, con salvia, océano y lavanda como secundarios apagados, en coherencia con el icono nuevo.

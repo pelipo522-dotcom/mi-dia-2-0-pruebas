@@ -210,11 +210,11 @@ test("Cartelera TV está registrada como módulo en el grupo Ocio", () => {
   assert.match(sw, /"\.\/tv\.js\?v=3"/);
   assert.match(css, /\.tv-program/);
   assert.match(css, /\.tv-pill-now/);
-  assert.match(release, /Build: 2\.0\.0-test\.102/);
+  assert.match(release, /Build: 2\.0\.0-test\.103/);
   assert.match(release, /Cartelera TV/);
   assert.match(release, /23 cadenas de la TDT/);
   assert.match(release, /Paramount Network no trae programas/);
-  assert.match(app, /const APP_BUILD="2\.0\.0-test\.102"/);
+  assert.match(app, /const APP_BUILD="2\.0\.0-test\.103"/);
 });
 
 test("el módulo no usa confirm() ni prompt() nativos", async () => {

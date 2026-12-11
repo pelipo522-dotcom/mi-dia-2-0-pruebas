@@ -24,9 +24,9 @@
         ? "Esta contraseña protegerá los datos de esta instalación. Elige una frase larga que puedas recordar."
         : "Introduce tu contraseña maestra para descifrar tus datos en este dispositivo.") + '</p>' +
       (errorText ? '<p class="security-error" role="alert">' + escapeHtml(errorText) + '</p>' : '') +
-      '<form id="securityForm" autocomplete="off">' +
-      '<label class="security-field"><span>Contraseña maestra</span><input id="masterPassword" type="password" minlength="12" maxlength="256" required autocomplete="' + (setup ? "new-password" : "current-password") + '" autocapitalize="off" spellcheck="false"></label>' +
-      (setup ? '<label class="security-field"><span>Repite la contraseña</span><input id="confirmPassword" type="password" minlength="12" maxlength="256" required autocomplete="new-password" autocapitalize="off" spellcheck="false"></label><small class="security-hint">Mínimo 12 caracteres. No se guarda la contraseña.</small>' : '') +
+      '<form id="securityForm" autocomplete="off" novalidate>' +
+      '<label class="security-field"><span>Contraseña maestra</span><input id="masterPassword" type="password" maxlength="256" required autocomplete="' + (setup ? "new-password" : "current-password") + '" autocapitalize="off" spellcheck="false"></label>' +
+      (setup ? '<label class="security-field"><span>Repite la contraseña</span><input id="confirmPassword" type="password" maxlength="256" required autocomplete="new-password" autocapitalize="off" spellcheck="false"></label><small class="security-hint">Mínimo 12 caracteres. No se guarda la contraseña.</small>' : '') +
       '<button class="btn primary security-submit" id="securitySubmit" type="submit">' + (setup ? "Crear protección y migrar datos" : "Desbloquear") + '</button>' +
       '</form><p class="security-foot">Los datos se guardan en este dispositivo. Si olvidas la contraseña, no podremos recuperar los datos cifrados.</p></section>';
     const input = document.getElementById("masterPassword");
@@ -109,19 +109,55 @@
     return { data: checkData, dataKey, migrated: true };
   }
 
-  // Intentos fallidos de la contraseña maestra, solo en memoria de sesión.
-  // Mismo esquema que el PIN rápido (verifyQuickPin) y la bóveda
-  // (submitVaultAccess): 5 intentos fallidos -> bloqueo de 30 s. El contador
-  // se resetea al desbloquear con éxito y no se persiste nunca.
+  // Intentos fallidos de la contraseña maestra. El bloqueo PERSISTE en el
+  // store security de IndexedDB (registro "lockout-master", vía
+  // MiDiaStorage.getSecurityLockout/saveSecurityLockout) para que recargar
+  // la página no lo anule (B-03). Mismo esquema que el PIN rápido
+  // (verifyQuickPin) y la bóveda (submitVaultAccess): 5 intentos fallidos
+  // -> bloqueo de 30 s la primera vez y de 5 min si se reincide sin un
+  // desbloqueo correcto entre medias. El contador se resetea al
+  // desbloquear con éxito. La persistencia es de mejor esfuerzo: si el
+  // almacenamiento no ofrece estas funciones, el bloqueo sigue
+  // funcionando solo en memoria de sesión.
   let masterAttempts = 0;
   let masterBlockedUntil = 0;
+  let masterLockoutLevel = 0;
+
+  function masterLockoutDurationMs() {
+    return masterLockoutLevel > 0 ? 300000 : 30000;
+  }
 
   function masterBlockMessage() {
     const seconds = Math.ceil((masterBlockedUntil - Date.now()) / 1000);
+    if (seconds >= 60) return "Demasiados intentos. Espera " + Math.ceil(seconds / 60) + " minutos antes de volver a intentarlo.";
     return "Demasiados intentos. Espera " + Math.max(1, seconds) + " segundos antes de volver a intentarlo.";
   }
 
+  async function readMasterLockout() {
+    try {
+      if (typeof MiDiaStorage.getSecurityLockout !== "function") return null;
+      return await MiDiaStorage.getSecurityLockout("master");
+    } catch { return null; }
+  }
+
+  async function writeMasterLockout() {
+    try {
+      if (typeof MiDiaStorage.saveSecurityLockout !== "function") return;
+      await MiDiaStorage.saveSecurityLockout("master", { attempts: masterAttempts, blockedUntil: masterBlockedUntil, level: masterLockoutLevel });
+    } catch {}
+  }
+
+  async function refreshMasterLockout() {
+    const saved = await readMasterLockout();
+    if (!saved) return;
+    masterAttempts = Number.isSafeInteger(saved.attempts) && saved.attempts >= 0 ? Math.min(saved.attempts, 5) : 0;
+    masterBlockedUntil = Number.isFinite(saved.blockedUntil) && saved.blockedUntil > 0 ? saved.blockedUntil : 0;
+    masterLockoutLevel = Number.isSafeInteger(saved.level) && saved.level >= 0 ? saved.level : 0;
+  }
+
   async function unlock(password, generation) {
+    await refreshMasterLockout();
+    assertSessionCurrent(generation);
     const now = Date.now();
     if (now < masterBlockedUntil) throw new Error(masterBlockMessage());
     const config = await MiDiaStorage.getSecurityConfig();
@@ -142,9 +178,12 @@
         masterAttempts++;
         if (masterAttempts >= 5) {
           masterAttempts = 0;
-          masterBlockedUntil = Date.now() + 30000;
+          masterBlockedUntil = Date.now() + masterLockoutDurationMs();
+          masterLockoutLevel++;
+          await writeMasterLockout();
           throw new Error(masterBlockMessage());
         }
+        await writeMasterLockout();
       }
       throw error;
     }
@@ -168,6 +207,8 @@
     activeKey = dataKey;
     masterAttempts = 0;
     masterBlockedUntil = 0;
+    masterLockoutLevel = 0;
+    await writeMasterLockout();
     // Migración del sobre de clave (A-23): si el sobre se creó con menos
     // iteraciones que las actuales (p. ej. 310 000 frente a 600 000), se
     // re-envuelve la misma clave de datos con los parámetros actuales y se
@@ -188,17 +229,30 @@
     const generation = ++sessionGeneration;
     const config = await MiDiaStorage.getSecurityConfig();
     assertSessionCurrent(generation);
+    await refreshMasterLockout();
     const mode = config?.keyEnvelope ? "unlock" : "setup";
     return new Promise((resolve, reject) => {
       let busy = false;
       const show = error => {
+        // B-01: el error re-renderiza el formulario, pero lo escrito no se
+        // pierde: se restaura en los campos nuevos antes de seguir.
+        const previousPassword = document.getElementById("masterPassword")?.value || "";
+        const previousConfirmation = document.getElementById("confirmPassword")?.value || "";
         renderForm(mode, error);
+        const passwordInput = document.getElementById("masterPassword");
+        if (passwordInput) passwordInput.value = previousPassword;
+        const confirmationInput = document.getElementById("confirmPassword");
+        if (confirmationInput) confirmationInput.value = previousConfirmation;
         const form = document.getElementById("securityForm");
         form.addEventListener("submit", async event => {
           event.preventDefault();
           if (busy) return;
           const password = document.getElementById("masterPassword").value;
           const confirmation = document.getElementById("confirmPassword")?.value;
+          if (!password) {
+            show("Escribe tu contraseña maestra.");
+            return;
+          }
           if (mode === "setup" && password !== confirmation) {
             show("Las contraseñas no coinciden.");
             return;

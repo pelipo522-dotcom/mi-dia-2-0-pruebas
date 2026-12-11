@@ -137,18 +137,18 @@ test("buildMatchEvent prepara el evento de Agenda vinculado al partido", () => {
 });
 
 /* ---------- Versiones de test.99 ---------- */
-test("APP_BUILD es test.102, la caché es v172 y los pins son coherentes", () => {
-  assert.match(app, /const APP_BUILD="2\.0\.0-test\.102"/);
-  assert.match(sw, /mi-dia-2-0-v172/);
-  assert.ok(html.includes("styles.css?v=56"));
-  assert.ok(html.includes("app.js?v=132"));
+test("APP_BUILD es test.103, la caché es v173 y los pins son coherentes", () => {
+  assert.match(app, /const APP_BUILD="2\.0\.0-test\.103"/);
+  assert.match(sw, /mi-dia-2-0-v173/);
+  assert.ok(html.includes("styles.css?v=57"));
+  assert.ok(html.includes("app.js?v=133"));
   assert.ok(html.includes("sports.js?v=27"));
-  assert.ok(html.includes("reminders.js?v=4"));
-  assert.match(sw, /"\.\/app\.js\?v=132"/);
-  assert.match(sw, /"\.\/styles\.css\?v=56"/);
+  assert.ok(html.includes("reminders.js?v=5"));
+  assert.match(sw, /"\.\/app\.js\?v=133"/);
+  assert.match(sw, /"\.\/styles\.css\?v=57"/);
   assert.match(sw, /"\.\/sports\.js\?v=27"/);
-  assert.match(sw, /"\.\/reminders\.js\?v=4"/);
-  assert.ok(release.includes("Build: 2.0.0-test.102"));
+  assert.match(sw, /"\.\/reminders\.js\?v=5"/);
+  assert.ok(release.includes("Build: 2.0.0-test.103"));
   assert.match(release, /Partidos y eventos tocables en Inicio/);
 });
 

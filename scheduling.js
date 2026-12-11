@@ -85,12 +85,19 @@ function nextRepeatDate(dateKey, repeat){
 }
 
 /* Desplaza un instante ISO (reminderAt) tantos días como indique
-   deltaDays, conservando la hora. Devuelve "" si no es válido. */
+   deltaDays, conservando la hora local (de pared). Devuelve "" si no
+   es válido. Por calendario local (setDate), no sumando milisegundos:
+   el día del cambio de hora dura 23 h (29-03-2026) o 25 h (25-10-2026)
+   y sumar 86400000 ms movería la hora una hora (28-03 09:00 + 1 día =
+   29-03 10:00). setDate conserva la hora de pared y toISOString() la
+   vuelve a expresar en UTC. */
 function shiftIsoDateTime(value, deltaDays){
   if (!value || !deltaDays) return value ? String(value) : "";
   var ms = Date.parse(String(value));
   if (!Number.isFinite(ms)) return "";
-  return new Date(ms + deltaDays * 24 * 60 * 60 * 1000).toISOString();
+  var d = new Date(ms);
+  d.setDate(d.getDate() + deltaDays);
+  return d.toISOString();
 }
 
 /* generateRecurringTasks(tasks, todayIso) genera la siguiente
@@ -286,6 +293,7 @@ window.MiDiaScheduling = Object.freeze({
   VERSION: VERSION,
   REPEAT_VALUES: REPEAT_VALUES,
   nextRepeatDate: nextRepeatDate,
+  shiftIsoDateTime: shiftIsoDateTime,
   generateRecurringTasks: generateRecurringTasks,
   habitsDueForReminder: habitsDueForReminder,
   markHabitsReminded: markHabitsReminded

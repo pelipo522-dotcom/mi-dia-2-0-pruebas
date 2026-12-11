@@ -15,11 +15,11 @@ test("la instalación en iPhone declara un icono Apple Touch PNG de 180 px", () 
 });
 
 test("el service worker precarga el icono iOS y versiona la caché", () => {
-  assert.match(sw, /mi-dia-2-0-v172/);
+  assert.match(sw, /mi-dia-2-0-v173/);
   assert.match(sw, /"\.\/apple-touch-icon\.png"/);
-  assert.match(sw, /"\.\/app\.js\?v=132"/);
-  assert.match(sw, /"\.\/db\.js\?v=23"/);
-  assert.match(sw, /"\.\/security\.js\?v=11"/);
+  assert.match(sw, /"\.\/app\.js\?v=133"/);
+  assert.match(sw, /"\.\/db\.js\?v=24"/);
+  assert.match(sw, /"\.\/security\.js\?v=12"/);
 });
 
 test("la publicación de GitHub Pages incluye el icono iOS y los módulos nuevos de test.95, test.96, test.97, test.98, test.99 y test.100", () => {
@@ -68,7 +68,7 @@ test("la caché distingue el shell esencial de OCR/PDF opcionales y solo incluye
   };
   const core = readCacheText("CORE_FILES");
   const optional = readCacheText("OPTIONAL_FILES");
-  for (const asset of ["./index.html", "./styles.css?v=56", "./app.js?v=132", "./db.js?v=23", "./security.js?v=11"]) {
+  for (const asset of ["./index.html", "./styles.css?v=57", "./app.js?v=133", "./db.js?v=24", "./security.js?v=12"]) {
     assert.ok(core.includes('"' + asset + '"'), "El shell debe incluir " + asset);
   }
   for (const asset of ["./document-ocr.js?v=3", "./document-pdf.js?v=4", "./vendor/ocr/worker.min.js", "./vendor/ocr/lang/spa.traineddata.gz", "./vendor/pdfjs/pdf.worker.min.js"]) {

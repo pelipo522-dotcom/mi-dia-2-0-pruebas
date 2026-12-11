@@ -118,11 +118,52 @@
 
   // Nuevo almacenamiento cifrado. Requiere una CryptoKey AES-GCM activa
   // proporcionada por crypto.js; nunca recibe ni persiste la contraseña.
-  async function saveEncryptedData(dataKey, value) {
+  // B-02 (test.103): cada guardado del registro "root" lleva un contador
+  // de versión en un registro "meta" SIN CIFRAR del mismo store. Solo
+  // guarda el contador y la marca de tiempo: no es dato personal.
+  // saveEncryptedData rechaza escribir si la versión almacenada avanzó
+  // desde la versión que conoce esta pestaña (otra pestaña guardó antes),
+  // para no pisar sus cambios en silencio.
+  async function getDataMeta() {
+    const db = await openDatabase(), tx = db.transaction(SECURE_DATA, "readonly");
+    const record = await read(tx.objectStore(SECURE_DATA).get("meta"));
+    if (!record || !Number.isSafeInteger(record.version) || record.version < 0) return null;
+    return { version: record.version, updatedAt: record.updatedAt || null };
+  }
+
+  async function saveEncryptedData(dataKey, value, expectedVersion) {
     if (!window.MiDiaCrypto || !dataKey) throw new Error("El sistema criptográfico no está disponible.");
     const envelope = await MiDiaCrypto.encryptJson(dataKey, value, "main-data", "root");
-    await write(SECURE_DATA, store => store.put({ id: "root", envelope, updatedAt: new Date().toISOString() }));
-    return true;
+    const db = await openDatabase();
+    return new Promise((resolve, reject) => {
+      let settled = false, nextVersion = 0, tx = null;
+      const fail = error => {
+        if (settled) return;
+        settled = true;
+        try { tx?.abort(); } catch {}
+        reject(storageError(error));
+      };
+      try { tx = db.transaction(SECURE_DATA, "readwrite"); } catch (error) { fail(error); return; }
+      tx.oncomplete = () => { if (!settled) { settled = true; resolve(nextVersion); } };
+      tx.onerror = () => fail(tx.error);
+      tx.onabort = () => fail(tx.error || new Error("El guardado fue cancelado."));
+      const getReq = tx.objectStore(SECURE_DATA).get("meta");
+      getReq.onsuccess = () => {
+        const current = getReq.result;
+        const currentVersion = Number.isSafeInteger(current?.version) && current.version >= 0 ? current.version : 0;
+        if (Number.isSafeInteger(expectedVersion) && expectedVersion !== currentVersion) {
+          const error = new Error("Otra pestaña ha guardado cambios más recientes; recarga antes de seguir.");
+          error.code = "DATA_VERSION_CONFLICT";
+          fail(error);
+          return;
+        }
+        nextVersion = currentVersion + 1;
+        const now = new Date().toISOString();
+        tx.objectStore(SECURE_DATA).put({ id: "root", envelope, updatedAt: now });
+        tx.objectStore(SECURE_DATA).put({ id: "meta", version: nextVersion, updatedAt: now });
+      };
+      getReq.onerror = () => fail(getReq.error || new Error("No se pudo leer la versión de los datos."));
+    });
   }
 
   async function getEncryptedData(dataKey) {
@@ -141,6 +182,33 @@
   async function getSecurityConfig() {
     const db = await openDatabase(), tx = db.transaction(SECURITY, "readonly");
     return read(tx.objectStore(SECURITY).get("auth"));
+  }
+
+  // Bloqueos por intentos fallidos (B-03, test.103): el contador, el
+  // instante de fin de bloqueo y el nivel de reincidencia se guardan en el
+  // store security (registro "lockout-master" o "lockout-vault") para que
+  // recargar la página no los anule. No contienen contraseñas, claves ni
+  // datos personales: solo contadores y marcas de tiempo.
+  async function getSecurityLockout(scope) {
+    if (scope !== "master" && scope !== "vault") throw new Error("Ámbito de bloqueo no válido.");
+    const db = await openDatabase(), tx = db.transaction(SECURITY, "readonly");
+    const record = await read(tx.objectStore(SECURITY).get("lockout-" + scope));
+    if (!record) return null;
+    return {
+      attempts: Number.isSafeInteger(record.attempts) && record.attempts >= 0 ? Math.min(record.attempts, 5) : 0,
+      blockedUntil: Number.isFinite(record.blockedUntil) && record.blockedUntil > 0 ? record.blockedUntil : 0,
+      level: Number.isSafeInteger(record.level) && record.level >= 0 ? record.level : 0
+    };
+  }
+
+  async function saveSecurityLockout(scope, state) {
+    if (scope !== "master" && scope !== "vault") throw new Error("Ámbito de bloqueo no válido.");
+    if (!state || typeof state !== "object") throw new Error("Estado de bloqueo no válido.");
+    const attempts = Number.isSafeInteger(state.attempts) && state.attempts >= 0 ? Math.min(state.attempts, 5) : 0;
+    const blockedUntil = Number.isFinite(state.blockedUntil) && state.blockedUntil > 0 ? state.blockedUntil : 0;
+    const level = Number.isSafeInteger(state.level) && state.level >= 0 ? state.level : 0;
+    await write(SECURITY, store => store.put({ id: "lockout-" + scope, attempts, blockedUntil, level }));
+    return true;
   }
 
   async function saveEncryptedAttachment(dataKey, documentId, file, options = {}) {
@@ -355,9 +423,14 @@
       prepared.push({ id: item.id, envelope, metadata });
     }
     const db = await openDatabase();
+    // B-02 (test.103): la restauración también avanza la versión, para
+    // que las demás pestañas no pisen la copia restaurada sin avisar.
+    const currentMeta = await getDataMeta();
+    const nextVersion = (currentMeta?.version || 0) + 1;
     await new Promise((resolve, reject) => {
       const tx = db.transaction([SECURE_DATA, SECURE_ATTACHMENTS], "readwrite");
       tx.objectStore(SECURE_DATA).put({ id: "root", envelope: dataEnvelope, updatedAt: new Date().toISOString() });
+      tx.objectStore(SECURE_DATA).put({ id: "meta", version: nextVersion, updatedAt: new Date().toISOString() });
       const store = tx.objectStore(SECURE_ATTACHMENTS);
       store.clear();
       for (const record of prepared) store.put(record);
@@ -372,7 +445,7 @@
       tx.onerror = () => reject(restoreFailure("No se pudo restaurar la copia cifrada."));
       tx.onabort = () => reject(restoreFailure("La restauración se canceló sin sustituir los datos."));
     });
-    return { attachmentCount: prepared.length };
+    return { attachmentCount: prepared.length, version: nextVersion };
   }
 
 
@@ -465,7 +538,7 @@
 
   window.MiDiaStorage = Object.freeze({
     getStorageStatus, requestStoragePersistence,
-    saveEncryptedData, getEncryptedData, saveSecurityConfig, getSecurityConfig,
+    saveEncryptedData, getEncryptedData, getDataMeta, saveSecurityConfig, getSecurityConfig, getSecurityLockout, saveSecurityLockout,
     saveEncryptedAttachment, getEncryptedAttachment, listEncryptedAttachments,
     getAllEncryptedAttachments, listAllEncryptedAttachments, updateEncryptedAttachmentMetadata, deleteEncryptedAttachment, deleteEncryptedDocumentAttachments, clearEncryptedAttachments, migrateEncryptedAttachmentMetadata, replaceEncryptedSnapshot,
     getPrivateVaultConfig, savePrivateVaultConfig, listPrivateVaultEntries, savePrivateVaultEntry, deletePrivateVaultEntry, getPrivateVaultSnapshot, replacePrivateVaultSnapshot

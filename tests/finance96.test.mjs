@@ -62,9 +62,9 @@ test("el CSV no modifica la lista recibida y con lista vacía solo trae la cabec
 });
 
 test("defaultCsvFilename usa el mes dado o el mes actual", () => {
-  assert.equal(MiDiaFinance96.defaultCsvFilename("2026-12"), "mi-dia-gastos-2026-12.csv");
-  assert.match(MiDiaFinance96.defaultCsvFilename(""), /^mi-dia-gastos-\d{4}-\d{2}\.csv$/);
-  assert.match(MiDiaFinance96.defaultCsvFilename("no-es-un-mes"), /^mi-dia-gastos-\d{4}-\d{2}\.csv$/);
+  assert.equal(MiDiaFinance96.defaultCsvFilename("2026-12"), "mi-todo-gastos-2026-12.csv");
+  assert.match(MiDiaFinance96.defaultCsvFilename(""), /^mi-todo-gastos-\d{4}-\d{2}\.csv$/);
+  assert.match(MiDiaFinance96.defaultCsvFilename("no-es-un-mes"), /^mi-todo-gastos-\d{4}-\d{2}\.csv$/);
 });
 
 test("la liquidación replica el balance neto de financePage", () => {
@@ -172,8 +172,8 @@ test("downloadCsv con DOM descarga el CSV con el nombre dado", () => {
   // El módulo usa a.remove(); el ancla de prueba la simula.
   anchor.remove = function () { clicked.push("removed"); };
   try {
-    assert.equal(MiDiaFinance96.downloadCsv("mi-dia-gastos-2026-12.csv", "fecha;concepto\r\n"), true);
-    assert.ok(clicked.includes("mi-dia-gastos-2026-12.csv"));
+    assert.equal(MiDiaFinance96.downloadCsv("mi-todo-gastos-2026-12.csv", "fecha;concepto\r\n"), true);
+    assert.ok(clicked.includes("mi-todo-gastos-2026-12.csv"));
     assert.ok(anchor.href.startsWith("blob:"));
   } finally {
     delete globalThis.document;

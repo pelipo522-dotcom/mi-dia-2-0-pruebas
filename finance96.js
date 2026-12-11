@@ -148,7 +148,7 @@ function transactionsToCsv(transactions){
   return "\uFEFF" + lines.join("\r\n") + "\r\n";
 }
 
-/* defaultCsvFilename(month): "mi-dia-gastos-2026-12.csv" (mes "YYYY-MM";
+/* defaultCsvFilename(month): "mi-todo-gastos-2026-12.csv" (mes "YYYY-MM";
    sin mes válido, usa el mes actual). */
 function defaultCsvFilename(month){
   var m = String(month || "").slice(0, 7);
@@ -156,7 +156,7 @@ function defaultCsvFilename(month){
     var d = new Date();
     m = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
   }
-  return "mi-dia-gastos-" + m + ".csv";
+  return "mi-todo-gastos-" + m + ".csv";
 }
 
 /* downloadCsv(filename, csv): descarga el CSV en el dispositivo

@@ -684,7 +684,7 @@ async function exportPdf() {
   try {
     var stats = state.stats || yearStats(api && api.data ? api.data : {}, state.year);
     var generatedAt = new Date().toLocaleString("es-ES", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
-    var base = "mi-dia-tu-ano-" + stats.year;
+    var base = "mi-todo-tu-ano-" + stats.year;
     var pages = [drawYearPdfPage(stats, 0, generatedAt)];
     if (stats.hasData) pages.push(drawYearPdfPage(stats, 1, generatedAt));
     var files = [];
