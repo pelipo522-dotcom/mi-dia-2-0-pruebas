@@ -533,7 +533,6 @@
   function esc(s) { return api && typeof api.esc === "function" ? api.esc(s) : escHtml(s); }
   function say(msg) { if (api && typeof api.toast === "function") api.toast(msg); }
 
-  function datasetName(id) { var d = DATASETS.filter(function (x) { return x.id === id; })[0]; return d ? d.name : id; }
   function rangeLabel(range) { return dateFmt(range.start) + " – " + dateFmt(range.end); }
 
   function render() {

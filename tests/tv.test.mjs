@@ -206,15 +206,15 @@ test("Cartelera TV está registrada como módulo en el grupo Ocio", () => {
   assert.match(app, /addToAgenda:addTvProgramToAgenda/);
   assert.match(app, /function addTvProgramToAgenda\(program\)/);
   assert.match(app, /category:"TV"/);
-  assert.ok(html.includes("tv.js?v=1"), "index.html debe cargar tv.js");
-  assert.match(sw, /"\.\/tv\.js\?v=1"/);
+  assert.ok(html.includes("tv.js?v=2"), "index.html debe cargar tv.js");
+  assert.match(sw, /"\.\/tv\.js\?v=2"/);
   assert.match(css, /\.tv-program/);
   assert.match(css, /\.tv-pill-now/);
-  assert.match(release, /Build: 2\.0\.0-test\.100/);
+  assert.match(release, /Build: 2\.0\.0-test\.101/);
   assert.match(release, /Cartelera TV/);
   assert.match(release, /23 cadenas de la TDT/);
   assert.match(release, /Paramount Network no trae programas/);
-  assert.match(app, /const APP_BUILD="2\.0\.0-test\.100"/);
+  assert.match(app, /const APP_BUILD="2\.0\.0-test\.101"/);
 });
 
 test("el módulo no usa confirm() ni prompt() nativos", async () => {
@@ -257,7 +257,11 @@ test("mount sin caché y sin red muestra el error con nombre y no inventa progra
     const root = fakeRoot();
     await TV.mount(root, {}, async () => {}, {});
     assert.match(root.innerHTML, /Programación no disponible temporalmente/);
-    assert.doesNotMatch(root.innerHTML, /Telediario/);
+    /* «Telediario ficticio» es el programa inventado de la fixture; el
+       texto «Telediario» solo ya no vale como prueba de invención, porque
+       el buscador (que ahora se conserva tras el error, A-31) lo trae
+       como ejemplo en su placeholder: «Ej. Telediario, película…». */
+    assert.doesNotMatch(root.innerHTML, /Telediario ficticio/);
   } finally {
     globalThis.fetch = originalFetch;
   }

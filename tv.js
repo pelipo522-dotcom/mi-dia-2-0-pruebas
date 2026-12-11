@@ -264,7 +264,35 @@ var loadState = "idle"; /* idle | loading | ready | error */
 var loadError = "", loadGeneration = 0;
 
 function todayKey() { return localDayKey(Date.now()); }
-function tomorrowKey() { return localDayKey(Date.now() + 86400000); }
+/* Mañana por calendario local, nunca sumando 86400000 ms: el día del
+   cambio a horario de invierno dura 25 h y entre las 00:00 y la 01:00
+   del 25-10-2026 «mañana» devolvería hoy. Acepta un instante opcional
+   (milisegundos) para poder probarla. */
+function tomorrowKey(nowMs) {
+  var d = new Date(nowMs === undefined ? Date.now() : nowMs);
+  return localDayKey(new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).getTime());
+}
+/* Traduce un fallo de descarga a español claro. Los mensajes propios del
+   módulo ya están en español y se conservan; los errores crudos del
+   navegador o de la red («Failed to fetch», «NetworkError», «HTTP 503»…)
+   se traducen a una frase comprensible, sin jerga técnica en inglés y
+   sin el prefijo «Respaldo:». Si los dos fallos dicen lo mismo, se
+   muestra una sola vez. */
+function describeTvFailure(primaryError, backupError) {
+  function one(error) {
+    var m = String((error && error.message) || "");
+    if (!m) return "";
+    if (/failed to fetch|networkerror|network request failed|load failed/i.test(m)) return "No se pudo conectar con las guías de programación. Comprueba la conexión a Internet e inténtalo más tarde.";
+    if (/abort|timeout|timed out/i.test(m)) return "La descarga tardó demasiado y se canceló. Inténtalo más tarde.";
+    var http = /^HTTP (\d+)/.exec(m);
+    if (http) return "La guía respondió con un error (HTTP " + http[1] + "). Inténtalo más tarde.";
+    if (/decompressionstream|descomprimir/i.test(m)) return "Este navegador no puede descomprimir la guía de programación.";
+    return m;
+  }
+  var parts = [one(primaryError), one(backupError)].filter(Boolean);
+  var unique = parts.filter(function (v, i) { return parts.indexOf(v) === i; });
+  return unique.join(" ") || "No se pudo descargar la guía de programación.";
+}
 function cachePrograms() { return expandPrograms((mountedSettings.cache || {}).programs); }
 function cacheDays() { return availableDays(cachePrograms()); }
 function selectedDayKey() {
@@ -326,9 +354,6 @@ function render() {
   var root = mountedRoot;
   if (!root) return;
   var dayKey = selectedDayKey();
-  var days = cacheDays();
-  var hasToday = days.indexOf(todayKey()) !== -1;
-  var hasTomorrow = days.indexOf(tomorrowKey()) !== -1;
   var nowMs = Date.now();
   var cache = mountedSettings.cache || {};
   var stale = !!cache.fetchedAt && cache.fetchedDate && cache.fetchedDate !== todayKey();
@@ -338,23 +363,22 @@ function render() {
 
   var status = '<p class="muted tv-status">' + esc(statusLine()) + "</p>";
   if (stale) status += '<p class="tv-stale">Mostrando la última programación guardada. La fuente no respondió al actualizar.</p>';
-  if (loadState === "error" && cache.fetchedAt) status += '<p class="tv-error">' + esc(ERROR_NAME) + ": " + esc(loadError || "no se pudo descargar la guía.") + "</p>";
   if (loadState === "loading") status += '<p class="muted">Descargando la programación…</p>';
-  if (loadState === "error" && !cache.fetchedAt) {
-    root.innerHTML = head + '<section class="card"><div class="empty"><b>' + esc(ERROR_NAME) + '</b>' +
+  /* Con error, la lista de canales, el selector Hoy/Mañana y el filtro se
+     conservan (cada canal muestra «Sin datos de programación»): solo se
+     añade el aviso con el error encima y el botón Reintentar. */
+  var errorBanner = "";
+  if (loadState === "error") {
+    errorBanner = '<section class="card"><div class="empty"><b>' + esc(ERROR_NAME) + '</b>' +
       esc(loadError || "No se pudo descargar la guía de programación. Comprueba la conexión e inténtalo más tarde.") +
       '</div><div class="toolbar"><button class="btn primary" data-tv-refresh>Reintentar</button></div>' +
       '<p class="muted">La programación procede de guías públicas gratuitas. Nunca se muestran horarios inventados.</p></section>';
-    return;
   }
 
-  var dayButtons = "";
-  if (hasToday || hasTomorrow) {
-    dayButtons = '<div class="tv-day-row" role="group" aria-label="Día">' +
-      (hasToday ? '<button class="btn ' + (dayKey === todayKey() ? "primary" : "secondary") + '" data-tv-day="' + todayKey() + '">Hoy</button>' : "") +
-      (hasTomorrow ? '<button class="btn ' + (dayKey === tomorrowKey() ? "primary" : "secondary") + '" data-tv-day="' + tomorrowKey() + '">Mañana</button>' : "") +
-      "</div>";
-  }
+  var dayButtons = '<div class="tv-day-row" role="group" aria-label="Día">' +
+    '<button class="btn ' + (dayKey === todayKey() ? "primary" : "secondary") + '" data-tv-day="' + todayKey() + '">Hoy</button>' +
+    '<button class="btn ' + (dayKey === tomorrowKey() ? "primary" : "secondary") + '" data-tv-day="' + tomorrowKey() + '">Mañana</button>' +
+    "</div>";
   var controls = '<section class="card tv-controls"><div class="form-grid">' +
     '<div class="field"><label for="tvChannel">Canal</label><select id="tvChannel"><option value="all">Todos los canales (23)</option>' +
     TV_CHANNELS.map(function (c) { return '<option value="' + esc(c.id) + '"' + (current.channel === c.id ? " selected" : "") + ">" + esc(c.name) + "</option>"; }).join("") +
@@ -368,7 +392,7 @@ function render() {
     sections = '<section class="card"><div class="empty"><b>Sin coincidencias</b>Prueba con otro canal o con otra palabra.</div></section>';
   }
   var note = '<p class="muted tv-note">Fuentes: guía EPGshare y, como respaldo, EPG dobleM (guías públicas gratuitas). Los horarios se muestran en la hora local del dispositivo. La programación se descarga como mucho una vez al día.</p>';
-  root.innerHTML = head + controls + sections + note;
+  root.innerHTML = head + errorBanner + controls + sections + note;
 }
 
 async function saveCache(programsByChannel, source) {
@@ -415,8 +439,7 @@ async function refresh(force) {
       if (hooks.toast) hooks.toast("Programación actualizada desde la guía de respaldo.");
     } catch (backupError) {
       if (generation !== loadGeneration) return;
-      loadError = (primaryError && primaryError.message ? primaryError.message + " " : "") +
-        "Respaldo: " + (backupError && backupError.message ? backupError.message : "sin respuesta") + ".";
+      loadError = describeTvFailure(primaryError, backupError);
       loadState = "error";
       render();
       if (hooks.toast) hooks.toast(ERROR_NAME + ".");
@@ -491,6 +514,9 @@ window.MiDiaTv = Object.freeze({
     nowAndNext: nowAndNext,
     filterChannels: filterChannels,
     localDayKey: localDayKey,
+    todayKey: todayKey,
+    tomorrowKey: tomorrowKey,
+    describeTvFailure: describeTvFailure,
     formatTime: formatTime,
     channelById: channelById,
     normalizeText: normalizeText,

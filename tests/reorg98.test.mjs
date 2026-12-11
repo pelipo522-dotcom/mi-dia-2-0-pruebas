@@ -129,11 +129,11 @@ test("Ajustes incluye el selector de accesos y el tamaño de texto", () => {
   assert.ok(!app.includes("se mantienen fijos"), "El texto del panel de orden ya no debe decir que los accesos se mantienen fijos");
 });
 
-test("index.html carga quotes.js antes de app.js y app.js lleva ?v=130", () => {
+test("index.html carga quotes.js antes de app.js y app.js lleva ?v=131", () => {
   assert.ok(html.includes('<script src="./quotes.js?v=1" defer></script>'), "Falta quotes.js?v=1 en index.html");
-  assert.ok(html.includes('<script src="./app.js?v=130" defer></script>'), "app.js debe llevar ?v=130");
-  assert.ok(html.indexOf("quotes.js?v=1") < html.indexOf("app.js?v=130"), "quotes.js debe cargarse antes de app.js");
-  assert.ok(html.includes("styles.css?v=54"), "styles.css debe llevar ?v=54");
+  assert.ok(html.includes('<script src="./app.js?v=131" defer></script>'), "app.js debe llevar ?v=131");
+  assert.ok(html.indexOf("quotes.js?v=1") < html.indexOf("app.js?v=131"), "quotes.js debe cargarse antes de app.js");
+  assert.ok(html.includes("styles.css?v=55"), "styles.css debe llevar ?v=55");
   assert.ok(sw.includes('"./quotes.js?v=1"'), "sw.js debe incluir quotes.js en la caché opcional");
 });
 
@@ -161,10 +161,10 @@ test("compartir «Cuéntame mi día» y tono del encabezado según la hora", () 
   assert.ok(app.includes('class="welcome-strip"') || html.includes('class="welcome-strip"'), "Falta el elemento .welcome-strip");
 });
 
-test("APP_BUILD es test.100, la caché es v170 y las notas son coherentes", () => {
-  assert.match(app, /const APP_BUILD="2\.0\.0-test\.100"/);
-  assert.match(sw, /mi-dia-2-0-v170/);
-  assert.ok(release.includes("Build: 2.0.0-test.100"), "preview-release.txt debe decir test.100");
+test("APP_BUILD es test.101, la caché es v171 y las notas son coherentes", () => {
+  assert.match(app, /const APP_BUILD="2\.0\.0-test\.101"/);
+  assert.match(sw, /mi-dia-2-0-v171/);
+  assert.ok(release.includes("Build: 2.0.0-test.101"), "preview-release.txt debe decir test.101");
   assert.ok(release.includes("48 preguntas"), "La nota del Quiz debe decir 48 preguntas");
   assert.ok(!release.includes("49 preguntas"), "No debe quedar «49 preguntas» en las notas");
   assert.ok(release.includes("Reorganización del directorio"), "Las notas de test.99 deben seguir mencionando la reorganización");

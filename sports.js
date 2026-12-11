@@ -291,7 +291,7 @@ function inferNewsSport(feedSport,title,summary){
  return "Otros";
 }
 function newsCard(item){
- const image=isHttpUrl(item.image)?'<img src="'+safe(item.image)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">':"";
+ const image=isHttpUrl(item.image)?'<img class="sports-news-img" src="'+safe(item.image)+'" alt="" loading="lazy">':"";
  return '<article class="sports-news-item">'+(image?'<div class="sports-news-image">'+image+'</div>':"")+'<div class="sports-news-copy"><div class="sports-news-meta"><b>'+safe(item.publisher)+'</b><span>'+safe(item.sport)+'</span><time>'+safe(formatDate(item.date))+'</time></div><a class="sports-news-title" href="'+safe(item.url)+'" target="_blank" rel="noopener noreferrer">'+safe(item.title)+'</a>'+(item.summary?'<p>'+safe(item.summary)+'</p>':"")+'<a class="sports-news-link" href="'+safe(item.url)+'" target="_blank" rel="noopener noreferrer">Leer en el medio ↗</a></div></article>';
 }
 const NEWS_SHOWN_FIRST=3,NEWS_SHOWN_STEP=10;
@@ -332,7 +332,7 @@ function render(settings,manual){
  (favs.length?'<section class="card sports-favorites"><h3>Mis favoritos</h3><div class="sports-favorite-list">'+favs.map(x=>'<span class="pill">'+safe(x)+'</span>').join("")+'</div></section>':"")+
  newsPanel(settings)+pressCalendarsPanel(current.sport)+(current.sport==="football"?standingsPanel(settings):"")+
  '<section class="card sports-results"><div class="sports-results-head"><div><h3>Eventos y partidos</h3><p class="muted">Todos los eventos disponibles durante los próximos 30 días</p></div><span class="pill" id="sportsCount">'+(cache?.events?.length||0)+' eventos guardados</span></div>'+statusFilterHTML()+'<div id="sportsLiveStatus" class="sports-live-status">'+(cache?"Mostrando los últimos datos guardados.":"Pulsa Actualizar para consultar las fuentes públicas.")+'</div><div id="sportsEventList">'+(cache?.events?.length?cache.events.filter(e=>!current.query||JSON.stringify(e).toLowerCase().includes(current.query.toLowerCase())).map(e=>eventCard(e,settings)).join(""):'<div class="empty"><b>Aún no hay datos descargados</b>Conéctate a Internet y pulsa Actualizar. Los calendarios manuales siguen disponibles.</div>')+'</div></section>'+
- '<section class="card sports-manual"><div class="sports-results-head"><div><h3>Mis eventos guardados</h3><p class="muted">Registros manuales de esta instalación</p></div><button class="btn secondary" data-new="sports">Añadir evento</button></div>'+(manualRows.length?manualRows.map(e=>'<article class="sports-event sports-event--link" data-match-detail="manual-'+safe(e.id)+'" title="Toca para ver el detalle del partido"><div class="sports-event-date">'+safe(e.date||"")+'</div><div class="sports-event-main"><b>'+safe(e.title||"Evento")+'</b><small>'+safe([e.sport,e.competition,e.homeTeam,e.awayTeam,e.time].filter(Boolean).join(" · "))+'</small></div><span class="pill">'+safe(e.status||"Guardado")+'</span></article>').join(""):'<p class="muted">Todavía no tienes eventos manuales.</p>')+'</section>'+
+ '<section class="card sports-manual"><div class="sports-results-head"><div><h3>Mis eventos guardados</h3><p class="muted">Registros manuales de esta instalación</p></div><button class="btn secondary" data-new="sports">Añadir evento</button></div>'+(manualRows.length?manualRows.map(e=>'<article class="sports-event sports-event--link" data-match-detail="manual-'+safe(e.id)+'" title="Toca para ver el detalle del partido"><div class="sports-event-date">'+safe(e.date||"")+'</div><div class="sports-event-main"><b>'+safe(e.title||"Evento")+'</b><small>'+safe([e.sport,e.competition,e.homeTeam,e.awayTeam,e.time].filter(Boolean).join(" · "))+'</small></div><span class="pill">'+safe(e.status||"Guardado")+'</span><button type="button" class="item-action" data-delete="sports:'+safe(e.id)+'" aria-label="Eliminar '+safe(e.title||"Evento")+'">×</button></article>').join(""):'<p class="muted">Todavía no tienes eventos manuales.</p>')+'</section>'+
  '<p class="sports-disclaimer">Las fuentes externas son independientes y pueden ofrecer coberturas distintas. ESPN es una interfaz pública no oficial; TheSportsDB tiene límites en su modalidad gratuita; las clasificaciones se consultan bajo demanda y se limitan a cinco intentos diarios. Las noticias se leen del archivo que actualiza cada hora el robot de GitHub; si el archivo no está disponible, los RSS se leen a través de proxies públicos (proxy.cors.dev, con AllOrigins como respaldo) porque los medios no permiten la lectura directa desde Safari; si un medio no responde en ninguno, aparece en Fuentes sin respuesta y se puede abrir desde Fuentes. OpenF1 ofrece datos históricos desde 2023 y reserva el directo para planes de pago. La aplicación no garantiza marcadores en directo ni actualizaciones en segundo plano.</p>';
 }
 async function saveSettings(){
@@ -414,6 +414,10 @@ async function refreshNews(force){
 
 function redraw(){mountedRoot.innerHTML=render(mountedSettings,manualRecords)}
 function bind(root){
+ /* A-24 (CSP): sin onerror inline; las imágenes de noticias que fallan se
+    ocultan con un listener delegado en fase de captura (el error de <img>
+    no burbujea, pero sí se captura). */
+ root.addEventListener("error",e=>{const img=e.target;if(img&&img.tagName==="IMG"&&img.classList.contains("sports-news-img"))img.style.display="none"},true);
  root.addEventListener("click",async e=>{
   const tab=e.target.closest("[data-sport]");if(tab){current.sport=tab.dataset.sport;current.league=(current.sport==="football"||current.sport==="basketball")?"featured":(sportFor(current.sport).leagues?.[0]?.[0]||"featured");current.dateOffset=0;redraw();refresh(true);return}
   if(e.target.closest("[data-sports-refresh]")){refresh(true);return}

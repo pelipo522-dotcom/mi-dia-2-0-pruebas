@@ -279,7 +279,10 @@
   // ---------- Avisos dentro de la app ----------
   // Elementos de hoy y de los próximos días, para la tarjeta de Inicio.
   function upcomingItems(data, now) {
-    var ref = now instanceof Date ? now : new Date();
+    /* Duck-type en vez de `instanceof Date`: un Date de otro reino V8
+       (p. ej. en los tests, que cargan las funciones con vm) no es
+       `instanceof Date` aquí y caería a la hora real. */
+    var ref = now && typeof now.getTime === "function" ? new Date(now.getTime()) : new Date();
     var today = keyDate(ref);
     var overdue = [], todayItems = [], next = {};
     function row(kind, x, date, time, title, detail) {
@@ -326,6 +329,32 @@
             e.title || "Partido", e.competition || "Deporte"));
         }
       });
+    });
+    // Partidos y eventos guardados a mano en Deportes (data.sports): no
+    // están en la caché, así que sin este bloque nunca aparecían en los
+    // avisos. Misma forma que los de la caché (equipos, liga, fecha/hora,
+    // estadio) y misma ventana que eventos, turnos y clases: hoy y los
+    // dos días siguientes. Se excluyen los finalizados, cancelados y
+    // aplazados, y los que ya se añadieron a la Agenda (su evento con
+    // matchId «manual-<id>» ya avisa por la vía de eventos, para no
+    // mostrar el mismo partido dos veces).
+    var linkedMatchIds = {};
+    arr(data && data.events).forEach(function (ev) {
+      if (ev && ev.matchId) linkedMatchIds[ev.matchId] = true;
+    });
+    arr(data && data.sports).forEach(function (x) {
+      if (!x || !isDateKey(x.date)) return;
+      if (/final|fini|complet|cancel|aplaz|postpon|suspend/i.test(String(x.status || ""))) return;
+      if (linkedMatchIds["manual-" + x.id]) return;
+      var teams = [x.homeTeam, x.awayTeam].filter(Boolean).join(" vs ");
+      var manualTitle = String(x.title || "").trim() || teams || "Partido";
+      var manualDetail = [x.competition || x.sport || "", x.venue || ""].filter(Boolean).join(" · ") || "Deporte";
+      var manualTime = String(x.time || "").slice(0, 5);
+      var manualRow = row("sport", { id: "manual-" + x.id }, x.date, manualTime, manualTitle, manualDetail);
+      if (x.date === today) todayItems.push(manualRow);
+      else if (x.date > today && x.date <= addDays(today, 2)) {
+        (next[x.date] = next[x.date] || []).push(manualRow);
+      }
     });
     function byTime(a, b) {
       var ta = a.time || "99:99", tb = b.time || "99:99";

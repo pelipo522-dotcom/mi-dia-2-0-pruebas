@@ -1,9 +1,26 @@
 Mi Día 2.0 — preview-release
-Fecha: 2026-12-10
-Build: 2.0.0-test.100
+Fecha: 2026-12-11
+Build: 2.0.0-test.101
 Rama: mi-dia-2-0
 
 Cambios de esta versión:
+- Esta versión corrige los 33 hallazgos de la auditoría completa de la app (revisión de errores y posibles errores).
+- Bóveda arreglada: el botón «＋ Nueva entrada» ya abre el formulario, así que puedes guardar secretos cifrados; antes no se podía crear ninguna entrada.
+- Perfil: tocar el avatar «M» del encabezado ahora abre Mi espacio; antes no hacía nada.
+- Restaurar copias y la Bóveda ya no usan diálogos del sistema: todas las confirmaciones (restaurar copia, importar bóveda) son de la propia app, así que funcionan en el iPhone. Las etiquetas y notas de los adjuntos también se editan con un diálogo propio, no con el del sistema.
+- Restaurar una copia creada por la propia app ya funciona: antes fallaba siempre con «Colección no válida: sudokuGame» porque la validación exigía que la partida de Sudoku y los tipos de cambio fueran listas, cuando son un estado (vacío o guardado).
+- Borrar todos los datos ahora pide la contraseña maestra como tercer paso, borra también la copia antigua sin cifrar y el registro de seguridad, y si algún paso falla te dice cuál ha fallado y no anuncia éxito. Si otra pestaña tiene la app abierta y bloquea el borrado, te avisa de que la cierres y lo repitas.
+- El panel de acciones rápidas (＋) se cierra solo al cambiar de módulo y ya no tapa los botones.
+- La contraseña maestra se bloquea 30 segundos tras 5 intentos fallidos, igual que el PIN y la Bóveda. Además, el cifrado sube de 310 000 a 600 000 iteraciones PBKDF2 (guía OWASP actual), con migración automática de tu sobre de clave al desbloquear.
+- Fechas corregidas: la mejor racha de hábitos ya no se reinicia al cruzar el cambio de hora, los cursos usan la fecha local (antes, entre las 00:00 y las 02:00, «hoy» era ayer) y la Cartelera TV calcula «Mañana» con el calendario local.
+- Los partidos manuales de Deportes ya aparecen en «Hoy y próximos avisos» (antes solo aparecían los de la guía consultada).
+- Cartelera TV: si la guía falla, el error se explica en español, sin texto técnico en inglés, y la lista de canales, el selector Hoy/Mañana y el filtro se conservan, con el botón Reintentar.
+- Deportes: cada evento manual guardado tiene su botón × para borrarlo. Recetas: «A la compra» aparece en todas las recetas, no solo en las favoritas.
+- Avisos de privacidad: la tarjeta del tiempo explica que tu ubicación se envía solo a Open-Meteo para la previsión y no se guarda, y las coordenadas se redondean antes de enviarlas; el dictado del Asesor avisa de que el audio puede ir a los servidores del navegador; y Ajustes explica qué pasa por los proxies públicos y qué se guarda sin cifrar (tipos de cambio y puntuaciones de juegos, que no son datos personales).
+- Otros arreglos menores: el desplegable de velocidad de voz del Asesor ya no provoca auto-zoom en el iPhone, el registro del Service Worker avisa si falla, el presupuesto de viaje avisa si no se pudo cargar su detalle, «Actualizar ahora» espera a que la nueva versión esté lista antes de recargar, y se eliminó el código que no se usaba.
+- Service Worker actualizado a v171 (caché renovada, con activación bajo demanda).
+
+Cambios de la versión anterior (test.100, ya incluidos):
 - Cartelera TV: programación de hoy y mañana de 23 cadenas de la TDT (La 1, La 2, 24 Horas, Clan, Teledeporte, Antena 3, laSexta, Neox, Nova, Mega, Atreseries, Telecinco, Cuatro, FDF, Divinity, Energy, Boing, Be Mad, DMAX, DKISS, Paramount Network, TRECE y Real Madrid TV), con el programa de ahora y el siguiente marcados, hora de inicio y fin, título y descripción.
 - Selector de día Hoy/Mañana, filtro por canal y búsqueda de programas (sin distinguir acentos).
 - Toca un programa para ver su descripción y añadirlo a la Agenda con su hora y su canal.

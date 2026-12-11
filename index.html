@@ -5,12 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f4f5ef">
 <meta name="description" content="Mi Día 2.0, tu espacio personal y privado.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob:; connect-src 'self' https:; font-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="robots" content="noindex,nofollow">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="icon" href="./favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
-<link rel="stylesheet" href="./styles.css?v=54">
+<link rel="stylesheet" href="./styles.css?v=55">
 <title>Mi Día 2.0</title>
 </head>
 <body>
@@ -42,24 +43,24 @@
 <input id="vaultRestorePicker" type="file" accept="application/json,.json" hidden>
 <input id="icsPicker" type="file" accept=".ics,text/calendar" hidden>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="./crypto.js?v=2" defer></script>
+<script src="./crypto.js?v=3" defer></script>
 <script src="./db.js?v=22" defer></script>
-<script src="./security.js?v=9" defer></script>
-<script src="./sports.js?v=25" defer></script>
+<script src="./security.js?v=10" defer></script>
+<script src="./sports.js?v=26" defer></script>
 <script src="./lottery.js?v=1" defer></script>
 <script src="./lottery96.js?v=1" defer></script>
 <script src="./news96.js?v=1" defer></script>
-<script src="./reminders.js?v=2" defer></script>
-<script src="./reports.js?v=1" defer></script>
+<script src="./reminders.js?v=3" defer></script>
+<script src="./reports.js?v=2" defer></script>
 <script src="./stickers.js?v=1" defer></script>
 <script src="./tarot.js?v=1" defer></script>
 <script src="./media.js?v=1" defer></script>
 <script src="./home.js?v=1" defer></script>
 <script src="./workouts.js?v=1" defer></script>
 <script src="./wishlist.js?v=1" defer></script>
-<script src="./courses.js?v=1" defer></script>
+<script src="./courses.js?v=2" defer></script>
 <script src="./tickets.js?v=1" defer></script>
-<script src="./year.js?v=1" defer></script>
+<script src="./year.js?v=2" defer></script>
 <script src="./stored.js?v=1" defer></script>
 <script src="./packing.js?v=1" defer></script>
 <script src="./attendance.js?v=1" defer></script>
@@ -67,17 +68,17 @@
 <script src="./store-prices.js?v=1" defer></script>
 <script src="./places-map.js?v=1" defer></script>
 <script src="./class-receipt.js?v=1" defer></script>
-<script src="./scheduling.js?v=1" defer></script>
+<script src="./scheduling.js?v=2" defer></script>
 <script src="./trips96.js?v=1" defer></script>
 <script src="./diary96.js?v=1" defer></script>
-<script src="./finance96.js?v=1" defer></script>
+<script src="./finance96.js?v=2" defer></script>
 <script src="./whatsapp-share.js?v=1" defer></script>
 <script src="./backup97.js?v=1" defer></script>
 <script src="./weather7.js?v=1" defer></script>
 <script src="./currency.js?v=1" defer></script>
 <script src="./accent97.js?v=1" defer></script>
 <script src="./music.js?v=1" defer></script>
-<script src="./sudoku.js?v=1" defer></script>
+<script src="./sudoku.js?v=2" defer></script>
 <script src="./memory.js?v=1" defer></script>
 <script src="./quiz.js?v=1" defer></script>
 <script src="./games.js?v=1" defer></script>
@@ -90,8 +91,8 @@
   <script src="./vendor/ocr/tesseract.min.js?v=7" defer></script>
   <script src="./document-ocr.js?v=2" defer></script>
 <script src="./quotes.js?v=1" defer></script>
-<script src="./tv.js?v=1" defer></script>
-<script src="./app.js?v=130" defer></script>
+<script src="./tv.js?v=2" defer></script>
+<script src="./app.js?v=131" defer></script>
 <div id="confirmDialog" class="confirm-dialog" hidden><section class="confirm-dialog-card" role="alertdialog" aria-modal="true" aria-labelledby="confirmDialogTitle" aria-describedby="confirmDialogMessage"><h2 id="confirmDialogTitle">Confirmar</h2><p id="confirmDialogMessage"></p><div class="confirm-dialog-actions"><button type="button" class="btn secondary" id="confirmDialogCancel">Cancelar</button><button type="button" class="btn primary" id="confirmDialogOk">Eliminar</button></div></section></div>
 <div id="whatsappShareDialog" class="confirm-dialog" hidden><section class="confirm-dialog-card" role="dialog" aria-modal="true" aria-labelledby="whatsappShareTitle"><h2 id="whatsappShareTitle">Compartir por WhatsApp</h2><p class="muted">Revisa el texto. Nada se envía automáticamente: al pulsar «Abrir WhatsApp» se abre WhatsApp con este texto y eres tú quien pulsa Enviar allí.</p><textarea id="whatsappShareText" rows="7" maxlength="2000" style="width:100%"></textarea><p id="whatsappShareCount" class="muted"></p><div class="confirm-dialog-actions"><button type="button" class="btn secondary" id="whatsappShareCancel">Cancelar</button><a id="whatsappShareOpen" class="btn primary" href="https://wa.me/?text=" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:inline-block">Abrir WhatsApp</a></div></section></div>
 <div id="detailDialog" class="confirm-dialog" hidden><section class="confirm-dialog-card detail-dialog-card" role="dialog" aria-modal="true" aria-labelledby="detailDialogTitle"><h2 id="detailDialogTitle">Detalle</h2><div id="detailDialogBody"></div><div class="confirm-dialog-actions" id="detailDialogActions"></div></section></div>

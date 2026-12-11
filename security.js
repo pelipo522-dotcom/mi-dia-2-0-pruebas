@@ -109,11 +109,45 @@
     return { data: checkData, dataKey, migrated: true };
   }
 
+  // Intentos fallidos de la contraseña maestra, solo en memoria de sesión.
+  // Mismo esquema que el PIN rápido (verifyQuickPin) y la bóveda
+  // (submitVaultAccess): 5 intentos fallidos -> bloqueo de 30 s. El contador
+  // se resetea al desbloquear con éxito y no se persiste nunca.
+  let masterAttempts = 0;
+  let masterBlockedUntil = 0;
+
+  function masterBlockMessage() {
+    const seconds = Math.ceil((masterBlockedUntil - Date.now()) / 1000);
+    return "Demasiados intentos. Espera " + Math.max(1, seconds) + " segundos antes de volver a intentarlo.";
+  }
+
   async function unlock(password, generation) {
+    const now = Date.now();
+    if (now < masterBlockedUntil) throw new Error(masterBlockMessage());
     const config = await MiDiaStorage.getSecurityConfig();
     assertSessionCurrent(generation);
     if (!config?.keyEnvelope) throw new Error("No se encuentra la configuración de seguridad.");
-    const dataKey = await MiDiaCrypto.unwrapDataKey(config.keyEnvelope, password);
+    // La migración del sobre (A-23) necesita re-envolver la clave de datos, y
+    // eso solo es posible si la clave descifrada es extraíble. Solo se pide
+    // extraíble cuando el sobre trae iteraciones distintas de las actuales;
+    // en el caso normal la clave sigue siendo no extraíble, como siempre.
+    const needsMigration = Number(config.keyEnvelope.iterations) !== MiDiaCrypto.iterations;
+    let dataKey;
+    try {
+      dataKey = await MiDiaCrypto.unwrapDataKey(config.keyEnvelope, password, { extractable: needsMigration });
+    } catch (error) {
+      // Solo cuentan los fallos de contraseña: un sobre dañado o con formato
+      // incompatible no es un intento y no debe activar el bloqueo.
+      if (error?.message === "Contraseña incorrecta o clave dañada.") {
+        masterAttempts++;
+        if (masterAttempts >= 5) {
+          masterAttempts = 0;
+          masterBlockedUntil = Date.now() + 30000;
+          throw new Error(masterBlockMessage());
+        }
+      }
+      throw error;
+    }
     assertSessionCurrent(generation);
     const data = await MiDiaStorage.getEncryptedData(dataKey);
     assertSessionCurrent(generation);
@@ -132,6 +166,21 @@
     }
     assertSessionCurrent(generation);
     activeKey = dataKey;
+    masterAttempts = 0;
+    masterBlockedUntil = 0;
+    // Migración del sobre de clave (A-23): si el sobre se creó con menos
+    // iteraciones que las actuales (p. ej. 310 000 frente a 600 000), se
+    // re-envuelve la misma clave de datos con los parámetros actuales y se
+    // guarda el sobre nuevo. El desbloqueo ya ha tenido éxito, así que un
+    // fallo aquí no lo invalida: se reintentará en el próximo desbloqueo.
+    if (needsMigration) {
+      try {
+        const migratedEnvelope = await MiDiaCrypto.wrapDataKey(dataKey, password);
+        await MiDiaStorage.saveSecurityConfig({ keyEnvelope: migratedEnvelope, createdAt: config.createdAt });
+      } catch (migrationError) {
+        console.warn("No se pudo migrar el sobre de clave a los parámetros actuales. Se reintentará en el próximo desbloqueo.", migrationError);
+      }
+    }
     return { data, dataKey, migrated: false };
   }
 

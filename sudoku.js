@@ -43,8 +43,6 @@ function emptyGrid() {
   return g;
 }
 
-function cloneGrid(grid) { return grid.slice(); }
-
 function rowOf(i) { return Math.floor(i / 9); }
 function colOf(i) { return i % 9; }
 function boxOf(i) { return Math.floor(rowOf(i) / 3) * 3 + Math.floor(colOf(i) / 3); }

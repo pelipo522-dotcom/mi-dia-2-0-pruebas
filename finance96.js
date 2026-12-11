@@ -37,10 +37,6 @@ function esc(s){
     return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
   });
 }
-function fmtDate(iso){
-  if (deps.dateText && iso) return deps.dateText(iso);
-  return String(iso || "").slice(0, 10);
-}
 function fmtMoney(n){
   if (deps.money) return deps.money(n);
   return Number(n || 0).toLocaleString("es-ES", { style: "currency", currency: "EUR" }).replace(/[\u00a0\u202f]/g, " ");

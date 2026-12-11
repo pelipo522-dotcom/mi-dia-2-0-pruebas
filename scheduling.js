@@ -237,7 +237,10 @@ function habitsDueForReminder(habits, habitChecks, nowIso, habitReminders){
   var checks = habitChecks && typeof habitChecks === "object" ? habitChecks : {};
   var reminded = habitReminders && typeof habitReminders === "object" ? habitReminders : {};
   var nowText = "";
-  if (nowIso instanceof Date){
+  /* Duck-type en vez de `instanceof Date`: un Date de otro reino V8 no es
+     `instanceof Date` aquí y caería a String(nowIso) («Fri Dec 11…», no
+     ISO), con lo que las comparaciones de hora fallarían en silencio. */
+  if (nowIso && typeof nowIso.getTime === "function") {
     nowText = nowIso.getFullYear() + "-" + pad2(nowIso.getMonth() + 1) + "-" +
       pad2(nowIso.getDate()) + "T" + pad2(nowIso.getHours()) + ":" + pad2(nowIso.getMinutes());
   } else {

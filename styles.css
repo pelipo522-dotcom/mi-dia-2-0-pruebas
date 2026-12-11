@@ -832,6 +832,7 @@ html[data-text-size="large"] input,html[data-text-size="large"] select,html[data
   .mobile-nav .nav-link span{font-size:18px}
   .mobile-nav .nav-link small{font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
   .module-filter input,.module-filter .search-input{font-size:16px}
+  .advisor-voice-option select{font-size:16px}
   .module-group>.module-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 }
 @media(max-width:390px){

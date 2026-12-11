@@ -34,6 +34,14 @@ function todayDay(todayIso){
   return new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
 }
 
+/* Fecha local «AAAA-MM-DD» (nunca UTC: toISOString() es el día anterior
+   entre las 00:00 y las 02:00 en España). Acepta un Date opcional para
+   poder probarla; si no es una fecha válida, usa la hora actual. */
+function localTodayIso(now){
+  var d = now && typeof now.getTime === "function" ? new Date(now.getTime()) : new Date();
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+
 /* Deriva el estado de un curso por sus fechas cuando no tiene un estado
    puesto a mano. Si el estado está puesto y es válido, se respeta. */
 function courseStatus(item, todayIso){
@@ -128,7 +136,7 @@ function itemHtml(item, todayIso){
 
 function render(){
   if (!rootEl) return;
-  var todayIso = new Date().toISOString().slice(0, 10);
+  var todayIso = localTodayIso();
   var items = (state.items || []).slice().sort(function(a, b){
     var sa = a.startDate || "9999", sb = b.startDate || "9999";
     if (sa < sb) return -1;
@@ -292,7 +300,8 @@ window.MiDiaCourses = Object.freeze({
   VERSION: VERSION,
   mount: mount,
   courseStatus: courseStatus,
-  daysUntilExam: daysUntilExam
+  daysUntilExam: daysUntilExam,
+  localTodayIso: localTodayIso
 });
 
 })();

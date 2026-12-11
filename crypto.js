@@ -1,7 +1,11 @@
 "use strict";
 (() => {
   const VERSION = 1;
-  const ITERATIONS = 310000;
+  // OWASP (2023, PBKDF2-HMAC-SHA-256): 600 000 iteraciones. El sobre de clave
+  // guarda sus propias iteraciones y unwrapDataKey las respeta, así que los
+  // sobres creados con 310 000 siguen desbloqueando y se migran al desbloquear
+  // (ver security.js, unlock()).
+  const ITERATIONS = 600000;
   const encoder = new TextEncoder();
   const decoder = new TextDecoder("utf-8", { fatal: true });
 
@@ -103,7 +107,10 @@
     };
   }
 
-  async function unwrapDataKey(envelope, password) {
+  // options.extractable: solo true cuando quien llama necesita re-envolver la
+  // clave (migración del sobre, A-23). Por defecto la clave descifrada NO es
+  // extraíble, como siempre: no se puede exportar su material en bruto.
+  async function unwrapDataKey(envelope, password, options = {}) {
     requireCrypto();
     if (!envelope || envelope.version !== VERSION ||
         envelope.kdf !== "PBKDF2-SHA-256" ||
@@ -121,7 +128,7 @@
       return await crypto.subtle.unwrapKey(
         "raw", wrapped, wrappingKey,
         { name: "AES-GCM", iv, additionalData: encoder.encode("MiDia2|DEK|v" + VERSION), tagLength: 128 },
-        { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]
+        { name: "AES-GCM", length: 256 }, options.extractable === true, ["encrypt", "decrypt"]
       );
     } catch {
       throw new Error("Contraseña incorrecta o clave dañada.");

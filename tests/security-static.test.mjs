@@ -87,9 +87,9 @@ test("los datos y adjuntos cifrados siguen usando IndexedDB", () => {
 });
 
 test("la caché del service worker corresponde a la versión enlazada", () => {
-  assert.match(sw, /mi-dia-2-0-v170/);
-  assert.ok(html.includes("styles.css?v=54"));
-  assert.ok(html.includes("app.js?v=130"));
+  assert.match(sw, /mi-dia-2-0-v171/);
+  assert.ok(html.includes("styles.css?v=55"));
+  assert.ok(html.includes("app.js?v=131"));
 });
 
 
@@ -166,8 +166,8 @@ test("bienestar resume sueño y actividad y documenta el límite de Apple Salud 
 });
 
 test("la versión de prueba y la caché se incrementan al ampliar hábitos", () => {
-  assert.match(sw, /mi-dia-2-0-v170/);
-  assert.ok(html.includes("app.js?v=130"));
+  assert.match(sw, /mi-dia-2-0-v171/);
+  assert.ok(html.includes("app.js?v=131"));
 });
 
 
@@ -180,10 +180,10 @@ test("las copias cifradas conservan las comprobaciones diarias de las rutinas", 
 });
 
 test("el módulo Deportes integra fuentes públicas y caché en la configuración local", () => {
-  assert.match(html, /sports\.js\?v=25/);
+  assert.match(html, /sports\.js\?v=26/);
   assert.match(app, /MiDiaSports\.mount\(sportsRoot/);
   assert.match(app, /function sportsPage\(\)\{return '<div id="sportsHubRoot"><\/div>'\}/);
-  assert.match(sw, /mi-dia-2-0-v170/);
+  assert.match(sw, /mi-dia-2-0-v171/);
   assert.match(sw, /"\.\/sports\.js"/);
   assert.match(sports, /NEWS_FEEDS/);
   assert.match(sports, /proxy\.cors\.dev/);
@@ -273,7 +273,7 @@ test("el cálculo de turnos contempla jornadas nocturnas y valida las horas",()=
 test("las copias cifradas validan contraseña, integridad, tamaños e identificadores antes de restaurar",()=>{assert.match(security,/attachments\.length > 5000/);assert.match(security,/const decodedSize = item\.data\.length \/ 4 \* 3 - padding/);assert.match(security,/contenido Base64 de un archivo adjunto no es válido/);assert.doesNotMatch(security,/MiDiaCrypto\.fromBase64\(item\.data\)/);assert.match(security,/seen\.has\(item\.id\)/);assert.ok(security.includes("totalBytes > 40 * 1024 * 1024"))});
 test("la restauración valida los datos y todos los adjuntos antes de iniciar la transacción IndexedDB",()=>{assert.match(db,/Array\.isArray\(value\)/);assert.match(db,/let totalBytes = 0/);assert.match(db,/store\.clear\(\)/);assert.match(db,/tx\.onabort/)});
 test("la restauración genera una copia cifrada previa y pide comprobar que se guardó",()=>{assert.match(app,/currentSnapshot=JSON\.parse\(JSON\.stringify\(data\)\)/);assert.match(app,/mi-dia-respaldo-previo-/);assert.match(app,/¿Has comprobado que la copia está guardada/);assert.match(app,/const snapshot=JSON\.parse\(JSON\.stringify\(data\)\)/)});
-test("el service worker almacena en caché las rutas versionadas de seguridad para uso sin conexión",()=>{assert.match(html,/db\.js\?v=22/);assert.match(html,/security\.js\?v=9/);assert.match(sw,/\.\/crypto\.js\?v=2/);assert.match(sw,/\.\/db\.js\?v=22/);assert.match(sw,/\.\/security\.js\?v=9/);assert.match(sw,/app\.js\?v=130/)});
+test("el service worker almacena en caché las rutas versionadas de seguridad para uso sin conexión",()=>{assert.match(html,/db\.js\?v=22/);assert.match(html,/security\.js\?v=10/);assert.match(sw,/\.\/crypto\.js\?v=3/);assert.match(sw,/\.\/db\.js\?v=22/);assert.match(sw,/\.\/security\.js\?v=10/);assert.match(sw,/app\.js\?v=131/)});
 
 
 test("los metadatos de adjuntos (documento, fecha, nombre y tipo) se cifran y migran al desbloquear",()=>{assert.match(db,/documentId: normalizedDocumentId, createdAt, name, type, size/);assert.match(db,/async function migrateEncryptedAttachmentMetadata\(dataKey\)/);assert.match(db,/MiDiaCrypto\.encryptJson\(dataKey, \{ \.\.\.meta, documentId, createdAt \}/);assert.match(app,/await MiDiaStorage\.migrateEncryptedAttachmentMetadata\(dataKey\)/);assert.match(app,/MiDiaSecurity\.lock\(\);dataKey=null;data=defaults\(\);appLocked=true/)});
@@ -302,7 +302,7 @@ test("IndexedDB se puede volver a abrir después de un cambio de versión en otr
 test("los intentos fallidos no se reinician al salir y volver a abrir la bóveda en la misma sesión",()=>{assert.match(app,/function lockPrivateVault\(\)\{vaultKey=null;vaultEntries=\[\];vaultEditId=null;vaultRevealed\.clear\(\);pendingVaultImport=null\}/);assert.match(app,/vaultFailedAttempts\+\+/);assert.match(app,/vaultBlockedUntil=Date\.now\(\)\+30000/)});
 
 test("la bóveda dispone de exportación y restauración cifrada en su almacén independiente",()=>{assert.match(db,/getPrivateVaultSnapshot/);assert.match(db,/replacePrivateVaultSnapshot/);assert.match(db,/transaction\(PRIVATE_VAULT, "readwrite"\)/);assert.match(app,/Mi Día 2\.0 · Bóveda privada cifrada/);assert.match(app,/getPrivateVaultSnapshot\(\)/);assert.match(app,/replacePrivateVaultSnapshot\(key,pack\.config,pack\.entries\)/);assert.match(app,/data-vault-action="export"/);assert.match(app,/data-vault-action="import"/)});
-test("la restauración privada comprueba contraseña e integridad antes de sustituir y se puede importar sin bóveda previa",()=>{assert.match(app,/MiDiaCrypto\.unwrapDataKey\(pack\.config\.keyEnvelope,password\)/);assert.match(app,/decryptJson\(key,row\.envelope,"private-vault-entry",row\.id\)/);assert.match(app,/vaultConfigured&&!confirm\("La bóveda actual se sustituirá/);assert.match(app,/vaultRestorePicker/);assert.match(app,/pendingVaultImport=null/)});
+test("la restauración privada comprueba contraseña e integridad antes de sustituir y se puede importar sin bóveda previa",()=>{assert.match(app,/MiDiaCrypto\.unwrapDataKey\(pack\.config\.keyEnvelope,password\)/);assert.match(app,/decryptJson\(key,row\.envelope,"private-vault-entry",row\.id\)/);assert.match(app,/vaultConfigured&&!\(await confirmDialog\("La bóveda actual se sustituirá/);assert.doesNotMatch(app,/vaultConfigured&&!confirm\("/);assert.match(app,/vaultRestorePicker/);assert.match(app,/pendingVaultImport=null/)});
 
 test("la bóveda se bloquea al navegar a otro módulo o acción general",()=>{assert.match(app,/function setActive\(id\)\{highlightedEventId=null;if\(active==="vault"&&id!=="vault"\)lockPrivateVault\(\)/);assert.match(app,/if\(active==="vault"\)\{lockPrivateVault\(\);active="space";nav\(\);render\(\)\}/)});
 test("la importación privada limita intentos de contraseña y limpia el enfriamiento tras éxito",()=>{assert.match(app,/async function submitVaultImport/);assert.match(app,/vaultFailedAttempts\+\+/);assert.match(app,/vaultBlockedUntil=Date\.now\(\)\+30000/);assert.match(app,/vaultFailedAttempts=0;vaultBlockedUntil=0;vaultRevealed\.clear\(\)/)});
@@ -730,7 +730,12 @@ test("la cola de guardado captura la clave activa antes de que iOS suspenda la p
 
 
 test("la aplicación ya no lee ni mantiene una ruta paralela de datos en localStorage", () => {
-  assert.doesNotMatch(app, /localStorage/);
+  // A-12 (test.101): el borrado total sí limpia localStorage con removeItem,
+  // pero la app nunca lee ni escribe datos ahí: no hay getItem ni setItem.
+  assert.doesNotMatch(app, /localStorage\.getItem\(/);
+  assert.doesNotMatch(app, /localStorage\.setItem\(/);
+  assert.match(app, /localStorage\.removeItem\(/);
+  assert.match(app, /WIPE_LOCAL_STORAGE_KEYS/);
   assert.doesNotMatch(app, /function load\(\)/);
   assert.match(security, /const LEGACY_KEY = "midia20_data"/);
   assert.match(security, /localStorage\.removeItem\(LEGACY_KEY\)/);
@@ -1382,13 +1387,13 @@ test("Inicio muestra conexión y último guardado, y el resumen semanal", () => 
   assert.match(css, /\.status-dot\.offline/);
 });
 
-test("la versión 2.0.0-test.100 y la caché v170 son coherentes", () => {
-  assert.match(app, /const APP_BUILD="2\.0\.0-test\.100"/);
-  assert.match(sw, /mi-dia-2-0-v170/);
-  assert.ok(html.includes("app.js?v=130"));
-  assert.ok(html.includes("styles.css?v=54"));
-  assert.match(sw, /"\.\/app\.js\?v=130"/);
-  assert.match(sw, /"\.\/styles\.css\?v=54"/);
+test("la versión 2.0.0-test.101 y la caché v171 son coherentes", () => {
+  assert.match(app, /const APP_BUILD="2\.0\.0-test\.101"/);
+  assert.match(sw, /mi-dia-2-0-v171/);
+  assert.ok(html.includes("app.js?v=131"));
+  assert.ok(html.includes("styles.css?v=55"));
+  assert.match(sw, /"\.\/app\.js\?v=131"/);
+  assert.match(sw, /"\.\/styles\.css\?v=55"/);
 });
 
 test("test.95: pasos de tareas (añadir, marcar, quitar) y progreso", () => {
@@ -1482,14 +1487,16 @@ test("test.95: los nueve módulos nuevos están en el menú, con página y monta
     assert.ok(app.includes(`id="${root}"`), "Falta la raíz " + root);
     assert.ok(app.includes(`window.${global}`), "Falta el montaje de " + global);
     const file = { house: "home", shiftSwaps: "swaps", storePrices: "store-prices" }[id] || id;
-    assert.ok(html.includes(`./${file}.js?v=1`), "Falta el script de " + id + " en index.html");
+    const v = { courses: 2, year: 2 }[id] || 1;
+    assert.ok(html.includes(`./${file}.js?v=${v}`), "Falta el script de " + id + " en index.html");
   }
   assert.ok(html.includes("./class-receipt.js?v=1"));
   assert.match(sw, /"\.\/media\.js\?v=1"/);
   assert.match(sw, /"\.\/class-receipt\.js\?v=1"/);
   for (const f of ["finance96.js", "scheduling.js", "attendance.js", "swaps.js", "trips96.js", "diary96.js", "lottery96.js", "news96.js", "store-prices.js", "places-map.js", "whatsapp-share.js", "backup97.js", "weather7.js", "currency.js", "accent97.js", "music.js", "sudoku.js", "memory.js", "quiz.js", "games.js", "decide.js", "gas.js"]) {
-    assert.ok(html.includes("./" + f + "?v=1"), "Falta el script " + f + " en index.html");
-    assert.match(sw, new RegExp('"\\./' + f.replace(".", "\\.") + '\\?v=1"'), "Falta " + f + " en el Service Worker");
+    const v = { "finance96.js": 2, "scheduling.js": 2, "sudoku.js": 2 }[f] || 1;
+    assert.ok(html.includes("./" + f + "?v=" + v), "Falta el script " + f + " en index.html");
+    assert.match(sw, new RegExp('"\\./' + f.replace(".", "\\.") + '\\?v=' + v + '"'), "Falta " + f + " en el Service Worker");
   }
 });
 
@@ -1603,11 +1610,11 @@ test("test.96: asistencia, intercambios y precios por tienda montan y guardan", 
   assert.match(app, /Recordatorios de hábitos no válidos/);
 });
 
-test("test.100: se conservan el aviso de copia, el tiempo a 7 días, el conversor, el acento, la música, los juegos y «A suertes»", () => {
-  assert.match(app, /2\.0\.0-test\.100/);
-  assert.match(sw, /mi-dia-2-0-v170/);
-  assert.ok(html.includes("app.js?v=130"));
-  assert.ok(html.includes("styles.css?v=54"));
+test("test.101: se conservan el aviso de copia, el tiempo a 7 días, el conversor, el acento, la música, los juegos y «A suertes»", () => {
+  assert.match(app, /2\.0\.0-test\.101/);
+  assert.match(sw, /mi-dia-2-0-v171/);
+  assert.ok(html.includes("app.js?v=131"));
+  assert.ok(html.includes("styles.css?v=55"));
   /* 53 · Aviso de copia de seguridad */
   assert.ok(app.includes("MiDiaBackup97.backupWarningStatus"));
   assert.ok(app.includes("MiDiaBackup97.hasUserData"));
@@ -1648,7 +1655,8 @@ test("test.100: se conservan el aviso de copia, el tiempo a 7 días, el converso
   assert.ok(app.includes("window.MiDiaGas.mount"));
   assert.ok(app.includes("gasFavorites:[]"));
   for (const f of ["backup97.js", "weather7.js", "currency.js", "accent97.js", "music.js", "sudoku.js", "memory.js", "quiz.js", "games.js", "decide.js", "gas.js"]) {
-    assert.ok(html.includes("./" + f + "?v=1"), "Falta el script " + f + " en index.html");
-    assert.ok(sw.includes('"./' + f + '?v=1"'), "Falta " + f + " en el Service Worker");
+    const v = { "sudoku.js": 2 }[f] || 1;
+    assert.ok(html.includes("./" + f + "?v=" + v), "Falta el script " + f + " en index.html");
+    assert.ok(sw.includes('"./' + f + '?v=' + v + '"'), "Falta " + f + " en el Service Worker");
   }
 });

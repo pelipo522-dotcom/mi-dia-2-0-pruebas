@@ -48,7 +48,10 @@ function norm(s) {
   return text(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 }
 function dateYearOf(value) {
-  if (value instanceof Date) return Number.isNaN(value.getTime()) ? null : value.getFullYear();
+  /* Duck-type en vez de `instanceof Date`: un Date de otro reino V8 no es
+     `instanceof Date` aquí y el registro se excluiría del resumen anual.
+     Si no es una fecha válida (getTime NaN), se devuelve null como antes. */
+  if (value && typeof value.getTime === "function") return Number.isNaN(value.getTime()) ? null : value.getFullYear();
   if (typeof value === "number" && Number.isFinite(value)) {
     var d = new Date(value);
     return Number.isNaN(d.getTime()) ? null : d.getFullYear();
