@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generatedAt": "2026-12-11T23:28:46.684Z",
+ "generatedAt": "2026-12-12T02:03:12.929Z",
  "home": {
   "sections": [
    {
@@ -57,12 +57,12 @@
       "description": "<a href=\"https://news.google.com/rss/articles/CBMisAFBVV95cUxPVkR5QkdBakcyZUJPaHFhRHdENUVxUzE0cnlnR2YzeTM2b2t2OUNFUE53Z2FOVlJJU3ZPZ2I3UlZJSnFBMGMzT1NUM3BxSzVlVUNDckhGQkV5NG1KVU91MGEwY0MycmtvRUpNWVBkc0ZQYWJwRjA4VG1MUHdmazcyX015emQwQUZITUVaTkZFLWpjc21MSFNXU19sN1"
      },
      {
-      "title": "“Destino Andalucía” descubre los sabores de Utrera, la naturaleza de Alhama de Granada y el Castillo de Gérgal - Canal Sur",
-      "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxOdk1hNTZKQWlocG9CY0FRNHQ2ejBXTDZzUVBrUXQzdUxOcFhJcGJtMGxWenpzeHZ4d2NyVEIxNFQ0Z1JuOGJDcXE3M0k5SkhPbml2b1RvWVlMQlVqWVBUVUZGVy14Z0JLNTBienVmSU1hN192TDhOQnp3cjkySnJxTk9BdTdfSERmSEtnbkFEc25CR1RVbERJLTQyQzA0bTg?oc=5",
-      "date": "Fri, 11 Dec 2026 21:51:37 GMT",
-      "source": "Canal Sur",
+      "title": "Vox eleva la presión tras el 29N y fuerza a Moreno a entrar en sus \"batallas culturales\": contra la agenda climática, contra el aborto y contra el andalucismo - El Mundo",
+      "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTFA1SkR6VDBSZ2F6M3U2Z3hJT1dVUjlxVE5PNW5MUW4xczZRUDBlY0lzQVdBWVdId0xvXzhiRUtINVVUVUp2a0pqaFEwdUJZRDRId2RYUFVtWTZmYm9kbDJHOW1ZeTNZcWh5ek9RaHlScUd5dmduTkRDVzZqa1NZUdIBfkFVX3lxTE9sNWhvOHFTQV9UYkVBMFFJank5T2xqdlJBQXZQNUVPTHMtcXdIN3FjRUZHUkJCaFVFSXdObnNjMEl5Z19UU2g1a2ROV1ltaXR6RE9NdjlrVWVUMkgtaENIdXZfUmQyb2lpTklIdFdWcWI4RlhLZUhUcENRREhuZw?oc=5",
+      "date": "Fri, 11 Dec 2026 21:52:44 GMT",
+      "source": "El Mundo",
       "image": "",
-      "description": "<a href=\"https://news.google.com/rss/articles/CBMinwFBVV95cUxOdk1hNTZKQWlocG9CY0FRNHQ2ejBXTDZzUVBrUXQzdUxOcFhJcGJtMGxWenpzeHZ4d2NyVEIxNFQ0Z1JuOGJDcXE3M0k5SkhPbml2b1RvWVlMQlVqWVBUVUZGVy14Z0JLNTBienVmSU1hN192TDhOQnp3cjkySnJxTk9BdTdfSERmSEtnbkFEc25CR1RVbERJLTQyQz"
+      "description": "<a href=\"https://news.google.com/rss/articles/CBMifkFVX3lxTFA1SkR6VDBSZ2F6M3U2Z3hJT1dVUjlxVE5PNW5MUW4xczZRUDBlY0lzQVdBWVdId0xvXzhiRUtINVVUVUp2a0pqaFEwdUJZRDRId2RYUFVtWTZmYm9kbDJHOW1ZeTNZcWh5ek9RaHlScUd5dmduTkRDVzZqa1NZUdIBfkFVX3lxTE9sNWhvOHFTQV9UYkVBMFFJank5T2"
      }
     ],
     "sourcesOk": 2,
@@ -73,6 +73,14 @@
     "key": "espana",
     "title": "España",
     "items": [
+     {
+      "title": "Un joven de 19 años armado y con una esvástica ataca un centro islámico en Milwaukee, mata a una persona y es abatido",
+      "url": "https://www.eldiario.es/internacional/joven-19-anos-armado-esvastica-ataca-centro-islamico-milwaukee-mata-persona-abatido_1_13731473.html",
+      "date": "Fri, 11 Dec 2026 22:48:00 +0000",
+      "source": "Andrés Gil",
+      "image": "https://static.eldiario.es/clip/fe6d3ecd-8ccc-41e6-8b64-165d773de39e_16-9-discover-aspect-ratio_default_0_x298y265.jpg",
+      "description": "\"En el lugar de los hechos se recuperaron varias armas de fuego, incluidos rifles, cargadores y un chaleco antibalas con una esvástica, todo ello perteneciente al sospechoso\", afirman las autoridades policiales de Milwaukee (Wisconsin) Un joven de 19 a&ntilde;"
+     },
      {
       "title": "El Gobierno de Aragón cede y cesa al jefe de la Inspección Educativa de Huesca tras dos años de conflicto con el profesorado",
       "url": "https://www.eldiario.es/aragon/sociedad/gobierno-aragon-cede-cesa-jefe-inspeccion-educativa-huesca-anos-conflicto-profesorado_1_13731400.html",
@@ -88,14 +96,6 @@
       "source": "Roberto Ruiz",
       "image": "https://static.eldiario.es/clip/69bf100d-86de-4631-acf7-8de0427b1593_16-9-discover-aspect-ratio_default_1157746.jpg",
       "description": "De los castañares de Soto de Villar a las calles de Peñalba de Santiago y Molinaseca, recorremos esta comarca leonesa donde la naturaleza, el patrimonio y los sabores van de la mano Mucho más que un castillo: siete pueblos españoles que nacieron al amparo de u"
-     },
-     {
-      "title": "Oleada de ERTE y ajustes temporales: miles de trabajadores afectados a la espera de nuevos modelos de coches",
-      "url": "https://www.eldiario.es/motor/sector_y_mercado/oleada-erte-ajustes-temporales-miles-trabajadores-afectados-espera-nuevos-modelos-coches_1_13730109.html",
-      "date": "Fri, 11 Dec 2026 20:23:52 +0000",
-      "source": "Toni Fuentes",
-      "image": "https://static.eldiario.es/clip/3f003ca6-e0d2-4323-aed2-354b589633aa_16-9-discover-aspect-ratio_default_0.jpg",
-      "description": "Los trabajadores afectados por ERTE podrían alcanzar los 12.000 en 2027, frente a los 1.200 registrados en septiembre, por los expedientes anunciados en Ford, Stellantis e Iveco, a los que se suman suspensiones de turnos o paradas en Renault y Seat El Plan Aut"
      }
     ],
     "sourcesOk": 3,
@@ -104,11 +104,71 @@
    }
   ],
   "partial": false,
-  "savedAt": 1797031726684
+  "savedAt": 1797040992929
  },
  "sports": {
-  "fetchedAt": "2026-12-11T23:28:46.684Z",
+  "fetchedAt": "2026-12-12T02:03:12.929Z",
   "items": [
+   {
+    "id": "AS · Baloncesto-https://as.com/baloncesto/nba/boston-celtics-san-antonio-spurs-en-directo-copa-nba-2026-hoy-en-vivo-f202612-d/",
+    "publisher": "AS · Baloncesto",
+    "sport": "Baloncesto",
+    "title": "Boston Celtics - San Antonio Spurs, en directo: Copa NBA 2026, hoy en vivo",
+    "summary": "Sigue en directo la retransmisión del partido final de la Copa NBA 2026 entre Boston Celtics y San Antonio Spurs; hoy, a partir de las 2:00 horas, en AS.",
+    "date": "Sat, 12 Dec 2026 01:56:14 GMT",
+    "image": "https://img.asmedia.epimg.net/resizer/v2/SUW3YSEBG5IKFJISLQ5GMRF6V4.jpg?auth=a25dcaf7d058f099d0c116b78e535e398c00981ceecd276158b7d37377ed3f3a",
+    "url": "https://as.com/baloncesto/nba/boston-celtics-san-antonio-spurs-en-directo-copa-nba-2026-hoy-en-vivo-f202612-d/"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/futbol/album/2026/12/12/portadas-dia.html",
+    "publisher": "MARCA",
+    "sport": "Otros",
+    "title": "Así vienen las portadas del día",
+    "summary": "El espectacular registro que marca José Mourinho al frente del Real Madrid y la jornada liguera son los temas que centran la atención de la prensa deportiva de este sábado 12 de diciembre de 2026.",
+    "date": "Sat, 12 Dec 2026 01:14:52 +0100",
+    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/12/6b1c913de79e8.jpeg",
+    "url": "https://www.marca.com/futbol/album/2026/12/12/portadas-dia.html"
+   },
+   {
+    "id": "AS · Fútbol-https://as.com/futbol/primera/la-superpica-de-biwenger-elige-el-mejor-jugador-de-cada-partido-de-la-jornada-16-en-laliga-ea-sports-f202612-n/",
+    "publisher": "AS · Fútbol",
+    "sport": "Fútbol",
+    "title": "La Superpica de Biwenger: elige el mejor jugador de cada partido de la jornada 16 en LaLiga EA Sports",
+    "summary": "Una vez que vayan acabando los partidos, se publicarán todas las encuestas en las que los lectores de AS han votado al mejor futbolista de cada encuentro.",
+    "date": "Fri, 11 Dec 2026 23:31:23 GMT",
+    "image": "https://img.asmedia.epimg.net/resizer/v2/RTUIUU43NZKJRC2TK4VWU6NLYY.jpg?auth=5b8fc85cf0cbdabf5539fba1e1ff539082509b3ad0a4e884a7ce1e33eb425090",
+    "url": "https://as.com/futbol/primera/la-superpica-de-biwenger-elige-el-mejor-jugador-de-cada-partido-de-la-jornada-16-en-laliga-ea-sports-f202612-n/"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/femenino/seleccion-espanola/20261212/1004262059/confirmados-horarios-partidos-espana-mundial-brasil-2027-calendario.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Fútbol",
+    "title": "Confirmados los horarios de los partidos de España: todo el calendario",
+    "summary": "Tras el sorteo celebrado este viernes por la tarde del <b>Mundial Femenino de Brasil 2027</b>, en el que <b>España</b> se enfrentará en la fase de grupos a <b>Australia, Malawi y Argentina</b> en el Grupo C, esta medianoche se confirmaron las fechas definitiva",
+    "date": "12 Dec 2026 00:16:54 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/files/fp/uploads/2025/03/03/67c59de6b9174.r_d.4226-3778-0.jpeg",
+    "url": "https://www.mundodeportivo.com/futbol/femenino/seleccion-espanola/20261212/1004262059/confirmados-horarios-partidos-espana-mundial-brasil-2027-calendario.html"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/baloncesto/acb/20261212/1004262058/91-97-inmensa-segunda-parte-manresa-voltear-partido-frenar-laguna.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Baloncesto",
+    "title": "91-97: Inmensa segunda parte del Manresa para voltear el partido y frenar a La Laguna",
+    "summary": "El Kids&amp;Us Manresa cerró este viernes una contundente remontada ante La Laguna Tenerife para encadenar su quinta victoria en Liga Endesa y frenar la destacada dinámica de los canaristas, con 67 puntos en la segunda parte, levantando una diferencia de 17.",
+    "date": "12 Dec 2026 00:12:32 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/12/6b1c8294c87ca.jpeg",
+    "url": "https://www.mundodeportivo.com/baloncesto/acb/20261212/1004262058/91-97-inmensa-segunda-parte-manresa-voltear-partido-frenar-laguna.html"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/premier-league/20261211/1004262033/golpe-manchester-city-nueva-investigacion.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Otros",
+    "title": "Otro golpe al Manchester City: una nueva investigación",
+    "summary": "Otra investigación relacionada con el <b>Manchester City</b>. El Consejo de Información Financiera (FRC) del <b>Reino Unido</b> anunció este viernes que ha abierto investigaciones sobre las auditorías que la firma BDO realizó al club 'citizen' en el periodo 20",
+    "date": "11 Dec 2026 23:59:56 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/10/07/6ac6ab018d3fa.jpeg",
+    "url": "https://www.mundodeportivo.com/futbol/premier-league/20261211/1004262033/golpe-manchester-city-nueva-investigacion.html"
+   },
    {
     "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/sevilla/20261211/1004262031/luis-garcia-sido-partido-igualado.html",
     "publisher": "Mundo Deportivo",
@@ -650,16 +710,6 @@
     "url": "https://as.com/futbol/ismael-alvarez-descalabra-el-proyecto-del-huesca-en-majadahonda-f202612-n/"
    },
    {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/femenino/seleccion-espanola/20261211/1004261983/sonia-bermudez-claro-queremos-revalidar-titulo.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Fútbol",
-    "title": "Sonia Bermúdez lo tiene claro: \"Queremos revalidar el título\"",
-    "summary": "La seleccionadora española femenina, <b>Sonia Bermúdez</b>, afirmó este miércoles que la intención de las campeonas mundiales es revalidar el título en el <b>Mundial Brasil 2027</b> y que, por considerar que el equipo tiene el talento y las condiciones, no esc",
-    "date": "11 Dec 2026 21:15:33 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/11/6b1c593c756e1.jpeg",
-    "url": "https://www.mundodeportivo.com/futbol/femenino/seleccion-espanola/20261211/1004261983/sonia-bermudez-claro-queremos-revalidar-titulo.html"
-   },
-   {
     "id": "AS · Tenis-https://as.com/tenis/mas_tenis/landaluce-pasa-a-las-semifinales-sin-perder-un-solo-set-f202612-n/",
     "publisher": "AS · Tenis",
     "sport": "Tenis",
@@ -728,16 +778,6 @@
     "date": "11 Dec 2026 20:53:35 +0100",
     "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/11/6b1c54b0af37a.jpeg",
     "url": "https://www.mundodeportivo.com/futbol/real-madrid/20261211/1004261972/avila-alcanza-6-000-entradas-vendidas-recibir-madrid.html"
-   },
-   {
-    "id": "AS · Baloncesto-https://as.com/baloncesto/territorio-penarroya-f202612-n/",
-    "publisher": "AS · Baloncesto",
-    "sport": "Baloncesto",
-    "title": "Territorio Peñarroya",
-    "summary": "La visita del Barça a Belgrado será la primera vez que el exentrenador azulgrana se vea las caras con los culés en su fortín. Su estancia pasada en el Palau, muy tumultuosa.",
-    "date": "Fri, 11 Dec 2026 19:46:05 GMT",
-    "image": "https://img.asmedia.epimg.net/resizer/v2/LTG7MTIVXRM2VHTPCGT7KKCE6Y.jpg?auth=ce55129f835ab6cae4d8d194c08d2ff8a9044822f6f9435bd1db8773ae6f5839",
-    "url": "https://as.com/baloncesto/territorio-penarroya-f202612-n/"
    },
    {
     "id": "AS · Fútbol-https://as.com/futbol/internacional/arabia-asombra-al-mundo-hasta-nacho-alucina-f202612-n/",
@@ -1000,16 +1040,6 @@
     "url": "https://www.mundodeportivo.com/baloncesto/euroliga/20261211/1004261937/tomas-masiulis-dimite-entrenador-zalgiris-kaunas.html"
    },
    {
-    "id": "AS · Fútbol-https://as.com/futbol/internacional/un-gigante-desciende-en-el-caos-vamos-a-aterrorizar-a-vuestras-familias-f202612-n/",
-    "publisher": "AS · Fútbol",
-    "sport": "Fútbol",
-    "title": "Un gigante desciende en el caos: “Vamos a aterrorizar a vuestras familias”",
-    "summary": "Crisis económica, deportiva y política en Corinthians. ¿Lo último? Un expresidente de su afición amenaza a los jugadores que buscan salir.",
-    "date": "Fri, 11 Dec 2026 18:19:05 GMT",
-    "image": "https://img.asmedia.epimg.net/resizer/v2/JP4XKOQK2ZG6RKBZIGRUAGAGLA.jpeg?auth=9b932795460994dc1e53ae2c7b54a2c49a3f706bdcde2270cf6bec2fb39ecd23",
-    "url": "https://as.com/futbol/internacional/un-gigante-desciende-en-el-caos-vamos-a-aterrorizar-a-vuestras-familias-f202612-n/"
-   },
-   {
     "id": "AS · Baloncesto-https://as.com/baloncesto/mas_baloncesto/kutluay-silencia-el-palau-f202612-n/",
     "publisher": "AS · Baloncesto",
     "sport": "Baloncesto",
@@ -1078,36 +1108,6 @@
     "date": "11 Dec 2026 18:59:28 +0100",
     "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/11/28/6b0a8274ce6a1.jpeg",
     "url": "https://www.mundodeportivo.com/futbol/internacional/major-league-soccer/20261211/1004261930/asi-futuro-luis-suarez-cerca-cumplir-40.html"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/mundial/20261211/1004261928/netflix-arrebata-maximo-rival-derechos-mundial-futbol-2030-2034-estados-unidos.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Fútbol",
-    "title": "Netflix arrebata a su máximo rival los derechos en Estados Unidos del Mundial 2030 y 2034",
-    "summary": "<b>Netflix </b>ha dado de nuevo el golpe y, según el New York Post, ha ganado los derechos exclusivos de transmisión en<b> Estados Unidos</b> para los próximos dos Mundiales de fútbol, los de 2030 de <b>España, Portugal y Marruecos </b>y el de 2034 de<b> Arabi",
-    "date": "11 Dec 2026 18:56:35 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/11/6b1c3920a0480.jpeg",
-    "url": "https://www.mundodeportivo.com/futbol/mundial/20261211/1004261928/netflix-arrebata-maximo-rival-derechos-mundial-futbol-2030-2034-estados-unidos.html"
-   },
-   {
-    "id": "AS · Baloncesto-https://as.com/opinion/baloncesto-a-la-carrera-f202612-n/",
-    "publisher": "AS · Baloncesto",
-    "sport": "Baloncesto",
-    "title": "Baloncesto a la carrera",
-    "summary": "La última víctima del París en la Euroliga fue el Real Madrid, que aceptó el envite, que está también en su ADN, pero sucumbió al final en el intercambio de golpes.",
-    "date": "Fri, 11 Dec 2026 17:54:52 GMT",
-    "image": "https://img.asmedia.epimg.net/resizer/v2/T5EMS5IMRZGUNJLTL4HB575ITI.jpg?auth=f32c28c8d3652294be6e6868d94a5f4e13fc7ca7f2706e82011447b0f9fd3aef",
-    "url": "https://as.com/opinion/baloncesto-a-la-carrera-f202612-n/"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/baloncesto/liga-u/20261211/1004261920/asi-queda-clasificacion-grupo-liga-u-ajustada-victoria-real-madrid-barca.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Otros",
-    "title": "Así queda la clasificación del Grupo A de la Liga U tras la victoria del Real Madrid ante el Barça",
-    "summary": "Trabajada victoria del <b>Real Madrid&nbsp;</b>en el Clásico de la <b>Liga U </b>ante el <b>Barça</b>. El conjunto blanco sumó su octavo triunfo en la competición de jóvenes talentos y confirmó su segunda posición en la clasificación tras una sólida actuación ",
-    "date": "11 Dec 2026 18:54:06 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/11/6b1c382cc19e8.jpeg",
-    "url": "https://www.mundodeportivo.com/baloncesto/liga-u/20261211/1004261920/asi-queda-clasificacion-grupo-liga-u-ajustada-victoria-real-madrid-barca.html"
    }
   ],
   "errors": [],
