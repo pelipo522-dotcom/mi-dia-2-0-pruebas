@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generatedAt": "2026-12-12T02:03:12.929Z",
+ "generatedAt": "2026-12-12T03:51:48.593Z",
  "home": {
   "sections": [
    {
@@ -104,18 +104,18 @@
    }
   ],
   "partial": false,
-  "savedAt": 1797040992929
+  "savedAt": 1797047508593
  },
  "sports": {
-  "fetchedAt": "2026-12-12T02:03:12.929Z",
+  "fetchedAt": "2026-12-12T03:51:48.593Z",
   "items": [
    {
     "id": "AS · Baloncesto-https://as.com/baloncesto/nba/boston-celtics-san-antonio-spurs-en-directo-copa-nba-2026-hoy-en-vivo-f202612-d/",
     "publisher": "AS · Baloncesto",
     "sport": "Baloncesto",
-    "title": "Boston Celtics - San Antonio Spurs, en directo: Copa NBA 2026, hoy en vivo",
+    "title": "Celtics - Spurs: resumen y resultado, Copa NBA (94-84)",
     "summary": "Sigue en directo la retransmisión del partido final de la Copa NBA 2026 entre Boston Celtics y San Antonio Spurs; hoy, a partir de las 2:00 horas, en AS.",
-    "date": "Sat, 12 Dec 2026 01:56:14 GMT",
+    "date": "Sat, 12 Dec 2026 03:44:18 GMT",
     "image": "https://img.asmedia.epimg.net/resizer/v2/SUW3YSEBG5IKFJISLQ5GMRF6V4.jpg?auth=a25dcaf7d058f099d0c116b78e535e398c00981ceecd276158b7d37377ed3f3a",
     "url": "https://as.com/baloncesto/nba/boston-celtics-san-antonio-spurs-en-directo-copa-nba-2026-hoy-en-vivo-f202612-d/"
    },
