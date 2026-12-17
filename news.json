@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generatedAt": "2026-12-16T23:51:37.649Z",
+ "generatedAt": "2026-12-17T01:25:08.155Z",
  "home": {
   "sections": [
    {
@@ -8,28 +8,28 @@
     "title": "Málaga y provincia",
     "items": [
      {
+      "title": "Los profesionales del marketing están replanteándose la publicidad para la era de la IA",
+      "url": "https://www.diariosur.es/economia/profesionales-marketing-replanteandose-publicidad-era-ia-20261217012940-nt.html",
+      "date": "Thu, 17 Dec 2026 01:32:01 +0100",
+      "source": "The Economist",
+      "image": "https://s3.ppllstatics.com/abc/www/multimedia/economia/2026/12/17/mmeconomist_1200x840-kJMB-U40808725227MpE-1200x840@diario_abc.jpg",
+      "description": "Silicon Valley está en una posición ideal para sacar provecho"
+     },
+     {
+      "title": "Un estudio revela que el Tamiflu no mejora la supervivencia de pacientes de gripe en estado crítico",
+      "url": "https://www.diariosur.es/sociedad/estudio-revela-tamiflu-mejora-supervivencia-pacientes-gripe-20261217000315-ntrc.html",
+      "date": "Thu, 17 Dec 2026 01:04:18 +0100",
+      "source": "Álvaro Soto",
+      "image": "https://s1.ppllstatics.com/rc/www/multimedia/sociedad/2026/12/17/envases-farmaco-tamiflu-Rts79N1AWu6AWKhraWwYPVJ-1200x840@RC.jpg",
+      "description": "La investigación, publicada en The Lancet, muestra que los enfermos que no recibieron este medicamento vivieron más que quienes lo tomaron"
+     },
+     {
       "title": "La UE ratifica el nombramiento de De Cos como presidente del BCE en una cumbre a medio gas",
       "url": "https://www.diariosur.es/economia/ue-ratifica-nombramiento-cos-presidente-bce-cumbre-20261216225530-ntrc.html",
-      "date": "Thu, 17 Dec 2026 00:25:24 +0100",
+      "date": "Thu, 17 Dec 2026 01:03:29 +0100",
       "source": "Olatz Hernández",
       "image": "https://s2.ppllstatics.com/rc/www/multimedia/economia/2026/12/16/lideres-ue-kTF-U40911960609nTB-1200x840@RC.jpg",
       "description": "La reunión de líderes ha quedado diluída después de que Costa aplazara el debate sobre el presupuesto comunitario a petición de España"
-     },
-     {
-      "title": "Cómo responder cuando los niños dudan de la magia navideña",
-      "url": "https://www.diariosur.es/vivir/bienestar/responder-ninos-dudan-magia-navidena-20261217001218-ntrc.html",
-      "date": "Thu, 17 Dec 2026 00:13:30 +0100",
-      "source": "Julio Arrieta",
-      "image": "https://s3.ppllstatics.com/rc/www/multimedia/vivir/2026/12/17/1200x840-RdkxxTUzD6weCsbgRALcVGI-1200x840@RC.jpg",
-      "description": "Del amigo invisible a las tradiciones. Cada niño madura a su ritmo y hasta los adultos conservamos pequeñas supersticiones. «No hay que forzar la situación ni preocuparse»"
-     },
-     {
-      "title": "Las razones por las que no recuerdas las series que ves",
-      "url": "https://www.diariosur.es/vivir/habitos/razones-recuerdas-series-ves-20261217001136-ntrc.html",
-      "date": "Thu, 17 Dec 2026 00:13:01 +0100",
-      "source": "Silvia Osorio",
-      "image": "https://s1.ppllstatics.com/rc/www/multimedia/vivir/2026/12/17/Series%201200x840-keVE-U40899102079jLI-1200x840@RC.jpg",
-      "description": "El 'ritmo' que nos imponen las plataformas de 'streaming' y el móvil no ayudan a nuestro cerebro. También influye la edad, pero no por falta de memoria"
      }
     ],
     "sourcesOk": 3,
@@ -41,12 +41,12 @@
     "title": "Andalucía",
     "items": [
      {
-      "title": "La Junta mejorará y modernizará 4.000 centros educativos públicos de Andalucía - Diario Sur",
-      "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxPUVJJTWtUbkE3V2VNOURENTFudGZnWU1Nci1Gb09GanZmcG1FQ1ZfdU5mTnVZU19paWdVVUx6eFJQTjdwckNVcXpaYkhZb05pYzRKaGZIanFqeDU1RzhXdmZya3hTb2RmRnVsZ1kzR0hmLWR2Q2xzLUMyVGZfUzFpRlpENDBYdGwxZ2NYZTh1QjRndnNVT2J5UDRLRVhtaUFmTTAyZGNOanfSAa4BQVVfeXFMT1k4NFFwQ1NOdjZHS0JhQS10Nmt5RXd1cjFJbldEbkVLZFpzd2dzT0hkTkpDQTZ5Zy00eWszX1pieEJ3X00tMmhkbVdNa0hHRzF4c2JaM2JzZHdTYm03aksxUG9BcG9EcFVaeVo1U2s2UWZaSjNZU2htQ2RUOHZSWmxBQS1QT0RkaU94RHlnZEY1b2lSUmhMU21fRHhqMEZHakhvOXVtTjBCbUZnOE5n?oc=5",
-      "date": "Wed, 16 Dec 2026 21:51:25 GMT",
-      "source": "Diario Sur",
+      "title": "Andalucía vuelve a las vías 50 días después entre la urgencia navideña y la sombra de dos tragedias - 101TV",
+      "url": "https://news.google.com/rss/articles/CBMiywFBVV95cUxOTVFvQXI2d09uWDUzRGI1Y3ZmOTB1VTRXdW1hN0JMZXFLQVQ1X3FIQ05Ib1k2Sk5VenNxcTlNOGtMTS1mT0NlSXM1Tko2cFBYOVlQc2FxVVJhdjNtTUtMNDdQSDdXSHE5bm1sVFM1UWtTVTRGWE9TNGpVem5DeVFGdFRGQXlVcUtBRUdIQ3JsejJiWlVZNkswcXItWU11Nnl4OU85Z19pT3poUVRGNUFmMl9ScFhhRjhMTTNSQUxSVHJkbDBqRjhqdXo4dw?oc=5",
+      "date": "Thu, 17 Dec 2026 00:37:00 GMT",
+      "source": "101TV",
       "image": "",
-      "description": "<a href=\"https://news.google.com/rss/articles/CBMiqAFBVV95cUxPUVJJTWtUbkE3V2VNOURENTFudGZnWU1Nci1Gb09GanZmcG1FQ1ZfdU5mTnVZU19paWdVVUx6eFJQTjdwckNVcXpaYkhZb05pYzRKaGZIanFqeDU1RzhXdmZya3hTb2RmRnVsZ1kzR0hmLWR2Q2xzLUMyVGZfUzFpRlpENDBYdGwxZ2NYZTh1QjRndnNVT2J5UDRLRV"
+      "description": "<a href=\"https://news.google.com/rss/articles/CBMiywFBVV95cUxOTVFvQXI2d09uWDUzRGI1Y3ZmOTB1VTRXdW1hN0JMZXFLQVQ1X3FIQ05Ib1k2Sk5VenNxcTlNOGtMTS1mT0NlSXM1Tko2cFBYOVlQc2FxVVJhdjNtTUtMNDdQSDdXSHE5bm1sVFM1UWtTVTRGWE9TNGpVem5DeVFGdFRGQXlVcUtBRUdIQ3JsejJiWlVZNkswcXItWU"
      },
      {
       "title": "Muere tras volcar su tractor en un cortijo en Murtas (Granada) - ABC",
@@ -74,6 +74,14 @@
     "title": "España",
     "items": [
      {
+      "title": "Sánchez se despide de los líderes de la UE en su última cumbre en Bruselas",
+      "url": "https://www.europapress.es/nacional/noticia-sanchez-despide-lideres-ue-ultima-cumbre-bruselas-20261217000921.html",
+      "date": "Wed, 16 Dec 2026 23:09:21 GMT",
+      "source": "Europa Press",
+      "image": "https://img.europapress.es/fotoweb/fotonoticia_20261217000921_120.jpg",
+      "description": "El presidente del Gobierno en funciones, Pedro Sánchez, ha participado este miércoles en el que será su último Consejo Europeo después de ocho años acudiendo a Bruselas, y lo ha hecho en una cumbre que los líderes auguraban como una dura negociación de días pa"
+     },
+     {
       "title": "Los líderes de la UE completan el nombramiento de De Cos, que relevará en febrero a Lagarde al frente del BCE",
       "url": "https://www.europapress.es/internacional/noticia-lideres-ue-completan-nombramiento-cos-relevara-febrero-lagarde-frente-bce-20261216225910.html",
       "date": "Wed, 16 Dec 2026 21:59:10 GMT",
@@ -88,14 +96,6 @@
       "source": "Amado Herrero",
       "image": "https://static.eldiario.es/clip/591e518c-2dc2-4f9a-8ec0-65b94ce1b496_16-9-discover-aspect-ratio_default_0_x1369y427.jpg",
       "description": "El Tribunal de Casación ha confirmado que prevé pronunciarse en abril de 2027, mientras el entorno de Le Pen estudia retirar el recurso y aceptar la pena impuesta en apelación para asegurar su candidatura La estrategia de dilaci&oacute;n puesta en pr&aacute;ct"
-     },
-     {
-      "title": "Dos días de debate para ningún cambio: PP y Vox aprueban los primeros presupuestos de Castilla y León en tres años",
-      "url": "https://www.eldiario.es/castilla-y-leon/politica/dias-debate-cambio-pp-vox-aprueban-primeros-presupuestos-castilla-leon-tres-anos_1_13741406.html",
-      "date": "Wed, 16 Dec 2026 20:53:04 +0000",
-      "source": "EFE",
-      "image": "https://static.eldiario.es/clip/87a361ff-677d-488f-aa05-25b6b25c4ae3_16-9-discover-aspect-ratio_default_0_x876y451.jpg",
-      "description": "Las primeras cuentas del Ejecutivo de Mañueco y Pollán salen adelante sin cambios en las partidas económicas y con medidas como la 'prioridad nacional', la supresión de la cooperación al desarrollo y los criterios para las ayudas al cine PP y Vox aplican el “r"
      }
     ],
     "sourcesOk": 3,
@@ -104,11 +104,41 @@
    }
   ],
   "partial": false,
-  "savedAt": 1797465097649
+  "savedAt": 1797470708155
  },
  "sports": {
-  "fetchedAt": "2026-12-16T23:51:37.649Z",
+  "fetchedAt": "2026-12-17T01:25:08.155Z",
   "items": [
+   {
+    "id": "MARCA-https://www.marca.com/futbol/album/2026/12/17/portadas-dia.html",
+    "publisher": "MARCA",
+    "sport": "Otros",
+    "title": "El Barça apunta a Haaland",
+    "summary": "Así vienen los periódicos deportivos de este jueves 17 de diciembre de 2026.",
+    "date": "Thu, 17 Dec 2026 01:43:04 +0100",
+    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/17/6b232f799693b.jpeg",
+    "url": "https://www.marca.com/futbol/album/2026/12/17/portadas-dia.html"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/futbol/copa-rey/2026/12/17/javi-rey-entrenador-sant-andreu-dormire-pocas-horas-hablo-arbitro-me-sancionan.html",
+    "publisher": "MARCA",
+    "sport": "Otros",
+    "title": "Javi Rey, entrenador del Sant Andreu: \"Si hablo del árbitro, me sancionan; dormiré pocas horas\"",
+    "summary": "El técnico gallego, que estaba sancionado por otra eliminatoria de Copa ante el Valencia en 2025, muy enfadado: \"No nos han dejado competir hasta el final\"",
+    "date": "Thu, 17 Dec 2026 00:48:29 +0100",
+    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/17/6b2322eeb98d6.jpeg",
+    "url": "https://www.marca.com/futbol/copa-rey/2026/12/17/javi-rey-entrenador-sant-andreu-dormire-pocas-horas-hablo-arbitro-me-sancionan.html"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/fc-barcelona/20261217/1004263987/barca-atento-haaland.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Otros",
+    "title": "El Barça, muy atento a Haaland",
+    "summary": "<b>Erling Haaland </b>(26 años) podría llegar a ser el gran fichaje del FC Barcelona de cara a la próxima temporada. A pesar de que tiene contrato con el Manchester City hasta junio de 2034, el club azulgrana está muy al tanto de la situación de la entidad ‘ci",
+    "date": "17 Dec 2026 00:30:06 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/09/6b190d595776c.jpeg",
+    "url": "https://www.mundodeportivo.com/futbol/fc-barcelona/20261217/1004263987/barca-atento-haaland.html"
+   },
    {
     "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/internacional/20261217/1004264057/legendario-pandev-vuelve-primer-plano-enfrentarse-espana.html",
     "publisher": "Mundo Deportivo",
@@ -283,7 +313,7 @@
     "id": "MARCA-https://www.marca.com/futbol/copa-rey/cronica/2026/12/16/majadahonda-da-sorpresa-osasuna-dice-adios-copa-rey.html",
     "publisher": "MARCA",
     "sport": "Otros",
-    "title": "El Majadahonda se carga a Osasuna, el décimo Primera eliminado",
+    "title": "Este Rayo también es un 'matagigantes'",
     "summary": "El conjunto navarro completó un partido lamentable y se despide de la competición copera",
     "date": "Wed, 16 Dec 2026 23:48:11 +0100",
     "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/16/6b2314f149b7a.jpeg",
@@ -598,16 +628,6 @@
     "date": "Wed, 16 Dec 2026 23:03:14 +0100",
     "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/16/6b230a794ee5a.jpeg",
     "url": "https://www.marca.com/futbol/futbol-femenino/champions-league/cronica/2026/12/16/madrid-barbaro-arrasa-roma.html"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/atletico-madrid/20261216/1004264008/1x1-atletico-arosa.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Otros",
-    "title": "El 1x1 del Atlético ante el Arosa",
-    "summary": "<b>MUSSO | Espectador</b>",
-    "date": "16 Dec 2026 23:02:37 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/16/6b23077dc37d2.jpeg",
-    "url": "https://www.mundodeportivo.com/futbol/atletico-madrid/20261216/1004264008/1x1-atletico-arosa.html"
    },
    {
     "id": "Mundo Deportivo-https://www.mundodeportivo.com/baloncesto/euroliga/20261216/1004263947/asi-queda-clasificacion-euroliga-dolorosa-derrota-barca-baskonia.html",
@@ -1088,26 +1108,6 @@
     "date": "Wed, 16 Dec 2026 19:52:57 GMT",
     "image": "https://vdmedia.as.com/mcv/diarioas/multimedia/20261216/1250430_205334_video_1200.mp4",
     "url": "https://as.com/futbol/copa_del_rey/alena-se-gusta-en-montilivi-f202612-n/"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/elotromundo/television/20261216/1004263960/8-episodios-conquisto-amantes-thriller-miniserie-prime-video-ambientada-espana-anos-80-tvp-dct.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Otros",
-    "title": "Tiene 8 episodios y conquistó a los amantes del thriller: la miniserie de Prime ambientada en la España de los años 80",
-    "summary": "<b>Prime Video</b> cuenta con un amplio catálogo de series españolas, entre las que encontramos diversas ficciones originales de la plataforma de 'streaming'. Una de sus grandes apuestas de los últimos años en España fue '<b>Los Farad</b>', una serie de ocho c",
-    "date": "16 Dec 2026 20:44:45 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/files/fp/uploads/2025/08/16/68a09f265280c.r_d.1040-302-0.jpeg",
-    "url": "https://www.mundodeportivo.com/elotromundo/television/20261216/1004263960/8-episodios-conquisto-amantes-thriller-miniserie-prime-video-ambientada-espana-anos-80-tvp-dct.html"
-   },
-   {
-    "id": "MARCA-https://www.marca.com/futbol/liga-portuguesa/2026/12/16/posiblemente-peor-forma-empezar-partido-patada-aire-6-gol-video.html",
-    "publisher": "MARCA",
-    "sport": "Otros",
-    "title": "Posiblemente la peor forma de empezar un partido: patada al aire a los 6'' y gol en contra",
-    "summary": "",
-    "date": "Wed, 16 Dec 2026 20:43:34 +0100",
-    "image": "https://www.dailymotion.com/crawler/video/k32H3D2D6F259DNMCoW",
-    "url": "https://www.marca.com/futbol/liga-portuguesa/2026/12/16/posiblemente-peor-forma-empezar-partido-patada-aire-6-gol-video.html"
    }
   ],
   "errors": [],
