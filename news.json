@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generatedAt": "2026-12-18T20:56:04.768Z",
+ "generatedAt": "2026-12-18T21:53:30.964Z",
  "home": {
   "sections": [
    {
@@ -8,28 +8,28 @@
     "title": "Málaga y provincia",
     "items": [
      {
-      "title": "En libertad los cuatro detenidos en Valencia acusados de financiar al terrorismo islámico",
-      "url": "https://www.diariosur.es/sociedad/libertad-cuatro-detenidos-valencia-acusados-financiar-terrorismo-20261218214739-ntrc.html",
-      "date": "Fri, 18 Dec 2026 21:48:24 +0100",
-      "source": "Ignacio Cabanes",
-      "image": "https://s1.ppllstatics.com/rc/www/multimedia/sociedad/2026/12/18/Clipboard-0026-kq2H-U40957007768UvE-1200x840@RC.jpg",
-      "description": "Sin medidas cautelares para el presidente de la fundación al no hallar indicios de que supiera si desviaban fondos humanitarios a Hamás"
+      "title": "Los republicanos tratan a Trump como un lastre",
+      "url": "https://www.diariosur.es/opinion/republicanos-tratan-trump-lastre-20261219223658-nt.html",
+      "date": "Fri, 18 Dec 2026 22:36:58 +0100",
+      "source": "Diario SUR",
+      "image": "",
+      "description": ""
      },
      {
-      "title": "La historia olvidada del joven de El Borge acusado de desertar en la guerra de Cuba",
-      "url": "https://www.diariosur.es/axarquia/historia-olvidada-joven-borge-acusado-desertar-guerra-20261118211817-nt.html",
-      "date": "Fri, 18 Dec 2026 21:20:13 +0100",
-      "source": "Eugenio Cabezas",
-      "image": "https://s3.ppllstatics.com/diariosur/www/multimedia/local/2026/11/18/soldadosborge-RKqbbKIhvGwwfAj4kXVJ4VM-1200x840@Diario%20Sur.jpg",
-      "description": "El investigador José Antonio Ponce localiza en la 'Gaceta de Madrid' una orden de busca contra un jornalero axárquico de veinte años"
+      "title": "La vuelta del tren",
+      "url": "https://www.diariosur.es/opinion/pilar-martinez-vuelta-tren-20261219223621-nt.html",
+      "date": "Fri, 18 Dec 2026 22:36:21 +0100",
+      "source": "Pilar Martínez",
+      "image": "",
+      "description": ""
      },
      {
-      "title": "La Fiesta Mayor de Verdiales contará con 25 pandas en su 65.ª edición",
-      "url": "https://www.diariosur.es/planes/fiesta-mayor-verdiales-pandas-celebracion-20261218210648-nt.html",
-      "date": "Fri, 18 Dec 2026 21:07:18 +0100",
-      "source": "SUR",
-      "image": "https://s1.ppllstatics.com/diariosur/www/multimedia/planes/2026/12/18/verdiales-k4CB-U409566838608XD-1200x840@Diario%20Sur.jpg",
-      "description": "La celebración arrancará a las 12 en el parque Andrés Jiménez Díaz, en Puerto de la Torre, el lunes 28"
+      "title": "Tiempos de paz",
+      "url": "https://www.diariosur.es/opinion/tiempos-paz-20261219204226-nt.html",
+      "date": "Fri, 18 Dec 2026 22:36:16 +0100",
+      "source": "Pedro Luis Gómez",
+      "image": "",
+      "description": ""
      }
     ],
     "sourcesOk": 3,
@@ -40,6 +40,14 @@
     "key": "andalucia",
     "title": "Andalucía",
     "items": [
+     {
+      "title": "La borrasca Diane pone en alerta a Andalucía: lluvias, rachas de viento y descenso de las temperaturas este fin de semana - 101TV",
+      "url": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxOQWRQX2tQcmJULXlHMUNqU3R0Z2haU2ZLcEFqZVIxSjh3amwyWFk1dmN2YkZxVnhnMjRXYXM1ZjBUVURqTDFKSDNDZnpOdy1hU1QzWnFqSmh2MHdwYmpscW9fa0lDRTZlVFdIMUtNcU5iM3gxR2hDZXR4bW9xa0RLd2w5UGVyRnc0eHR4QTFMUjNadEJCVEZMN3RoOTRNb1AwYUtYd0t3QUhXS0ZqcjZnbWFSS3RSdnBMUnlZd1hvWTFCaS00Qml6R1FYZTlXNEJfQk9wYjRnVGM0LVpDMXVidDZpLVM0UQ?oc=5",
+      "date": "Fri, 18 Dec 2026 21:24:00 GMT",
+      "source": "101TV",
+      "image": "",
+      "description": "<a href=\"https://news.google.com/rss/articles/CBMi5gFBVV95cUxOQWRQX2tQcmJULXlHMUNqU3R0Z2haU2ZLcEFqZVIxSjh3amwyWFk1dmN2YkZxVnhnMjRXYXM1ZjBUVURqTDFKSDNDZnpOdy1hU1QzWnFqSmh2MHdwYmpscW9fa0lDRTZlVFdIMUtNcU5iM3gxR2hDZXR4bW9xa0RLd2w5UGVyRnc0eHR4QTFMUjNadEJCVEZMN3RoOT"
+     },
      {
       "title": "Andalucía ante la oportunidad de consolidar una gran industria de defensa - El Economista",
       "url": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxNdU91bmE2R2VMUGJXVnkydE1GNW96Nkt0MWkzUm4zaTVBNHpqak1BZmRRemhnOVNFZDNCNllLb3dJTS1jSXgwd3RvQlhvb2pBOWdob1NBYnpCUjE5ZWhOV3lpTkYxb1dSMnlIUGNmdGIxbDFlQ2FVQXQwM3VGVDFTV3phYzUwUkg4d2RRZnZIZ0ZkaW5FMm0xQ2VnV0xmTF9GeURPbTJ0MHhIcmxnMlhrSGczdFpSMGV3QkM0V3NBU2ZKUm4xanUzWVFoQU1FSXo5d3pFWdIBvwFBVV95cUxOU2dDeE9Da19HNjFzbjZMbGstcldOTXZmai0yVHJVN2gtc0t6NUx2YkVwam4yU3hZZTN4VFRwODdSQXdTclFXazdod2FfQ3c1MUpEMUlBUGVSRkZmeXUxcXFKQXJHT2hobDFydkZVajd0SUhBOGtwZ3FSWm5IbzJ4RGQxOHFNblBtenp2Z2Y5dFRtVTBrOHdxRUdIQ0ZvN3dMTmRaTFhOSnhqWllvV2NORW40aGJhVjBDeHh4N0F4SQ?oc=5",
@@ -55,14 +63,6 @@
       "source": "Ultima Hora",
       "image": "",
       "description": "<a href=\"https://news.google.com/rss/articles/CBMi9gFBVV95cUxNQzVJdkVidzF3bTV5bkR4NE40eERyLTlFOHA1eGVCa1J0S1lERDRncTlZcV9hYVpsR1lCQkJGcVNNclhrMlUxN2xOSU5KVFJ6X0N0bkljV3NCVkpDS2s1WWw3bnBjbEwzekVnMlY1QldkSzQ1ODBCVUNHSUhGdWRHX1BXQVQ5cWR1Nnpic1BNRzh1VmFSYjkzN3RzWm"
-     },
-     {
-      "title": "Puigdemont vuelve al Ayuntamiento de Girona 9 años después: \"No nos han doblegado\"",
-      "url": "https://www.europapress.es/catalunya/noticia-puigdemont-vuelve-ayuntamiento-girona-anos-despues-no-nos-doblegado-20261218202423.html",
-      "date": "Fri, 18 Dec 2026 19:24:23 GMT",
-      "source": "Europa Press",
-      "image": "https://img.europapress.es/fotoweb/fotonoticia_20261218202423_120.jpg",
-      "description": "El expresidente de la Generalitat y líder de Junts, Carles Puigdemont, ha sido recibido este viernes en el Ayuntamiento de Girona, donde fue alcalde (2011-16), tras su regreso de Bélgica 9 años después: \"No nos han doblegado\", ha dicho desde el balcón del cons"
      }
     ],
     "sourcesOk": 2,
@@ -74,28 +74,28 @@
     "title": "España",
     "items": [
      {
-      "title": "Las hijas de Zapatero entregan al juez 127 facturas y contratos para justificar su actividad de marketing",
-      "url": "https://www.eldiario.es/politica/hijas-zapatero-entregan-juez-127-facturas-contratos-justificar-actividad-marketing_1_13747888.html",
-      "date": "Fri, 18 Dec 2026 20:43:57 +0000",
-      "source": "Elena Herrera",
-      "image": "https://static.eldiario.es/clip/2a63d8d6-8bf1-4d05-abb2-b0400dfbc4ab_16-9-discover-aspect-ratio_default_0_x1038y326.jpg",
-      "description": "La consultora Análisis Relevante tenía una iguala de 3.000 euros mensuales y abonó un total de 239.580 euros mientras que la empresa de los Amaro Chacón, Inteligencia Prospectiva, les pagó 842.160 euros entre 2021 y 2026 Una hija de Zapatero defiende ante el j"
+      "title": "Luigi Mangione, condenado a 35 años de cárcel por el asesinato del CEO de UnitedHealthCare",
+      "url": "https://www.europapress.es/internacional/noticia-luigi-mangione-condenado-35-anos-carcel-asesinato-ceo-unitedhealthcare-20261218222913.html",
+      "date": "Fri, 18 Dec 2026 21:29:13 GMT",
+      "source": "Europa Press",
+      "image": "https://img.europapress.es/fotoweb/fotonoticia_20261218222913_120.jpg",
+      "description": "Un tribunal federal de Estados Unidos ha condenado este viernes a 35 años de cárcel a Luigi Mangione por el asesinato en 2024 del CEO de la aseguradora UnitedHealthCare Brian Thompson."
      },
      {
-      "title": "48 horas entre Úbeda y Baeza: descubriendo el Renacimiento español entre aceite y olivos",
-      "url": "https://www.eldiario.es/viajes/48-horas-ubeda-baeza-descubriendo-renacimiento-espanol-aceite-olivos_1_13739730.html",
-      "date": "Fri, 18 Dec 2026 20:42:18 +0000",
-      "source": "Roberto Ruiz",
-      "image": "https://static.eldiario.es/clip/eec6757c-1136-46ff-97bb-ba5528ffc6d2_16-9-discover-aspect-ratio_default_0.jpg",
-      "description": "Palacios, plazas monumentales e iglesias rodeados de un mar de olivos. Ambas ciudades, Patrimonio de la Humanidad, reúnen lo necesario para descubrir en solo dos días una de las grandes muestras del Renacimiento en España Cómo organizar tu primer viaje a Japón"
+      "title": "Luigi Mangione, condenado a 35 años de cárcel en el caso federal por el asesinato del CEO de UnitedHealthCare, Brian Thompson",
+      "url": "https://www.eldiario.es/internacional/mangione-condenado-35-anos-caso-federal-asesinato-ceo-unitedhelathcare-brian-thompson-manhattan_1_13747270.html",
+      "date": "Fri, 18 Dec 2026 21:27:15 +0000",
+      "source": "Andrés Gil",
+      "image": "https://static.eldiario.es/clip/77537437-efaa-447b-9810-dacff7e32abf_16-9-discover-aspect-ratio_default_1125893.jpg",
+      "description": "Mangione ha sido condenado este viernes a 425 meses en prisión, unos 35 años y medio, en un tribunal federal mientras espera un juicio previsto para el 9 de febrero próximo en un tribunal estatal El juez rechaza el argumento de la doble incriminación y permite"
      },
      {
-      "title": "La Fiscalía Europea investiga a un diputado electo y exjefe de la Oficina Técnica de Vox",
-      "url": "https://elpais.com/espana/2026-12-18/la-fiscalia-europea-investiga-a-un-diputado-y-exjefe-de-la-oficina-tecnica-de-vox.html",
-      "date": "Fri, 18 Dec 2026 19:36:20 GMT",
-      "source": "Miguel González López",
-      "image": "https://imagenes.elpais.com/resizer/v2/EKTMDJ2JOBHTPHEWPC4DC3QISU.JPG?auth=8102a07493fd434cc8ef6834f018142cd9b5ec5ed9ed03d61eb217c240656466",
-      "description": "La UDEF no pudo descargar el correo electrónico del antiguo asesor de Vox porque está aforado"
+      "title": "Dimite un jefe de la IA de Google entre advertencias sobre el riesgo de un \"Chernóbil\" de la inteligencia artificial",
+      "url": "https://www.eldiario.es/internacional/theguardian/dimite-jefe-ia-google-advertencias-riesgo-chernobil-inteligencia-artificial_1_13747829.html",
+      "date": "Fri, 18 Dec 2026 21:01:20 +0000",
+      "source": "Nick Robins-Early",
+      "image": "https://static.eldiario.es/clip/7f133de0-f676-45fc-9fb3-1034b2cc7e54_16-9-discover-aspect-ratio_default_0.jpg",
+      "description": "Neel Nanda cree que las empresas del sector están avanzando demasiado rápido, algo \"muy arriesgado\" y que podría provocar un \"incidente grave y dramático\" Cómo quitar o desconectar Muse de WhatsApp y borrar tus datos de la nueva IA de Meta que funciona como un"
      }
     ],
     "sourcesOk": 3,
@@ -104,20 +104,20 @@
    }
   ],
   "partial": false,
-  "savedAt": 1797627364768
+  "savedAt": 1797630810964
  },
  "sports": {
-  "fetchedAt": "2026-12-18T20:56:04.768Z",
+  "fetchedAt": "2026-12-18T21:53:30.964Z",
   "items": [
    {
-    "id": "AS · Baloncesto-https://as.com/baloncesto/euroliga/baskonia-paris-en-directo-euroliga-hoy-en-vivo-f202612-n/",
-    "publisher": "AS · Baloncesto",
+    "id": "MARCA-https://www.marca.com/baloncesto/euroliga/2026/12/18/mutacion-kosner-baskonia-detiene.html",
+    "publisher": "MARCA",
     "sport": "Baloncesto",
-    "title": "Baskonia - París, en directo: Euroliga, hoy en vivo",
-    "summary": "Baskonia - París, en directo: Euroliga, hoy en vivo",
-    "date": "Fri, 18 Dec 2026 20:51:45 GMT",
-    "image": "https://img.asmedia.epimg.net/resizer/v2/NYEGHOFTE5KENBTC4NGCZY4M44.jpg?auth=5a76319089273c8d5bf9b17f877d4699a03d3c7660693837765a175b32cb7221",
-    "url": "https://as.com/baloncesto/euroliga/baskonia-paris-en-directo-euroliga-hoy-en-vivo-f202612-n/"
+    "title": "La mutación del Kosner Baskonia no se detiene",
+    "summary": "Los vitorianos, tras una primera parte plena de acierto con 11/12 en triples, suman su quinto triunfo seguido derrotando al París Basketball",
+    "date": "Fri, 18 Dec 2026 22:49:46 +0100",
+    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/18/6b25a5b05f195.jpeg",
+    "url": "https://www.marca.com/baloncesto/euroliga/2026/12/18/mutacion-kosner-baskonia-detiene.html"
    },
    {
     "id": "AS · Baloncesto-https://as.com/baloncesto/euroliga/barca-virtus-en-directo-euroliga-2026-27-en-vivo-hoy-f202612-d/",
@@ -125,19 +125,179 @@
     "sport": "Baloncesto",
     "title": "Barcelona - Virtus, en directo: Euroliga 2026-27 en vivo hoy",
     "summary": "Sigue la retransmisión en directo de la 18ª jornada de la Euroliga; hoy, a las 20:45, en AS.com.",
-    "date": "Fri, 18 Dec 2026 20:48:20 GMT",
-    "image": "https://img.asmedia.epimg.net/resizer/v2/QZYHW3K4RNDHBOUD3RLVSJJ4CA.jpg?auth=c2322e11350476148657de3cf79e1e826883a5b8ffe236f7755166df9aaca16e",
+    "date": "Fri, 18 Dec 2026 21:49:43 GMT",
+    "image": "https://img.asmedia.epimg.net/resizer/v2/BVMWUNNGZBEJFJ5HGM2XRLXMME.jpg?auth=ceaebe0c67d8a49487266c6969d80abb641452b7f5784415241a90430ac42664",
     "url": "https://as.com/baloncesto/euroliga/barca-virtus-en-directo-euroliga-2026-27-en-vivo-hoy-f202612-d/"
+   },
+   {
+    "id": "AS · Baloncesto-https://as.com/baloncesto/el-barca-herido-de-muerte-f202612-n/",
+    "publisher": "AS · Baloncesto",
+    "sport": "Baloncesto",
+    "title": "El Barça, herido de muerte",
+    "summary": "Los azulgranas pierden su séptimo partido consecutivo en la Euroliga y siguen con una caída libre que nadie frena. La Virtus suma y sigue. Sekulic, en el alambre.",
+    "date": "Fri, 18 Dec 2026 21:49:23 GMT",
+    "image": "https://img.asmedia.epimg.net/resizer/v2/IQX4EOKWTBNHXIVY5A5A63H7TU.jpg?auth=627d293cd939b36e71baa62b70013477fc6448ea5502ad153bb678ccca6b4b9d",
+    "url": "https://as.com/baloncesto/el-barca-herido-de-muerte-f202612-n/"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/futbol/liga-italiana/cronica/2026/12/18/inter-permite-lazio-siga-abriendo-brecha.html",
+    "publisher": "MARCA",
+    "sport": "Otros",
+    "title": "El Inter no permite que la Lazio siga abriendo brecha",
+    "summary": "'Manita' al Lecce con doblete de Barella y de asistencias por parte de Dimarco y Lautaro",
+    "date": "Fri, 18 Dec 2026 22:39:42 +0100",
+    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/18/6b25a71e1fd86.jpeg",
+    "url": "https://www.marca.com/futbol/liga-italiana/cronica/2026/12/18/inter-permite-lazio-siga-abriendo-brecha.html"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/futbol/liga-francesa/2026/12/18/primera-gran-noche-jacobo-ortega-estrasburgo.html",
+    "publisher": "MARCA",
+    "sport": "Otros",
+    "title": "La primera gran noche de Jacobo Ortega en Estrasburgo",
+    "summary": "El canterano del Real Madrid firmó un 'póker' de goles y repartió una asistencia en la abultada goleada del Estrasburgo contra el Oberlauterbach Eberbach",
+    "date": "Fri, 18 Dec 2026 22:38:43 +0100",
+    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/18/6b25a7c2e5192.jpeg",
+    "url": "https://www.marca.com/futbol/liga-francesa/2026/12/18/primera-gran-noche-jacobo-ortega-estrasburgo.html"
    },
    {
     "id": "AS · Fútbol-https://as.com/futbol/primera-rfef/ud-logrones-real-union-en-directo-primera-rfef-hoy-en-vivo-f202612-d/",
     "publisher": "AS · Fútbol",
     "sport": "Fútbol",
-    "title": "UD Logroñés - Real Unión, en directo: Primera RFEF, hoy en vivo",
-    "summary": "Sigue en directo el partido entre UD Logroñés y Real Unión correspondiente a la 17ª jornada del Grupo 1 de Primera RFEF que se juega hoy, viernes 18 de diciembre, a las 20:30 horas.",
-    "date": "Fri, 18 Dec 2026 20:48:04 GMT",
-    "image": "https://img.asmedia.epimg.net/resizer/v2/GGURULWZGZFDHBWYNE7ZGNHFLY.webp?auth=d9d8b5679be02cb1ac416a24e7e874bb27d0b0962f0b185c6e91e23aedc3245f",
+    "title": "UD Logroñés 3 - 0 Real Unión: resumen, goles y resultado",
+    "summary": "El Logroñés dejó sentenciado el encuentro en una primera parte magnífica en la que pasó por encima de un desaparecido Real Unión. Los riojanos cierran un 2026 fantástico en Las Gaunas.",
+    "date": "Fri, 18 Dec 2026 21:34:50 GMT",
+    "image": "https://img.asmedia.epimg.net/resizer/v2/I7QKKFNT6ZASHA64GF2W2XP5SM.jpeg?auth=bf4e3456359046f6d148fa2b075e2365ca14b2ef63cfb43619a75e2c3dcaf722",
     "url": "https://as.com/futbol/primera-rfef/ud-logrones-real-union-en-directo-primera-rfef-hoy-en-vivo-f202612-d/"
+   },
+   {
+    "id": "AS · Fútbol-https://as.com/futbol/internacional/luis-diaz-resucita-al-bayern-f202612-n/",
+    "publisher": "AS · Fútbol",
+    "sport": "Fútbol",
+    "title": "Luis Díaz resucita al Bayern",
+    "summary": "El conjunto alemán despide el año con una cómoda victoria frente al Bremen y vuelve a acercarse al Dortmund líder.",
+    "date": "Fri, 18 Dec 2026 21:30:22 GMT",
+    "image": "https://img.asmedia.epimg.net/resizer/v2/23QXE3DQRZMWFGVCCDW4KIX5LA.jpg?auth=1638c434e1e94ac33e9c9f4c4a041a21c74e1e8072bf8b093cbfb838604cec1e",
+    "url": "https://as.com/futbol/internacional/luis-diaz-resucita-al-bayern-f202612-n/"
+   },
+   {
+    "id": "AS · Fútbol-https://as.com/futbol/primera/posible-alineacion-del-barca-ante-la-real-sociedad-flick-no-se-guardara-nada-f202612-n/",
+    "publisher": "AS · Fútbol",
+    "sport": "Fútbol",
+    "title": "Posible alineación del Barça ante la Real Sociedad: Flick no se guardará nada",
+    "summary": "Rodri, Raphinha, Cubarsí, Fermín, Gerard Martín y Gordon regresarán al once titular, con Pedri esperando en el banquillo.",
+    "date": "Fri, 18 Dec 2026 21:27:29 GMT",
+    "image": "https://img.asmedia.epimg.net/resizer/v2/ZDTBHEWRFBDPVHARDFE53XZEOE.jpg?auth=3e4f20c2acea3f915da0ed5493b98bb23af29ca77ecb53bd957caa30b8a4cf45",
+    "url": "https://as.com/futbol/primera/posible-alineacion-del-barca-ante-la-real-sociedad-flick-no-se-guardara-nada-f202612-n/"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/futbol/bundesliga/cronica/2026/12/18/bayern-sana-heridas-frena-caida.html",
+    "publisher": "MARCA",
+    "sport": "Otros",
+    "title": "El Bayern sana sus heridas y frena la caída",
+    "summary": "Los goles de Luis Díaz y Upamecano devuelven al conjunto bávaro a la senda de la victoria tras arrancar la jornada en cuarta posición de la Bundesliga",
+    "date": "Fri, 18 Dec 2026 22:24:01 +0100",
+    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/18/6b25a2366d7f4.jpeg",
+    "url": "https://www.marca.com/futbol/bundesliga/cronica/2026/12/18/bayern-sana-heridas-frena-caida.html"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/futbol/copa-rey/2026/12/18/coste-sueno.html",
+    "publisher": "MARCA",
+    "sport": "Fútbol",
+    "title": "El coste de un sueño",
+    "summary": "El Europa necesita 60.000 euros para tener VAR ante el Real Madrid en el Nou Sardenya, una factura que pone a prueba el dinero que le ha dado la propia Copa del Rey",
+    "date": "Fri, 18 Dec 2026 22:21:14 +0100",
+    "image": "https://www.dailymotion.com/crawler/video/xc6dkee",
+    "url": "https://www.marca.com/futbol/copa-rey/2026/12/18/coste-sueno.html"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/internacional/20261218/1004264784/fenerbahce-quiere-quitar-encima-lukaku-acaba-siendo-ofrecido-celta.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Otros",
+    "title": "El Fenerbahçe se quiere quitar de encima a Lukaku, que acaba siendo ofrecido al Celta",
+    "summary": "<b>Romelu Lukaku</b>, de 33 años,&nbsp; está metido en un buen jardín. El <b>Fenerbahçe </b>se quiere quitar de encima al delantero belga apenas unos meses después de su llegada y ya contempla diferentes fórmulas para buscarle una salida en el próximo mercado ",
+    "date": "18 Dec 2026 22:11:41 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/files/fp/uploads/2026/07/10/6a515e0890db6.r_d.1438-565-0.jpeg",
+    "url": "https://www.mundodeportivo.com/futbol/internacional/20261218/1004264784/fenerbahce-quiere-quitar-encima-lukaku-acaba-siendo-ofrecido-celta.html"
+   },
+   {
+    "id": "AS · Motor-https://as.com/opinion/la-pataleta-de-un-mal-perdedor-f202612-n/",
+    "publisher": "AS · Motor",
+    "sport": "Motor",
+    "title": "La pataleta de un mal perdedor",
+    "summary": "Desde que Marc Márquez conquistó en Portimão su décimo título y luego anunció su retirada, solo ha habido una voz discordante con su grandeza: la de Valentino Rossi.",
+    "date": "Fri, 18 Dec 2026 21:09:33 GMT",
+    "image": "https://img.asmedia.epimg.net/resizer/v2/I6DAR537TZNHFFWRLY5QGIOQU4.jpg?auth=9d3ba83473db776edd6471655eb01fb88c35156076f45e4810fd5c58e8bc1446",
+    "url": "https://as.com/opinion/la-pataleta-de-un-mal-perdedor-f202612-n/"
+   },
+   {
+    "id": "AS · Baloncesto-https://as.com/baloncesto/euroliga/baskonia-paris-en-directo-euroliga-hoy-en-vivo-f202612-n/",
+    "publisher": "AS · Baloncesto",
+    "sport": "Baloncesto",
+    "title": "Baskonia - París, en directo: Euroliga, hoy en vivo",
+    "summary": "Baskonia - París, en directo: Euroliga, hoy en vivo",
+    "date": "Fri, 18 Dec 2026 21:08:45 GMT",
+    "image": "https://img.asmedia.epimg.net/resizer/v2/NYEGHOFTE5KENBTC4NGCZY4M44.jpg?auth=5a76319089273c8d5bf9b17f877d4699a03d3c7660693837765a175b32cb7221",
+    "url": "https://as.com/baloncesto/euroliga/baskonia-paris-en-directo-euroliga-hoy-en-vivo-f202612-n/"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/bundesliga/20261218/1004264780/bayern-no-cierra-puerta-vuelta-lewy-siempre-sera-bienvenido.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Otros",
+    "title": "El Bayern no cierra la puerta a la vuelta de Lewy: \"Siempre será bienvenido aquí\"",
+    "summary": "El culebrón de un hipotético regreso de<b> Rober Lewandowski</b> al <b>Bayern de Múnich </b>sigue dando mucho de qué hablar en el entorno de la entidad bávara a pesar de que <b>Max Eberl</b>, director deportivo, afirmó la semana pasada que esa posibilidad no e",
+    "date": "18 Dec 2026 22:03:06 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/files/fp/uploads/2023/05/18/6466408b3c5d4.r_d.2075-835-0.jpeg",
+    "url": "https://www.mundodeportivo.com/futbol/bundesliga/20261218/1004264780/bayern-no-cierra-puerta-vuelta-lewy-siempre-sera-bienvenido.html"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/baloncesto/euroliga/20261218/1004264166/barca-virtus-bolonia-directo-euroliga-baloncesto.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Otros",
+    "title": "Barça - Virtus Bolonia, en directo",
+    "summary": "",
+    "date": "18 Dec 2026 22:01:45 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/18/6b259e9c18107.jpeg",
+    "url": "https://www.mundodeportivo.com/baloncesto/euroliga/20261218/1004264166/barca-virtus-bolonia-directo-euroliga-baloncesto.html"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/actualidad/20261218/1004264768/afra-blanco-sindicalista-no-culpa-persona-migrante-jovenes-esten-cobrando-poco-culpa-empresario-no-reparte-dct.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Otros",
+    "title": "Afra Blanco: \"No es culpa de la persona migrante que los jóvenes cobren poco. Es culpa del empresario\"",
+    "summary": "Uno de los temas más polémicos en la actualidad es el tema de la inmigración. Es una realidad que en nuestro país hay diversidad de opiniones sobre los migrantes que llegan en busca una vida mejor. Algunos partidos políticos tienen un discurso que p<b>one en d",
+    "date": "18 Dec 2026 21:53:57 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/10/08/6ac79e0034025.png",
+    "url": "https://www.mundodeportivo.com/actualidad/20261218/1004264768/afra-blanco-sindicalista-no-culpa-persona-migrante-jovenes-esten-cobrando-poco-culpa-empresario-no-reparte-dct.html"
+   },
+   {
+    "id": "AS · Baloncesto-https://as.com/baloncesto/euroliga/el-torbellino-baskonista-arrasa-al-paris-en-el-buesa-f202612-n/",
+    "publisher": "AS · Baloncesto",
+    "sport": "Baloncesto",
+    "title": "El torbellino baskonista arrasa al París en el Buesa",
+    "summary": "El conjunto de Perasovic firmó una primera parte soberana en la que endosó 63 puntos al conjunto de Nadir Hifi",
+    "date": "Fri, 18 Dec 2026 20:46:16 GMT",
+    "image": "https://img.asmedia.epimg.net/resizer/v2/QKW5E4LXC5N7PJ5277MUYGMO4Q.jpg?auth=ef3f68d4095395188d27e1482922f52212be1c454a5cb97ca09e9c5cb60d86e1",
+    "url": "https://as.com/baloncesto/euroliga/el-torbellino-baskonista-arrasa-al-paris-en-el-buesa-f202612-n/"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/balonmano/20261218/1004264770/31-40-bathco-torrelavega-logra-primera-victoria-granollers.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Otros",
+    "title": "31-40. El Bathco Torrelavega logra su primera victoria en Granollers",
+    "summary": "<b>El Bathco Torrelavega</b> logró este viernes su primera victoria en el Palau d'Esports de Granollers desde que está en la elite del balonmano español al vencer al Fraikin por 31-40.",
+    "date": "18 Dec 2026 21:37:40 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/18/6b2597ccef692.jpeg",
+    "url": "https://www.mundodeportivo.com/balonmano/20261218/1004264770/31-40-bathco-torrelavega-logra-primera-victoria-granollers.html"
+   },
+   {
+    "id": "AS · Fútbol-https://as.com/futbol/primera/lukaku-ofrecido-al-celta-f202612-n/",
+    "publisher": "AS · Fútbol",
+    "sport": "Fútbol",
+    "title": "Lukaku, ofrecido al Celta",
+    "summary": "La dirección deportiva celeste ha recibido la llamada de un intermediario planteando la posibilidad de que el internacional belga recale en Vigo en enero.",
+    "date": "Fri, 18 Dec 2026 20:33:04 GMT",
+    "image": "https://img.asmedia.epimg.net/resizer/v2/OKJQZR742BKJPHLMVVDYZLJRHE.jpg?auth=ce75cae03dfbc8645d09a61429802176345ffec4e97d8703e0ba2bb693b1553c",
+    "url": "https://as.com/futbol/primera/lukaku-ofrecido-al-celta-f202612-n/"
    },
    {
     "id": "MARCA-https://www.marca.com/futbol/atletico/2026/12/18/atletico-madrileno-pierde-dos-nuevos-puntos-algeciras.html",
@@ -210,23 +370,13 @@
     "url": "https://as.com/baloncesto/euroliga/el-barca-se-asoma-al-abismo-f202612-n/"
    },
    {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/baloncesto/euroliga/20261218/1004264166/barca-virtus-bolonia-directo-euroliga-baloncesto.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Otros",
-    "title": "Barça - Virtus Bolonia, en directo",
-    "summary": "",
-    "date": "18 Dec 2026 20:45:35 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/11/24/6b0604a9bd1da.jpeg",
-    "url": "https://www.mundodeportivo.com/baloncesto/euroliga/20261218/1004264166/barca-virtus-bolonia-directo-euroliga-baloncesto.html"
-   },
-   {
     "id": "AS · Fútbol-https://as.com/futbol/internacional/lecce-inter-en-directo-serie-a-hoy-en-vivo-f202612-n/",
     "publisher": "AS · Fútbol",
     "sport": "Fútbol",
     "title": "Lecce - Inter, en directo: Serie A, hoy en vivo",
     "summary": "Lecce - Inter, en directo: Serie A, hoy en vivo",
     "date": "Fri, 18 Dec 2026 19:41:15 GMT",
-    "image": "https://img.asmedia.epimg.net/resizer/v2/7ETV2XBY2NPHJPN3YNHV67GHXY.jpg?auth=1f512ec5a38da77c326d561da862161606463660fafb1e3679580e0cb4f15966",
+    "image": "https://img.asmedia.epimg.net/resizer/v2/UMAT54MISZJ77BCQPRL2DLV7ZE.jpg?auth=5148ecf9cd1b91b365d8974b62486ef000ce22b2e6a1a19bc64e4e5264e083d5",
     "url": "https://as.com/futbol/internacional/lecce-inter-en-directo-serie-a-hoy-en-vivo-f202612-n/"
    },
    {
@@ -350,16 +500,6 @@
     "url": "https://as.com/futbol/primera/dos-anos-sin-tocar-metal-f202612-n/"
    },
    {
-    "id": "MARCA-https://www.marca.com/baloncesto/euroliga/2026/12/18/02-0203-20261218-6205-14503-directo.html",
-    "publisher": "MARCA",
-    "sport": "Baloncesto",
-    "title": "Kosner Baskonia - París Basketball en directo",
-    "summary": "",
-    "date": "Fri, 18 Dec 2026 19:59:26 +0100",
-    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/18/6b2583e36c282.jpeg",
-    "url": "https://www.marca.com/baloncesto/euroliga/2026/12/18/02-0203-20261218-6205-14503-directo.html"
-   },
-   {
     "id": "AS · Fútbol-https://as.com/futbol/pique-la-lia-tambien-en-la-copa-contra-el-tenerife-mangazo-historico-f202612-n/",
     "publisher": "AS · Fútbol",
     "sport": "Fútbol",
@@ -443,21 +583,11 @@
     "id": "MARCA-https://www.marca.com/baloncesto/euroliga/2026/12/18/02-0203-20261218-6216-6399-directo.html",
     "publisher": "MARCA",
     "sport": "Baloncesto",
-    "title": "Barcelona - Virtus Bologna en directo",
+    "title": "El Barça es un drama",
     "summary": "Sigue en vivo y en directo el Barcelona - Virtus Bologna de la Euroliga con todas las estadísticas del partido",
     "date": "Fri, 18 Dec 2026 19:16:45 +0100",
-    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/18/6b258410951fb.jpeg",
+    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/18/6b25a4ccc12ea.jpeg",
     "url": "https://www.marca.com/baloncesto/euroliga/2026/12/18/02-0203-20261218-6216-6399-directo.html"
-   },
-   {
-    "id": "MARCA-https://www.marca.com/futbol/liga-italiana/2026/12/18/01-0107-20261218-130-127-directo.html",
-    "publisher": "MARCA",
-    "sport": "Otros",
-    "title": "US Lecce - Inter Milán en directo",
-    "summary": "",
-    "date": "Fri, 18 Dec 2026 19:15:00 +0100",
-    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/18/17976180066532.jpeg",
-    "url": "https://www.marca.com/futbol/liga-italiana/2026/12/18/01-0107-20261218-130-127-directo.html"
    },
    {
     "id": "Mundo Deportivo-https://www.mundodeportivo.com/actualidad/20261218/1004264719/oficial-ministerio-defensa-confirma-nueva-mision-militar-espanola-africa-reforzar-seguridad-maritima-dml-dct.html",
@@ -500,16 +630,6 @@
     "url": "https://as.com/futbol/videos/mbappe-es-un-animal-vean-la-ultima-salvajada-rompiendo-a-sus-companeros-en-el-entrenamiento-f202612-v/"
    },
    {
-    "id": "MARCA-https://www.marca.com/futbol/bundesliga/2026/12/18/01-0108-20261218-156-171-directo.html",
-    "publisher": "MARCA",
-    "sport": "Otros",
-    "title": "Bayern Múnich - SV Werder en directo",
-    "summary": "",
-    "date": "Fri, 18 Dec 2026 19:00:00 +0100",
-    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/18/17976178156330.jpeg",
-    "url": "https://www.marca.com/futbol/bundesliga/2026/12/18/01-0108-20261218-156-171-directo.html"
-   },
-   {
     "id": "Mundo Deportivo-https://www.mundodeportivo.com/baloncesto/liga-u/20261218/1004264723/dabone-bate-record-triples-barca-remonta-21-puntos.html",
     "publisher": "Mundo Deportivo",
     "sport": "Otros",
@@ -538,16 +658,6 @@
     "date": "Fri, 18 Dec 2026 18:56:57 +0100",
     "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/18/6b256c9c03fde.jpeg",
     "url": "https://www.marca.com/tenis/open-australia/2026/12/18/plan-alcaraz-open-australia-six-kings-slam-vuela-8-enero-tres-apariciones-pista.html"
-   },
-   {
-    "id": "MARCA-https://www.marca.com/baloncesto/acb/2026/12/18/liga-u-directo-i-euskaltax-bilbao-kids-us-manresa.html",
-    "publisher": "MARCA",
-    "sport": "Otros",
-    "title": "Liga U, en directo I Euskaltax Bilbao - Kids&amp;Us Manresa",
-    "summary": "Sigue en directo el partido de la jornada 14 de la Liga U",
-    "date": "Fri, 18 Dec 2026 18:55:07 +0100",
-    "image": "",
-    "url": "https://www.marca.com/baloncesto/acb/2026/12/18/liga-u-directo-i-euskaltax-bilbao-kids-us-manresa.html"
    },
    {
     "id": "Mundo Deportivo-https://www.mundodeportivo.com/elotromundo/television/20261218/1004264721/netflix-anuncia-fecha-estreno-nueva-miniserie-espanola-siete-capitulos-protagonizada-belen-rueda-tvp-dct.html",
@@ -910,16 +1020,6 @@
     "url": "https://as.com/motor/mas_motor/el-dakar-no-entiende-de-edad-f202612-n/"
    },
    {
-    "id": "AS · Fútbol-https://as.com/futbol/seleccion/juanjo-arencibia-defiende-la-postura-de-louzan-en-el-caso-novanet-f202612-n/",
-    "publisher": "AS · Fútbol",
-    "sport": "Fútbol",
-    "title": "Juanjo Arencibia defiende la postura de Louzán en el caso Novanet",
-    "summary": "El presidente de la Real Federación Interinsular de Fútbol de Las Palmas (RFIFLP) aseguró que en la RFEF están “a muerte” con el gallego y dejó claro que la moción de censura del expresidente ha sido “fallida”.",
-    "date": "Fri, 18 Dec 2026 16:01:28 GMT",
-    "image": "https://img.asmedia.epimg.net/resizer/v2/NODROSL6LBFA3OAQQ6IMOXTSAQ.jpg?auth=a4821851f4a15aded6900d480eee764b3495656f6b15e22957a25cfe2e0fc6c7",
-    "url": "https://as.com/futbol/seleccion/juanjo-arencibia-defiende-la-postura-de-louzan-en-el-caso-novanet-f202612-n/"
-   },
-   {
     "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/athletic-bilbao/20261218/1004264680/athletic-terzic-suelta-melena-goleadas-historicas-domicilio.html",
     "publisher": "Mundo Deportivo",
     "sport": "Fútbol",
@@ -1008,106 +1108,6 @@
     "date": "Fri, 18 Dec 2026 15:44:14 GMT",
     "image": "https://www.youtube.com/watch?v=YBofFBUAd-8",
     "url": "https://as.com/baloncesto/nba/jokic-no-esta-entre-los-10-mejores-jugadores-de-la-nba-f202612-n/"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/motor/f1/20261218/1004264674/oficial-cambios-ferrari-adios-jefe-ingenieria-pista.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Otros",
-    "title": "Oficial: más cambios en Ferrari con el adiós de su jefe de ingeniería de pista",
-    "summary": "Tras el anuncio de hace unos días de la <b>dimisión del Team Principal de Ferrari, Frédéric Vasseur</b>, el equipo italiano comunica otro cambio más en su estructura, en un momento en el que los de Maranello aún no han fichado ni anunciado al siguiente jefe de",
-    "date": "18 Dec 2026 16:34:54 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/11/01/6ae7a0964efd5.jpeg",
-    "url": "https://www.mundodeportivo.com/motor/f1/20261218/1004264674/oficial-cambios-ferrari-adios-jefe-ingenieria-pista.html"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/20261218/1004264670/arbitro-cadiz-sporting-denuncia-lanzamiento-objetos.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Otros",
-    "title": "El árbitro del Cádiz-Sporting denuncia el lanzamiento de objetos",
-    "summary": "La <b>victoria del Sporting de Gijón del jueves en Cádiz por&nbsp;</b>2-4 dejó además un incidente que dejó constancia el colegiado de Segunda división, <b>Dámaso Arcediano Monescillo</b>. Según recogió en el acta, el incidente tuvo lugar en el añadido del enc",
-    "date": "18 Dec 2026 16:34:34 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/17/6b2444064d756.jpeg",
-    "url": "https://www.mundodeportivo.com/futbol/20261218/1004264670/arbitro-cadiz-sporting-denuncia-lanzamiento-objetos.html"
-   },
-   {
-    "id": "AS · Fútbol-https://as.com/futbol/primera/abrazo-bajo-la-tormenta-f202612-n/",
-    "publisher": "AS · Fútbol",
-    "sport": "Fútbol",
-    "title": "Abrazo bajo la tormenta",
-    "summary": "Apenas 12 horas después de la bomba... buen rollo entre Mourinho y Endrick. Ha sucedido hoy, en la comida de Navidad. Florentino, ausente por su rotura en el tendón de Aquiles.",
-    "date": "Fri, 18 Dec 2026 15:33:59 GMT",
-    "image": "https://vdmedia.as.com/mcv/diarioas/multimedia/20261217/1250953_233742_video_1200.mp4",
-    "url": "https://as.com/futbol/primera/abrazo-bajo-la-tormenta-f202612-n/"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/elotromundo/mascotas/20261218/1004264673/entrado-vigor-ley-bienestar-animal-obliga-todos-propietarios-perros-gatos-utilizar-estancias-protejan-animales-inclemencias-pjm-dct.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Otros",
-    "title": "La Ley de Bienestar Animal obliga a los dueños de perros y gatos a utilizar estancias que les protejan del tiempo",
-    "summary": "Más de tres años después de su entrada en vigor, la <b>Ley de Bienestar Animal </b>sigue siendo una de las normas más importantes de nuestro país. Aprobada en marzo de 2023 y vigente desde el 29 de septiembre de ese mismo año,<b> reconoce a los animales como s",
-    "date": "18 Dec 2026 16:33:24 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/10/10/6aca8c08952d5.png",
-    "url": "https://www.mundodeportivo.com/elotromundo/mascotas/20261218/1004264673/entrado-vigor-ley-bienestar-animal-obliga-todos-propietarios-perros-gatos-utilizar-estancias-protejan-animales-inclemencias-pjm-dct.html"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/real-madrid/20261218/1004264672/comida-navidad-plantillas-futbol-baloncesto-real-madrid.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Baloncesto",
-    "title": "Comida de Navidad de las plantillas de fútbol y baloncesto del Real Madrid",
-    "summary": "<b>Las plantillas de fútbol y baloncesto del <a href=\"https://www.mundodeportivo.com/futbol/real-madrid/20261218/1004264657/quagliata-mbappe-imparable-play-realidad.html\">Real Madrid</a> realizaron en el pabellón de la Ciudad Real Madrid la habitual comida de ",
-    "date": "18 Dec 2026 16:30:13 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/18/6b2551fbeebf5.jpeg",
-    "url": "https://www.mundodeportivo.com/futbol/real-madrid/20261218/1004264672/comida-navidad-plantillas-futbol-baloncesto-real-madrid.html"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/elrecomendador/ofertas/20261218/1004263408/enchufar-tele-consolas-portatiles-72-275-euros-tren-sofa-avion-mkt-alie.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Otros",
-    "title": "De 3,95\" IPS a 7\" OLED en oferta: qué consola portátil elegir entre Anbernic, Retroid y Switch OLED",
-    "summary": "<b>Una consola portátil vive o muere en la mochila</b>: si abulta más de la cuenta, se queda en el cajón y no juegas. Por eso la primera pregunta no es qué potencia tiene, sino cuánta pantalla quieres llevarte encima y dónde la vas a encender, en el tren de ca",
-    "date": "18 Dec 2026 16:30:00 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/15/6b214d10d8ccb.jpg",
-    "url": "https://www.mundodeportivo.com/elrecomendador/ofertas/20261218/1004263408/enchufar-tele-consolas-portatiles-72-275-euros-tren-sofa-avion-mkt-alie.html"
-   },
-   {
-    "id": "AS · Fútbol-https://as.com/futbol/primera/matarazzo-en-barcelona-sera-clave-aprovechar-las-ocasiones-f202612-n/",
-    "publisher": "AS · Fútbol",
-    "sport": "Fútbol",
-    "title": "Matarazzo: “En Barcelona será clave aprovechar las ocasiones”",
-    "summary": "El entrenador de la Real Sociedad cree que su equipo tiene que estar al 100% para rascar algo en Barcelona. Ochieng, baja para el Camp Nou.",
-    "date": "Fri, 18 Dec 2026 15:24:42 GMT",
-    "image": "https://img.asmedia.epimg.net/resizer/v2/FUABFRZXYRPWZBGLLCYHGKYZWQ.jpg?auth=f10519dfbb74c57020a98b0471b56c9f64d1386da64f25f6b735c52710ce6930",
-    "url": "https://as.com/futbol/primera/matarazzo-en-barcelona-sera-clave-aprovechar-las-ocasiones-f202612-n/"
-   },
-   {
-    "id": "MARCA-https://www.marca.com/ciclismo/2026/12/18/me-gustaria-me-recordaran-alguien-nunca-tuvo-miedo-perder-video.html",
-    "publisher": "MARCA",
-    "sport": "Otros",
-    "title": "\"Me gustaría que me recordaran como alguien que nunca tuvo miedo a perder\"",
-    "summary": "",
-    "date": "Fri, 18 Dec 2026 16:23:17 +0100",
-    "image": "https://www.dailymotion.com/crawler/video/xc5zfj6",
-    "url": "https://www.marca.com/ciclismo/2026/12/18/me-gustaria-me-recordaran-alguien-nunca-tuvo-miedo-perder-video.html"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/atletico-madrid/20261218/1004264666/atletico-mantiene-agenda-theate.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Otros",
-    "title": "El Atlético mantiene en la agenda a Theate",
-    "summary": "El próximo 2 de enero de 2027 abre el mercado de invierno de fichajes, y en el <b>Atlético de Madrid</b> tienen muy claro que una de las posiciones a reforzar es la de lateral izquierdo. Ahora mismo, no cuentan con un sustituto con experiencia para <b>Alejandr",
-    "date": "18 Dec 2026 16:04:58 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/18/6b254a347eb17.jpeg",
-    "url": "https://www.mundodeportivo.com/futbol/atletico-madrid/20261218/1004264666/atletico-mantiene-agenda-theate.html"
-   },
-   {
-    "id": "AS · Baloncesto-https://as.com/baloncesto/nba/el-hijo-de-wade-acusado-de-intento-de-asesinato-f202612-n/",
-    "publisher": "AS · Baloncesto",
-    "sport": "Baloncesto",
-    "title": "El hijo de Wade, acusado de intento de asesinato",
-    "summary": "Zaire, de 24 años, fue arrestado en junio tras un altercado con su novia. También se enfrenta a cargos por crueldad animal y violencia doméstica.",
-    "date": "Fri, 18 Dec 2026 15:01:52 GMT",
-    "image": "https://img.asmedia.epimg.net/resizer/v2/PHJY4VPXSFCOTG4K3Z4YW7CVBQ.jpg?auth=aa20588a0d89fd7ac957a30f6202752c6c2aa8f2b4f3e1ebf8d69c9fe4d6d50e",
-    "url": "https://as.com/baloncesto/nba/el-hijo-de-wade-acusado-de-intento-de-asesinato-f202612-n/"
    }
   ],
   "errors": [],
