@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generatedAt": "2026-12-18T09:07:40.496Z",
+ "generatedAt": "2026-12-18T10:04:51.894Z",
  "home": {
   "sections": [
    {
@@ -8,94 +8,98 @@
     "title": "Málaga y provincia",
     "items": [
      {
-      "title": "Mezclaban drogas con fármacos, vendían por chat y enviaban a taquillas: 14 detenidos, uno en Málaga",
-      "url": "https://www.malagahoy.es/malaga/catorce-mezclar-drogas-detenidos-malaga_0_2008769065.html",
-      "date": "Fri, 18 Dec 2026 09:57:13 +0100",
-      "source": "Málaga Hoy",
-      "image": "https://static.grupojoly.com/clip/9f672ca7-a02b-4d91-a055-4623010ca5d9_source-aspect-ratio_default_0.jpg",
-      "description": "Usaban una aplicación de mensajería encriptada para desarrollar este tipo de actividad ilícita Un policía de Estepona, condenado por avisar a narcos para reventar operaciones a cambio de dinero y un Mercedes"
+      "title": "Cumple 112 años, la lanzan a la fama... y descubren que fue nazi",
+      "url": "https://www.diariosur.es/xlsemanal/kirsten-schwalbe-danesa-mas-longeva-fue-nazii-20261214110431-ntrc.html",
+      "date": "Fri, 18 Dec 2026 11:00:29 +0100",
+      "source": "Fernando Goitia",
+      "image": "https://static.vocento.com/xlsemanal/2026/12/14/xlsemanal-kirsten-schwalbe-abuela-nazi-danesa-kIW-U40900284995txG-1200x672@RC.jpg",
+      "description": "Tras convertirse en la danesa más longeva de la historia, Kirsten Schwalbe estaba feliz. Hasta que se descubrieron sus actividades como miembro destacado del nazismo local."
      },
      {
-      "title": "Garbajosa, Germán Gabriel, Lima, Will Thomas y Nedovic: las segundas oportunidades en el Unicaja",
-      "url": "https://www.diariosur.es/unicaja/garbajosa-german-gabriel-lima-will-thomas-nedovic-20261217143722-nt.html",
-      "date": "Fri, 18 Dec 2026 09:45:00 +0100",
-      "source": "Marina Rivas",
-      "image": "https://s3.ppllstatics.com/diariosur/www/multimedia/unicaja/2026/12/17/FotoJet(5)-R6uNKlpCduvIoMCzwxR9uEP-1200x840@Diario%20Sur.jpg",
-      "description": "El regreso del escolta serbio recuerda a otros casos de iconos del club que volvieron a casa en una etapa más madura, incluso retirándose aquí"
+      "title": "«La IA no sustituye al ojo del agricultor ni a la nariz del sumiller; la última palabra es de las personas»",
+      "url": "https://www.diariosur.es/xlsemanal/talento-joven-bbva-vanesa-guerrero-20261214105238-ntrc.html",
+      "date": "Fri, 18 Dec 2026 10:54:13 +0100",
+      "source": "Carlos Manuel Sánchez en colaboración con Fundación BBVA | Foto: Fundación BBVA | www.fbbva.es/",
+      "image": "https://static.vocento.com/xlsemanal/2026/12/14/xlsemanal-talneto-joven-bbva-vanessa-guerrero-kEoC-U40941735555tlD-1200x840@RC.jpg",
+      "description": "«Las matemáticas ayudan a mejorar la calidad de los alimentos», sostiene Vanesa Guerrero, premiada por la Real Sociedad Matemática Española (RSME) y la Fundación BBVA. Esta experta en ciencia de datos aplica sus modelos a la uva: «Intento ayudar a las bodegas "
      },
      {
-      "title": "'El libro de los motes'",
-      "url": "https://www.diariosur.es/xlsemanal/firmas/andres-trapiello/libro-de-los-motes-20261214115019-ntrc.html",
-      "date": "Fri, 18 Dec 2026 09:44:37 +0100",
-      "source": "Andrés Trapiello",
-      "image": "https://static.vocento.com/xlsemanal/2026/12/14/xlsemanal-2043-ilustracion-trapiello-fernando-hernandez--758x531.jpg",
-      "description": "«Como los motejó Federico, así quedarán la mayoría de estos personajes. No tendrán más posteridad que su mote»."
+      "title": "Descubren en Alfarnatejo una campanilla única que solo crece en los Tajos del Sabar",
+      "url": "https://www.diariosur.es/axarquia/descubren-alfarnatejo-campanilla-unica-solo-crece-tajos-20261217105238-nt.html",
+      "date": "Fri, 18 Dec 2026 10:54:02 +0100",
+      "source": "Eugenio Cabezas",
+      "image": "https://s3.ppllstatics.com/diariosur/www/multimedia/local/2026/12/17/plantaalfarnatejo_20261217195024-Rc6kA8BKWzWyc1KIfRxCpKJ-1200x840@Diario%20Sur.jpg",
+      "description": "Investigadores malagueños y cordobeses describen la 'Campanula sabarica', una planta perenne con flores liláceas localizada entre 600 y 900 metros"
      }
     ],
-    "sourcesOk": 3,
+    "sourcesOk": 2,
     "sourcesTotal": 3,
-    "sourceErrors": []
+    "sourceErrors": [
+     "Google Noticias"
+    ]
    },
    {
     "key": "andalucia",
     "title": "Andalucía",
     "items": [
      {
-      "title": "Un temporal de lluvia, viento y copiosas nevadas afectará a Andalucía antes de dar paso a un anticiclón en Nochebuena - Canal Sur",
-      "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxNUG9JTEM2d2pNa01PZmV0dnlXRC1Rc0ppdVl6c0MzNUtKNEpPbjl4RkMzSVRwblBRWTE0eTdZRGxxaXNod3ktQV9WdTk2eHdveEw3TmNZemc0dVZqWWcwNm5fOU1wSzVpWHF2eTFyNExlY1VfZm9ValUzUXpYNFRLcjQ1cW9nWWtVQWtNY0pwT1ZKTVp4U2VJbDRRbmI3Zw?oc=5",
-      "date": "Fri, 18 Dec 2026 08:54:00 GMT",
-      "source": "Canal Sur",
-      "image": "",
-      "description": "<a href=\"https://news.google.com/rss/articles/CBMingFBVV95cUxNUG9JTEM2d2pNa01PZmV0dnlXRC1Rc0ppdVl6c0MzNUtKNEpPbjl4RkMzSVRwblBRWTE0eTdZRGxxaXNod3ktQV9WdTk2eHdveEw3TmNZemc0dVZqWWcwNm5fOU1wSzVpWHF2eTFyNExlY1VfZm9ValUzUXpYNFRLcjQ1cW9nWWtVQWtNY0pwT1ZKTVp4U2VJbDRRbm"
+      "title": "Vox, sobre las negociaciones con el PP tras el 29N: \"Aún queda camino por andar\"",
+      "url": "https://www.europapress.es/nacional/noticia-vox-negociaciones-pp-29n-aun-queda-camino-andar-20261218101044.html",
+      "date": "Fri, 18 Dec 2026 09:10:44 GMT",
+      "source": "Europa Press",
+      "image": "https://img.europapress.es/fotoweb/fotonoticia_20261218101044_120.jpg",
+      "description": "La portavoz de Vox en las negociaciones con el PP, Ainhoa García Flórez, ha aludido este viernes a la marcha de esas conversaciones con los 'populares', y ha señalado que \"aún queda camino por andar\"."
      },
      {
-      "title": "El bolsín del Circuito de Novilladas de Andalucía 2027 ya tiene definidos a sus 22 aspirantes - ABC",
-      "url": "https://news.google.com/rss/articles/CBMixgFBVV95cUxQSmJzUzdhT2lWTlRvNFpKTGUwMEF0UHlHNGFaeW9TY2JvVnNlMXJicWN5QzlqTmtyLVRPcnhSN0V5VTZPLThlc1p4emNQZlZ5OUFkVjA0QmRKb2VWNWhPZ25DVHN2c2FKbjg0RWlHTnBXeEE4REUwa2w2cGhLODh4ME1rUWdqb3pzQmJLakFvYVJTMnZwc3FUZWJ6eC1RM0IxSUlSTXNxdGR1Q2ViMEFCNnIwaE9weUt4S0lZVWxhTVNmSXZ0VWfSAcsBQVVfeXFMTzJpbFllQk5xTHpxcEZaTFlNNkx0WlVRWkxzdEp2Q1VHbk1RMVBWS01RMW1UUlJWaW9yTXJ3dnA4R0oyWjc3NDZjckFZTHM3MHF6d0toNFdJODlSTnBwbF9rd1FXZndtZFBXNHlBVWs0NFpMYmRBZFIxUDNTdlhIS2lNRzFRTDMtcGVUYjZzU3pWa205anBhelBWc2hjNlpHdEU4VzNpYktzazFDczhZQVIzbS1IS1AtMDF4aGxEdHZHallwTVp1dklUYzg?oc=5",
-      "date": "Fri, 18 Dec 2026 08:53:06 GMT",
-      "source": "ABC",
-      "image": "",
-      "description": "<a href=\"https://news.google.com/rss/articles/CBMixgFBVV95cUxQSmJzUzdhT2lWTlRvNFpKTGUwMEF0UHlHNGFaeW9TY2JvVnNlMXJicWN5QzlqTmtyLVRPcnhSN0V5VTZPLThlc1p4emNQZlZ5OUFkVjA0QmRKb2VWNWhPZ25DVHN2c2FKbjg0RWlHTnBXeEE4REUwa2w2cGhLODh4ME1rUWdqb3pzQmJLakFvYVJTMnZwc3FUZWJ6eC"
+      "title": "La Audiencia Nacional investiga presuntas irregularidades en México con la 'ley de nietos'",
+      "url": "https://www.europapress.es/nacional/noticia-audiencia-nacional-investiga-presuntas-irregularidades-mexico-ley-nietos-20261218100124.html",
+      "date": "Fri, 18 Dec 2026 09:01:24 GMT",
+      "source": "Europa Press",
+      "image": "https://img.europapress.es/fotoweb/fotonoticia_20261218100124_120.jpg",
+      "description": "La Audiencia Nacional ha acordado investigar presuntas irregularidades en el Consulado de España en Ciudad de México al conceder la nacionalidad española con la 'ley de nietos'."
      },
      {
-      "title": "La Junta de Andalucía y el Gobierno de España darán 43.000 ayudas al alquiler para jóvenes por valor de 207 millones de euros - La Opinión de Málaga",
-      "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxQWGFuSzlQUS02ZGRRR2Q3eGpGX0lPWmtLYllCbW9xcjRYVG5rVkFvbEVFaUNlMzVWQi05bG9yRE1ucm9zSjI4eDNSaUlXWEZTMDFKZ1hOaEV5LWtvb1VuMHBiaUpaT1VtT3BsdW5qYzg1WDZqWnJTcnZvVmJIX1B1Uzg2YWZzdlk3NTZ6T2cxeG5sMUNfNjNtNl9lYUdYNnpXUDhsUTVPbFEzZ9IBrwFBVV95cUxPQy1SaWlSZ1FiWGtPcFlzNkpFUnNYZ3dIV0llN1J5S3RDbFVLWEROSHB1bzVtb1BxcHJHRlBpSVd0WHEyYVkxb2dISVI2dUR3RkF0TVJhMkVfbVZva3lkMi1kb3NrQ0FhNmxCb1ZiR25XaGNtblZCUHEyQ2xsZzM3eVZHRVNYZ09DclZuSmd6azUwMHJoazdHY0dqMV9FQmpxMXF5OEx0Y0hxVlNFbFRJ?oc=5",
-      "date": "Fri, 18 Dec 2026 08:50:13 GMT",
-      "source": "La Opinión de Málaga",
-      "image": "",
-      "description": "<a href=\"https://news.google.com/rss/articles/CBMiqgFBVV95cUxQWGFuSzlQUS02ZGRRR2Q3eGpGX0lPWmtLYllCbW9xcjRYVG5rVkFvbEVFaUNlMzVWQi05bG9yRE1ucm9zSjI4eDNSaUlXWEZTMDFKZ1hOaEV5LWtvb1VuMHBiaUpaT1VtT3BsdW5qYzg1WDZqWnJTcnZvVmJIX1B1Uzg2YWZzdlk3NTZ6T2cxeG5sMUNfNjNtNl9lYU"
+      "title": "Puigdemont renuncia a su escaño en el Parlament: \"Se ha cerrado el ciclo que me llevó al exilio\"",
+      "url": "https://www.europapress.es/catalunya/noticia-puigdemont-renuncia-escano-parlament-cerrado-ciclo-me-llevo-exilio-20261218092614.html",
+      "date": "Fri, 18 Dec 2026 08:26:14 GMT",
+      "source": "Europa Press",
+      "image": "https://img.europapress.es/fotoweb/fotonoticia_20261218092614_120.jpg",
+      "description": "El expresidente de la Generalitat de Cataluña y líder de Junts, Carles Puigdemont, ha anunciado que renuncia a su escaño en el Parlament tras haberlo ocupado este viernes por primera vez desde 2017: \"Se ha cerrado el ciclo que me llevó al exilio\"."
      }
     ],
-    "sourcesOk": 2,
+    "sourcesOk": 1,
     "sourcesTotal": 2,
-    "sourceErrors": []
+    "sourceErrors": [
+     "Google Noticias"
+    ]
    },
    {
     "key": "espana",
     "title": "España",
     "items": [
      {
-      "title": "Los neandertales tenían su propio truco para preparar las pieles con las que sobrevivían a la glaciación y utilizaban un mineral de color rojo",
-      "url": "https://www.eldiario.es/spin/neandertales-tenian-propio-truco-preparar-pieles-sobrevivian-glaciacion-utilizaban-mineral-color-rojo-pm_1_13745446.html",
-      "date": "Fri, 18 Dec 2026 09:00:39 +0000",
+      "title": "El anfiteatro que escondía esta ciudad italiana es tan grande que desenterrarlo completamente podría llevar otros 15 años",
+      "url": "https://www.eldiario.es/spin/teatro-escondia-ciudad-italiana-grande-desenterrarlo-completamente-llevar-15-anos-pm_1_13730780.html",
+      "date": "Fri, 18 Dec 2026 10:00:17 +0000",
       "source": "Héctor Farrés",
-      "image": "https://static.eldiario.es/clip/2808d5c7-6f12-4927-a382-33c411fc912c_16-9-discover-aspect-ratio_default_0_x841y436.jpg",
-      "description": "Tecnología neandertal - El análisis microscópico de tres herramientas óseas recuperadas en Alemania ha proporcionado la primera evidencia arqueológica que relaciona este pigmento mineral con las actividades artesanales neandertales El oto&ntilde;o pon&iacute;a"
+      "image": "https://static.eldiario.es/clip/6e0ecdac-1c21-4c15-8d4a-78ce7d11ad9d_16-9-discover-aspect-ratio_default_0.jpg",
+      "description": "Arqueología romana - La extensión del recinto ha quedado establecida tras tres años de excavaciones y prospecciones arqueológicas que han obligado a revisar las estimaciones iniciales Las excavaciones de urgencia en Foligno recuperaron hasta el lugar donde los"
      },
      {
-      "title": "Ucrania vuelve a atacar el puente que conecta Rusia con Crimea",
-      "url": "https://www.eldiario.es/internacional/ucrania-vuelve-atacar-puente-conecta-rusia-crimea_1_13745676.html",
-      "date": "Fri, 18 Dec 2026 08:56:47 +0000",
+      "title": "Stellantis se desangra en bolsa pese a desmentir problemas en los pagos",
+      "url": "https://www.eldiario.es/motor/sector_y_mercado/stellantis-desangra-bolsa-pese-desmentir-problemas-pagos_1_13745836.html",
+      "date": "Fri, 18 Dec 2026 09:41:36 +0000",
+      "source": "Toni Fuentes",
+      "image": "https://static.eldiario.es/clip/628dc4f7-7e55-47db-9130-94b7e06c14b6_16-9-discover-aspect-ratio_default_0_x1008y260.jpg",
+      "description": "El grupo automovilístico pierde 1.600 millones de valor bursátil en cinco días y vale ya poco más de 7.300 millones, tras desplomarse un 74% desde enero afectada por rumores sobre una ampliación de capital y aplazamientos de pagos que la firma desmiente Masera"
+     },
+     {
+      "title": "La firma de hipotecas cae casi un 20 % en octubre, hasta las 41.626 operaciones",
+      "url": "https://www.eldiario.es/economia/firma-hipotecas-cae-20-octubre-41-626-operaciones_1_13745829.html",
+      "date": "Fri, 18 Dec 2026 09:35:45 +0000",
       "source": "EFE, elDiario.es",
-      "image": "https://static.eldiario.es/clip/e4645813-9b70-426d-86dd-22f48f156707_16-9-discover-aspect-ratio_default_0.jpg",
-      "description": "Es la cuarta ocasión desde noviembre en que las fuerzas ucranianas golpean la infraestructura Ucrania ataca y destruye parte del puente que une Crimea con Rusia Las fuerzas ucranianas han vuelto a atacar esta madrugada el puente de Crimea, que une Rusia con la"
-     },
-     {
-      "title": "El Ministerio ordena parar las obras del Clúster del Maestrazgo a cinco días de que caduque su evaluación ambiental",
-      "url": "https://www.eldiario.es/aragon/economia/ministerio-ordena-parar-obras-cluster-maestrazgo-cinco-dias-caduque-evaluacion-ambiental_1_13745632.html",
-      "date": "Fri, 18 Dec 2026 08:34:41 +0000",
-      "source": "Luis Faci",
-      "image": "https://static.eldiario.es/clip/6d01e657-28d1-4888-b909-a3f0912dddab_16-9-discover-aspect-ratio_default_0.jpg",
-      "description": "El Gobierno central comunica a la promotora que debe paralizar “de manera inmediata” los trabajos en Cantavieja. La Plataforma a favor de los Paisajes de Teruel asegura que la decisión \"avala\" su tesis Arrancan las obras en el Clúster del Maestrazgo: 122 aerog"
+      "image": "https://static.eldiario.es/clip/4b21beae-9906-4299-8b70-5c1ba7121561_16-9-discover-aspect-ratio_default_0.jpg",
+      "description": "El importe medio es de 177.000 euros, un 4,7% más que el año pasado Casi la mitad de las ejecuciones hipotecarias corresponden a firmas previas a la burbuja El n&uacute;mero de hipotecas constituidas sobre viviendas alcanz&oacute; en octubre las 41.626 operaci"
      }
     ],
     "sourcesOk": 3,
@@ -104,11 +108,241 @@
    }
   ],
   "partial": false,
-  "savedAt": 1797584860496
+  "savedAt": 1797588291894
  },
  "sports": {
-  "fetchedAt": "2026-12-18T09:07:40.496Z",
+  "fetchedAt": "2026-12-18T10:04:51.894Z",
   "items": [
+   {
+    "id": "Relevo-https://www.relevo.com/mas-deportes/copa-mundo-saltos-esqui-engelberg-2026-embacher-prevc.html",
+    "publisher": "Relevo",
+    "sport": "Otros",
+    "title": "La Copa del Mundo de saltos de esquí pasa por Engelberg antes de Navidad",
+    "summary": "Engelberg cierra los saltos de esquí antes de Navidad con Embacher líder, Domen Prevc de vuelta tras su sanción y Nika Prevc al frente entre las mujeres. The post La Copa del Mundo de saltos de esquí pasa por Engelberg antes de Navidad appeared first on Relevo",
+    "date": "Fri, 18 Dec 2026 10:00:52 +0000",
+    "image": "https://www.relevo.com/wp-content/uploads/2026/12/domen-prevc-engelberg-copa-mundo-saltos-esqui.jpg",
+    "url": "https://www.relevo.com/mas-deportes/copa-mundo-saltos-esqui-engelberg-2026-embacher-prevc.html"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/baloncesto/euroliga/2026/12/18/hapoel-tel-aviv-destituye-itoudis-deja-via-libre-scariolo.html",
+    "publisher": "MARCA",
+    "sport": "Otros",
+    "title": "El Hapoel Tel Aviv destituye a Itoudis y deja vía libre a Scariolo",
+    "summary": "El entrenador italiano recalará en el conjunto israelí, que recientemente ha vivido problemas internos y ha perdido ocho de los últimos 10 encuentros",
+    "date": "Fri, 18 Dec 2026 10:56:15 +0100",
+    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/18/6b25031e8cfcd.jpeg",
+    "url": "https://www.marca.com/baloncesto/euroliga/2026/12/18/hapoel-tel-aviv-destituye-itoudis-deja-via-libre-scariolo.html"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/tiramillas/sociedad/2026/12/18/sale-venta-bunker-aleman-segunda-guerra-mundial-300-000-euros-convertirse-vivienda.html",
+    "publisher": "MARCA",
+    "sport": "Fútbol",
+    "title": "Sale a la venta un búnker alemán de la Segunda Guerra Mundial por casi 300.000 euros que puede convertirse en una vivienda",
+    "summary": "El inmueble cuenta con permiso para construir una casa con jardín privado y aparcamiento",
+    "date": "Fri, 18 Dec 2026 10:56:02 +0100",
+    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/18/6b25016c25cb0.jpeg",
+    "url": "https://www.marca.com/tiramillas/sociedad/2026/12/18/sale-venta-bunker-aleman-segunda-guerra-mundial-300-000-euros-convertirse-vivienda.html"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/elotromundo/gente/20261218/1004264524/rosana-estaria-nadie-tenga-pasar-miedo-nadie-provoque-sensacion-miedo-nadie-dct.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Fútbol",
+    "title": "Rosana: \"Estaría bien que nadie tenga que pasar miedo y que nadie provoque esa sensación de miedo en nadie\"",
+    "summary": "La cantante <b>Rosana </b>se ha propuesto un reto con el que pretende demostrar el poder de la música para unir a las personas. Este <b>sábado 19 de diciembre</b>, a las 21:30 horas, la artista canaria intentará batir el récord mundial de voces cantando al uní",
+    "date": "18 Dec 2026 10:55:11 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/18/6b24fce2d8011.jpeg",
+    "url": "https://www.mundodeportivo.com/elotromundo/gente/20261218/1004264524/rosana-estaria-nadie-tenga-pasar-miedo-nadie-provoque-sensacion-miedo-nadie-dct.html"
+   },
+   {
+    "id": "Relevo-https://www.relevo.com/futbol/boca-juniors/despedida-tevez-bombonera-messi.html",
+    "publisher": "Relevo",
+    "sport": "Otros",
+    "title": "Carlos Tevez y un momento único: despedida en La Bombonera con la presencia de Messi, Riquelme y el recuerdo de Maradona",
+    "summary": "El “Apache” dice adiós en un partido con leyendas de Boca y de sus otros clubes, mientras Cristiano Ronaldo no podrá viajar a Buenos Aires. The post Carlos Tevez y un momento único: despedida en La Bombonera con la presencia de Messi, Riquelme y el recuerdo de",
+    "date": "Fri, 18 Dec 2026 09:50:26 +0000",
+    "image": "https://www.relevo.com/wp-content/uploads/2026/12/carlos-tevez-partido-despedida-boca-previa.jpg",
+    "url": "https://www.relevo.com/futbol/boca-juniors/despedida-tevez-bombonera-messi.html"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/fc-barcelona/20261218/1004264523/imagenes-cumpleanos-raphinha.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Otros",
+    "title": "Las imágenes del cumpleaños de Raphinha",
+    "summary": "<b>Raphinha</b>, que cumplió 30 años el pasado lunes 14 de diciembre, publicó este jueves las imágenes de la fiesta que organizó en su domicilio, con mayoritaria presencia de los jugadores de la plantilla azulgrana y de sus parejas. El delantero brasileño ejer",
+    "date": "18 Dec 2026 10:47:21 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/18/6b25002c332d5.jpeg",
+    "url": "https://www.mundodeportivo.com/futbol/fc-barcelona/20261218/1004264523/imagenes-cumpleanos-raphinha.html"
+   },
+   {
+    "id": "AS · Motor-https://as.com/motor/formula_1/continuan-las-salidas-en-ferrari-f202612-n/",
+    "publisher": "AS · Motor",
+    "sport": "Motor",
+    "title": "Continúan las salidas en Ferrari",
+    "summary": "Apenas unos días después de que Fred Vasseur dimitiera como jefe de los de Maranello, el que ha sido jefe de ingenieros de pista durante una década, Matteo Togninali, también se va.",
+    "date": "Fri, 18 Dec 2026 09:44:59 GMT",
+    "image": "https://img.asmedia.epimg.net/resizer/v2/MK6RDMFNVJBDRBUVSM5VHNZRLA.jpg?auth=ef0c936eae143ef3b73516b8f0c27fddbf0b67d23c31a88ab75a5a5d38008c53",
+    "url": "https://as.com/motor/formula_1/continuan-las-salidas-en-ferrari-f202612-n/"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/copa-del-rey/20261218/1004264525/rfef-no-plantea-modificar-formato-copa-rey.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Fútbol",
+    "title": "La RFEF no se plantea ahora mismo modificar el formato de Copa del Rey",
+    "summary": "Este viernes a las 13:00 horas se celebra el sorteo de <b>Copa del Rey Mapfre</b> de los octavos de final después de que ayer se decidieran las eliminatorias de dieciseisavos. Los cuatro equipos de la Supercopa de España (Barcelona, Real Madrid, Atlético y Rea",
+    "date": "18 Dec 2026 10:43:59 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/18/6b25004ec26e7.jpeg",
+    "url": "https://www.mundodeportivo.com/futbol/copa-del-rey/20261218/1004264525/rfef-no-plantea-modificar-formato-copa-rey.html"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/real-madrid/20261218/1004264521/alvaro-benito-palabras-endrick-no-siempre-cumplen-deseos-futbolistas.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Fútbol",
+    "title": "Álvaro Benito y las palabras de Endrick: \"No siempre se cumplen los deseos de los futbolistas\"",
+    "summary": "<b>Álvaro Benito </b>habló en la SER sobre las palabras de <b>Endrick pidiendo su salida del Real Madrid</b>. \"En jugador en su situación siempre tiene dos caminos, ¿no? Uno de tener un poco más de paciencia con la edad que tiene e intentar pelearlo un poquito",
+    "date": "18 Dec 2026 10:36:29 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/04/23/69e9c7fba82dc.jpeg",
+    "url": "https://www.mundodeportivo.com/futbol/real-madrid/20261218/1004264521/alvaro-benito-palabras-endrick-no-siempre-cumplen-deseos-futbolistas.html"
+   },
+   {
+    "id": "AS · Baloncesto-https://as.com/baloncesto/nba/kawhi-leonard-del-misterio-al-quirofano-f202612-n/",
+    "publisher": "AS · Baloncesto",
+    "sport": "Baloncesto",
+    "title": "Kawhi Leonard, del misterio al quirófano",
+    "summary": "Otra operación de rodilla para el alero, que solo ha jugado 52 minutos, por ahora, en su segunda etapa en unos Raptors que se enfrentan ahora a una situación muy delicada.",
+    "date": "Fri, 18 Dec 2026 09:34:04 GMT",
+    "image": "https://img.asmedia.epimg.net/resizer/v2/NVKAFEIIV5AWVB4GBOYGRGHHBE.jpg?auth=a507d2d6521ee9ffec5945c3bcf6466b4940626c65ab9003dfa73716b04c1cb2",
+    "url": "https://as.com/baloncesto/nba/kawhi-leonard-del-misterio-al-quirofano-f202612-n/"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/elrecomendador/ofertas/20261218/1004263410/hemos-comparado-galaxy-rebajados-exynos-2400-fe-salto-nota-mkt-alie.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Otros",
+    "title": "Samsung rebaja los Galaxy A27, A37 y S25 FE: la diferencia real en chip, carga rápida y 5.000 mAh",
+    "summary": "¿<b>Cuánto móvil Samsung necesitas de verdad </b>para grabar la tirada larga del domingo, seguir el partido en el sofá y llegar a la noche sin buscar un enchufe? Hemos puesto en fila <b>tres Galaxy</b> del mismo catálogo, del A27 al S25 FE, y la diferencia ent",
+    "date": "18 Dec 2026 10:33:01 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/15/6b214de8b0b86.jpg",
+    "url": "https://www.mundodeportivo.com/elrecomendador/ofertas/20261218/1004263410/hemos-comparado-galaxy-rebajados-exynos-2400-fe-salto-nota-mkt-alie.html"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/motor/formula1/2026/12/18/russell-debe-cambiar-equipo-aston-martin-buena-opcion.html",
+    "publisher": "MARCA",
+    "sport": "Otros",
+    "title": "\"Russell debe cambiar de equipo y Aston Martin es una buena opción\"",
+    "summary": "Steiner aconseja al de Mercedes salir e ir a la escudería de Fernando Alonso",
+    "date": "Fri, 18 Dec 2026 10:32:37 +0100",
+    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/18/6b24eaa6502cf.jpeg",
+    "url": "https://www.marca.com/motor/formula1/2026/12/18/russell-debe-cambiar-equipo-aston-martin-buena-opcion.html"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/internacional/20261218/1004264519/detenido-directivo-federacion-turca-supuesta-implicacion-apuestas-ilegales.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Fútbol",
+    "title": "Detenido un directivo de la federación turca por supuesta implicación en apuestas ilegales",
+    "summary": "Uno de los quince directivos de la<b> Federación de Fútbol de Turquía</b> fue detenido este viernes por supuesta vinculación con <b>apuestas ilegales</b> que habrían generado unos 12,6 millones de euros.&nbsp;El detenido, <b>Tahir Ediz Kiray,</b> es el respons",
+    "date": "18 Dec 2026 10:27:24 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/18/6b24fc65dfdd9.jpeg",
+    "url": "https://www.mundodeportivo.com/futbol/internacional/20261218/1004264519/detenido-directivo-federacion-turca-supuesta-implicacion-apuestas-ilegales.html"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/tenis/open-australia/2026/12/18/vondrousova-sancionada-estalla-prohibicion-espectadora-open-australia.html",
+    "publisher": "MARCA",
+    "sport": "Tenis",
+    "title": "Vondrousova, sancionada, estalla por la prohibición de no poder ir como espectadora al Open de Australia",
+    "summary": "La checa, sancionada por negarse a pasar un control antidopaje, quiere acompañar a su pareja, el tenista Andrew Paulson al torneo: \"No pido privilegios, sólo poder verle en la grada\"",
+    "date": "Fri, 18 Dec 2026 10:26:24 +0100",
+    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2025/12/18/17216716223071.jpeg",
+    "url": "https://www.marca.com/tenis/open-australia/2026/12/18/vondrousova-sancionada-estalla-prohibicion-espectadora-open-australia.html"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/baloncesto/euroliga/2026/12/18/cruel-ventajista-comparacion-armoni-brooks-nick-smith-jr.html",
+    "publisher": "MARCA",
+    "sport": "Baloncesto",
+    "title": "La cruel (y ventajista) comparación entre Armoni Brooks y Nick Smith Jr.",
+    "summary": "El Real Madrid pujó por el escolta del Valencia Basket, que este jueves le metió 34 puntos, pero no le quiso como cedido por el ASVEL y los taronjas sí aceptaron",
+    "date": "Fri, 18 Dec 2026 10:26:03 +0100",
+    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/18/6b24f2ee5eb95.jpeg",
+    "url": "https://www.marca.com/baloncesto/euroliga/2026/12/18/cruel-ventajista-comparacion-armoni-brooks-nick-smith-jr.html"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/tiramillas/sociedad/2026/12/18/radar-caza-papa-noel-exceso-velocidad-policia-alemana-descubre-escondia-detras-disfraz.html",
+    "publisher": "MARCA",
+    "sport": "Otros",
+    "title": "Un radar ‘caza’ a Papá Noel por exceso de velocidad y la Policía descubre quién se escondía detrás del disfraz",
+    "summary": "La persona conducía el vehículo se presentó voluntariamente en comisaría acompañada de un elfo",
+    "date": "Fri, 18 Dec 2026 10:25:59 +0100",
+    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/18/6b24fb59d22ad.jpeg",
+    "url": "https://www.marca.com/tiramillas/sociedad/2026/12/18/radar-caza-papa-noel-exceso-velocidad-policia-alemana-descubre-escondia-detras-disfraz.html"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/ciclismo/2026/12/18/remco-evenepoel-me-gustaria-me-recordaran-alguien-nunca-tuvo-miedo-perder.html",
+    "publisher": "MARCA",
+    "sport": "Otros",
+    "title": "Remco Evenepoel: \"Lo de Pogacar da rabia, pero me motiva”",
+    "summary": "Remco es mucho Remco. El cohete belga, cuatro veces campeón del mundo contra el crono, se sienta con MARCA durante el primer stage 2027 de Red Bull-BORA-hansgrohe en Mallorca. Sin filtros ni pliegues, repasa un calendario revolucionario con estreno en San Remo",
+    "date": "Fri, 18 Dec 2026 10:21:14 +0100",
+    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/18/6b24faedba21b.jpeg",
+    "url": "https://www.marca.com/ciclismo/2026/12/18/remco-evenepoel-me-gustaria-me-recordaran-alguien-nunca-tuvo-miedo-perder.html"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/futbol/barcelona/2026/12/18/haaland-barca-imposibl-video.html",
+    "publisher": "MARCA",
+    "sport": "Otros",
+    "title": "Haaland y el Barça: \"No es imposible\"",
+    "summary": "",
+    "date": "Fri, 18 Dec 2026 10:17:44 +0100",
+    "image": "https://www.dailymotion.com/crawler/video/xc6bzti",
+    "url": "https://www.marca.com/futbol/barcelona/2026/12/18/haaland-barca-imposibl-video.html"
+   },
+   {
+    "id": "Relevo-https://www.relevo.com/ciclismo/seixas-fichaje-uae-lease-bike.html",
+    "publisher": "Relevo",
+    "sport": "Ciclismo",
+    "title": "El futuro de Paul Seixas ya es una batalla a dos entre el UAE y el Lease a Bike de Jonas Vingegaard",
+    "summary": "El renovado equipo neerlandés, con nuevo nombre pero siempre de amarillo, apura las negociaciones para fichar a la gran sensación del ciclismo mundial. The post El futuro de Paul Seixas ya es una batalla a dos entre el UAE y el Lease a Bike de Jonas Vingegaard",
+    "date": "Fri, 18 Dec 2026 09:15:04 +0000",
+    "image": "https://www.relevo.com/wp-content/uploads/2026/12/paul-seixas-visma-posible-nuevo-equipo-vingegaard.jpg",
+    "url": "https://www.relevo.com/ciclismo/seixas-fichaje-uae-lease-bike.html"
+   },
+   {
+    "id": "Relevo-https://www.relevo.com/futbol/liga-segunda/borja-vazquez-cadiz-clausula-primera.html",
+    "publisher": "Relevo",
+    "sport": "Otros",
+    "title": "Borja Vázquez, la perla del Cádiz por la que ya preguntan en Primera",
+    "summary": "El canterano jerezano se ha ganado el lateral derecho con Borja Jiménez, y Deportivo, Alavés, Valencia y Rayo ya preguntan por él. The post Borja Vázquez, la perla del Cádiz por la que ya preguntan en Primera appeared first on Relevo .",
+    "date": "Fri, 18 Dec 2026 09:10:26 +0000",
+    "image": "https://www.relevo.com/wp-content/uploads/2026/12/borja-vazquez-gran-temporada-cadiz.jpg",
+    "url": "https://www.relevo.com/futbol/liga-segunda/borja-vazquez-cadiz-clausula-primera.html"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/otros-deportes/2026/12/18/anuario-leyendas-olimpicas-asi-han-cambia-video.html",
+    "publisher": "MARCA",
+    "sport": "Otros",
+    "title": "El anuario de nuestras leyendas olímpicas: así han cambiado",
+    "summary": "",
+    "date": "Fri, 18 Dec 2026 10:01:56 +0100",
+    "image": "https://www.dailymotion.com/crawler/video/xc6bx9e",
+    "url": "https://www.marca.com/otros-deportes/2026/12/18/anuario-leyendas-olimpicas-asi-han-cambia-video.html"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/bienestar/alimentacion/2026/12/18/sorprendente-desayuno-jennifer-aniston-57-anos-calostro-bovino-limon-invierno-jengibre-miel-manuka.html",
+    "publisher": "MARCA",
+    "sport": "Otros",
+    "title": "El sorprendente desayuno de Jennifer Aniston a sus 57 años",
+    "summary": "La actriz estadounidense apuesta por un método de bajo impacto que combina fuerza y resistencia",
+    "date": "Fri, 18 Dec 2026 10:01:29 +0100",
+    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/18/6b24f08564a6a.jpeg",
+    "url": "https://www.marca.com/bienestar/alimentacion/2026/12/18/sorprendente-desayuno-jennifer-aniston-57-anos-calostro-bovino-limon-invierno-jengibre-miel-manuka.html"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/fc-barcelona/20261218/1004264508/barca-plan-venta-camisetas-marca-propia.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Otros",
+    "title": "El Barça tiene un plan de venta con las camisetas almacenadas de marca propia",
+    "summary": "El<b> FC Barcelona</b> tiene un plan de venta con las 140.000 equipaciones de marca propia que tenía guardadas en un almacén desde su elaboración en 2024, cuando su relación con <b>Nike </b>no pasaba por su mejor momento y el club llegó a anunciar la voluntad ",
+    "date": "18 Dec 2026 09:59:11 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/16/6b226c3f5e6cb.jpeg",
+    "url": "https://www.mundodeportivo.com/futbol/fc-barcelona/20261218/1004264508/barca-plan-venta-camisetas-marca-propia.html"
+   },
    {
     "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/real-madrid/20261218/1004264515/endrick-salto-real-madrid-avila.html",
     "publisher": "Mundo Deportivo",
@@ -118,6 +352,16 @@
     "date": "18 Dec 2026 09:56:35 +0100",
     "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/17/6b2459a9a0b71.jpeg",
     "url": "https://www.mundodeportivo.com/futbol/real-madrid/20261218/1004264515/endrick-salto-real-madrid-avila.html"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/futbol/2026/12/18/test-vozinha-futbolistas-seguidores-instagram-video.html",
+    "publisher": "MARCA",
+    "sport": "Fútbol",
+    "title": "Test a Vozinha: ¿qué futbolistas tienen más o menos seguidores en Instagram que él?",
+    "summary": "",
+    "date": "Fri, 18 Dec 2026 09:53:57 +0100",
+    "image": "https://www.dailymotion.com/crawler/video/xc6bx62",
+    "url": "https://www.marca.com/futbol/2026/12/18/test-vozinha-futbolistas-seguidores-instagram-video.html"
    },
    {
     "id": "Relevo-https://www.relevo.com/futbol/premier-league/hull-city-sorpresa-premier-mcburnie.html",
@@ -134,7 +378,7 @@
     "publisher": "MARCA",
     "sport": "Otros",
     "title": "El Andorra confirma que Jesús Owono volverá a jugar cuando termine su sanción",
-    "summary": "El portero fue suspendido 12 partidos después de la fuerte entrada que provocó la muerte del delantero del Tenerife Jesús de Miguel",
+    "summary": "El guardameta ya se ejercita con normalidad con el resto de la plantilla del Andorra y podría estar a disposición de Manso en la visita al Mallorca",
     "date": "Fri, 18 Dec 2026 09:51:06 +0100",
     "image": "https://www.dailymotion.com/crawler/video/xbtkpyy",
     "url": "https://www.marca.com/futbol/andorra/2026/12/18/andorra-confirma-jesus-owono-volvera-jugar-termine-sancion.html"
@@ -188,6 +432,16 @@
     "date": "18 Dec 2026 09:44:15 +0100",
     "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/18/6b24f2446e068.jpeg",
     "url": "https://www.mundodeportivo.com/futbol/copa-del-rey/20261218/1004264512/rayo-majadahonda-quiere-jugar-octavos-copa-estadio-sea-sea-equipo-supercopa-le-toque-vienes.html"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/radio/2026/12/18/deben-quieran-video.html",
+    "publisher": "MARCA",
+    "sport": "Otros",
+    "title": "\"Solo deben estar aquellos que quieran estar\"",
+    "summary": "",
+    "date": "Fri, 18 Dec 2026 09:39:04 +0100",
+    "image": "https://www.dailymotion.com/crawler/video/xc6buo6",
+    "url": "https://www.marca.com/radio/2026/12/18/deben-quieran-video.html"
    },
    {
     "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/real-madrid/20261218/1004264509/real-madrid-sigue-firme-endrick-no.html",
@@ -270,16 +524,6 @@
     "url": "https://www.mundodeportivo.com/futbol/internacional/20261218/1004264503/robert-moreno-deja-claro-capitan.html"
    },
    {
-    "id": "MARCA-https://www.marca.com/tiramillas/cine/2026/12/18/denis-villeneuve-director-dune-paul-atreides-antiheroe-pelicula-advertencia.html",
-    "publisher": "MARCA",
-    "sport": "Otros",
-    "title": "Denis Villeneuve, director de ‘Dune’: “Paul Atreides es un antihéroe y la película es una advertencia”",
-    "summary": "El cineasta explica la verdadera faceta del personaje de Timothée Chalamet",
-    "date": "Fri, 18 Dec 2026 09:13:37 +0100",
-    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2025/03/19/17098008797094.jpeg",
-    "url": "https://www.marca.com/tiramillas/cine/2026/12/18/denis-villeneuve-director-dune-paul-atreides-antiheroe-pelicula-advertencia.html"
-   },
-   {
     "id": "Relevo-https://www.relevo.com/futbol/mourinho-cumple-en-avila-y-el-tenerife-dedica-su-pase-a-octavos-a-jesus-de-miguel.html",
     "publisher": "Relevo",
     "sport": "Otros",
@@ -288,6 +532,16 @@
     "date": "Fri, 18 Dec 2026 08:12:39 +0000",
     "image": "https://www.relevo.com/wp-content/uploads/2026/12/jose-mourinho-alex-muniz-real-avila-real-madrid-copa-del-rey-2026.jpg",
     "url": "https://www.relevo.com/futbol/mourinho-cumple-en-avila-y-el-tenerife-dedica-su-pase-a-octavos-a-jesus-de-miguel.html"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/baloncesto/nba/2026/12/18/video-viral-kelly-kapowski-33-anos-despues-enamorar-estrella-nba-video.html",
+    "publisher": "MARCA",
+    "sport": "Baloncesto",
+    "title": "Vídeo viral de Kelly Kapowski 33 años después... de enamorar a una estrella NBA",
+    "summary": "",
+    "date": "Fri, 18 Dec 2026 09:11:40 +0100",
+    "image": "https://www.dailymotion.com/crawler/video/xc6bp7u",
+    "url": "https://www.marca.com/baloncesto/nba/2026/12/18/video-viral-kelly-kapowski-33-anos-despues-enamorar-estrella-nba-video.html"
    },
    {
     "id": "MARCA-https://www.marca.com/futbol/real-madrid/2026/12/18/endrick-agente-guerra.html",
@@ -310,16 +564,6 @@
     "url": "https://www.mundodeportivo.com/elrecomendador/ofertas/20261218/1004264131/5-mejores-ofertas-dia-18-diciembre-amazon-48-descuento-levi-s-columbia-wmf.html"
    },
    {
-    "id": "MARCA-https://www.marca.com/tiramillas/sociedad/2026/12/18/roberto-saviano-escritor-messi-son-comparables-sonatas-arturo-benedetti-michelangeli-rostros-rafael-trompeta-chet-baker.html",
-    "publisher": "MARCA",
-    "sport": "Otros",
-    "title": "Roberto Saviano, escritor: \"Las jugadas de Messi son comparables a las sonatas de Benedetti, a los rostros de Rafael y a la trompeta de Chet Baker\"",
-    "summary": "Se cumplen cuatro años de la final de Qatar que coronó al argentino como campeón del mundo",
-    "date": "Fri, 18 Dec 2026 09:01:17 +0100",
-    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/16/6b22746b0fdea.png",
-    "url": "https://www.marca.com/tiramillas/sociedad/2026/12/18/roberto-saviano-escritor-messi-son-comparables-sonatas-arturo-benedetti-michelangeli-rostros-rafael-trompeta-chet-baker.html"
-   },
-   {
     "id": "Relevo-https://www.relevo.com/baloncesto/aldama-brilla-con-23-puntos-y-flagg-estrena-su-triple-doble-en-la-derrota-ante-los-sixers.html",
     "publisher": "Relevo",
     "sport": "Otros",
@@ -328,6 +572,16 @@
     "date": "Fri, 18 Dec 2026 08:00:24 +0000",
     "image": "https://www.relevo.com/wp-content/uploads/2026/12/santi-aldama-lebron-james-mavericks-sixers-2026.jpg",
     "url": "https://www.relevo.com/baloncesto/aldama-brilla-con-23-puntos-y-flagg-estrena-su-triple-doble-en-la-derrota-ante-los-sixers.html"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/ufc/20261218/1004264174/usman-nurmagomedov-primo-khabib-anticipa-fichaje-ufc-noticia-confirmada.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Otros",
+    "title": "Usman Nurmagomedov, primo de Khabib, anticipa su fichaje por la UFC",
+    "summary": "Todo apunta a que <b>Usman Nurmagomedov, campeón del peso ligero de PFL y primo de Khabib, fichará por la UFC.</b> El daguestaní publicó una historia en Instagram, en la que dejaba caer que la firma y el acuerdo están confirmados tras meses de negociaciones co",
+    "date": "18 Dec 2026 09:00:00 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/08/03/6a7032d797839.jpeg",
+    "url": "https://www.mundodeportivo.com/ufc/20261218/1004264174/usman-nurmagomedov-primo-khabib-anticipa-fichaje-ufc-noticia-confirmada.html"
    },
    {
     "id": "Mundo Deportivo-https://www.mundodeportivo.com/motor/motogp/20261218/1004264502/tardozzi-aprilia-tenido-20-pilotos-extranjeros-cuatro-italianos-alguien-me-diga-dos-seleccion-italiana-llevamos-anos-demostrando-apostamos-pilotos-italianos-hay-momentos-busqueda-resultados-motogp-smd.html",
@@ -400,16 +654,6 @@
     "url": "https://www.mundodeportivo.com/actualidad/20261218/1004264497/sorteo-primitiva-deja-pastizal-unico-acertante-espana-dct.html"
    },
    {
-    "id": "MARCA-https://www.marca.com/tiramillas/sociedad/2026/12/18/1958-represa-inundo-valle-africa-guarda-forestal-salvo-5-000-animales-atrapados-agua-cuerdas-medias-nailon.html",
-    "publisher": "MARCA",
-    "sport": "Otros",
-    "title": "En 1958, una represa inundó un valle en África: un guarda salvó a 5.000 animales con cuerdas y medias de nailon",
-    "summary": "Rupert Fothergill lideró durante seis años la histórica Operación Noé en el río Zambeze",
-    "date": "Fri, 18 Dec 2026 08:44:13 +0100",
-    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/17/6b243d9b56ff5.jpeg",
-    "url": "https://www.marca.com/tiramillas/sociedad/2026/12/18/1958-represa-inundo-valle-africa-guarda-forestal-salvo-5-000-animales-atrapados-agua-cuerdas-medias-nailon.html"
-   },
-   {
     "id": "MARCA-https://www.marca.com/futbol/2026/12/18/robert-moreno-nuevo-reto-seleccionador-corea-sur-quiero-avasallar-rival.html",
     "publisher": "MARCA",
     "sport": "Otros",
@@ -418,6 +662,16 @@
     "date": "Fri, 18 Dec 2026 08:44:00 +0100",
     "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/18/6b24e3ab0599e.jpeg",
     "url": "https://www.marca.com/futbol/2026/12/18/robert-moreno-nuevo-reto-seleccionador-corea-sur-quiero-avasallar-rival.html"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/fc-barcelona/20261218/1004264495/cubarsi-ofrecera-aficion-golden-boy-mes-premi-mes-club.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Fútbol",
+    "title": "Cubarsí ofrecerá a la afición el Golden Boy, 'més que un premi' para el 'més que un club'",
+    "summary": "Entre los numerosos actos que tendrán lugar este sábado (21.00 horas, Movistar LaLiga) en el <b>Spotify Camp Nou</b> en los prolegómenos del <b>Barça-Real Sociedad</b> de la 17ª jornada de LaLiga 2026-27,<b> Pau Cubarsí </b>también tendrá su espacio para dedic",
+    "date": "18 Dec 2026 08:43:28 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/14/6b20502fa3e14.jpeg",
+    "url": "https://www.mundodeportivo.com/futbol/fc-barcelona/20261218/1004264495/cubarsi-ofrecera-aficion-golden-boy-mes-premi-mes-club.html"
    },
    {
     "id": "Mundo Deportivo-https://www.mundodeportivo.com/elotromundo/television/20261218/1004264485/audiencias-tv-ayer-17-diciembre-manu-sanchez-arrasa-1-15-2-frente-visita-ayuso-11-4-horizonte-dct.html",
@@ -630,16 +884,6 @@
     "url": "https://as.com/baloncesto/nba/joel-embiid-se-planta-no-me-trapasan-f202612-n/"
    },
    {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/vaya-mundo/20261218/1004264469/flick-laporta-protagonistas-portadas-deportivas-galeria-dct.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Otros",
-    "title": "Flick y Laporta, protagonistas de las portadas deportivas",
-    "summary": "Como cada mañana, los medios deportivos, tanto nacionales como internacionales, llegan a los quioscos cargados de exclusivas: fichajes, renovaciones... A continuación, te dejamos las portadas de hoy, <b>viernes 18 de diciembre de 2026.</b>",
-    "date": "18 Dec 2026 07:19:35 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/18/6b24cfdceaf67.jpeg",
-    "url": "https://www.mundodeportivo.com/vaya-mundo/20261218/1004264469/flick-laporta-protagonistas-portadas-deportivas-galeria-dct.html"
-   },
-   {
     "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/real-madrid/20261218/1004264468/roncero-responde-endrick-declaraciones-no-nadie-enturbiar-victoria-real-madrid-te-subes-autobus-calladito.html",
     "publisher": "Mundo Deportivo",
     "sport": "Fútbol",
@@ -746,7 +990,7 @@
     "title": "Susto en la Conference: Svedkauskas pierde el conocimiento tras un golpe",
     "summary": "En un balón dividido el portero Svedkauskas sufre un choque y al caer pierde el conocimiento",
     "date": "Fri, 18 Dec 2026 06:46:02 +0100",
-    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/18/6b24c78509644.jpeg",
+    "image": "https://www.dailymotion.com/crawler/video/k6JA7RnTRKmtktNP82G",
     "url": "https://www.marca.com/futbol/conference-league/2026/12/18/susto-conference-portero-internacional-svedkauskas-pierde-conocimiento-golpe.html"
    },
    {
@@ -760,23 +1004,13 @@
     "url": "https://www.marca.com/motor/motogp/2026/12/18/pedrosa-moja-sobre-propuestas-futuro-jefe-equipo-comentarista-socio-marquez-lorenzo.html"
    },
    {
-    "id": "MARCA-https://www.marca.com/motor/dakar/2026/12/18/cristina-gutierrez-estaria-guay-decir-has-ganado-alonso-vez-vida.html",
-    "publisher": "MARCA",
-    "sport": "Otros",
-    "title": "Los ángeles de la guarda de Cristina Gutiérrez: \"Calleja me salvó ya en Kazajstán y ahora otra vez junto a Santana\"",
-    "summary": "La burgalesa charla con MARCA respecto a sus aspiraciones en el Dakar 2027, donde quiere brillar ante los grandes de Toyota, Aston Martin y Ford",
-    "date": "Fri, 18 Dec 2026 06:40:32 +0100",
-    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/17/6b2452fae518e.jpeg",
-    "url": "https://www.marca.com/motor/dakar/2026/12/18/cristina-gutierrez-estaria-guay-decir-has-ganado-alonso-vez-vida.html"
-   },
-   {
     "id": "AS · Baloncesto-https://as.com/baloncesto/nba/la-hora-de-la-verdad-par-nikola-jokic-f202612-n/",
     "publisher": "AS · Baloncesto",
     "sport": "Baloncesto",
     "title": "La hora de la verdad par Nikola Jokic",
     "summary": "El tránsito hacia los Nuggets sin Aaron Gordon se saldó con una fea derrota en casa contra Atlanta Hawks. A partir de ahora, todo tienen que cambiar en Denver.",
     "date": "Fri, 18 Dec 2026 05:28:43 GMT",
-    "image": "https://img.asmedia.epimg.net/resizer/v2/WWC73BXQ4VMPDDYSZZGNQC4KGU.jpg?auth=dabd947d18b44f23f908477051594b96c2e548974e4e72f526fcda9175ea98ca",
+    "image": "https://vdmedia.as.com/mcv/diarioas/multimedia/20261218/1251030_091140_video_1200.mp4",
     "url": "https://as.com/baloncesto/nba/la-hora-de-la-verdad-par-nikola-jokic-f202612-n/"
    },
    {
@@ -878,236 +1112,6 @@
     "date": "Fri, 18 Dec 2026 05:00:13 +0100",
     "image": "https://www.dailymotion.com/crawler/video/k1vi8VZ3sFYkrcNP6c6",
     "url": "https://www.marca.com/baloncesto/nba/2026/12/18/aldama-supera-lebron-cooper-flagg-mejor-partido-espanol-temporada-nba.html"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/fc-barcelona/20261218/1004263832/mejor-barca-flick.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Otros",
-    "title": "El mejor Barça de la era Flick ya tiene racha",
-    "summary": "El mejor <b>Barça</b> de la era <b>Hansi Flick</b> se consumará en el último partido oficial de 2026. Si logra ganar a la <b>Real Sociedad</b> esta próxima jornada, el 19 de diciembre (21.00 h.), el equipo azulgrana batirá el récord de victorias consecutivas d",
-    "date": "18 Dec 2026 04:10:00 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/15/6b21bc4cceef0.jpeg",
-    "url": "https://www.mundodeportivo.com/futbol/fc-barcelona/20261218/1004263832/mejor-barca-flick.html"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/fc-barcelona/20261218/1004264275/sombras-luces.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Fútbol",
-    "title": "Sombras y luces",
-    "summary": "La&nbsp;eliminación de una tacada, en los dieciseisavos de final de la <b>Copa del Rey</b>, de la <b>UE Sant Andreu,</b> el <b>Reus FC</b> y el <b>Girona FC</b> fue una mala noticia para el fútbol catalán. Fue un triple resultado que contrastó con la tremenda ",
-    "date": "18 Dec 2026 04:00:00 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/images/default.jpg",
-    "url": "https://www.mundodeportivo.com/futbol/fc-barcelona/20261218/1004264275/sombras-luces.html"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/fc-barcelona/20261218/1004264146/flick-ley.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Otros",
-    "title": "Flick tiene su ley",
-    "summary": "A la hora de la verdad <b>Flick </b>no busca quedar bien con nadie. Si <b>Joan Garcia</b> está listo para jugar pues será titular en la <b>Copa </b>también, independientemente de la ley no oficial que impone la idea de un segundo portero para esa competición. ",
-    "date": "18 Dec 2026 04:00:00 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/images/default.jpg",
-    "url": "https://www.mundodeportivo.com/futbol/fc-barcelona/20261218/1004264146/flick-ley.html"
-   },
-   {
-    "id": "AS · Fútbol-https://as.com/futbol/segunda/una-brecha-historica-f202612-n/",
-    "publisher": "AS · Fútbol",
-    "sport": "Fútbol",
-    "title": "Una brecha histórica",
-    "summary": "El equipo de Pablo Hernández aventaja en once puntos al tercer clasificado, récord de Segunda a estas alturas y regresa a los octavos de Copa 35 años después.",
-    "date": "Fri, 18 Dec 2026 00:58:47 GMT",
-    "image": "https://img.asmedia.epimg.net/resizer/v2/WGNHMRDFQFK4ZEWJFWT5BWMVBQ.jpg?auth=9e6ddac1cfea9e200b6030c6a92c57f03ece478bd34cf55425e1c70b6d532150",
-    "url": "https://as.com/futbol/segunda/una-brecha-historica-f202612-n/"
-   },
-   {
-    "id": "AS · Fútbol-https://as.com/futbol/los-memes-mas-divertidos-de-la-copa-f202612-f/",
-    "publisher": "AS · Fútbol",
-    "sport": "Fútbol",
-    "title": "Los memes más divertidos de la Copa",
-    "summary": "Hacemos un repaso a las redes para localizar los mejores memes y bromas sobre la eliminatoria de Copa del Rey.",
-    "date": "Thu, 17 Dec 2026 23:48:07 GMT",
-    "image": "https://img.asmedia.epimg.net/resizer/v2/6IBOX7BNDRBURBZMKIO26Y6DXE.png?auth=3978a5a16d392047f54e5f7ec88045ae901515cb8164e5b508fc03f970e54585",
-    "url": "https://as.com/futbol/los-memes-mas-divertidos-de-la-copa-f202612-f/"
-   },
-   {
-    "id": "MARCA-https://www.marca.com/futbol/conference-league/2026/12/18/ajax-1-2-getafe-conference-leagu-video.html",
-    "publisher": "MARCA",
-    "sport": "Otros",
-    "title": "Ajax 1-2 Getafe | Conference League",
-    "summary": "",
-    "date": "Fri, 18 Dec 2026 00:42:03 +0100",
-    "image": "https://www.dailymotion.com/crawler/video/k4RE7UZpMTyo8XNOARQ",
-    "url": "https://www.marca.com/futbol/conference-league/2026/12/18/ajax-1-2-getafe-conference-leagu-video.html"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/fc-barcelona/20261218/1004264347/soluciones-flick.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Otros",
-    "title": "Todos los inventos tácticos de Flick",
-    "summary": "Uno de los objetivos de la dirección deportiva del <b>Barcelona </b>de cara al verano pasado era incorporar a un ‘9’ tras el fin de ciclo de <b>Robert Lewandowski</b> y la salida de <b>Ferran Torres</b>. Sin llegadas, <b>Hansi Flick</b> optó por dar forma a un",
-    "date": "18 Dec 2026 00:30:00 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/17/6b2425fc2b9f4.jpeg",
-    "url": "https://www.mundodeportivo.com/futbol/fc-barcelona/20261218/1004264347/soluciones-flick.html"
-   },
-   {
-    "id": "MARCA-https://www.marca.com/baloncesto/euroliga/2026/12/18/pedro-martinez-sobre-fichaje-real-madrid-espalda-nadie.html",
-    "publisher": "MARCA",
-    "sport": "Baloncesto",
-    "title": "\"No fui por la espalda de nadie\"",
-    "summary": "Tras ganar al Valencia Basket en su primer reencuentro, el entrenador madridista habla sobre su sonada llegada al club el pasado verano",
-    "date": "Fri, 18 Dec 2026 00:24:20 +0100",
-    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/18/6b246ea6a599f.jpeg",
-    "url": "https://www.marca.com/baloncesto/euroliga/2026/12/18/pedro-martinez-sobre-fichaje-real-madrid-espalda-nadie.html"
-   },
-   {
-    "id": "MARCA-https://www.marca.com/futbol/copa-rey/2026/12/18/gol-lunin-p-p-1-3-real-avila-1-3-real-madr-video.html",
-    "publisher": "MARCA",
-    "sport": "Otros",
-    "title": "El gol de la honra del Ávila ante el Madrid",
-    "summary": "",
-    "date": "Fri, 18 Dec 2026 00:17:03 +0100",
-    "image": "https://www.dailymotion.com/crawler/video/k4eGuLGAUnjiDINOyN0",
-    "url": "https://www.marca.com/futbol/copa-rey/2026/12/18/gol-lunin-p-p-1-3-real-avila-1-3-real-madr-video.html"
-   },
-   {
-    "id": "MARCA-https://www.marca.com/futbol/copa-rey/2026/12/18/gol-vinicius-0-3-real-avila-1-3-real-madr-video.html",
-    "publisher": "MARCA",
-    "sport": "Otros",
-    "title": "La curiosa celebración de Vini tras anotar ante el Ávila",
-    "summary": "",
-    "date": "Fri, 18 Dec 2026 00:15:24 +0100",
-    "image": "https://www.dailymotion.com/crawler/video/k2v8HFy5DiVCCkNOyMG",
-    "url": "https://www.marca.com/futbol/copa-rey/2026/12/18/gol-vinicius-0-3-real-avila-1-3-real-madr-video.html"
-   },
-   {
-    "id": "MARCA-https://www.marca.com/futbol/copa-rey/2026/12/18/gol-d-dumfries-0-1-real-avila-1-3-real-madr-video.html",
-    "publisher": "MARCA",
-    "sport": "Otros",
-    "title": "El primer gol de Dumfries en el Madrid",
-    "summary": "",
-    "date": "Fri, 18 Dec 2026 00:14:47 +0100",
-    "image": "https://www.dailymotion.com/crawler/video/k5KzJvgXyPvPAuNOyJw",
-    "url": "https://www.marca.com/futbol/copa-rey/2026/12/18/gol-d-dumfries-0-1-real-avila-1-3-real-madr-video.html"
-   },
-   {
-    "id": "MARCA-https://www.marca.com/futbol/copa-rey/2026/12/18/reaccion-endrick-gol-espi-presagiaban-palabras-video.html",
-    "publisher": "MARCA",
-    "sport": "Otros",
-    "title": "La reacción de Endrick tras el gol de Espí... ¿qué presagiaban sus palabras?",
-    "summary": "",
-    "date": "Fri, 18 Dec 2026 00:13:33 +0100",
-    "image": "https://www.dailymotion.com/crawler/video/k7xMnk9YIhqvdWNOyKu",
-    "url": "https://www.marca.com/futbol/copa-rey/2026/12/18/reaccion-endrick-gol-espi-presagiaban-palabras-video.html"
-   },
-   {
-    "id": "AS · Fútbol-https://as.com/futbol/uefa/michel-la-expulsion-de-tolu-no-entra-dentro-de-nuestra-filosofia-f202612-n/",
-    "publisher": "AS · Fútbol",
-    "sport": "Fútbol",
-    "title": "Míchel: “La expulsión de Tolu no entra dentro de nuestra filosofía”",
-    "summary": "El técnico vallecano se mostró abiertamente enfadado por la acción de su delantero, que, según confesó, se disculpó con el resto de sus compañeros.",
-    "date": "Thu, 17 Dec 2026 23:11:44 GMT",
-    "image": "https://img.asmedia.epimg.net/resizer/v2/YUJF6DSQBFJT5KRPU6ZDBTM5HI.jpg?auth=8617aa441356f22cc393521bfad3abd1cd607810c5f50b029f0a23436311270c",
-    "url": "https://as.com/futbol/uefa/michel-la-expulsion-de-tolu-no-entra-dentro-de-nuestra-filosofia-f202612-n/"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/getafe/20261218/1004264454/bordalas-temporada-dificil-mi-carrera.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Otros",
-    "title": "Bordalás: \"Es la temporada más difícil de mi carrera\"",
-    "summary": "José <b>Bordalás</b>, entrenador del <b>Getafe</b>, aseguró este jueves, después de ganar al Ajax (1-2) y conseguir la clasificación para las eliminatorias de la <b>Liga Conferencia</b>, que afronta la temporada más difícil de su carrera y celebró la consecuci",
-    "date": "18 Dec 2026 00:10:13 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/16/6b22e52018f94.jpeg",
-    "url": "https://www.mundodeportivo.com/futbol/getafe/20261218/1004264454/bordalas-temporada-dificil-mi-carrera.html"
-   },
-   {
-    "id": "AS · Baloncesto-https://as.com/baloncesto/euroliga/albert-el-arbitraje-no-es-la-razon-de-perder-este-partido-f202612-n/",
-    "publisher": "AS · Baloncesto",
-    "sport": "Baloncesto",
-    "title": "Albert: “El arbitraje no es la razón de perder este partido”",
-    "summary": "El entrenador del Valencia Basket habló en rueda de prensa tras la derrota frenta al Madrid en el Movistar Arena en la 18ª jornada de la Euroliga.",
-    "date": "Thu, 17 Dec 2026 23:08:32 GMT",
-    "image": "https://img.asmedia.epimg.net/resizer/v2/RNRR5F2KTVLJRIBNY5BNC6GTTY.jpg?auth=79782c2fb0d5a3d47637c1c929625c398528581c2a87b1a20ced8eb518353ba1",
-    "url": "https://as.com/baloncesto/euroliga/albert-el-arbitraje-no-es-la-razon-de-perder-este-partido-f202612-n/"
-   },
-   {
-    "id": "AS · Baloncesto-https://as.com/baloncesto/euroliga/pedro-martinez-sancionado-f202612-n/",
-    "publisher": "AS · Baloncesto",
-    "sport": "Baloncesto",
-    "title": "Pedro Martínez, sancionado",
-    "summary": "La Euroliga ha multado con 6.000 euros al entrenador del Madrid por “insultar y ser irrespetuoso” con los árbitros durante el partido frente al París.",
-    "date": "Thu, 17 Dec 2026 23:08:26 GMT",
-    "image": "https://img.asmedia.epimg.net/resizer/v2/DTF72BFE2JNYBJJUKDYYG6QVKU.jpg?auth=44c48dc4d7343057b67923c44edd663cd9a735b96ba17415ecc0fb96013ff12b",
-    "url": "https://as.com/baloncesto/euroliga/pedro-martinez-sancionado-f202612-n/"
-   },
-   {
-    "id": "MARCA-https://www.marca.com/futbol/copa-rey/2026/12/18/real-avila-1-3-real-madrid-copa-rey-video.html",
-    "publisher": "MARCA",
-    "sport": "Fútbol",
-    "title": "Real Ávila 1-3 Real Madrid | Copa del Rey",
-    "summary": "",
-    "date": "Fri, 18 Dec 2026 00:07:46 +0100",
-    "image": "https://www.dailymotion.com/crawler/video/kDd6CBNIbwfMokNOy2y",
-    "url": "https://www.marca.com/futbol/copa-rey/2026/12/18/real-avila-1-3-real-madrid-copa-rey-video.html"
-   },
-   {
-    "id": "AS · Baloncesto-https://as.com/baloncesto/euroliga/pedro-martinez-y-la-ausencia-de-nick-smith-soy-el-maximo-responsable-f202612-n/",
-    "publisher": "AS · Baloncesto",
-    "sport": "Baloncesto",
-    "title": "Pedro Martínez y la ausencia de Nick Smith: “Soy el máximo responsable”",
-    "summary": "El entrenador del Real Madrid habló en rueda de prensa tras la victoria frenta al Valencia en el Movistar Arena en la 18ª jornada de la Euroliga.",
-    "date": "Thu, 17 Dec 2026 23:07:34 GMT",
-    "image": "https://img.asmedia.epimg.net/resizer/v2/OCGOL6Y6QBLBRNPNXXECE26DPQ.jpg?auth=bc82b905c07d257148d0682901bbf0b76bb121929436751aed14d8d4e1106849",
-    "url": "https://as.com/baloncesto/euroliga/pedro-martinez-y-la-ausencia-de-nick-smith-soy-el-maximo-responsable-f202612-n/"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/real-madrid/20261218/1004264453/manel-menendez-hemos-competido-hemos-sido-rival-digno.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Otros",
-    "title": "Manel Menéndez: \"Hemos competido y hemos sido un rival muy digno\"",
-    "summary": "<b>El entrenador del Real Ávila, Manel Menéndez,</b> se ha mostrado satisfecho del rendimiento de su equipo tras haber perdido contra el Real Madrid por 1-3, destacando que, como había pedido antes del encuentro, sus jugadores han \"competido\" y han sido \"un ri",
-    "date": "18 Dec 2026 00:01:49 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/16/6b229385aa166.jpeg",
-    "url": "https://www.mundodeportivo.com/futbol/real-madrid/20261218/1004264453/manel-menendez-hemos-competido-hemos-sido-rival-digno.html"
-   },
-   {
-    "id": "AS · Fútbol-https://as.com/futbol/el-madrid-considera-un-pecado-de-juventud-el-acto-de-rebeldia-de-endrick-f202612-n/",
-    "publisher": "AS · Fútbol",
-    "sport": "Fútbol",
-    "title": "El Madrid considera un pecado de juventud el acto de rebeldía de Endrick",
-    "summary": "El brasileño asegura tras el partido de Ávila que quiere “salir”, pero la postura del Madrid es definitiva: Mourinho cuenta con él.",
-    "date": "Thu, 17 Dec 2026 22:54:20 GMT",
-    "image": "https://vdmedia.as.com/mcv/diarioas/multimedia/20261217/1250938_224248_video_1200.mp4",
-    "url": "https://as.com/futbol/el-madrid-considera-un-pecado-de-juventud-el-acto-de-rebeldia-de-endrick-f202612-n/"
-   },
-   {
-    "id": "AS · Baloncesto-https://as.com/baloncesto/euroliga/real-madrid-valencia-basket-en-directo-jornada-18-de-la-euroliga-2026-27-en-vivo-hoy-f202612-d/",
-    "publisher": "AS · Baloncesto",
-    "sport": "Baloncesto",
-    "title": "Resumen y resultado del Real Madrid - Valencia: Euroliga 2026-27",
-    "summary": "El Real Madrid rompe su racha de dos derrotas seguidas en la Euroliga tras doblegar a un combativo Valencia. Feliz y Brooks, los mejores del duelo.",
-    "date": "Thu, 17 Dec 2026 22:50:04 GMT",
-    "image": "https://vdmedia.as.com/mcv/diarioas/multimedia/20261217/1250935_224029_video_1200.mp4",
-    "url": "https://as.com/baloncesto/euroliga/real-madrid-valencia-basket-en-directo-jornada-18-de-la-euroliga-2026-27-en-vivo-hoy-f202612-d/"
-   },
-   {
-    "id": "AS · Baloncesto-https://as.com/videos/euroliga/resumen-del-real-madrid-vs-valencia-basket-de-euroliga-f202612-v/",
-    "publisher": "AS · Baloncesto",
-    "sport": "Baloncesto",
-    "title": "Resumen del Real Madrid vs. Valencia Basket de Euroliga",
-    "summary": "El Real Madrid se impone por la mínima con un final de infarto en el Movistar Arena, a pesar de los 34 puntos anotados por Brook.",
-    "date": "Thu, 17 Dec 2026 22:46:29 GMT",
-    "image": "https://vdmedia.as.com/mcv/diarioas/multimedia/20261217/1250935_224029_video_1200.mp4",
-    "url": "https://as.com/videos/euroliga/resumen-del-real-madrid-vs-valencia-basket-de-euroliga-f202612-v/"
-   },
-   {
-    "id": "AS · Fútbol-https://as.com/futbol/uefa/bordalas-no-siempre-voy-a-poder-sacar-las-cosas-adelante-con-poco-f202612-n/",
-    "publisher": "AS · Fútbol",
-    "sport": "Fútbol",
-    "title": "Bordalás: “No siempre voy a poder sacar las cosas adelante con poco”",
-    "summary": "El técnico del Getafe habló tras el partido del Ajax volviendo a recalcar que necesita fichajes: “Todos sabemos las necesidades y estoy convencido de que el club lo sabe”.",
-    "date": "Thu, 17 Dec 2026 22:45:38 GMT",
-    "image": "https://img.asmedia.epimg.net/resizer/v2/QGYF53FLXBJ6ZEB6UDBXR65TGY.jpg?auth=ffd65099bc5265d39c77a375474d8f3eb79372a4ba1bc74c67bb577b87bb33d2",
-    "url": "https://as.com/futbol/uefa/bordalas-no-siempre-voy-a-poder-sacar-las-cosas-adelante-con-poco-f202612-n/"
    }
   ],
   "errors": [],
