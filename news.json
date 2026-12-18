@@ -1,12 +1,20 @@
 {
  "version": 1,
- "generatedAt": "2026-12-17T23:49:13.189Z",
+ "generatedAt": "2026-12-18T01:25:18.121Z",
  "home": {
   "sections": [
    {
     "key": "malaga",
     "title": "Málaga y provincia",
     "items": [
+     {
+      "title": "Los descubrimientos matemáticos de la IA, avance científico del año para la revista 'Science'",
+      "url": "https://www.diariosur.es/ciencia/descubrimientos-matematicos-ia-avance-cientifico-ano-revista-20261218004920-ntrc.html",
+      "date": "Fri, 18 Dec 2026 00:50:13 +0100",
+      "source": "Jon Garay",
+      "image": "https://s1.ppllstatics.com/rc/www/multimedia/ciencia/2026/12/17/matematicas-ia-science-kHbB-U40925665121Z8G-1200x840@RC.jpg",
+      "description": "Herramientas de inteligencia artificial han resuelto varios de los problemas numéricos más complejos. El inconveniente para los expertos es que algunas de las demostraciones son incomprensibles"
+     },
      {
       "title": "Akieme, muy cerca de convertirse en el primer fichaje invernal del Málaga",
       "url": "https://www.diariosur.es/malagacf/akieme-primer-fichaje-invernal-malaga-futbol-20261217000922-nt.html",
@@ -22,14 +30,6 @@
       "source": "Ivia Ugalde",
       "image": "https://s1.ppllstatics.com/rc/www/multimedia/vivir/2026/12/15/840-GPSninios-kM5H-U40824228758QQE-1200x840@RC.jpg",
       "description": "Qué ofrecen los relojes conectados, los localizadores GPS y las etiquetas Bluetooth para elegir según sus trayectos y necesidades de comunicación"
-     },
-     {
-      "title": "Las series que se estrenan antes de Navidad",
-      "url": "https://www.diariosur.es/pantallas/series/series-estrenan-navidad-20261218000327-ntrc.html",
-      "date": "Fri, 18 Dec 2026 00:05:23 +0100",
-      "source": "María Gardó",
-      "image": "https://s3.ppllstatics.com/rc/www/multimedia/pantallas/2026/12/16/frisco-king-kmm-U40899334676AKH-1200x840@RC.jpg",
-      "description": "De dramas románticos a un spin-off con Samuel L. Jackson encabezan las novedades del 17 al 22 de diciembre"
      }
     ],
     "sourcesOk": 3,
@@ -49,20 +49,20 @@
       "description": "<a href=\"https://news.google.com/rss/articles/CBMipAFBVV95cUxPMVAyOTN0dlFpWjBtSmdOdWVmemhfSzdHcFdFLTAwOEJTdkYzdmdHcVpWLWYzbEZRWjY3cjhmZjY0d2hHV1BidzJKTzktaDlENTZLTHRwdVZ5NkV6eVE5UHFLNGoyOEZBaGt4T2NyYXAzd1ZHZ2NFWEFIWks2V3RkNENhMXZqZUVyMmNjTnRLdFBqUGlkYUNEWURXUm"
      },
      {
+      "title": "¿Adiós a Transportes, vuelve Fomento? Los retos ferroviarios que heredará el Ministerio en Andalucía - 101TV",
+      "url": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxOU2NTNFpHYWsyaVRWdEU4d2hpYU9aVVI0T3BWNmczVzFGTHp0SmZHZDRRYkIwcjNsNFdSRGdiWmNTMWFmNHVOTWhfNzY1OEpWaURTUC10Qlc2WFRCMEM5WWl2QVd4ZHZrbUY5aWVwcUUtZkR1MjJTRjktZFhsTmttbUFRRjF5anRrR1J0UGs0cDJUZ2VaNk5JaEZyZV9HdUN5aEFKTm5mVURWUzRSeTliNlhSNXAwZzduOUJWamlxX1NRVzRvRjlKNQ?oc=5",
+      "date": "Thu, 17 Dec 2026 23:01:00 GMT",
+      "source": "101TV",
+      "image": "",
+      "description": "<a href=\"https://news.google.com/rss/articles/CBMiyAFBVV95cUxOU2NTNFpHYWsyaVRWdEU4d2hpYU9aVVI0T3BWNmczVzFGTHp0SmZHZDRRYkIwcjNsNFdSRGdiWmNTMWFmNHVOTWhfNzY1OEpWaURTUC10Qlc2WFRCMEM5WWl2QVd4ZHZrbUY5aWVwcUUtZkR1MjJTRjktZFhsTmttbUFRRjF5anRrR1J0UGs0cDJUZ2VaNk5JaEZyZV"
+     },
+     {
       "title": "Economía.-AM.-Adif y Transportes detallan a Madrid y Andalucía las medidas técnicas tras reabrir la línea Madrid-Sevilla - Bolsamania",
       "url": "https://news.google.com/rss/articles/CBMiigJBVV95cUxOTFA2VV9MbHBiUmEyXzZRVzM4UTJfNW5nZnk3Z3pmZFBpMFZkZHdMWnNZd0hLMC0zV0ptUnQ3emtmemtDbG80WjhFamJYeVlCdS1YOE1iSmtvU2pwbEFQTmJ5cjF0cS15ZWZlQTQ3Rm1lcElUQXpjY0pIdDk5M2NxYmI2Rzk3UTdfcENyRWZXUmFvMGdkUW94Y0o4bHlFOFZpVDk5TmpEbkpxS1RQZ0JsX0JHejIyMkF2NTRaWWVfZW1PLVpSNE90eV9sNEh5T0FsdDRYVzFqdTNYUTkwdkhKcU4xRWFMeFIyOWNmbndxWGpKNjdPNTh2U2prc0dkX2I5dXhaWTFwNWlFd9IBjwJBVV95cUxPUjhtUGpaMmN0bmxLQTdtaFhKVElVX3pYZzBhVWF6ZWdIN25CR1ZUbURSV0tUMUc4UXBKT1VJTGRJcnZfLVpJdXNIOGF6VHdkd0VkTm9YN0duZ1NmMWgycTU3SXpmNG9ibElPUm9ReHhTWGFkT0dSQnNfOWcyNzUzUHM5eEdfSHp4VzQ5bGJmMmtEWXVSa1J0RGJMU3R5dmxkSk14TmJtMWp0a21DMUlvY1RhbUtteldHalZKdVBYTU1VNWJwUzNmcG9aNmtMMHNmd2NndUpDNTNDOUZrSDVkTC1zeUo3M2pMQU9sZlVIRTVYdDZHVjBoYzdWQmU0SHVTbHZPWXhkbnBiOHlJd09j?oc=5",
       "date": "Thu, 17 Dec 2026 21:33:08 GMT",
       "source": "Bolsamania",
       "image": "",
       "description": "<a href=\"https://news.google.com/rss/articles/CBMiigJBVV95cUxOTFA2VV9MbHBiUmEyXzZRVzM4UTJfNW5nZnk3Z3pmZFBpMFZkZHdMWnNZd0hLMC0zV0ptUnQ3emtmemtDbG80WjhFamJYeVlCdS1YOE1iSmtvU2pwbEFQTmJ5cjF0cS15ZWZlQTQ3Rm1lcElUQXpjY0pIdDk5M2NxYmI2Rzk3UTdfcENyRWZXUmFvMGdkUW94Y0o4bH"
-     },
-     {
-      "title": "Buxadé insinúa que la investigación en su contra por presunto fraude busca interferir en las negociaciones PP-Vox",
-      "url": "https://www.europapress.es/nacional/noticia-buxade-insinua-investigacion-contra-presunto-fraude-busca-interferir-negociaciones-pp-vox-20261217221040.html",
-      "date": "Thu, 17 Dec 2026 21:10:40 GMT",
-      "source": "Europa Press",
-      "image": "https://img.europapress.es/fotoweb/fotonoticia_20261217221040_120.jpg",
-      "description": "El jefe de la delegación de Vox en el Parlamento Europeo, Jorge Buxadé, ha destacado que la entrada de la Unidad de Delincuencia Económica y Fiscal (UDEF) de la Policía Nacional en la sede de Vox se haya producido \"justo\" el día de la reunión entre el Gobierno"
      }
     ],
     "sourcesOk": 2,
@@ -104,11 +104,31 @@
    }
   ],
   "partial": false,
-  "savedAt": 1797551353189
+  "savedAt": 1797557118121
  },
  "sports": {
-  "fetchedAt": "2026-12-17T23:49:13.189Z",
+  "fetchedAt": "2026-12-18T01:25:18.121Z",
   "items": [
+   {
+    "id": "MARCA-https://www.marca.com/futbol/album/2026/12/18/portadas-dia.html",
+    "publisher": "MARCA",
+    "sport": "Otros",
+    "title": "Las portadas del día",
+    "summary": "Así vienen las primeras páginas de este viernes 18 de diciembre de 2026.",
+    "date": "Fri, 18 Dec 2026 01:53:59 +0100",
+    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/18/6b2484223dc78.jpeg",
+    "url": "https://www.marca.com/futbol/album/2026/12/18/portadas-dia.html"
+   },
+   {
+    "id": "AS · Fútbol-https://as.com/futbol/los-memes-mas-divertidos-de-la-copa-f202612-f/",
+    "publisher": "AS · Fútbol",
+    "sport": "Fútbol",
+    "title": "Los memes más divertidos de la Copa",
+    "summary": "Hacemos un repaso a las redes para localizar los mejores memes y bromas sobre la eliminatoria de Copa del Rey.",
+    "date": "Thu, 17 Dec 2026 23:48:07 GMT",
+    "image": "https://img.asmedia.epimg.net/resizer/v2/CUNDTXR75NFJLPY46DGSJHUL34.jpg?auth=30371dc102b822ad01b8d897616de73f5b2e1d54152072605ea0d1512b80c5ee",
+    "url": "https://as.com/futbol/los-memes-mas-divertidos-de-la-copa-f202612-f/"
+   },
    {
     "id": "MARCA-https://www.marca.com/futbol/conference-league/2026/12/18/ajax-1-2-getafe-conference-leagu-video.html",
     "publisher": "MARCA",
@@ -120,10 +140,20 @@
     "url": "https://www.marca.com/futbol/conference-league/2026/12/18/ajax-1-2-getafe-conference-leagu-video.html"
    },
    {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/fc-barcelona/20261218/1004264347/soluciones-flick.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Otros",
+    "title": "Todos los inventos tácticos de Flick",
+    "summary": "Uno de los objetivos de la dirección deportiva del <b>Barcelona </b>de cara al verano pasado era incorporar a un ‘9’ tras el fin de ciclo de <b>Robert Lewandowski</b> y la salida de <b>Ferran Torres</b>. Sin llegadas, <b>Hansi Flick</b> optó por dar forma a un",
+    "date": "18 Dec 2026 00:30:00 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/17/6b2425fc2b9f4.jpeg",
+    "url": "https://www.mundodeportivo.com/futbol/fc-barcelona/20261218/1004264347/soluciones-flick.html"
+   },
+   {
     "id": "MARCA-https://www.marca.com/baloncesto/euroliga/2026/12/18/pedro-martinez-sobre-fichaje-real-madrid-espalda-nadie.html",
     "publisher": "MARCA",
     "sport": "Baloncesto",
-    "title": "Pedro Martínez, sobre su fichaje por el Real Madrid: \"No fui por la espalda de nadie\"",
+    "title": "\"No fui por la espalda de nadie\"",
     "summary": "Tras ganar al Valencia Basket en su primer reencuentro, el entrenador madridista habla sobre su sonada llegada al club el pasado verano",
     "date": "Fri, 18 Dec 2026 00:24:20 +0100",
     "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/18/6b246ea6a599f.jpeg",
@@ -340,6 +370,16 @@
     "url": "https://www.mundodeportivo.com/elotromundo/television/20261217/1004264449/llega-hoy-18-diciembre-netflix-miniserie-tres-capitulos-basada-hechos-reales-perfecta-ver-sola-tarde-tvp-dct.html"
    },
    {
+    "id": "AS · Fútbol-https://as.com/futbol/fotorrelato/los-tres-goles-del-real-madrid-ante-el-real-avila-f202612-f/",
+    "publisher": "AS · Fútbol",
+    "sport": "Fútbol",
+    "title": "Los tres goles del Real Madrid ante el Real Ávila",
+    "summary": "Dumfries, Carlos Espí y Vinícius firmaron los tantos de la victoria del conjunto blanco ante el Real Ávila (1-3) en los dieciseisavos de final de la Copa del Rey.",
+    "date": "Thu, 17 Dec 2026 22:37:32 GMT",
+    "image": "https://img.asmedia.epimg.net/resizer/v2/FHHD6RD2RNERTH73UTUMRLANMU.jpg?auth=ee8a2379eecf8e8feb6008af6d87ff60964f0907eb9f22da02ddfec6542d77e9",
+    "url": "https://as.com/futbol/fotorrelato/los-tres-goles-del-real-madrid-ante-el-real-avila-f202612-f/"
+   },
+   {
     "id": "MARCA-https://www.marca.com/baloncesto/euroliga/2026/12/17/real-madrid-lleva-oda-baloncesto.html",
     "publisher": "MARCA",
     "sport": "Baloncesto",
@@ -463,10 +503,10 @@
     "id": "MARCA-https://www.marca.com/futbol/conference-league/cronica/2026/12/17/getafe-permite-seguir-sonando.html",
     "publisher": "MARCA",
     "sport": "Otros",
-    "title": "Milagro en Ámsterdam: Zaid Romero clasifica al Getafe en el 87'",
+    "title": "Milagro en Ámsterdam",
     "summary": "Los de Bordalás, que jugaron prácticamente todo el partido con uno más, remontan en los minutos finales para seguir en la Conference",
     "date": "Thu, 17 Dec 2026 23:08:57 +0100",
-    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/17/6b245d4a400f0.png",
+    "image": "https://www.dailymotion.com/crawler/video/k4RE7UZpMTyo8XNOARQ",
     "url": "https://www.marca.com/futbol/conference-league/cronica/2026/12/17/getafe-permite-seguir-sonando.html"
    },
    {
@@ -563,7 +603,7 @@
     "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/real-madrid/20261217/1004264396/real-avila-real-madrid.html",
     "publisher": "Mundo Deportivo",
     "sport": "Fútbol",
-    "title": "El Madrid pasa de ronda con más sufrimiento del esperado",
+    "title": "1-3: El Madrid pasa de ronda en Ávila con más sufrimiento del esperado",
     "summary": "Victoria peleada y, por tanto, sufrida del <a href=\"https://www.mundodeportivo.com/futbol/real-madrid/20261217/1004264396/real-avila-real-madrid.html\">Real Madrid </a>en Ávila (1-3) que con los goles de <b>Dumfries, Espí y Vinicius </b>maquilló el resultado de",
     "date": "17 Dec 2026 23:00:36 +0100",
     "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/17/6b245b3100e57.jpeg",
@@ -670,16 +710,6 @@
     "url": "https://as.com/futbol/copa_del_rey/el-madrid-no-bromea-en-avila-f202612-n/"
    },
    {
-    "id": "MARCA-https://www.marca.com/futbol/real-madrid/2026/12/17/espi-marcado-todas-competiciones.html",
-    "publisher": "MARCA",
-    "sport": "Otros",
-    "title": "Otra muesca de Espí",
-    "summary": "El delantero se estrena también en Copa con su gol ante el Ávila",
-    "date": "Thu, 17 Dec 2026 22:47:43 +0100",
-    "image": "https://www.dailymotion.com/crawler/video/k7xMnk9YIhqvdWNOyKu",
-    "url": "https://www.marca.com/futbol/real-madrid/2026/12/17/espi-marcado-todas-competiciones.html"
-   },
-   {
     "id": "Mundo Deportivo-https://www.mundodeportivo.com/hockey-hierba/20261217/1004264421/1-2-belgica-remonta-ultimo-cuarto-derrota-espana-valencia.html",
     "publisher": "Mundo Deportivo",
     "sport": "Fútbol",
@@ -716,7 +746,7 @@
     "title": "Cádiz 2-4 Real Sporting | Copa del Rey",
     "summary": "",
     "date": "Thu, 17 Dec 2026 22:23:24 +0100",
-    "image": "https://www.dailymotion.com/crawler/video/k7ePbfzow83JynNOr5w",
+    "image": "https://www.dailymotion.com/crawler/video/k54AQCVqb5NXoVNOr5w",
     "url": "https://www.marca.com/futbol/copa-rey/2026/12/17/cadiz-2-4-real-sporting-copa-rey-video.html"
    },
    {
@@ -736,7 +766,7 @@
     "title": "Mercado de fichajes, en directo: rumores, altas y bajas de LaLiga, Premier, Serie A...",
     "summary": "Sigue en directo las últimas noticias sobre el mercado de fichajes del 16 de diciembre de 2026: bajas, altas...",
     "date": "Thu, 17 Dec 2026 21:05:08 GMT",
-    "image": "https://www.youtube.com/watch?v=sNNmjCFZxGI",
+    "image": "https://img.asmedia.epimg.net/resizer/v2/YDKE42RXKVF4JBKAFUYNZG5WKA.jpg?auth=fba0fc9c9c55b4548431b5c69fadd6756d7080486aa95c4c0c8e74c8ada6da8a",
     "url": "https://as.com/futbol/internacional/mercado-de-fichajes-en-directo-rumores-altas-y-bajas-de-laliga-premier-serie-a-f202612-d-17/"
    },
    {
@@ -816,7 +846,7 @@
     "title": "El Sporting compra el billete para octavos remontando en la prórroga",
     "summary": "El Cádiz se adelantó por dos veces pero pagó la roja directa de Borja Vázquez en la recta final del partido",
     "date": "Thu, 17 Dec 2026 21:35:29 +0100",
-    "image": "https://www.dailymotion.com/crawler/video/k7ePbfzow83JynNOr5w",
+    "image": "https://www.dailymotion.com/crawler/video/k54AQCVqb5NXoVNOr5w",
     "url": "https://www.marca.com/futbol/copa-rey/cronica/2026/12/17/sporting-compra-billete-octavos-remontando-prorroga.html"
    },
    {
@@ -1078,36 +1108,6 @@
     "date": "Thu, 17 Dec 2026 20:11:33 +0100",
     "image": "https://www.dailymotion.com/crawler/video/xc67d0y",
     "url": "https://www.marca.com/futbol/copa-rey/2026/12/17/horas-previas-partido-complicado-copa-video.html"
-   },
-   {
-    "id": "AS · Fútbol-https://as.com/futbol/optimismo-con-hjulmand-se-le-espera-para-la-vuelta-de-navidad-f202612-n/",
-    "publisher": "AS · Fútbol",
-    "sport": "Fútbol",
-    "title": "Hjulmand, 20 días de baja",
-    "summary": "El danés sufre una lesión leve en el muslo izquierdo y se calcula que estará de vuelta tras la Navidad.",
-    "date": "Thu, 17 Dec 2026 19:10:52 GMT",
-    "image": "https://img.asmedia.epimg.net/resizer/v2/3K3VD77M5VCMPMAEJPAONVTQQU.jpg?auth=afe7f7bfa405895fe1e948cf81b62945afcfa31c0d00577d40167fa134f361e7",
-    "url": "https://as.com/futbol/optimismo-con-hjulmand-se-le-espera-para-la-vuelta-de-navidad-f202612-n/"
-   },
-   {
-    "id": "MARCA-https://www.marca.com/radio/2026/12/17/artem-dovbyk-espana-e-inglaterra-hay-dos-clubes-primera-division-han-contactado-entorno.html",
-    "publisher": "MARCA",
-    "sport": "Fútbol",
-    "title": "Dovbyk, entre España e Inglaterra: “Hay dos clubes de Primera que ya han contactado con su entorno”",
-    "summary": "Matteo Moretto habló en ‘La Pizarra de Quintana’ sobre el futuro del futbolista ucraniano",
-    "date": "Thu, 17 Dec 2026 20:09:04 +0100",
-    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/11/30/6b0da83bb860f.jpeg",
-    "url": "https://www.marca.com/radio/2026/12/17/artem-dovbyk-espana-e-inglaterra-hay-dos-clubes-primera-division-han-contactado-entorno.html"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/atletico-madrid/20261217/1004264380/confirma-lesion-hjulmand.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Otros",
-    "title": "Se confirma la lesión de Hjulmand",
-    "summary": "El <b>Atlético de Madrid</b> confirma la lesión muscular en el muslo izquierdo de <b>Morten Hjulmand</b> que será baja para el encuentro de este domingo contra el <b>Celta de Vigo</b>. Su vuelta está prevista para 2027, aunque tiene complicado llegar al partid",
-    "date": "17 Dec 2026 20:08:44 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/17/6b2432b43086f.jpeg",
-    "url": "https://www.mundodeportivo.com/futbol/atletico-madrid/20261217/1004264380/confirma-lesion-hjulmand.html"
    }
   ],
   "errors": [],
