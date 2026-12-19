@@ -175,7 +175,12 @@ test("la copia general rechaza contraseña errónea, ciphertext manipulado y for
   const tampered = structuredClone(pack);
   tampered.payload.ciphertext = (tampered.payload.ciphertext[0] === "A" ? "B" : "A") + tampered.payload.ciphertext.slice(1);
   await assert.rejects(() => rt.Security.decryptEncryptedBackup(tampered, password));
-  await assert.rejects(() => rt.Security.decryptEncryptedBackup({ ...pack, formatVersion: 2 }, password), /compatible/);
+  /* B-14 (test.104): una copia etiquetada como versión 2 cuyo contenido
+     autentica con la contraseña se migra al formato actual; una versión
+     futura o irreconocible se rechaza explicándolo sin tocar los datos. */
+  const migrated = await rt.Security.decryptEncryptedBackup({ ...pack, formatVersion: 2 }, password);
+  assert.equal(migrated.migratedFrom, 2);
+  await assert.rejects(() => rt.Security.decryptEncryptedBackup({ ...pack, formatVersion: 99 }, password), /versión|compatible/i);
   assert.deepEqual(JSON.parse(JSON.stringify(await rt.S.getEncryptedData(key))), data);
 });
 

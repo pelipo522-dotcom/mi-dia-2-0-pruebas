@@ -230,7 +230,7 @@ test("B-42 cancelar el diálogo de contraseña avisa de que nada se ha modificad
 
 /* ---------- Guarda: no se tocó ninguna versión ---------- */
 test("Línea B no cambia números de versión", () => {
-  assert.ok(app.includes('APP_BUILD="2.0.0-test.103"'), "APP_BUILD debe ser test.103 tras la subida de versión (línea E)");
+  assert.ok(app.includes('APP_BUILD="2.0.0-test.104"'), "APP_BUILD debe ser test.104 tras la subida de versión (línea E)");
 });
 
 /* ---------- E (cierre): el aviso de conflicto de B-02 no lo tapa el formulario ---------- */

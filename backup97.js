@@ -198,7 +198,7 @@ function backupWarningCardHtml(status, opts) {
   return '<section class="card expiry-alert expired-alert backup-reminder-card">' +
     '<div class="section-head"><div><h3>Es hora de guardar una copia</h3><p>' + detail + '</p></div>' +
     '<button class="btn primary" data-action="backup">Crear copia cifrada</button></div>' +
-    '<small class="muted">Recordatorio local: se muestra al abrir Mi Todo; no se genera ninguna copia automáticamente.</small></section>';
+    '<small class="muted">Recordatorio local: se muestra al abrir Mi Todo. Las instantáneas automáticas internas viven dentro de la app y no sustituyen a esta copia en Archivos.</small></section>';
 }
 
 /* ---------- Guardar la fecha de la última copia ---------- */
@@ -220,6 +220,141 @@ function markBackupConfirmed(settings) {
   return previous;
 }
 
+
+/* ---------- Cuarentena (B-07): textos para la interfaz ---------- */
+
+/* Frase de aviso cuando hay registros dañados apartados en
+   cuarentena (db.js, getQuarantine). Devuelve "" si no hay ninguno.
+   Nunca incluye contenido personal: de un registro dañado solo se
+   conoce el tipo, el identificador y el motivo. */
+function quarantineWarningText(entries) {
+  var list = Array.isArray(entries) ? entries : [];
+  if (!list.length) return "";
+  var attachments = list.filter(function (e) { return e && e.kind === "attachment"; }).length;
+  var vault = list.filter(function (e) { return e && e.kind === "vault-entry"; }).length;
+  var parts = [];
+  if (attachments) parts.push(attachments + (attachments === 1 ? " archivo adjunto dañado" : " archivos adjuntos dañados"));
+  if (vault) parts.push(vault + (vault === 1 ? " entrada de la Bóveda dañada" : " entradas de la Bóveda dañadas"));
+  return "Se han apartado en cuarentena " + parts.join(" y ") +
+    ". El resto de tus datos funciona con normalidad y los registros dañados no se han borrado: puedes revisarlos o eliminarlos cuando quieras. Las copias de seguridad los excluyen declarándolo.";
+}
+
+/* Tarjeta de Inicio para la cuarentena. Reutiliza clases existentes
+   y el botón data-action="quarantine" que conecta el coordinador.
+   Devuelve "" si no hay registros en cuarentena. */
+function quarantineCardHtml(entries) {
+  var text = quarantineWarningText(entries);
+  if (!text) return "";
+  return '<section class="card expiry-alert expired-alert quarantine-card">' +
+    '<div class="section-head"><div><h3>Registros dañados en cuarentena</h3><p>' + esc(text) + '</p></div>' +
+    '<button class="btn secondary" data-action="quarantine">Revisar</button></div></section>';
+}
+
+/* ---------- Instantáneas automáticas internas (punto 6) ---------- */
+
+/* Texto exacto del límite que la interfaz debe comunicar: iOS no
+   deja escribir en silencio en Archivos, así que la copia automática
+   es interna y no sustituye a la copia manual. */
+function autoSnapshotLimitText() {
+  return "Mi Todo guarda instantáneas cifradas automáticas dentro de la propia app en este iPhone (al abrirla y tras guardar cambios, conservando las últimas). " +
+    "iOS no permite que una app web guarde archivos en Archivos sin que tú lo confirmes, así que ninguna copia automática llega sola a Archivos: para eso, comparte una instantánea o crea la copia cifrada manual. " +
+    "Si borras la app o pierdes el móvil, las instantáneas internas se pierden con ella.";
+}
+
+function snapshotReasonLabel(reason) {
+  return {
+    "apertura": "Al abrir Mi Todo",
+    "guardado": "Tras guardar cambios",
+    "antes-de-restaurar": "Antes de restaurar",
+    "manual": "Manual"
+  }[reason] || "Automática";
+}
+
+function snapshotBytesText(bytes) {
+  var value = Number(bytes);
+  if (!Number.isFinite(value) || value < 0) return "";
+  if (value < 1024) return value + " B";
+  if (value < 1024 * 1024) return (value / 1024).toFixed(1).replace(".", ",") + " KB";
+  return (value / 1024 / 1024).toFixed(1).replace(".", ",") + " MB";
+}
+
+/* Programador de instantáneas: la interfaz lo crea una vez tras
+   desbloquear y llama a notify("apertura") al abrir y a
+   notify("guardado") tras cada guardado correcto. Agrupa ráfagas
+   de guardados (debounce) y no crea instantáneas de guardado más
+   a menudo que minIntervalMs, para no bloquear la interfaz ni
+   llenar el almacenamiento. Nunca traga errores: van a onError
+   (la interfaz los muestra) y quedan en lastError().
+   opts: { create(reason) -> Promise, onError(error), onCreated(result),
+           delayMs (def. 4000), minIntervalMs (def. 5 min),
+           now, setTimeoutFn, clearTimeoutFn } — inyectables en pruebas. */
+function createAutoSnapshotScheduler(opts) {
+  var options = opts || {};
+  if (typeof options.create !== "function") throw new Error("Falta la función que crea la instantánea automática.");
+  var delayMs = Number.isFinite(options.delayMs) && options.delayMs >= 0 ? options.delayMs : 4000;
+  var minIntervalMs = Number.isFinite(options.minIntervalMs) && options.minIntervalMs >= 0 ? options.minIntervalMs : 5 * 60 * 1000;
+  var now = typeof options.now === "function" ? options.now : function () { return Date.now(); };
+  var setTimer = typeof options.setTimeoutFn === "function" ? options.setTimeoutFn : function (fn, ms) { return setTimeout(fn, ms); };
+  var clearTimer = typeof options.clearTimeoutFn === "function" ? options.clearTimeoutFn : function (id) { clearTimeout(id); };
+  var timer = null;
+  var pendingReason = null;
+  var running = false;
+  var lastCreatedAt = 0;
+  var lastError = null;
+
+  function schedule(ms) {
+    if (timer !== null) clearTimer(timer);
+    timer = setTimer(function () { timer = null; run(); }, ms);
+  }
+
+  function run() {
+    if (running || !pendingReason) return Promise.resolve(null);
+    var reason = pendingReason;
+    pendingReason = null;
+    running = true;
+    return Promise.resolve()
+      .then(function () { return options.create(reason); })
+      .then(function (result) {
+        running = false;
+        if (result && result.created) lastCreatedAt = now();
+        if (typeof options.onCreated === "function") options.onCreated(result);
+        if (pendingReason) schedule(delayMs);
+        return result;
+      }, function (error) {
+        running = false;
+        lastError = error;
+        if (typeof options.onError === "function") options.onError(error);
+        else console.error("Instantánea automática:", error);
+        if (pendingReason) schedule(delayMs);
+        return null;
+      });
+  }
+
+  return Object.freeze({
+    notify: function (reason) {
+      var valid = ["apertura", "guardado", "antes-de-restaurar", "manual"].includes(reason) ? reason : "guardado";
+      // Apertura y manual no esperan al intervalo mínimo; el guardado sí.
+      if (valid === "guardado" && lastCreatedAt && now() - lastCreatedAt < minIntervalMs) {
+        pendingReason = pendingReason || valid;
+        schedule(minIntervalMs - (now() - lastCreatedAt));
+        return;
+      }
+      pendingReason = valid === "guardado" && pendingReason && pendingReason !== "guardado" ? pendingReason : valid;
+      schedule(valid === "guardado" ? delayMs : 0);
+    },
+    flush: function () {
+      if (timer !== null) { clearTimer(timer); timer = null; }
+      return run();
+    },
+    cancel: function () {
+      if (timer !== null) { clearTimer(timer); timer = null; }
+      pendingReason = null;
+    },
+    pending: function () { return pendingReason !== null || timer !== null || running; },
+    lastError: function () { return lastError; }
+  });
+}
+
 window.MiDiaBackup97 = Object.freeze({
   VERSION: VERSION,
   BACKUP_WARNING_DAYS: BACKUP_WARNING_DAYS,
@@ -231,6 +366,12 @@ window.MiDiaBackup97 = Object.freeze({
   advisorBackupWarningText: advisorBackupWarningText,
   backupConfirmedAt: backupConfirmedAt,
   markBackupConfirmed: markBackupConfirmed,
+  quarantineWarningText: quarantineWarningText,
+  quarantineCardHtml: quarantineCardHtml,
+  autoSnapshotLimitText: autoSnapshotLimitText,
+  snapshotReasonLabel: snapshotReasonLabel,
+  snapshotBytesText: snapshotBytesText,
+  createAutoSnapshotScheduler: createAutoSnapshotScheduler,
   /* Expuestos solo para pruebas automatizadas (node --test / node --check). */
   _test: { DATA_COLLECTIONS: DATA_COLLECTIONS, daysSince: daysSince, isoToDays: isoToDays }
 });

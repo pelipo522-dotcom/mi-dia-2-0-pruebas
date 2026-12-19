@@ -1,4 +1,19 @@
 "use strict";
+/* B-08 (test.104): la app no debe poder incrustarse en un iframe ajeno
+   (clickjacking). GitHub Pages no permite cabeceras propias y
+   frame-ancestors se ignora en <meta>, así que se comprueba en código:
+   si estamos dentro de un marco, se sale de él o se bloquea la vista. */
+(() => {
+  try {
+    if (typeof window !== "undefined" && window.top && window.top !== window.self) {
+      try { window.top.location.replace(window.self.location.href); }
+      catch (e) {
+        document.documentElement.innerHTML = "<body style=\"font-family:system-ui;padding:24px\"><h1>Mi Todo</h1><p>Por seguridad, esta aplicación no se puede abrir dentro de otra página. Ábrela directamente en tu navegador.</p></body>";
+        throw new Error("Mi Todo bloqueada dentro de un marco ajeno.");
+      }
+    }
+  } catch (e) { if (e && /marco ajeno/.test(e.message)) throw e; }
+})();
 (() => {
   const VERSION = 1;
   // OWASP (2023, PBKDF2-HMAC-SHA-256): 600 000 iteraciones. El sobre de clave

@@ -1055,3 +1055,88 @@ body.dark{color:var(--text)}
 .dark .welcome-strip.tone-evening{background:linear-gradient(115deg,#4a2f3d,#472e24)}
 .dark .welcome-strip.tone-night{background:linear-gradient(115deg,#33283e,#3d2f24)}
 .dark .welcome-strip.tone-morning .eyebrow,.dark .welcome-strip.tone-afternoon .eyebrow,.dark .welcome-strip.tone-evening .eyebrow,.dark .welcome-strip.tone-night .eyebrow{color:#e8c9a0}
+
+/* --- Mejoras test.104 (coordinador) --- */
+.advisor-clickable{cursor:pointer}
+.advisor-clickable:active{outline:2px solid var(--accent,#b66e53);outline-offset:-2px}
+.iphone-checklist{display:grid;gap:10px;margin-top:10px}
+.iphone-check-item{display:flex;gap:12px;align-items:flex-start;min-height:44px;padding:10px 12px;border:1px solid var(--line,#e3e7df);border-radius:14px;cursor:pointer}
+.iphone-check-item input{width:22px;height:22px;flex:0 0 auto;margin-top:2px}
+.iphone-check-item span{line-height:1.35}
+.privacy-curtain-card .btn{min-height:48px}
+
+/* Mejoras test.104: quiz oposiciones y goleadores */
+.quiz-modes{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.quiz-mode-btn{flex:1 1 160px;min-height:44px;font-size:15px}
+.quiz-select{font-size:16px;min-height:44px;width:100%}
+.quiz-option-btn{min-height:44px;font-size:15px;text-align:left}
+.quiz-start-btn,.quiz-next-btn{min-height:44px}
+.quiz-explanation{background:var(--surface2,#f6efe3);border:1px solid var(--line,#e3d5bd);border-radius:12px;padding:12px 14px}
+.quiz-explanation p{margin:0}
+.quiz-feedback{font-size:15px}
+.sports-leaders-panel{margin-bottom:14px}
+.sports-leaders-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0}
+.sports-leaders-controls label{font-size:11px;color:var(--muted)}
+.sports-leaders-controls select{flex:1;min-width:180px;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);font:inherit;font-size:16px}
+.sports-leaders-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.sports-leaders-table-card h4{margin:4px 0 8px;font-size:12px}
+.sports-leaders-table-wrap{overflow-x:auto;max-width:100%}
+.sports-leaders-table{width:100%;border-collapse:collapse;font-size:11px}
+.sports-leaders-table th,.sports-leaders-table td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.sports-leaders-table th{color:var(--muted);font-size:9px}
+.sports-leaders-table th:first-child,.sports-leaders-table td:first-child{width:26px;color:var(--muted)}
+.sports-leaders-table th:last-child,.sports-leaders-table td:last-child{text-align:right;white-space:nowrap}
+.sports-leaders-missing{font-size:11px;color:var(--muted);line-height:1.5;margin:0}
+@media(max-width:420px){.sports-leaders-grid{grid-template-columns:1fr}.sports-leaders-controls select{min-width:100%}}
+/* Mejoras test.104: Cartelera TV */
+.tv-refresh-btn{min-height:44px}
+.tv-refresh-btn[disabled]{opacity:.65;cursor:wait}
+.tv-loading{margin:8px 0 0;padding:10px 12px;border-radius:10px;background:var(--surface2);color:var(--text);font-size:13px;line-height:1.5}
+.tv-error-card{margin-top:14px}
+.tv-error-card .toolbar{margin:0 0 10px}
+.tv-controls input,.tv-controls select{font-size:16px;min-height:44px}
+.tv-program{min-height:44px}
+.tv-program:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:10px}
+/* Mejoras test.104: mapa de gasolineras */
+.gas-map-card .section-head{margin-top:0}
+.gas-map-svg{border:1px solid var(--line)}
+.gas-map-point{cursor:pointer;outline:none}
+.gas-map-point:focus rect{stroke:var(--accent-dark);stroke-width:3}
+.gas-map-zoom-btn{padding:0;line-height:1;box-shadow:var(--shadow)}
+.gas-map-legend{display:flex;align-items:center;gap:10px;margin:12px 0 8px;font-size:12px;color:var(--muted)}
+.gas-map-ficha{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.gas-map-ficha h3{margin:0 0 6px}
+.gas-refresh-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
+.gas-refresh-now{margin-left:auto}
+#gasPlace{font-size:16px}
+/* Mejoras test.104: instantáneas y cuarentena */
+.snapshot-row,.quarantine-row{border-top:1px solid var(--line);padding:10px 0}
+.snapshot-row p,.quarantine-row p{margin:0 0 8px}
+/* Mejoras test.104: menú y minijuegos */
+.games-tabs{scrollbar-width:none}
+.games-tabs::-webkit-scrollbar{display:none}
+.games-tab{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.games-head .games-back{flex:none;min-height:44px}
+.games-menu-card{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.games-menu-card:active{transform:scale(.98)}
+.games-menu-best{color:var(--accent-dark);font-weight:700}
+.games-card{margin-top:14px}
+.games-help{line-height:1.55}
+.games-message{color:var(--text)}
+.games-storage-note{margin-top:10px}
+.games-end{margin-top:14px}
+.games-end-actions .btn{min-height:48px;flex:1}
+.games-controls .btn{min-height:48px}
+.games-word-tile{transition:background .18s ease,border-color .18s ease;user-select:none;-webkit-user-select:none}
+.games-key{touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.games-key:active:not(:disabled){transform:scale(.96)}
+.games-key:disabled{opacity:.75}
+.games-key:focus-visible,.games-simon-pad:focus-visible,.games-tres-cell:focus-visible,.games-menu-card:focus-visible,.games-tab:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:2px}
+.games-hangman-letter{user-select:none;-webkit-user-select:none}
+.games-levels .games-level{min-height:48px}
+.games-math-option{touch-action:manipulation}
+.games-math-option:active{transform:scale(.98)}
+.games-simon-pad{transition:background .15s ease,box-shadow .15s ease;user-select:none;-webkit-user-select:none}
+.games-simon-pad:disabled{opacity:1}
+.games-tres-cell{user-select:none;-webkit-user-select:none}
+@media(max-width:380px){.games-menu-grid{grid-template-columns:1fr 1fr;gap:8px}.games-simon-pad{min-height:104px}}

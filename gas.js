@@ -10,7 +10,14 @@
    fecha de los datos siempre se enseña para que un precio viejo no se
    presente como actual. Todo local (LOPD): solo se guardan tus
    gasolineras favoritas, cifradas con el resto de tus datos. Sin
-   confirm() ni prompt() nativos y sin cuentas nuevas. */
+   confirm() ni prompt() nativos y sin cuentas nuevas.
+   Mapa (punto 19): las gasolineras se dibujan en un lienzo SVG propio
+   a partir de su latitud/longitud, sin librerías de mapas ni teselas
+   externas: la ubicación nunca se envía a ningún servidor de mapas.
+   Con el módulo abierto y visible, los precios se vuelven a consultar
+   cada 30 minutos; al salir del módulo el temporizador se detiene.
+   Ojo: los precios del MITERD NO son en tiempo real, se publican
+   periódicamente, y así se declara en la pantalla. */
 (function () {
 "use strict";
 var VERSION = 1;
@@ -22,6 +29,16 @@ var PROXIES = [
 ];
 var FETCH_TIMEOUT_MS = 20000;
 var CACHE_MINUTES = 30;
+/* Refresco automático con el módulo abierto y visible (punto 19). */
+var REFRESH_MINUTES = 30;
+var REFRESH_MS = REFRESH_MINUTES * 60 * 1000;
+/* Lienzo virtual del mapa propio (se escala al ancho de la pantalla). */
+var MAP_W = 360;
+var MAP_H = 300;
+var MAP_PAD = 30;
+var ZOOM_MIN = 0.5;
+var ZOOM_MAX = 8;
+var ZOOM_STEP = 1.5;
 var FUELS = [
   { id: "gas95", label: "Gasolina 95", field: "Precio Gasolina 95 E5" },
   { id: "gas98", label: "Gasolina 98", field: "Precio Gasolina 98 E5" },
@@ -125,6 +142,73 @@ function mapsUrl(lat, lon) {
   return "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(lat + "," + lon);
 }
 
+/* ---------- Mapa propio: proyección, zoom y color (puras) ---------- */
+/* Píxeles virtuales por km para que el círculo del radio quepa en el
+   lienzo con zoom 1. */
+function basePxPerKm(radiusKm) {
+  var r = Number(radiusKm) > 0 ? Number(radiusKm) : DEFAULT_RADIUS;
+  return (Math.min(MAP_W, MAP_H) / 2 - MAP_PAD) / r;
+}
+function clampZoom(zoom) {
+  var z = Number(zoom);
+  if (!Number.isFinite(z) || z <= 0) return 1;
+  return Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, z));
+}
+/* dir > 0 acerca, dir < 0 aleja; siempre dentro de [ZOOM_MIN, ZOOM_MAX]. */
+function zoomStep(zoom, dir) {
+  return clampZoom(clampZoom(zoom) * (dir > 0 ? ZOOM_STEP : 1 / ZOOM_STEP));
+}
+/* Proyección equirectangular local: lat/lon -> x/y del lienzo, con el
+   centro (tu posición o la localidad) en el centro del lienzo, el
+   norte arriba y el este a la derecha. La longitud se corrige con el
+   coseno de la latitud para que las distancias no se deformen. El
+   desplazamiento por arrastre (pan) se suma fuera, al dibujar. */
+function projectPoint(lat, lon, centerLat, centerLon, pxPerKm) {
+  var kmNorth = (lat - centerLat) * 110.574;
+  var kmEast = (lon - centerLon) * 111.32 * Math.cos(centerLat * Math.PI / 180);
+  return { x: MAP_W / 2 + kmEast * pxPerKm, y: MAP_H / 2 - kmNorth * pxPerKm };
+}
+/* Posición relativa del precio entre el más barato (0) y el más caro
+   (1) de la zona. Si todos cuestan lo mismo, 0 (todos son «el más
+   barato»). Fuera de rango se recorta a [0, 1]. */
+function priceRatio(price, minPrice, maxPrice) {
+  if (price == null || minPrice == null || maxPrice == null) return 0;
+  if (!(maxPrice > minPrice)) return 0;
+  var t = (price - minPrice) / (maxPrice - minPrice);
+  return Math.min(1, Math.max(0, t));
+}
+/* Verde (barato) -> ámbar -> rojo (caro), en HSL para interpolar el tono. */
+function priceColor(price, minPrice, maxPrice) {
+  var hue = Math.round(130 * (1 - priceRatio(price, minPrice, maxPrice)));
+  return "hsl(" + hue + ", 65%, 40%)";
+}
+
+/* ---------- Refresco cada 30 minutos (puras) ---------- */
+/* Toca refrescar cuando han pasado REFRESH_MS desde la última consulta
+   (con éxito o no: así un fallo no se reintenta en bucle). */
+function shouldRefresh(lastAttemptAt, now) {
+  if (!lastAttemptAt) return false;
+  return (now || Date.now()) - lastAttemptAt >= REFRESH_MS;
+}
+function nextRefreshInMs(lastAttemptAt, now) {
+  if (!lastAttemptAt) return REFRESH_MS;
+  return Math.max(0, REFRESH_MS - ((now || Date.now()) - lastAttemptAt));
+}
+/* Solo se refresca con el módulo visible: en segundo plano no se hace
+   ningún trabajo; al volver, si ya tocaba, se refresca entonces. */
+function refreshDue(lastAttemptAt, now, visible) {
+  return visible !== false && shouldRefresh(lastAttemptAt, now);
+}
+function formatCountdown(ms) {
+  var total = Math.max(0, Math.ceil((Number(ms) || 0) / 1000));
+  var m = Math.floor(total / 60), s = total % 60;
+  return m + ":" + (s < 10 ? "0" : "") + s;
+}
+function formatClock(ts) {
+  if (!ts) return "";
+  return new Date(ts).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
+}
+
 /* ---------- Descarga de datos ---------- */
 function fetchWithTimeout(fetchFn, url, ms) {
   return Promise.race([
@@ -165,12 +249,19 @@ async function geocodePlace(fetchFn, place) {
 /* ---------- Interfaz ---------- */
 var api = {};
 var rootEl = null;
-var state = {
-  fuel: DEFAULT_FUEL, radius: DEFAULT_RADIUS, showFavorites: false,
-  coords: null, placeName: "", data: null, dataAt: 0,
-  loading: false, error: "", showManual: false, shown: PAGE_SIZE
-};
+function freshState() {
+  return {
+    fuel: DEFAULT_FUEL, radius: DEFAULT_RADIUS, showFavorites: false,
+    coords: null, placeName: "", data: null, dataAt: 0, lastAttemptAt: 0,
+    loading: false, error: "", refreshError: "", showManual: false, shown: PAGE_SIZE,
+    mapZoom: 1, mapPanX: 0, mapPanY: 0, selectedId: ""
+  };
+}
+var state = freshState();
 var favorites = [];
+var refreshTimer = null;
+var drag = null; /* arrastre/pellizco en curso sobre el mapa */
+var suppressMapClick = false; /* el toque que termina un arrastre no abre ficha */
 
 function esc(s) {
   if (api.esc) return api.esc(s);
@@ -188,8 +279,8 @@ function locationText() {
   return "Sin ubicación";
 }
 function statusHtml() {
-  if (state.loading) return '<p class="muted">Consultando los precios oficiales del Ministerio…</p>';
-  if (state.error) {
+  if (state.loading && !state.data) return '<p class="muted">Consultando los precios oficiales del Ministerio…</p>';
+  if (state.error && !state.data) {
     return '<section class="card expiry-alert"><h3>No se pudieron consultar los precios</h3><p>' + esc(state.error) +
       '</p><p class="muted">No se muestra ningún precio para no enseñarte uno inventado o desactualizado.</p>' +
       '<div class="toolbar"><button class="btn primary" data-gas-action="refresh">Reintentar</button></div></section>';
@@ -197,10 +288,22 @@ function statusHtml() {
   if (!state.data) return "";
   var stale = isStale(state.data.date);
   var fuel = fuelById(state.fuel);
-  return '<p class="muted">Precios del Ministerio (MITERD) del ' + esc(formatApiDate(state.data.date)) +
-    (stale ? ' · <strong>Precios de hace más de un día: pueden haber cambiado.</strong>' : "") +
-    '</p><p class="muted">Carburante: ' + esc(fuel.label) + " · Radio: " + state.radius + " km · " +
-    esc(locationText()) + "</p>";
+  var html = "";
+  if (state.refreshError) {
+    html += '<section class="card expiry-alert"><h3>No se pudieron actualizar los precios</h3><p>' + esc(state.refreshError) +
+      '</p><p class="muted">Se conservan los últimos precios consultados, con su fecha, para que sepas de cuándo son.</p>' +
+      '<div class="toolbar"><button class="btn primary" data-gas-action="refresh">Reintentar</button></div></section>';
+  }
+  html += '<p class="muted">Precios oficiales MITERD; no son en tiempo real. Último dato: ' + esc(formatApiDate(state.data.date)) +
+    (stale ? ' · <strong>Precios de hace más de un día: pueden haber cambiado.</strong>' : "") + "</p>" +
+    '<p class="muted">Carburante: ' + esc(fuel.label) + " · Radio: " + state.radius + " km · " + esc(locationText()) + "</p>" +
+    '<p class="muted gas-refresh-line">' +
+    (state.loading ? "Actualizando precios…" :
+      "Última actualización: " + esc(formatClock(state.dataAt)) +
+      " · Próxima actualización automática en <span id=\"gasCountdown\">" +
+      esc(formatCountdown(nextRefreshInMs(state.lastAttemptAt, Date.now()))) + "</span>") +
+    ' <button class="btn secondary gas-refresh-now" data-gas-action="refresh" style="min-height:44px">Actualizar ahora</button></p>';
+  return html;
 }
 function stationCard(item, rank) {
   var st = item.station;
@@ -217,6 +320,79 @@ function stationCard(item, rank) {
     (fav ? "★ Favorita" : "☆ Guardar como favorita") + "</button>" +
     '<a class="btn secondary" href="' + esc(mapsUrl(st.lat, st.lon)) + '" target="_blank" rel="noopener">Cómo llegar</a></div></article>';
 }
+/* Mapa propio en SVG: puntos con su precio sobre un lienzo local.
+   Sin teselas ni red: solo se dibujan las gasolineras de la lista
+   (mismo carburante, radio y filtro de favoritas). Los puntos solo
+   enseñan el precio; la ficha con el nombre sale al tocar uno. */
+function mapHtml(list) {
+  if (!list.length || !state.coords) return "";
+  var prices = list.map(function (it) { return it.price; });
+  var min = Math.min.apply(null, prices), max = Math.max.apply(null, prices);
+  var pxKm = basePxPerKm(state.radius) * state.mapZoom;
+  var cx = MAP_W / 2, cy = MAP_H / 2;
+  var ring = function (km, label) {
+    var r = km * pxKm;
+    return '<circle cx="' + cx + '" cy="' + cy + '" r="' + r.toFixed(1) + '" fill="none" stroke="var(--line)" stroke-dasharray="4 4"/>' +
+      '<text x="' + (cx + 4) + '" y="' + (cy - r + 12).toFixed(1) + '" font-size="10" fill="var(--muted)">' + esc(label) + "</text>";
+  };
+  var points = list.slice().reverse().map(function (it) {
+    var st = it.station;
+    var p = projectPoint(st.lat, st.lon, state.coords.lat, state.coords.lon, pxKm);
+    var color = priceColor(it.price, min, max);
+    var selected = st.id === state.selectedId;
+    var label = formatPrice(it.price).replace(" €", "");
+    return '<g class="gas-map-point" data-gas-action="map-point" data-station="' + esc(st.id) + '" role="button" tabindex="0" aria-label="Gasolinera a ' +
+      esc(formatDistance(it.distanceKm)) + ", " + esc(formatPrice(it.price)) + '. Tocar para ver la ficha">' +
+      '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="22" fill="transparent"/>' +
+      '<rect x="' + (p.x - 27).toFixed(1) + '" y="' + (p.y - 13).toFixed(1) + '" width="54" height="26" rx="13" fill="' + color + '"' +
+      (selected ? ' stroke="var(--text)" stroke-width="3"' : ' stroke="#fff" stroke-width="1.5"') + "/>" +
+      '<text x="' + p.x.toFixed(1) + '" y="' + (p.y + 4.5).toFixed(1) + '" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">' +
+      esc(label) + "</text></g>";
+  }).join("");
+  var zoomBtn = function (action, text, aria) {
+    return '<button class="btn secondary gas-map-zoom-btn" data-gas-action="' + action + '" aria-label="' + aria +
+      '" style="min-width:44px;min-height:44px;font-size:18px">' + text + "</button>";
+  };
+  return '<section class="card gas-map-card"><div class="section-head"><div><h3>🗺️ Mapa de precios</h3>' +
+    "<p>Mapa esquemático dibujado en tu iPhone, sin enviar tu ubicación a ningún servidor de mapas. Arrastra para moverlo y toca un precio para ver su ficha.</p></div></div>" +
+    '<div class="gas-map-wrap" style="position:relative">' +
+    '<svg class="gas-map-svg" viewBox="0 0 ' + MAP_W + " " + MAP_H + '" data-gas-zoom="' + state.mapZoom +
+    '" role="img" aria-label="Mapa esquemático con ' + list.length + ' gasolineras y sus precios" ' +
+    'style="display:block;width:100%;height:auto;border-radius:14px;background:var(--surface2);touch-action:none">' +
+    '<g id="gasMapWorld" transform="translate(' + state.mapPanX + " " + state.mapPanY + ')">' +
+    ring(state.radius, state.radius + " km") + ring(state.radius / 2, formatDistance(state.radius / 2)) +
+    points +
+    '<circle cx="' + cx + '" cy="' + cy + '" r="7" fill="#2563eb" stroke="#fff" stroke-width="2.5"/>' +
+    '<text x="' + cx + '" y="' + (cy + 22) + '" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">📍 ' +
+    esc(state.placeName || "Tú") + "</text></g></svg>" +
+    '<div class="gas-map-zoom" style="position:absolute;top:8px;right:8px;display:grid;gap:8px">' +
+    zoomBtn("zoom-in", "+", "Ampliar el mapa") + zoomBtn("zoom-out", "−", "Alejar el mapa") +
+    zoomBtn("map-reset", "⌂", "Centrar el mapa en tu posición") + "</div></div>" +
+    '<div class="gas-map-legend"><span>' + esc(formatPrice(min)) + ' · más barata</span>' +
+    '<span class="gas-map-legend-bar" style="flex:1;height:10px;border-radius:5px;background:linear-gradient(90deg,' +
+    priceColor(min, min, max) + "," + priceColor((min + max) / 2, min, max) + "," + priceColor(max, min, max) + ')"></span>' +
+    "<span>" + esc(formatPrice(max)) + " · más cara</span></div>" +
+    '<p class="muted">Se dibujan las ' + list.length + " gasolineras de la lista, coloreadas según su precio en este radio. El círculo marca " +
+    state.radius + " km desde " + esc(locationText().toLowerCase()) + ".</p>" +
+    selectedHtml(list) + "</section>";
+}
+function selectedHtml(list) {
+  var item = null;
+  list.forEach(function (it) { if (it.station.id === state.selectedId) item = it; });
+  if (!item) return "";
+  var st = item.station;
+  var fav = isFav(st.id);
+  return '<article class="gas-map-ficha"><h3>' + esc(st.brand || "Gasolinera") +
+    ' <small class="muted">· ' + esc(formatDistance(item.distanceKm)) + "</small></h3>" +
+    "<p>" + esc(st.address || "") + (st.locality ? " · " + esc(st.locality) : "") + "</p>" +
+    '<p><strong style="font-size:22px">' + esc(formatPrice(item.price)) + '</strong> <small class="muted">' +
+    esc(fuelById(state.fuel).label) + "</small></p>" +
+    (st.schedule ? '<p class="muted">Horario: ' + esc(st.schedule) + "</p>" : "") +
+    '<div class="toolbar"><a class="btn primary" href="' + esc(mapsUrl(st.lat, st.lon)) + '" target="_blank" rel="noopener">Cómo llegar</a>' +
+    '<button class="btn ' + (fav ? "primary" : "secondary") + '" data-gas-action="fav" data-station="' + esc(st.id) + '">' +
+    (fav ? "★ Favorita" : "☆ Guardar como favorita") + "</button>" +
+    '<button class="btn secondary" data-gas-action="map-close">Cerrar ficha</button></div></article>';
+}
 function render() {
   if (!rootEl) return;
   var fuelOptions = FUELS.map(function (f) {
@@ -232,7 +408,7 @@ function render() {
     '<button class="btn secondary" data-gas-action="manual">✏️ Cambiar localidad</button>' +
     '<button class="btn secondary" data-gas-action="refresh">🔄 Actualizar precios</button></div>' +
     (state.showManual ? '<div class="field" style="margin-top:10px"><label for="gasPlace">Localidad</label>' +
-      '<input id="gasPlace" type="text" placeholder="Ejemplo: Málaga" autocomplete="off"></div>' +
+      '<input id="gasPlace" type="text" placeholder="Ejemplo: Málaga" autocomplete="off" style="font-size:16px"></div>' +
       '<div class="toolbar"><button class="btn primary" data-gas-action="search-place">Buscar gasolineras aquí</button></div>' : "") +
     "</section>";
   html += '<section class="card"><div class="form-grid">' +
@@ -246,6 +422,7 @@ function render() {
     if (!list.length) {
       html += '<section class="card"><p>' + (state.showFavorites ? "No tienes favoritas con precio para este carburante en este radio." : "No hay gasolineras con precio para este carburante en este radio. Prueba con un radio mayor o con otro carburante.") + "</p></section>";
     } else {
+      html += mapHtml(list);
       html += list.map(function (it, i) { return stationCard(it, i); }).join("");
       if (!state.showFavorites && res.total > state.shown) {
         html += '<div class="toolbar"><button class="btn secondary" data-gas-action="more">Ver más (' + (res.total - state.shown) + " restantes)</button></div>";
@@ -255,7 +432,7 @@ function render() {
       }
     }
   }
-  html += '<p class="muted">Fuente: Ministerio para la Transición Ecológica y el Reto Demográfico (MITERD), datos abiertos sin clave. Los precios se descargan al abrir el módulo y se guardan solo en este dispositivo durante ' + CACHE_MINUTES + " minutos.</p>";
+  html += '<p class="muted">Fuente: Ministerio para la Transición Ecológica y el Reto Demográfico (MITERD), datos abiertos sin clave. Los precios no son en tiempo real: el Ministerio los publica periódicamente y arriba se indica la fecha del último dato. Con este módulo abierto se vuelven a consultar cada ' + REFRESH_MINUTES + " minutos; al salir, la actualización automática se detiene. Todo se guarda solo en este dispositivo.</p>";
   rootEl.innerHTML = html;
 }
 /* Traduce un fallo de descarga a español claro (mismo patrón que
@@ -263,14 +440,28 @@ function render() {
    la red («Failed to fetch», «NetworkError», «HTTP 503»…) se traducen
    a una frase comprensible, sin jerga técnica en inglés. Los mensajes
    propios del módulo ya están en español y se conservan. */
+/* Solo se enseñan tal cual los mensajes propios, ya en español; un
+   error crudo del navegador o de la red nunca llega a la pantalla. */
+function isOwnSpanishMessage(m) {
+  return /^(La |El |No se|Este navegador|Has |Escribe)/.test(m);
+}
 function describeGasFailure(error) {
   var m = String((error && error.message) || "");
-  if (!m) return "No se pudo conectar con la fuente de precios. Comprueba la conexión a Internet e inténtalo más tarde.";
   if (/failed to fetch|networkerror|network request failed|load failed/i.test(m)) return "No se pudo conectar con la fuente de precios. Comprueba la conexión a Internet e inténtalo más tarde.";
-  if (/abort|timeout|timed out/i.test(m)) return "La descarga tardó demasiado y se canceló. Inténtalo más tarde.";
-  var http = /^HTTP (\d+)/.exec(m);
+  if (/abort|timeout|timed out|tardó demasiado/i.test(m)) return "La descarga tardó demasiado y se canceló. Inténtalo más tarde.";
+  var http = /^HTTP (\d+)/.exec(m) || /devolvió el estado (\d+)/.exec(m);
   if (http) return "La fuente de precios respondió con un error (HTTP " + http[1] + "). Inténtalo más tarde.";
-  return m;
+  if (isOwnSpanishMessage(m)) return m;
+  return "No se pudo conectar con la fuente de precios. Comprueba la conexión a Internet e inténtalo más tarde.";
+}
+/* Igual para buscar una localidad: antes se enseñaba el error crudo
+   («Failed to fetch»); ahora siempre en español claro. */
+function describePlaceFailure(error) {
+  var m = String((error && error.message) || "");
+  if (/failed to fetch|networkerror|network request failed|load failed/i.test(m)) return "No se pudo buscar la localidad. Comprueba la conexión a Internet e inténtalo más tarde.";
+  if (/abort|timeout|timed out|tardó demasiado/i.test(m)) return "La búsqueda de la localidad tardó demasiado y se canceló. Inténtalo más tarde.";
+  if (isOwnSpanishMessage(m)) return m;
+  return "No se pudo buscar la localidad. Comprueba la conexión a Internet e inténtalo más tarde.";
 }
 function setError(message) {
   state.loading = false;
@@ -280,15 +471,52 @@ function setError(message) {
 async function loadData(force) {
   if (!state.coords) { render(); return; }
   if (!force && state.data && (Date.now() - state.dataAt) < CACHE_MINUTES * 60 * 1000) { render(); return; }
-  state.loading = true; state.error = ""; render();
+  if (state.loading) return;
+  state.loading = true; state.error = ""; state.lastAttemptAt = Date.now(); render();
   try {
     var fetchFn = api.fetch || (typeof fetch !== "undefined" ? fetch : null);
     var data = await fetchFuelData(fetchFn);
-    state.data = data; state.dataAt = Date.now(); state.loading = false; state.error = "";
+    state.data = data; state.dataAt = Date.now(); state.loading = false;
+    state.error = ""; state.refreshError = "";
     render();
   } catch (e) {
-    setError(describeGasFailure(e));
+    state.loading = false;
+    /* Si ya había precios, se conservan con su fecha y solo se avisa
+       del fallo de actualización; sin precios previos, error completo. */
+    if (state.data) { state.refreshError = describeGasFailure(e); render(); }
+    else setError(describeGasFailure(e));
   }
+}
+
+/* Temporizador de refresco: cada segundo actualiza la cuenta atrás
+   (sin repintar, para no interrumpir el arrastre del mapa ni el
+   teclado) y a los 30 minutos vuelve a consultar. Solo trabaja con
+   el módulo montado y visible: si la raíz ya no está en la página
+   (has salido del módulo) se detiene solo, sin trabajo en segundo
+   plano; con la app oculta espera y refresca al volver si tocaba. */
+function documentVisible() {
+  return typeof document === "undefined" || !document.hidden;
+}
+function refreshTick(nowMs) {
+  if (rootEl && rootEl.isConnected === false) { stopRefreshTimer(); return; }
+  var now = nowMs || Date.now();
+  var el = $("gasCountdown");
+  if (el) el.textContent = formatCountdown(nextRefreshInMs(state.lastAttemptAt, now));
+  if (state.coords && !state.loading && refreshDue(state.lastAttemptAt, now, documentVisible())) loadData(true);
+}
+function startRefreshTimer() {
+  stopRefreshTimer();
+  if (typeof setInterval === "undefined") return;
+  refreshTimer = setInterval(function () { refreshTick(); }, 1000);
+  if (refreshTimer && typeof refreshTimer.unref === "function") refreshTimer.unref();
+}
+function stopRefreshTimer() {
+  if (refreshTimer != null && typeof clearInterval !== "undefined") clearInterval(refreshTimer);
+  refreshTimer = null;
+}
+function unmount() {
+  stopRefreshTimer();
+  drag = null;
 }
 function locate() {
   state.showManual = false;
@@ -302,10 +530,14 @@ function locate() {
   navigator.geolocation.getCurrentPosition(function (pos) {
     state.coords = { lat: pos.coords.latitude, lon: pos.coords.longitude };
     state.placeName = "Tu ubicación actual";
+    state.loading = false;
+    resetMap();
     loadData(true);
   }, function (err) {
     state.loading = false;
     state.showManual = true;
+    /* Sin ubicación nueva se conservan los precios anteriores, si los
+       había, y se avisa en español con la opción de escribirla. */
     toast(err && err.code === 1 ? "Has denegado el permiso de ubicación: escribe la localidad a mano." : "No se pudo obtener tu ubicación: escribe la localidad a mano.");
     render();
   }, { timeout: 10000, maximumAge: 60000 });
@@ -321,9 +553,15 @@ async function searchPlace() {
     state.coords = { lat: found.lat, lon: found.lon };
     state.placeName = found.name;
     state.showManual = false;
+    state.loading = false;
+    resetMap();
     await loadData(true);
   } catch (e) {
-    setError((e && e.message) || "No se pudo buscar esa localidad.");
+    /* Error siempre en español claro; si ya había precios se conservan
+       con su fecha y el aviso va como fallo de actualización. */
+    state.loading = false;
+    if (state.data) { state.refreshError = describePlaceFailure(e); render(); }
+    else setError(describePlaceFailure(e));
   }
 }
 async function toggleFav(id) {
@@ -334,11 +572,14 @@ async function toggleFav(id) {
   }
   render();
 }
+function resetMap() {
+  state.mapZoom = 1; state.mapPanX = 0; state.mapPanY = 0; state.selectedId = "";
+}
 function onChange(e) {
   var t = e.target;
   if (!t || !t.id) return;
   if (t.id === "gasFuel") { state.fuel = fuelById(t.value).id; state.shown = PAGE_SIZE; render(); return; }
-  if (t.id === "gasRadius") { state.radius = Number(t.value) || DEFAULT_RADIUS; state.shown = PAGE_SIZE; render(); }
+  if (t.id === "gasRadius") { state.radius = Number(t.value) || DEFAULT_RADIUS; state.shown = PAGE_SIZE; resetMap(); render(); }
 }
 function onClick(e) {
   var btn = e.target && e.target.closest ? e.target.closest("[data-gas-action]") : null;
@@ -351,17 +592,99 @@ function onClick(e) {
   if (action === "toggle-favorites") { state.showFavorites = !state.showFavorites; render(); return; }
   if (action === "more") { state.shown += PAGE_SIZE; render(); return; }
   if (action === "fav") { toggleFav(btn.getAttribute("data-station")); return; }
+  if (action === "zoom-in") { state.mapZoom = zoomStep(state.mapZoom, 1); render(); return; }
+  if (action === "zoom-out") { state.mapZoom = zoomStep(state.mapZoom, -1); render(); return; }
+  if (action === "map-reset") { resetMap(); render(); return; }
+  if (action === "map-close") { state.selectedId = ""; render(); return; }
+  if (action === "map-point") {
+    if (suppressMapClick) { suppressMapClick = false; return; }
+    var id = btn.getAttribute("data-station");
+    state.selectedId = state.selectedId === id ? "" : id;
+    render();
+    return;
+  }
+}
+/* Arrastre con el dedo (y pellizco para ampliar) sobre el mapa, con
+   pointer events. Durante el gesto solo se mueve el grupo SVG con un
+   transform, sin repintar; al soltar se guarda el desplazamiento. Un
+   arrastre de verdad no abre la ficha del punto donde se suelta. */
+function mapSvgOf(e) {
+  var t = e && e.target;
+  if (!t || !t.closest) return null;
+  var svg = t.closest(".gas-map-svg");
+  return svg && rootEl && rootEl.contains && rootEl.contains(svg) ? svg : null;
+}
+function svgScale(svg) {
+  var w = svg && svg.getBoundingClientRect ? svg.getBoundingClientRect().width : 0;
+  return w > 0 ? MAP_W / w : 1;
+}
+function applyMapTransform(extra) {
+  var world = $("gasMapWorld");
+  if (world && world.setAttribute) {
+    world.setAttribute("transform", "translate(" + state.mapPanX + " " + state.mapPanY + ")" + (extra || ""));
+  }
+}
+function onPointerDown(e) {
+  var svg = mapSvgOf(e);
+  if (!svg) return;
+  if (svg.setPointerCapture && e.pointerId != null) {
+    try { svg.setPointerCapture(e.pointerId); } catch (err) { /* sin captura el gesto sigue en la raíz */ }
+  }
+  if (!drag) drag = { pointers: {}, startPanX: state.mapPanX, startPanY: state.mapPanY, moved: 0, pinchStart: 0, pinchZoom: state.mapZoom };
+  drag.pointers[e.pointerId == null ? "mouse" : e.pointerId] = { x: e.clientX || 0, y: e.clientY || 0 };
+  var ids = Object.keys(drag.pointers);
+  if (ids.length === 2) {
+    var a = drag.pointers[ids[0]], b = drag.pointers[ids[1]];
+    drag.pinchStart = Math.hypot(a.x - b.x, a.y - b.y);
+    drag.pinchZoom = state.mapZoom;
+  }
+  drag.scale = svgScale(svg);
+  drag.lastX = e.clientX || 0; drag.lastY = e.clientY || 0;
+}
+function onPointerMove(e) {
+  if (!drag) return;
+  var id = e.pointerId == null ? "mouse" : e.pointerId;
+  if (!drag.pointers[id]) return;
+  drag.pointers[id] = { x: e.clientX || 0, y: e.clientY || 0 };
+  var ids = Object.keys(drag.pointers);
+  if (ids.length === 2 && drag.pinchStart > 0) {
+    var a = drag.pointers[ids[0]], b = drag.pointers[ids[1]];
+    var ratio = Math.hypot(a.x - b.x, a.y - b.y) / drag.pinchStart;
+    drag.moved = Math.max(drag.moved, 10);
+    drag.pinchRatio = ratio;
+    var cx = MAP_W / 2, cy = MAP_H / 2;
+    applyMapTransform(" translate(" + cx + " " + cy + ") scale(" + ratio + ") translate(" + (-cx) + " " + (-cy) + ")");
+    return;
+  }
+  var dx = ((e.clientX || 0) - drag.lastX) * (drag.scale || 1);
+  var dy = ((e.clientY || 0) - drag.lastY) * (drag.scale || 1);
+  drag.lastX = e.clientX || 0; drag.lastY = e.clientY || 0;
+  drag.moved += Math.abs(dx) + Math.abs(dy);
+  state.mapPanX += dx; state.mapPanY += dy;
+  applyMapTransform("");
+}
+function onPointerUp(e) {
+  if (!drag) return;
+  var id = e.pointerId == null ? "mouse" : e.pointerId;
+  delete drag.pointers[id];
+  if (Object.keys(drag.pointers).length) return;
+  if (drag.pinchRatio && drag.pinchRatio !== 1) {
+    state.mapZoom = clampZoom(drag.pinchZoom * drag.pinchRatio);
+    render();
+  }
+  if (drag.moved > 6) suppressMapClick = true;
+  drag = null;
 }
 function mount(root, deps) {
   api = deps || {};
   rootEl = root;
   favorites = Array.isArray(api.favorites) ? api.favorites.slice() : [];
   /* Estado nuevo en cada montaje: sin datos en caché de otra visita. */
-  state = {
-    fuel: (api.fuel && fuelById(api.fuel).id) || DEFAULT_FUEL, radius: api.radius || DEFAULT_RADIUS,
-    showFavorites: false, coords: null, placeName: "", data: null, dataAt: 0,
-    loading: false, error: "", showManual: false, shown: PAGE_SIZE
-  };
+  state = freshState();
+  state.fuel = (api.fuel && fuelById(api.fuel).id) || DEFAULT_FUEL;
+  state.radius = api.radius || DEFAULT_RADIUS;
+  state.lastAttemptAt = Date.now();
+  drag = null; suppressMapClick = false;
   if (api.coords && Number.isFinite(api.coords.lat) && Number.isFinite(api.coords.lon)) {
     state.coords = { lat: api.coords.lat, lon: api.coords.lon };
     state.placeName = api.placeName || "Tu ubicación actual";
@@ -370,8 +693,26 @@ function mount(root, deps) {
   if (!rootEl._gasBound) {
     rootEl.addEventListener("click", onClick);
     rootEl.addEventListener("change", onChange);
+    rootEl.addEventListener("pointerdown", onPointerDown);
+    rootEl.addEventListener("pointermove", onPointerMove);
+    rootEl.addEventListener("pointerup", onPointerUp);
+    rootEl.addEventListener("pointercancel", onPointerUp);
+    rootEl.addEventListener("keydown", function (e) {
+      if ((e.key === "Enter" || e.key === " ") && e.target && e.target.getAttribute &&
+          e.target.getAttribute("data-gas-action") === "map-point") {
+        e.preventDefault();
+        onClick({ target: e.target });
+      }
+    });
     rootEl._gasBound = true;
   }
+  if (typeof document !== "undefined" && document.addEventListener && !document._gasVisibilityBound) {
+    document._gasVisibilityBound = true;
+    document.addEventListener("visibilitychange", function () {
+      if (refreshTimer != null && documentVisible()) refreshTick();
+    });
+  }
+  startRefreshTimer();
   if (state.coords) loadData(false);
   else if (!api.coords) locate();
 }
@@ -382,6 +723,8 @@ window.MiDiaGas = Object.freeze({
   FUELS: FUELS,
   RADII: RADII,
   mount: mount,
+  unmount: unmount,
+  REFRESH_MINUTES: REFRESH_MINUTES,
   parsePrice: parsePrice,
   parseApiDate: parseApiDate,
   normalizeStation: normalizeStation,
@@ -395,8 +738,27 @@ window.MiDiaGas = Object.freeze({
   fetchFuelData: fetchFuelData,
   geocodePlace: geocodePlace,
   describeGasFailure: describeGasFailure,
+  describePlaceFailure: describePlaceFailure,
+  projectPoint: projectPoint,
+  basePxPerKm: basePxPerKm,
+  clampZoom: clampZoom,
+  zoomStep: zoomStep,
+  priceRatio: priceRatio,
+  priceColor: priceColor,
+  shouldRefresh: shouldRefresh,
+  nextRefreshInMs: nextRefreshInMs,
+  refreshDue: refreshDue,
+  formatCountdown: formatCountdown,
   /* Expuestos solo para pruebas automatizadas (node --test / node --check). */
-  _test: { CACHE_MINUTES: CACHE_MINUTES, PAGE_SIZE: PAGE_SIZE, fuelById: fuelById }
+  _test: {
+    CACHE_MINUTES: CACHE_MINUTES, PAGE_SIZE: PAGE_SIZE, fuelById: fuelById,
+    MAP_W: MAP_W, MAP_H: MAP_H, REFRESH_MS: REFRESH_MS,
+    isRefreshTimerRunning: function () { return refreshTimer != null; },
+    refreshTick: refreshTick,
+    mapState: function () {
+      return { zoom: state.mapZoom, panX: state.mapPanX, panY: state.mapPanY, selectedId: state.selectedId };
+    }
+  }
 });
 
 })();

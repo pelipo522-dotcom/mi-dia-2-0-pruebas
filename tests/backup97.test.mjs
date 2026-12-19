@@ -146,7 +146,7 @@ test("backupWarningCardHtml muestra la tarjeta con el botón de copia", () => {
   assert.match(htmlNever, /Aún no has confirmado ninguna copia cifrada/);
   assert.match(htmlNever, /data-action="backup"/);
   assert.match(htmlNever, /Crear copia cifrada/);
-  assert.match(htmlNever, /no se genera ninguna copia automáticamente/);
+  assert.match(htmlNever, /instantáneas automáticas internas viven dentro de la app y no sustituyen a esta copia en Archivos/);
 
   const overdue = Backup.backupWarningStatus({ lastBackupAt: isoDaysAgo(45), hasData: true, todayIso: TODAY });
   const htmlOverdue = Backup.backupWarningCardHtml(overdue, { lastBackupAt: isoDaysAgo(45), formatDate: (iso) => "9 de noviembre de 2026" });

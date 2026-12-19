@@ -104,8 +104,16 @@ test("IndexedDB privada cifra, lista, exporta y restaura la bóveda sin mezclarl
   assert.equal(db.stores.has("privateVault"), true);
   assert.equal(db.stores.get("privateVault").size, 2);
 
+  /* B-07 (test.104): con una clave que no descifra, la entrada queda en
+     cuarentena y la Bóveda abre con el resto (aquí, vacía) en vez de
+     bloquearse; con la clave correcta vuelve a verse y sale de cuarentena. */
   const wrongKey = await C.createDataKey();
-  await assert.rejects(() => S.listPrivateVaultEntries(wrongKey));
+  assert.equal((await S.listPrivateVaultEntries(wrongKey)).length, 0);
+  const quarantine = await S.getQuarantine();
+  assert.equal(quarantine.length, 1);
+  assert.equal(quarantine[0].kind, "vault-entry");
+  assert.equal((await S.listPrivateVaultEntries(key)).length, 1);
+  assert.equal((await S.getQuarantine()).length, 0);
 
   const nextKey = await C.createDataKey();
   const nextEnvelope = await C.wrapDataKey(nextKey, "otra frase de acceso privada de prueba 2026");

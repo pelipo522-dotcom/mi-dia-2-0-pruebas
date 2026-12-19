@@ -14,7 +14,7 @@
     return node;
   }
 
-  function renderForm(mode, errorText = "") {
+  function renderForm(mode, errorText = "", recovery = false) {
     const setup = mode === "setup";
     gate().hidden = false;
     gate().innerHTML = '<section class="security-panel" role="dialog" aria-modal="true" aria-labelledby="securityTitle">' +
@@ -28,6 +28,7 @@
       '<label class="security-field"><span>Contraseña maestra</span><input id="masterPassword" type="password" maxlength="256" required autocomplete="' + (setup ? "new-password" : "current-password") + '" autocapitalize="off" spellcheck="false"></label>' +
       (setup ? '<label class="security-field"><span>Repite la contraseña</span><input id="confirmPassword" type="password" maxlength="256" required autocomplete="new-password" autocapitalize="off" spellcheck="false"></label><small class="security-hint">Mínimo 12 caracteres. No se guarda la contraseña.</small>' : '') +
       '<button class="btn primary security-submit" id="securitySubmit" type="submit">' + (setup ? "Crear protección y migrar datos" : "Desbloquear") + '</button>' +
+      (recovery && !setup ? '<button class="btn secondary security-submit" id="securityRecover" type="button">Restaurar la instantánea más reciente</button><small class="security-hint">Sustituirá los datos dañados por la última instantánea automática interna. Los cambios posteriores a esa instantánea no se podrán recuperar.</small>' : '') +
       '</form><p class="security-foot">Los datos se guardan en este dispositivo. Si olvidas la contraseña, no podremos recuperar los datos cifrados.</p></section>';
     const input = document.getElementById("masterPassword");
     input?.focus();
@@ -155,6 +156,24 @@
     masterLockoutLevel = Number.isSafeInteger(saved.level) && saved.level >= 0 ? saved.level : 0;
   }
 
+  // Cuenta un intento fallido de contraseña maestra y devuelve el
+  // error que hay que mostrar (bloqueo incluido). Solo cuentan los
+  // fallos de contraseña: un sobre o unos datos dañados no son un
+  // intento y no deben activar el bloqueo.
+  async function registerMasterFailure(error) {
+    if (error?.message !== "Contraseña incorrecta o clave dañada.") return error;
+    masterAttempts++;
+    if (masterAttempts >= 5) {
+      masterAttempts = 0;
+      masterBlockedUntil = Date.now() + masterLockoutDurationMs();
+      masterLockoutLevel++;
+      await writeMasterLockout();
+      return new Error(masterBlockMessage());
+    }
+    await writeMasterLockout();
+    return error;
+  }
+
   async function unlock(password, generation) {
     await refreshMasterLockout();
     assertSessionCurrent(generation);
@@ -172,23 +191,30 @@
     try {
       dataKey = await MiDiaCrypto.unwrapDataKey(config.keyEnvelope, password, { extractable: needsMigration });
     } catch (error) {
-      // Solo cuentan los fallos de contraseña: un sobre dañado o con formato
-      // incompatible no es un intento y no debe activar el bloqueo.
-      if (error?.message === "Contraseña incorrecta o clave dañada.") {
-        masterAttempts++;
-        if (masterAttempts >= 5) {
-          masterAttempts = 0;
-          masterBlockedUntil = Date.now() + masterLockoutDurationMs();
-          masterLockoutLevel++;
-          await writeMasterLockout();
-          throw new Error(masterBlockMessage());
-        }
-        await writeMasterLockout();
-      }
-      throw error;
+      throw await registerMasterFailure(error);
     }
     assertSessionCurrent(generation);
-    const data = await MiDiaStorage.getEncryptedData(dataKey);
+    let data;
+    try {
+      data = await MiDiaStorage.getEncryptedData(dataKey);
+    } catch (error) {
+      // B-07: la contraseña es correcta pero el registro principal
+      // está dañado. No cuenta como intento fallido y no se toca
+      // nada: si hay instantáneas automáticas internas, la pantalla
+      // de desbloqueo ofrece restaurar la más reciente.
+      assertSessionCurrent(generation);
+      let snapshots = [];
+      try {
+        if (typeof MiDiaStorage.listAutoSnapshots === "function") snapshots = await MiDiaStorage.listAutoSnapshots();
+      } catch {}
+      const failure = new Error(snapshots.length
+        ? "Tu contraseña es correcta, pero los datos principales están dañados y no se pueden descifrar. No se ha modificado nada. Hay " + snapshots.length + " instantánea(s) automática(s) interna(s); la más reciente es del " + String(snapshots[0].createdAt).slice(0, 10) + ". Escribe tu contraseña maestra y pulsa «Restaurar la instantánea más reciente» para recuperar ese estado."
+        : "Tu contraseña es correcta, pero los datos principales están dañados y no se pueden descifrar. No se ha modificado nada y no hay instantáneas automáticas internas. Si tienes una copia cifrada en Archivos, consérvala: es la vía de recuperación.");
+      failure.code = "MAIN_DATA_CORRUPT";
+      failure.snapshotCount = snapshots.length;
+      failure.latestSnapshotAt = snapshots[0]?.createdAt || null;
+      throw failure;
+    }
     assertSessionCurrent(generation);
     if (!data || typeof data !== "object" || Array.isArray(data)) {
       throw new Error("No se han podido recuperar los datos cifrados. No se ha cambiado el almacenamiento.");
@@ -225,6 +251,39 @@
     return { data, dataKey, migrated: false };
   }
 
+  // B-07: recuperación cuando el registro principal está dañado pero
+  // hay instantáneas automáticas internas. Exige la contraseña
+  // maestra (con el mismo bloqueo por intentos), restaura la
+  // instantánea más reciente y desbloquea con ese estado.
+  async function recoverFromLatestSnapshot(password, generation) {
+    await refreshMasterLockout();
+    assertSessionCurrent(generation);
+    if (Date.now() < masterBlockedUntil) throw new Error(masterBlockMessage());
+    const config = await MiDiaStorage.getSecurityConfig();
+    assertSessionCurrent(generation);
+    if (!config?.keyEnvelope) throw new Error("No se encuentra la configuración de seguridad.");
+    let dataKey;
+    try {
+      dataKey = await MiDiaCrypto.unwrapDataKey(config.keyEnvelope, password);
+    } catch (error) {
+      throw await registerMasterFailure(error);
+    }
+    assertSessionCurrent(generation);
+    const snapshots = await MiDiaStorage.listAutoSnapshots();
+    assertSessionCurrent(generation);
+    if (!snapshots.length) {
+      const failure = new Error("Ya no hay instantáneas automáticas internas que restaurar. No se ha modificado nada.");
+      failure.code = "MAIN_DATA_CORRUPT";
+      failure.snapshotCount = 0;
+      throw failure;
+    }
+    const restored = await MiDiaStorage.restoreAutoSnapshot(dataKey, snapshots[0].id);
+    assertSessionCurrent(generation);
+    const result = await unlock(password, generation);
+    result.recoveredFromSnapshot = restored;
+    return result;
+  }
+
   async function initialize() {
     const generation = ++sessionGeneration;
     const config = await MiDiaStorage.getSecurityConfig();
@@ -233,12 +292,12 @@
     const mode = config?.keyEnvelope ? "unlock" : "setup";
     return new Promise((resolve, reject) => {
       let busy = false;
-      const show = error => {
+      const show = (error, recovery = false) => {
         // B-01: el error re-renderiza el formulario, pero lo escrito no se
         // pierde: se restaura en los campos nuevos antes de seguir.
         const previousPassword = document.getElementById("masterPassword")?.value || "";
         const previousConfirmation = document.getElementById("confirmPassword")?.value || "";
-        renderForm(mode, error);
+        renderForm(mode, error, recovery);
         const passwordInput = document.getElementById("masterPassword");
         if (passwordInput) passwordInput.value = previousPassword;
         const confirmationInput = document.getElementById("confirmPassword");
@@ -274,7 +333,27 @@
           } catch (error) {
             if (generation !== sessionGeneration) { reject(error); return; }
             busy = false;
-            show(error?.message || "No se pudo completar la operación.");
+            show(error?.message || "No se pudo completar la operación.", error?.code === "MAIN_DATA_CORRUPT" && error.snapshotCount > 0);
+          }
+        });
+        const recoverButton = document.getElementById("securityRecover");
+        if (recoverButton) recoverButton.addEventListener("click", async () => {
+          if (busy) return;
+          const password = document.getElementById("masterPassword").value;
+          if (!password) { show("Escribe tu contraseña maestra para restaurar la instantánea.", true); return; }
+          busy = true;
+          recoverButton.disabled = true;
+          recoverButton.textContent = "Restaurando instantánea…";
+          try {
+            const result = await recoverFromLatestSnapshot(password, generation);
+            assertSessionCurrent(generation);
+            gate().hidden = true;
+            gate().replaceChildren();
+            resolve(result);
+          } catch (error) {
+            if (generation !== sessionGeneration) { reject(error); return; }
+            busy = false;
+            show(error?.message || "No se pudo restaurar la instantánea.", error?.code === "MAIN_DATA_CORRUPT" && error.snapshotCount > 0);
           }
         });
       };
@@ -354,7 +433,66 @@
     return { ok: false, retryAfter: 0 };
   }
 
-  async function exportEncryptedBackup(password, data, attachments) {
+  /* ---------- Copia cifrada manual y versiones de formato (B-14) ----------
+     Formato actual: 3. Las copias antiguas con formatVersion 1 o 2 y
+     la misma estructura externa (sobre de clave + carga cifrada) se
+     intentan migrar: solo se aceptan si el cifrado autentica la
+     carga con la contraseña (AES-GCM), así que una migración nunca
+     puede producir datos inventados ni una restauración parcial en
+     silencio. Si la versión es más nueva que la app, no se reconoce
+     o no autentica, el error explica en español qué versión es, qué
+     se puede hacer y que los datos actuales no se han tocado. */
+  const BACKUP_FORMAT_VERSION = 3;
+  const BACKUP_MIGRATABLE_VERSIONS = [1, 2];
+
+  function backupVersionError(formatVersion, detail) {
+    const shown = Number.isSafeInteger(formatVersion) ? "la versión " + formatVersion : "una versión no reconocible";
+    const failure = new Error("Esta copia cifrada usa " + shown + " del formato y esta versión de Mi Todo usa la versión " + BACKUP_FORMAT_VERSION + ". " + detail + " No se ha restaurado nada y tus datos actuales no se han tocado.");
+    failure.code = "BACKUP_FORMAT_VERSION";
+    failure.formatVersion = Number.isSafeInteger(formatVersion) ? formatVersion : null;
+    return failure;
+  }
+
+  // Inspección sin contraseña, para que la interfaz avise antes de
+  // pedirla: { ok, formatVersion, migratable, message }.
+  function inspectEncryptedBackup(raw) {
+    if (!raw || typeof raw !== "object" || Array.isArray(raw) ||
+        (raw.app !== "Mi Todo · Copia cifrada" && raw.app !== "Mi Día 2.0 · Copia cifrada")) {
+      return { ok: false, formatVersion: null, migratable: false, message: "El archivo no es una copia cifrada de Mi Todo. Tus datos actuales no se han tocado." };
+    }
+    const formatVersion = Number.isSafeInteger(raw.formatVersion) ? raw.formatVersion : null;
+    if (!raw.crypto?.keyEnvelope || !raw.payload) {
+      return { ok: false, formatVersion, migratable: false, message: "La copia cifrada está incompleta (falta la clave o el contenido cifrado) y no se puede restaurar. Tus datos actuales no se han tocado." };
+    }
+    if (formatVersion === BACKUP_FORMAT_VERSION) {
+      return { ok: true, formatVersion, migratable: false, message: "Copia cifrada en el formato actual (versión " + BACKUP_FORMAT_VERSION + ")." };
+    }
+    if (BACKUP_MIGRATABLE_VERSIONS.includes(formatVersion)) {
+      return { ok: true, formatVersion, migratable: true, message: "Copia cifrada antigua (versión " + formatVersion + " del formato). Se intentará migrar al formato actual al descifrarla; solo se restaurará si la contraseña la autentica por completo." };
+    }
+    if (formatVersion !== null && formatVersion > BACKUP_FORMAT_VERSION) {
+      return { ok: false, formatVersion, migratable: false, message: "Esta copia se creó con una versión más nueva de Mi Todo (formato " + formatVersion + "). Actualiza Mi Todo y vuelve a intentarlo. Tus datos actuales no se han tocado." };
+    }
+    return { ok: false, formatVersion, migratable: false, message: "No se reconoce la versión del formato de esta copia y no se puede restaurar con seguridad. Tus datos actuales no se han tocado." };
+  }
+
+  // Declaración de cuarentena dentro de la copia (B-07): solo tipo,
+  // identificador, motivo y fecha; nunca contenido personal.
+  function sanitizeQuarantineDeclaration(list) {
+    if (!Array.isArray(list)) return [];
+    return list
+      .filter(entry => entry && (entry.kind === "attachment" || entry.kind === "vault-entry") &&
+        typeof entry.id === "string" && entry.id && entry.id.length <= 256)
+      .slice(0, 200)
+      .map(entry => ({
+        kind: entry.kind,
+        id: entry.id,
+        reason: String(entry.reason || "Registro dañado apartado en cuarentena.").slice(0, 300),
+        detectedAt: String(entry.detectedAt || "").slice(0, 64)
+      }));
+  }
+
+  async function exportEncryptedBackup(password, data, attachments, options = {}) {
     if (!activeKey || !data || typeof data !== "object" || Array.isArray(data) || !Array.isArray(attachments)) {
       throw new Error("La sesión no está desbloqueada o los datos de la copia no son válidos.");
     }
@@ -387,33 +525,113 @@
     const keyEnvelope = await MiDiaCrypto.wrapDataKey(backupKey, password);
     const payload = {
       app: "Mi Todo",
-      formatVersion: 3,
+      formatVersion: BACKUP_FORMAT_VERSION,
       exportedAt: new Date().toISOString(),
       data,
       attachments: packed
     };
-    const encryptedPayload = await MiDiaCrypto.encryptJson(backupKey, payload, "backup-payload", "mi-dia-backup-v3");
+    // B-07: si algún registro quedó en cuarentena y no entra en la
+    // copia, se declara dentro de la propia copia cifrada.
+    const quarantine = sanitizeQuarantineDeclaration(options.quarantine);
+    if (quarantine.length) payload.quarantine = quarantine;
+    const encryptedPayload = await MiDiaCrypto.encryptJson(backupKey, payload, "backup-payload", "mi-dia-backup-v" + BACKUP_FORMAT_VERSION);
     return {
       app: "Mi Todo · Copia cifrada",
-      formatVersion: 3,
+      formatVersion: BACKUP_FORMAT_VERSION,
       crypto: { keyEnvelope },
       payload: encryptedPayload
     };
   }
 
+  // Convierte una instantánea interna descifrada (db.js,
+  // getAutoSnapshotPayload) en una copia manual cifrada con
+  // contraseña, lista para compartir a Archivos con un toque.
+  async function exportAutoSnapshotBackup(password, snapshotPayload) {
+    if (!snapshotPayload || typeof snapshotPayload !== "object" || Array.isArray(snapshotPayload) ||
+        !snapshotPayload.data || typeof snapshotPayload.data !== "object" || Array.isArray(snapshotPayload.data) ||
+        !Array.isArray(snapshotPayload.attachments)) {
+      throw new Error("La instantánea no tiene un formato válido para exportarla como copia.");
+    }
+    const attachments = snapshotPayload.attachments.map(item => {
+      if (!item || typeof item.data !== "string") throw new Error("La instantánea contiene un adjunto no válido y no se ha exportado.");
+      return {
+        id: item.id,
+        documentId: item.documentId,
+        name: item.name,
+        type: item.type,
+        createdAt: item.createdAt,
+        blob: new Blob([MiDiaCrypto.fromBase64(item.data)], { type: item.type || "application/octet-stream" })
+      };
+    });
+    return exportEncryptedBackup(password, snapshotPayload.data, attachments, { quarantine: snapshotPayload.quarantine });
+  }
+
   async function decryptEncryptedBackup(raw, password) {
-    if (!raw || typeof raw !== "object" || Array.isArray(raw) || (raw.app !== "Mi Todo · Copia cifrada" && raw.app !== "Mi Día 2.0 · Copia cifrada") ||
-        raw.formatVersion !== 3 || !raw.crypto?.keyEnvelope || !raw.payload) {
-      throw new Error("El archivo no es una copia cifrada compatible de Mi Todo.");
+    const inspection = inspectEncryptedBackup(raw);
+    if (!inspection.ok) {
+      if (inspection.formatVersion !== null && inspection.formatVersion !== BACKUP_FORMAT_VERSION) {
+        throw backupVersionError(inspection.formatVersion, inspection.formatVersion > BACKUP_FORMAT_VERSION
+          ? "Actualiza Mi Todo a la versión más reciente y vuelve a intentarlo; esta copia no se puede abrir con una versión anterior de la app."
+          : "No se puede migrar con seguridad a esta versión de Mi Todo.");
+      }
+      const failure = new Error(inspection.message);
+      failure.code = "BACKUP_FORMAT_VERSION";
+      failure.formatVersion = inspection.formatVersion;
+      throw failure;
     }
-    const backupKey = await MiDiaCrypto.unwrapDataKey(raw.crypto.keyEnvelope, password);
-    const payload = await MiDiaCrypto.decryptJson(backupKey, raw.payload, "backup-payload", "mi-dia-backup-v3");
-    if (!payload || (payload.app !== "Mi Todo" && payload.app !== "Mi Día 2.0") || payload.formatVersion !== 3 ||
-        !payload.data || typeof payload.data !== "object" || Array.isArray(payload.data) ||
-        !Array.isArray(payload.attachments) || payload.attachments.length > 5000 ||
+    const outerVersion = inspection.formatVersion;
+    let backupKey;
+    try {
+      backupKey = await MiDiaCrypto.unwrapDataKey(raw.crypto.keyEnvelope, password);
+    } catch (error) {
+      if (error?.message === "Contraseña incorrecta o clave dañada.") {
+        throw new Error("Contraseña incorrecta o clave de la copia dañada. No se ha restaurado nada y tus datos actuales no se han tocado.");
+      }
+      throw error;
+    }
+    // Migración B-14: en copias antiguas la carga pudo cifrarse con
+    // el identificador de su versión o con el actual; se prueban
+    // ambos y solo vale el que el cifrado autentique.
+    const aadCandidates = [...new Set(["mi-dia-backup-v" + outerVersion, "mi-dia-backup-v" + BACKUP_FORMAT_VERSION])];
+    let payload = null, lastError = null;
+    for (const aad of aadCandidates) {
+      try {
+        payload = await MiDiaCrypto.decryptJson(backupKey, raw.payload, "backup-payload", aad);
+        break;
+      } catch (error) {
+        lastError = error;
+      }
+    }
+    if (!payload) {
+      if (outerVersion !== BACKUP_FORMAT_VERSION) {
+        throw backupVersionError(outerVersion, "Se ha intentado migrarla, pero su contenido no se ha podido autenticar con esa contraseña: puede que la contraseña no sea la de esta copia o que el archivo esté dañado. Comprueba la contraseña y, si sigue fallando, usa una copia más reciente.");
+      }
+      throw new Error("El contenido cifrado de la copia no se ha podido autenticar: puede que el archivo esté dañado. No se ha restaurado nada y tus datos actuales no se han tocado.");
+    }
+    if (!payload || typeof payload !== "object" || Array.isArray(payload) ||
+        (payload.app !== "Mi Todo" && payload.app !== "Mi Día 2.0") ||
+        !payload.data || typeof payload.data !== "object" || Array.isArray(payload.data)) {
+      throw new Error("El contenido de la copia está incompleto o no es válido. No se ha restaurado nada y tus datos actuales no se han tocado.");
+    }
+    const innerVersion = Number.isSafeInteger(payload.formatVersion) ? payload.formatVersion : outerVersion;
+    if (innerVersion > BACKUP_FORMAT_VERSION) {
+      throw backupVersionError(innerVersion, "Actualiza Mi Todo a la versión más reciente y vuelve a intentarlo.");
+    }
+    // Normalización de copias antiguas: adjuntos y fecha pueden no
+    // existir en formatos viejos; se completan sin inventar datos.
+    if (payload.attachments === undefined && innerVersion < BACKUP_FORMAT_VERSION) payload.attachments = [];
+    if (!Number.isFinite(Date.parse(payload.exportedAt || "")) && innerVersion < BACKUP_FORMAT_VERSION) {
+      payload.exportedAt = new Date(0).toISOString();
+    }
+    if (!Array.isArray(payload.attachments) || payload.attachments.length > 5000 ||
         !Number.isFinite(Date.parse(payload.exportedAt || ""))) {
-      throw new Error("El contenido de la copia está incompleto o no es válido.");
+      throw new Error("El contenido de la copia está incompleto o no es válido. No se ha restaurado nada y tus datos actuales no se han tocado.");
     }
+    payload.migratedFrom = innerVersion < BACKUP_FORMAT_VERSION || outerVersion < BACKUP_FORMAT_VERSION
+      ? Math.min(innerVersion, outerVersion)
+      : null;
+    payload.formatVersion = BACKUP_FORMAT_VERSION;
+    payload.quarantine = sanitizeQuarantineDeclaration(payload.quarantine);
     const seen = new Set();
     let totalBytes = 0;
     for (const item of payload.attachments) {
@@ -422,22 +640,22 @@
           typeof item.data !== "string" || typeof item.name !== "string" || item.name.length > 255 ||
           typeof item.type !== "string" || item.type.length > 128 || !Number.isSafeInteger(item.size) || item.size < 0 ||
           seen.has(item.id)) {
-        throw new Error("La copia contiene un archivo adjunto inválido o duplicado.");
+        throw new Error("La copia contiene un archivo adjunto inválido o duplicado. No se ha restaurado nada y tus datos actuales no se han tocado.");
       }
       seen.add(item.id);
       if (!/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(item.data) || item.data.length % 4 !== 0) {
-        throw new Error("El contenido Base64 de un archivo adjunto no es válido.");
+        throw new Error("El contenido Base64 de un archivo adjunto no es válido. No se ha restaurado nada y tus datos actuales no se han tocado.");
       }
       // Validar el tamaño desde la longitud Base64 evita crear un Uint8Array
       // temporal que prepareBackup volvería a crear al reconstruir el Blob.
       const padding = item.data.endsWith("==") ? 2 : item.data.endsWith("=") ? 1 : 0;
       const decodedSize = item.data.length / 4 * 3 - padding;
-      if (decodedSize !== item.size) throw new Error("El tamaño de un archivo adjunto no coincide con su contenido.");
+      if (decodedSize !== item.size) throw new Error("El tamaño de un archivo adjunto no coincide con su contenido. No se ha restaurado nada y tus datos actuales no se han tocado.");
       totalBytes += decodedSize;
-      if (totalBytes > 40 * 1024 * 1024) throw new Error("La copia supera el límite de 40 MB de archivos adjuntos.");
+      if (totalBytes > 40 * 1024 * 1024) throw new Error("La copia supera el límite de 40 MB de archivos adjuntos. No se ha restaurado nada y tus datos actuales no se han tocado.");
     }
     return payload;
   }
 
-  window.MiDiaSecurity = Object.freeze({ initialize, lock, getActiveKey, configureQuickPin, hasQuickPin, clearQuickPin, verifyQuickPin, exportEncryptedBackup, decryptEncryptedBackup });
+  window.MiDiaSecurity = Object.freeze({ initialize, lock, getActiveKey, configureQuickPin, hasQuickPin, clearQuickPin, verifyQuickPin, exportEncryptedBackup, decryptEncryptedBackup, inspectEncryptedBackup, exportAutoSnapshotBackup, BACKUP_FORMAT_VERSION });
 })();

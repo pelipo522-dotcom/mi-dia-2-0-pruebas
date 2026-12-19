@@ -2,12 +2,24 @@
    Convierte los lugares guardados con latitud y longitud en
    coordenadas relativas y los dibuja en un mapa ESQUEMÁTICO en SVG:
    sin librerías externas, sin teselas de mapa y sin llamar a ningún
-   servidor. Funciona sin conexión y no envía nada fuera; las
-   coordenadas nunca salen de este dispositivo. Los lugares sin
+   servidor. El mapa funciona sin conexión; los lugares sin
    coordenadas se listan aparte con un aviso claro.
-   Privacidad (LOPD): todo se hace en este dispositivo; el mapa es
-   solo una representación local de tus lugares ya guardados
-   (cifrados en IndexedDB, como el resto de módulos). */
+   Punto 15 («que latitud y longitud se calculen solas»): además del
+   mapa, este módulo ofrece dos ayudas OPCIONALES para el formulario
+   de lugares, solo cuando Josemi pulsa el botón:
+   (a) «Usar mi ubicación»: navigator.geolocation del propio iPhone;
+       nada sale del dispositivo y el permiso lo concede o deniega
+       él en el aviso del sistema.
+   (b) «Buscar coordenadas por nombre»: geocodificación con
+       OpenStreetMap Nominatim (gratuito, sin clave). Es la ÚNICA
+       llamada de red del módulo y solo envía el nombre/dirección
+       escrito en el formulario, una petición por pulsación (sin
+       autocompletado), respetando la política de uso de Nominatim.
+       Necesita conexión; sin conexión o sin resultados se dice
+       claramente y no se inventa ninguna coordenada.
+   Privacidad (LOPD): los lugares se guardan cifrados en IndexedDB,
+   como el resto de módulos; las coordenadas obtenidas solo rellenan
+   el formulario para que Josemi las revise antes de guardar. */
 (function(){
 "use strict";
 
@@ -150,11 +162,324 @@ function placesMapHtml(places){
         "<small>" + esc([p.date ? fmtDate(p.date) : "", p.category || "", p.address || ""].filter(Boolean).join(" · ")) + "</small></div></div>";
     }).join("");
     out += "<h4 style=\"margin-top:16px\">Sin coordenadas (" + model.unlocatedCount + ")</h4>" +
-      "<p class=\"muted\">Estos lugares no se pueden dibujar en el mapa porque no tienen latitud y longitud guardadas. Edítalos y añade sus coordenadas, o vuelve a guardarlos con «Guardar ubicación actual».</p>" +
+      "<p class=\"muted\">Estos lugares no se pueden dibujar en el mapa porque no tienen latitud y longitud guardadas. Edítalos y pulsa «Usar mi ubicación» o «Buscar coordenadas por nombre» en el formulario: se rellenan solas.</p>" +
       "<div class=\"list\">" + missing + "</div>";
   }
   out += "</section>";
   return out;
+}
+
+
+/* ---------- Punto 15: coordenadas automáticas ---------- */
+/* Redondeo a 6 decimales (≈ 0,1 m): precisión de sobra para un lugar
+   visitado y el mismo formato que ya usaba «Guardar ubicación
+   actual» en app.js. Devuelve número o null si no es válido. */
+function roundCoord(value){
+  /* Ojo: Number("") y Number(null) valen 0; sin esta guarda, una
+     coordenada ausente se convertiría en un 0,0 inventado. */
+  if (value === "" || value == null) return null;
+  var n = Number(value);
+  if (!Number.isFinite(n)) return null;
+  return Math.round(n * 1000000) / 1000000;
+}
+function formatCoord(value){
+  var n = roundCoord(value);
+  return n === null ? "" : n.toFixed(6);
+}
+
+/* Mensaje en español para cada fallo de geolocalización. Nunca se
+   deja el error en silencio: quien llama lo muestra en el formulario. */
+function geolocationErrorMessage(error){
+  var code = error && error.code;
+  if (code === 1) return "Has denegado el permiso de ubicación. Puedes activar la ubicación para Mi Todo en Ajustes del iPhone, buscar las coordenadas por nombre o escribirlas a mano.";
+  if (code === 2) return "No se ha podido determinar tu ubicación ahora mismo. Prueba en un sitio con mejor cobertura, busca las coordenadas por nombre o escríbelas a mano.";
+  if (code === 3) return "La ubicación ha tardado demasiado en responder. Inténtalo otra vez o busca las coordenadas por nombre.";
+  return "No se ha podido obtener tu ubicación. Busca las coordenadas por nombre o escríbelas a mano.";
+}
+
+/* requestCurrentPosition({geolocation}): Promise que resuelve
+   {latitude, longitude} redondeadas a 6 decimales, o rechaza con un
+   Error cuyo message ya está en español y listo para mostrar.
+   `geolocation` es inyectable para las pruebas; por defecto usa
+   navigator.geolocation. Solo se consulta cuando se llama (al
+   pulsar el botón): no hay seguimiento en segundo plano. */
+function requestCurrentPosition(options){
+  var opts = options || {};
+  var geo = opts.geolocation ||
+    (typeof navigator !== "undefined" ? navigator.geolocation : null);
+  return new Promise(function(resolve, reject){
+    if (!geo || typeof geo.getCurrentPosition !== "function"){
+      reject(new Error("Este navegador no permite consultar la ubicación. Busca las coordenadas por nombre o escríbelas a mano."));
+      return;
+    }
+    try {
+      geo.getCurrentPosition(function(position){
+        var coords = (position && position.coords) || {};
+        var lat = roundCoord(coords.latitude);
+        var lon = roundCoord(coords.longitude);
+        if (lat === null || lon === null || !validCoords({ latitude: lat, longitude: lon })){
+          reject(new Error("La ubicación recibida no es válida. Inténtalo otra vez o busca las coordenadas por nombre."));
+          return;
+        }
+        resolve({ latitude: lat, longitude: lon });
+      }, function(error){
+        reject(new Error(geolocationErrorMessage(error)));
+      }, { enableHighAccuracy: false, timeout: 12000, maximumAge: 60000 });
+    } catch (e) {
+      reject(new Error(geolocationErrorMessage(e)));
+    }
+  });
+}
+
+/* --- Geocodificación por nombre: OpenStreetMap Nominatim ---
+   Política de uso (operations.osmfoundation.org/policies/nominatim):
+   máximo 1 petición/segundo, nada de autocompletado ni de consultas
+   masivas, y atribución a OpenStreetMap. Aquí se hace UNA petición
+   por pulsación del botón, con el texto que Josemi haya escrito, y
+   la fuente se declara en la propia interfaz. Sin clave ni cuenta. */
+var NOMINATIM_ENDPOINT = "https://nominatim.openstreetmap.org/search";
+var NOMINATIM_SOURCE_LABEL = "OpenStreetMap Nominatim";
+
+function buildNominatimUrl(query){
+  var q = String(query || "").trim();
+  return NOMINATIM_ENDPOINT + "?format=jsonv2&limit=5&accept-language=es&q=" +
+    encodeURIComponent(q);
+}
+
+/* parseNominatimResults(data): de la respuesta JSON de Nominatim a
+   [{label, latitude, longitude}] con coordenadas redondeadas y
+   validadas. Descarta resultados sin coordenadas válidas: nunca se
+   inventa una posición. */
+function parseNominatimResults(data){
+  if (!Array.isArray(data)) return [];
+  var out = [];
+  for (var i = 0; i < data.length && out.length < 5; i++){
+    var item = data[i] || {};
+    var lat = roundCoord(item.lat);
+    var lon = roundCoord(item.lon);
+    if (lat === null || lon === null) continue;
+    if (!validCoords({ latitude: lat, longitude: lon })) continue;
+    out.push({
+      label: String(item.display_name || "Lugar sin nombre"),
+      latitude: lat,
+      longitude: lon
+    });
+  }
+  return out;
+}
+
+/* geocodePlace(query, {fetchImpl}): Promise<{results}> o
+   Promise<{error}> con el mensaje en español. Una sola petición por
+   llamada. `fetchImpl` es inyectable para las pruebas. */
+function geocodePlace(query, options){
+  var opts = options || {};
+  var q = String(query || "").trim();
+  if (q.length < 3){
+    return Promise.resolve({ error: "Escribe primero el nombre o la dirección del lugar (al menos 3 letras) y luego pulsa buscar." });
+  }
+  var fetchImpl = opts.fetchImpl ||
+    (typeof fetch !== "undefined" ? fetch : null);
+  if (!fetchImpl){
+    return Promise.resolve({ error: "Este navegador no puede consultar " + NOMINATIM_SOURCE_LABEL + ". Escribe las coordenadas a mano o usa tu ubicación." });
+  }
+  return Promise.resolve()
+    .then(function(){
+      return fetchImpl(buildNominatimUrl(q), {
+        headers: { "Accept": "application/json" }
+      });
+    })
+    .then(function(response){
+      if (!response || !response.ok){
+        var status = response && response.status ? " (error " + response.status + ")" : "";
+        throw new Error("http" + status);
+      }
+      return response.json();
+    })
+    .then(function(data){
+      var results = parseNominatimResults(data);
+      if (!results.length){
+        return { error: "No se ha encontrado «" + q + "» en " + NOMINATIM_SOURCE_LABEL + ". Revisa el nombre o añade la ciudad, o escribe las coordenadas a mano. No se ha rellenado nada." };
+      }
+      return { results: results };
+    })
+    .catch(function(err){
+      if (err && /^http/.test(String(err.message || ""))){
+        return { error: NOMINATIM_SOURCE_LABEL + " no ha respondido bien" + String(err.message).slice(4) + ". Inténtalo dentro de un momento o escribe las coordenadas a mano." };
+      }
+      return { error: "No se ha podido consultar " + NOMINATIM_SOURCE_LABEL + ": hace falta conexión a internet. Sin conexión puedes usar «Usar mi ubicación» o escribir las coordenadas a mano." };
+    });
+}
+
+/* HTML de las dos ayudas, para insertar en el formulario de lugares
+   de app.js (ver attachCoordHelpers). Declara la fuente externa. */
+function coordToolsHtml(){
+  return "<div class=\"places-coord-tools\">" +
+    "<p class=\"places-coord-title\"><b>Latitud y longitud automáticas</b></p>" +
+    "<div class=\"places-coord-actions\">" +
+    "<button type=\"button\" class=\"btn secondary places-coord-btn\" data-places-action=\"locate\">📍 Usar mi ubicación</button>" +
+    "<button type=\"button\" class=\"btn secondary places-coord-btn\" data-places-action=\"geocode\">🔎 Buscar coordenadas por nombre</button>" +
+    "</div>" +
+    "<p class=\"muted places-coord-note\">«Usar mi ubicación» consulta el GPS de tu iPhone solo al pulsarlo. «Buscar por nombre» envía únicamente el nombre/dirección escrito a " + NOMINATIM_SOURCE_LABEL + " (datos © colaboradores de OpenStreetMap) y necesita conexión. Las coordenadas rellenan el formulario para que las revises antes de guardar.</p>" +
+    "<p class=\"places-coord-status\" data-places-status role=\"status\" aria-live=\"polite\"></p>" +
+    "<div class=\"places-coord-results\" data-places-results></div>" +
+    "</div>";
+}
+
+var PLACES_CSS = [
+  ".places-coord-tools{grid-column:1/-1;border:1px solid var(--line,#e4e9df);border-radius:12px;padding:12px;background:var(--surface2,#eef1e8)}",
+  ".places-coord-title{margin:0 0 8px}",
+  ".places-coord-actions{display:flex;flex-wrap:wrap;gap:8px}",
+  ".places-coord-btn{flex:1 1 160px;min-height:44px;font-size:14px}",
+  ".places-coord-note{margin:8px 0 0}",
+  ".places-coord-status{margin:8px 0 0;min-height:20px}",
+  ".places-coord-status.places-coord-error{color:#b3261e;font-weight:600}",
+  ".places-coord-results{display:grid;gap:8px;margin-top:8px}",
+  ".places-coord-result{display:block;width:100%;min-height:44px;text-align:left;padding:10px 12px;border:1px solid var(--line,#e4e9df);border-radius:11px;background:var(--surface,#fff);color:var(--text,#27352e);font:inherit;font-size:14px;cursor:pointer}"
+].join("\n");
+
+function injectPlacesStyles(doc){
+  var d = doc || (typeof document !== "undefined" ? document : null);
+  if (!d || !d.head || !d.createElement) return;
+  if (d.getElementById && d.getElementById("placesCoordStyles")) return;
+  var st = d.createElement("style");
+  st.id = "placesCoordStyles";
+  st.textContent = PLACES_CSS;
+  d.head.appendChild(st);
+}
+
+/* attachCoordHelpers(form, {toast, fetchImpl, geolocation}):
+   integración con el formulario genérico de app.js. Inserta las dos
+   ayudas justo después del campo Longitud y rellena los campos
+   latitude/longitude del formulario (sin guardar nada: Josemi
+   revisa y pulsa Guardar como siempre). Devuelve true si se pudo
+   insertar; si el formulario no tiene esos campos, false y no toca
+   nada. Todos los fallos se muestran en el propio formulario
+   (aria-live) y, si hay toast, también ahí: nunca en silencio. */
+function attachCoordHelpers(form, options){
+  var opts = options || {};
+  if (!form || typeof form.querySelector !== "function") return false;
+  var latEl = form.querySelector('[name="latitude"]');
+  var lonEl = form.querySelector('[name="longitude"]');
+  if (!latEl || !lonEl) return false;
+  var doc = form.ownerDocument || (typeof document !== "undefined" ? document : null);
+  if (!doc || !doc.createElement) return false;
+  injectPlacesStyles(doc);
+  /* Si openForm regenera los campos no quedará rastro; si se llama
+     dos veces sobre el mismo formulario, se sustituye la ayuda. */
+  var previous = form.querySelector(".places-coord-tools");
+  if (previous && previous.remove) previous.remove();
+  var box = doc.createElement("div");
+  box.className = "field full places-coord-field";
+  box.innerHTML = coordToolsHtml();
+  var lonField = lonEl.parentElement || lonEl;
+  if (lonField && typeof lonField.insertAdjacentElement === "function"){
+    lonField.insertAdjacentElement("afterend", box);
+  } else if (typeof form.appendChild === "function"){
+    form.appendChild(box);
+  } else {
+    return false;
+  }
+  var statusEl = box.querySelector("[data-places-status]");
+  var resultsEl = box.querySelector("[data-places-results]");
+  var lastResults = [];
+
+  function setStatus(message, isError){
+    if (statusEl){
+      statusEl.textContent = message || "";
+      statusEl.className = "places-coord-status" + (isError ? " places-coord-error" : "");
+    }
+    if (isError && typeof opts.toast === "function"){
+      try { opts.toast(message); } catch (e) { /* el mensaje ya está visible en el formulario */ }
+    }
+  }
+  function fillCoords(latitude, longitude, message){
+    latEl.value = formatCoord(latitude);
+    lonEl.value = formatCoord(longitude);
+    if (resultsEl) resultsEl.innerHTML = "";
+    lastResults = [];
+    setStatus(message, false);
+    if (typeof opts.toast === "function"){
+      try { opts.toast(message); } catch (e) { /* el mensaje ya está visible en el formulario */ }
+    }
+  }
+  function setBusy(busy){
+    var buttons = typeof box.querySelectorAll === "function"
+      ? box.querySelectorAll("[data-places-action]") : [];
+    for (var i = 0; i < buttons.length; i++) buttons[i].disabled = !!busy;
+  }
+
+  function onLocate(){
+    setBusy(true);
+    setStatus("Obteniendo tu ubicación…", false);
+    return requestCurrentPosition({ geolocation: opts.geolocation })
+      .then(function(coords){
+        fillCoords(coords.latitude, coords.longitude,
+          "Ubicación obtenida: " + formatCoord(coords.latitude) + ", " + formatCoord(coords.longitude) + ". Revisa el lugar y pulsa Guardar.");
+      })
+      .catch(function(err){
+        setStatus((err && err.message) || geolocationErrorMessage(err), true);
+      })
+      .then(function(){ setBusy(false); });
+  }
+
+  function onGeocode(){
+    var addressEl = form.querySelector('[name="address"]');
+    var titleEl = form.querySelector('[name="title"]');
+    var query = String((addressEl && addressEl.value) || "").trim() ||
+      String((titleEl && titleEl.value) || "").trim();
+    if (resultsEl) resultsEl.innerHTML = "";
+    lastResults = [];
+    if (query.length < 3){
+      setStatus("Escribe primero el nombre o la dirección del lugar (al menos 3 letras) y luego pulsa buscar.", true);
+      return Promise.resolve();
+    }
+    setBusy(true);
+    setStatus("Buscando «" + query + "» en " + NOMINATIM_SOURCE_LABEL + "…", false);
+    return geocodePlace(query, { fetchImpl: opts.fetchImpl })
+      .then(function(outcome){
+        if (outcome.error){
+          setStatus(outcome.error, true);
+          return;
+        }
+        lastResults = outcome.results;
+        if (lastResults.length === 1){
+          var only = lastResults[0];
+          fillCoords(only.latitude, only.longitude,
+            "Encontrado en " + NOMINATIM_SOURCE_LABEL + ": " + only.label + " (" + formatCoord(only.latitude) + ", " + formatCoord(only.longitude) + "). Revisa y pulsa Guardar.");
+          return;
+        }
+        setStatus("Se han encontrado " + lastResults.length + " sitios parecidos en " + NOMINATIM_SOURCE_LABEL + ". Toca el correcto:", false);
+        if (resultsEl){
+          resultsEl.innerHTML = lastResults.map(function(result, index){
+            return "<button type=\"button\" class=\"places-coord-result\" data-places-result=\"" + index + "\">" +
+              esc(result.label) + "<br><small>" + formatCoord(result.latitude) + ", " + formatCoord(result.longitude) + "</small></button>";
+          }).join("");
+        }
+      })
+      .then(function(){ setBusy(false); });
+  }
+
+  box.addEventListener("click", function(event){
+    var target = event && event.target;
+    var resultBtn = target && target.closest ? target.closest("[data-places-result]") : null;
+    if (resultBtn){
+      var chosen = lastResults[Number(resultBtn.getAttribute("data-places-result"))];
+      if (chosen){
+        var addressEl = form.querySelector('[name="address"]');
+        if (addressEl && !String(addressEl.value || "").trim()) addressEl.value = chosen.label;
+        fillCoords(chosen.latitude, chosen.longitude,
+          "Coordenadas de «" + chosen.label + "» rellenadas desde " + NOMINATIM_SOURCE_LABEL + ". Revisa y pulsa Guardar.");
+      }
+      return undefined;
+    }
+    var actionBtn = target && target.closest ? target.closest("[data-places-action]") : null;
+    if (!actionBtn) return undefined;
+    var action = actionBtn.getAttribute("data-places-action");
+    if (action === "locate") return onLocate();
+    if (action === "geocode") return onGeocode();
+    return undefined;
+  });
+  return true;
 }
 
 /* ---------- Montaje (lo llama app.js desde la página de Lugares) ---------- */
@@ -181,7 +506,18 @@ window.MiDiaPlacesMap = Object.freeze({
   mount: mount,
   validCoords: validCoords,
   placesMapModel: placesMapModel,
-  placesMapHtml: placesMapHtml
+  placesMapHtml: placesMapHtml,
+  /* Punto 15: coordenadas automáticas para el formulario. */
+  roundCoord: roundCoord,
+  formatCoord: formatCoord,
+  geolocationErrorMessage: geolocationErrorMessage,
+  requestCurrentPosition: requestCurrentPosition,
+  buildNominatimUrl: buildNominatimUrl,
+  parseNominatimResults: parseNominatimResults,
+  geocodePlace: geocodePlace,
+  coordToolsHtml: coordToolsHtml,
+  attachCoordHelpers: attachCoordHelpers,
+  NOMINATIM_SOURCE_LABEL: NOMINATIM_SOURCE_LABEL
 });
 
 })();

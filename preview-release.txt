@@ -1,9 +1,34 @@
 Mi Todo — preview-release
-Fecha: 2026-12-11
-Build: 2.0.0-test.103
+Fecha: 2026-12-19
+Build: 2.0.0-test.104
 Rama: mi-dia-2-0
 
-Cambios de esta versión:
+Cambios de esta versión (las 20 mejoras pedidas):
+- Volver a la app ya no te deja fuera: al guardar una copia en Archivos o cambiar de app y volver, la pantalla de la clave maestra se ve y puedes entrar; la cortina de privacidad tiene botón «Volver a la portada».
+- Instantáneas automáticas internas: al abrir la app y tras guardar cambios se guarda una copia cifrada automática dentro de la propia app (últimas 5). En Ajustes puedes verlas, restaurarlas o guardarlas en Archivos con un toque (elige «Reemplazar» para no acumular copias). iOS no permite que una app web guarde en Archivos sin tu confirmación: por eso ninguna copia automática llega sola a Archivos.
+- Registros dañados en cuarentena: si un adjunto o una entrada de la Bóveda se daña, ya no bloquea la app ni la copia; queda apartado, declarado y puedes eliminarlo desde Inicio.
+- Copias antiguas: las copias cifradas de formatos anteriores (versiones 1 y 2) se migran si la contraseña es correcta; una copia de una versión futura o irreconocible se explica en español sin tocar tus datos.
+- Seguridad: la app ya no puede incrustarse en otra web (frame-buster) y solo puede conectarse a la lista cerrada de fuentes que usa.
+- Listas largas paginadas («Mostrar más») y límites de texto en los formularios.
+- Ajustes: «Lista para cambiar de iPhone», paso a paso (incluye que la Bóveda se exporta aparte).
+- Clases: tarjetas de «Cobrado este mes» y «Pendiente de cobro» con importe y nº de clases.
+- Desplegables en casi todo: alumno, materia, coste, duración (30/45/60/75/90/120), categoría, responsable, lugar… con tus valores ya usados y opción «Otro…» para escribir uno nuevo.
+- Informe completo de clases: comparativa por alumno y materia, medias por semana/mes/trimestre/cuatrimestre/semestre/año, gráficos de barras, líneas y anillas, cancelaciones y el nuevo campo «¿La clase anterior de este alumno fue cancelada?».
+- Galería: botón «← Volver» a la pantalla anterior.
+- Asesor: las sugerencias y avisos de Inicio se tocan y te llevan a su sección del Asesor.
+- Tareas y citas: botón «Añadir a Apple Calendar» en el formulario (genera el .ics de esa tarea; una app web no puede escribir directamente en Calendario).
+- Informes: números en los ejes (antes se recortaban y en tema oscuro no se veían) y gráficos redondos/de anillas con leyenda y porcentajes, también en el PDF.
+- Cambios de turno con dos fechas: la de tu turno nuevo y la del turno de tu compañero/a (los antiguos se migran solos).
+- Cartelera TV arreglada: la guía principal se pide por la vía rápida, el botón «Actualizar» fuerza siempre la descarga con estado visible, la guía de respaldo ya se entiende (antes daba 0 programas) y una caché dañada ya no bloquea todo el día. Paramount Network sigue sin datos en la fuente.
+- Lugares visitados: botones «Usar mi ubicación» y «Buscar coordenadas por nombre» (OpenStreetMap Nominatim, solo al pulsar) dentro del formulario.
+- Sudoku alineado: el tablero ya se pinta con su rejilla 9×9 (antes perdía los estilos y las casillas se descolocaban).
+- Quiz mucho más grande: 240 preguntas de cultura general en 12 categorías y nuevo modo «Oposiciones · Lengua y Literatura» con 144 preguntas de memoria, 2 por cada uno de los 72 temas oficiales (BOE 21-09-1993), con explicación y filtro por bloques de temas.
+- 5 minijuegos nuevos en Juegos (9 en total): Palabra oculta, Ahorcado, Cálculo rápido, Simón dice y Tres en raya, con menú y récords.
+- Gasolineras: mapa ampliable propio con los precios en pastillas de color (sin enviar tu ubicación a ningún servidor de mapas), refresco automático cada 30 minutos con la app abierta y fecha/hora del dato oficial MITERD siempre visible (no es tiempo real).
+- Deportes: tablas de goleadores, asistencias y porterías a cero por competición (fuente ESPN); si la fuente no publica una tabla para una liga, se dice, no se inventa.
+- Service Worker actualizado a v174 (caché renovada, con activación bajo demanda).
+
+Cambios de la versión anterior (test.103, ya incluidos):
 - Contraseña corta ya avisa (B-01): crear la protección o la Bóveda con menos de 12 caracteres muestra un error visible en español y conserva lo escrito; antes el botón no hacía nada en silencio (la validación nativa bloqueaba el envío antes de que corriera el código propio).
 - Dos pestañas ya no se pisan (B-02): cada guardado lleva un contador de versión; si una pestaña guarda con datos viejos, la app avisa «Otra pestaña ha guardado cambios más recientes; recarga antes de seguir» y no borra lo guardado en la otra pestaña. Al volver a primer plano, la vista se actualiza con los últimos datos. El aviso ya no lo tapa el mensaje genérico del formulario al guardar un documento (hallazgo de la verificación final).
 - El bloqueo de intentos sobrevive a recargar (B-03): tras 5 contraseñas incorrectas, el bloqueo (30 segundos la primera vez, 5 minutos si se reincide) se guarda en el dispositivo; recargar la página ya no lo anula.

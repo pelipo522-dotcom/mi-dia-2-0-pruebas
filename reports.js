@@ -9,11 +9,16 @@
      envía a ningún servidor (LOPD). El PDF incluye título, periodo,
      gráficos o tablas y fecha de generación.
    Los gráficos se dibujan con Canvas 2D, sin librerías externas, para que
-   la app siga funcionando sin conexión y quepan en la pantalla del iPhone. */
+   la app siga funcionando sin conexión y quepan en la pantalla del iPhone.
+   Ejes con números en es-ES y su unidad (€, %, kg, h), rejilla suave,
+   etiquetas sin solapar y colores según el tema claro/oscuro; además del
+   gráfico de líneas y de barras hay gráfico redondo y de anillas con
+   leyenda de valores y porcentajes (reparto por categoría, notas y sueño
+   por franjas, cumplimiento de hábitos). Todo ello también en el PDF. */
 (function () {
   "use strict";
 
-  var VERSION = 1;
+  var VERSION = 2;
 
   var DATASETS = [
     { id: "expenses", name: "Gastos", icon: "💶", desc: "Gastos por categoría y evolución" },
@@ -33,8 +38,10 @@
     { id: "custom", name: "Periodo libre", kind: "custom" }
   ];
 
-  var PALETTE = ["#5f7f5c", "#7a9cc6", "#cf9a3e", "#b85c50", "#4f9a94", "#8a7bb8", "#c06f9a", "#7a8a99", "#a3b86b", "#d97b4f"];
-  var COLOR_PREV = "#9aa3ad";
+  /* Paleta cálida de la app: terracota, salvia, ámbar, océano, coral,
+     lavanda, melocotón, rosa empolvado, oliva y topo. */
+  var PALETTE = ["#c96f4a", "#7d9b76", "#d9a441", "#5b8a9e", "#d96c5f", "#9a8ab8", "#e8a87c", "#c98a9a", "#a3a35c", "#8a7a68"];
+  var COLOR_PREV = "#a89f96";
   var MONTHS_SHORT = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 
   /* ---------- Fechas (todo en fecha local, formato AAAA-MM-DD) ---------- */
@@ -183,65 +190,311 @@
     });
   }
 
-  /* ---------- Gráficos (Canvas 2D, sin librerías) ---------- */
-  function niceCeil(v) {
-    if (!isFinite(v) || v <= 0) return 1;
-    var p = Math.pow(10, Math.floor(Math.log10(v)));
-    var n = v / p;
-    var m = n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10;
+/* ---------- Gráficos (Canvas 2D, sin librerías) ----------
+     Ejes con números: pasos «bonitos» (1, 2, 2,5, 5, 10 × 10^k), etiquetas
+     en formato es-ES con su unidad (€, %, kg, h), rejilla suave y etiquetas
+     del eje X muestreadas o rotadas para que no se solapen en el iPhone.
+     Colores del texto y la rejilla leídos de las variables CSS de la app
+     (--text, --muted, --line, --surface), así se leen en tema claro y
+     oscuro; el PDF fuerza el tema claro sobre fondo blanco.
+     Tipos: líneas, barras (también con valores negativos), redondo (pie)
+     y anillas (donut) con leyenda de valores y porcentajes. */
+  var THEME_LIGHT = { text: "#374151", muted: "#6b7280", grid: "#e3e6ea", axis: "#c9ced6", surface: "#ffffff" };
+  var THEME_DARK = { text: "#edf1e9", muted: "#a4b0a5", grid: "#3a493e", axis: "#5b6f60", surface: "#29352e" };
+  function readThemeColors() {
+    try {
+      if (typeof document !== "undefined" && typeof getComputedStyle === "function") {
+        var cs = getComputedStyle(rootEl || document.body);
+        var get = function (name) { var v = cs.getPropertyValue(name); return v ? String(v).trim() : ""; };
+        var text = get("--text"), muted = get("--muted"), line = get("--line"), surface = get("--surface");
+        if (text || muted) {
+          return {
+            text: text || THEME_LIGHT.text, muted: muted || THEME_LIGHT.muted,
+            grid: line || THEME_LIGHT.grid, axis: line || THEME_LIGHT.axis,
+            surface: surface || THEME_LIGHT.surface
+          };
+        }
+      }
+    } catch (e) { /* Sin DOM (pruebas en node): tema claro por defecto. */ }
+    return THEME_LIGHT;
+  }
+  function chartTheme(opts) {
+    if (opts && opts.theme === "dark") return THEME_DARK;
+    if (opts && opts.theme === "light") return THEME_LIGHT;
+    if (opts && opts.theme && typeof opts.theme === "object") {
+      var out = {}, k;
+      for (k in THEME_LIGHT) out[k] = opts.theme[k] || THEME_LIGHT[k];
+      return out;
+    }
+    return readThemeColors();
+  }
+
+  /* ----- Cálculo de ejes (funciones puras, probables en node --test) ----- */
+  /* Paso bonito más cercano (en escala logarítmica) a raw: 1, 2, 2,5, 5
+     o 10 por una potencia de diez. */
+  function niceStep(raw) {
+    if (!isFinite(raw) || raw <= 0) return 1;
+    var p = Math.pow(10, Math.floor(Math.log10(raw)));
+    var n = raw / p;
+    var m = n <= 1.41 ? 1 : n <= 2.24 ? 2 : n <= 3.54 ? 2.5 : n <= 7.07 ? 5 : 10;
     return m * p;
   }
-  function yTicks(min, max, count) {
-    var step = niceCeil((max - min) / (count || 4)) || 1;
-    var start = Math.floor(min / step) * step, out = [];
-    for (var v = start; v <= max + 0.0001; v += step) out.push(v);
-    if (out.length < 2) out.push(start + step);
-    return out;
+  function decimalsForStep(step) {
+    for (var d = 0; d <= 4; d++) {
+      var v = step * Math.pow(10, d);
+      if (Math.abs(v - Math.round(v)) < 1e-9) return d;
+    }
+    return 4;
   }
-  function drawAxes(ctx, w, h, scale, pad, ticks, fmtY) {
-    var fs = 12 * scale;
-    ctx.font = fs + "px sans-serif";
-    ctx.fillStyle = "#6b7280";
-    ctx.strokeStyle = "#e3e6ea";
-    ctx.lineWidth = 1 * scale;
-    ctx.textAlign = "right";
-    ctx.textBaseline = "middle";
-    ticks.forEach(function (t) {
-      var y = pad.t + (h - pad.b - pad.t) * (1 - (t - ticks._min) / (ticks._max - ticks._min));
-      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
-      ctx.fillText(fmtY(t), pad.l - 6 * scale, y);
-    });
+  function roundToStepDecimals(v, step) {
+    var f = Math.pow(10, decimalsForStep(step));
+    return Math.round(v * f) / f;
+  }
+  /* Ticks que cubren siempre [min, max]: el primer tick es <= min y el
+     último >= max, para que ningún punto quede por encima de la rejilla.
+     Con minZero el cero entra en el rango (barras y evoluciones de gasto).
+     Devuelve { ticks, min, max, step } con min/max = extremos de la rejilla. */
+  function axisTicks(min, max, opts) {
+    opts = opts || {};
+    var count = Math.max(1, opts.count || 4);
+    if (!isFinite(min)) min = 0;
+    if (!isFinite(max)) max = min;
+    if (max < min) { var t = min; min = max; max = t; }
+    if (opts.minZero) { min = Math.min(min, 0); max = Math.max(max, 0); }
+    if (max - min < 1e-9) {
+      if (opts.minZero && max === 0) { max = 1; }
+      else if (opts.minZero && min === 0) { min = -1; }
+      else { var pad0 = Math.max(0.5, Math.abs(max) * 0.02); min -= pad0; max += pad0; }
+    }
+    var step = niceStep((max - min) / count);
+    var lo = Math.floor(min / step) * step;
+    var hi = Math.ceil(max / step) * step;
+    if (hi - lo < step) hi = lo + step;
+    var ticks = [];
+    for (var v = lo; v <= hi + step * 1e-6; v += step) ticks.push(roundToStepDecimals(v, step));
+    return { ticks: ticks, min: ticks[0], max: ticks[ticks.length - 1], step: step };
+  }
+  /* Valor de eje en es-ES: decimales según el paso (2,5 → un decimal) y
+     unidad pegada («250 €», «75 %», «7,5 h»). Importes muy grandes se
+     abrevian («1,3 M €») para que la etiqueta quepa en el lateral. */
+  function fmtAxisValue(v, opts) {
+    opts = opts || {};
+    if (v === null || v === undefined || !isFinite(v)) return "—";
+    var s;
+    if (Math.abs(v) >= 100000) {
+      s = Number(v).toLocaleString("es-ES", { notation: "compact", maximumFractionDigits: 1 });
+    } else {
+      var decimals = opts.decimals !== undefined ? opts.decimals
+        : opts.step ? decimalsForStep(opts.step)
+        : Math.abs(v) >= 100 ? 0 : 1;
+      s = Number(v).toLocaleString("es-ES", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+    }
+    if (opts.unit === "eur") return s + " €";
+    if (opts.unit === "pct") return s + " %";
+    if (opts.unit) return s + " " + opts.unit;
+    return s;
+  }
+  function axisFormatter(opts, axis) {
+    if (opts && typeof opts.fmtY === "function") return opts.fmtY;
+    var unit = opts ? opts.unit : null;
+    var step = axis ? axis.step : null;
+    return function (v) { return fmtAxisValue(v, { unit: unit, step: step }); };
   }
   function xLabelPositions(labels, maxCount) {
-    var step = Math.max(1, Math.ceil(labels.length / maxCount));
+    var n = (labels || []).length;
+    if (!n) return [];
+    if (n === 1) return [0];
+    var step = Math.max(1, Math.ceil(n / Math.max(1, maxCount)));
     var out = [];
-    for (var i = 0; i < labels.length; i += step) out.push(i);
-    if (out[out.length - 1] !== labels.length - 1) out.push(labels.length - 1);
+    for (var i = 0; i < n; i += step) out.push(i);
+    if (out[out.length - 1] !== n - 1) out.push(n - 1);
     return out;
+  }
+  function truncateLabel(s, maxChars) {
+    s = String(s === undefined || s === null ? "" : s);
+    if (!maxChars || s.length <= maxChars) return s;
+    return s.slice(0, Math.max(1, maxChars - 1)) + "…";
+  }
+  /* Plan de etiquetas del eje X: cuántas se pintan y si van rotadas.
+     Sin opts.all muestrea (fechas de una evolución); con opts.all pinta
+     todas (categorías de barras) y rota si no caben en su hueco. */
+  function planXLabels(labels, plotWidth, fontPx, opts) {
+    opts = opts || {};
+    labels = labels || [];
+    var n = labels.length;
+    if (!n) return { indices: [], rotate: false, maxChars: 0 };
+    var charW = (fontPx || 12) * 0.52;
+    var longest = 0;
+    labels.forEach(function (l) { longest = Math.max(longest, String(l).length); });
+    var labelW = longest * charW + 6;
+    var indices, slot;
+    if (opts.all) {
+      indices = labels.map(function (_, i) { return i; });
+      slot = plotWidth / n;
+    } else {
+      var fit = Math.max(2, Math.floor(plotWidth / labelW));
+      indices = xLabelPositions(labels, Math.min(n, fit));
+      slot = plotWidth / Math.max(1, indices.length);
+    }
+    var rotate = labelW > slot * 1.15 && longest > 7;
+    return {
+      indices: indices, rotate: rotate,
+      /* Sin rotar caben enteras (el muestreo ya dejó hueco); rotadas se
+         recortan a 18 caracteres para no invadir el gráfico. */
+      maxChars: rotate ? 18 : longest
+    };
+  }
+
+  /* ----- Reparto redondo / anillas (funciones puras) ----- */
+  /* Porcentajes con un decimal que suman exactamente 100,0 (resto mayor). */
+  function largestRemainderPcts(values, decimals) {
+    var total = values.reduce(function (a, b) { return a + b; }, 0);
+    if (!total) return values.map(function () { return 0; });
+    var factor = Math.pow(10, decimals === undefined ? 1 : decimals);
+    var raw = values.map(function (v) { return v / total * 100 * factor; });
+    var base = raw.map(function (v) { return Math.floor(v); });
+    var rest = Math.round(100 * factor) - base.reduce(function (a, b) { return a + b; }, 0);
+    var order = raw.map(function (v, i) { return { i: i, frac: v - Math.floor(v) }; })
+      .sort(function (a, b) { return b.frac - a.frac; });
+    for (var k = 0; k < rest && k < order.length; k++) base[order[k].i] += 1;
+    return base.map(function (v) { return v / factor; });
+  }
+  function fmtPctSlice(pct) {
+    if (!isFinite(pct)) return "—";
+    return Number(pct).toLocaleString("es-ES", { minimumFractionDigits: 0, maximumFractionDigits: 1 }) + " %";
+  }
+  /* Porciones del gráfico redondo: solo valores positivos (un reparto no
+     admite negativos ni ceros), ordenadas de mayor a menor, con la cola
+     agrupada en «Otros» si hay más de maxSlices. Ángulos desde arriba
+     (-90°) en sentido horario; pct suma 100,0. */
+  function pieSlices(items, opts) {
+    opts = opts || {};
+    var maxSlices = Math.max(2, opts.maxSlices || 8);
+    var clean = (items || [])
+      .filter(function (x) { return x && isFinite(x.value) && x.value > 0; })
+      .map(function (x) { return { label: String(x.label || "Sin categoría"), value: Number(x.value), color: x.color || null }; })
+      .sort(function (a, b) { return b.value - a.value; });
+    if (!clean.length) return { slices: [], total: 0 };
+    if (clean.length > maxSlices) {
+      var head = clean.slice(0, maxSlices - 1), tail = clean.slice(maxSlices - 1);
+      head.push({
+        label: opts.othersLabel || "Otros",
+        value: tail.reduce(function (a, x) { return a + x.value; }, 0),
+        color: "#b8ab9c", others: tail.length
+      });
+      clean = head;
+    }
+    var total = clean.reduce(function (a, x) { return a + x.value; }, 0);
+    var pcts = largestRemainderPcts(clean.map(function (x) { return x.value; }), 1);
+    var angle = -Math.PI / 2;
+    var slices = clean.map(function (x, i) {
+      var sweep = x.value / total * Math.PI * 2;
+      var slice = {
+        label: x.label, value: x.value, pct: pcts[i],
+        color: x.color || PALETTE[i % PALETTE.length],
+        startAngle: angle, endAngle: angle + sweep
+      };
+      if (x.others) slice.others = x.others;
+      angle += sweep;
+      return slice;
+    });
+    return { slices: slices, total: total };
+  }
+  /* Texto legible sobre un color de porción (blanco o marrón oscuro). */
+  function textOnColor(hex) {
+    var m = /^#?([0-9a-f]{6})$/i.exec(String(hex || ""));
+    if (!m) return "#ffffff";
+    var n = parseInt(m[1], 16);
+    var r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+    var lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    return lum > 0.62 ? "#3a2e26" : "#ffffff";
+  }
+
+  /* ----- Dibujo ----- */
+  function drawEmpty(ctx, w, h, msg, theme) {
+    ctx.clearRect(0, 0, w, h);
+    ctx.font = "14px sans-serif"; ctx.fillStyle = (theme || THEME_LIGHT).muted;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(msg, w / 2, h / 2);
+  }
+  /* Margen izquierdo según la etiqueta más ancha del eje Y, para que los
+     números («1.250 €») no se recorten en el lateral. */
+  function measurePadLeft(ctx, axis, fmtY, scale, w) {
+    ctx.font = (12 * scale) + "px sans-serif";
+    var maxW = 0;
+    axis.ticks.forEach(function (t) { maxW = Math.max(maxW, ctx.measureText(fmtY(t)).width); });
+    return Math.min(Math.max(maxW + 14 * scale, 38 * scale), w * 0.42);
+  }
+  function drawAxes(ctx, w, h, scale, pad, axis, fmtY, theme) {
+    var plotH = h - pad.t - pad.b;
+    var yOf = function (v) { return pad.t + plotH * (1 - (v - axis.min) / (axis.max - axis.min)); };
+    ctx.font = (12 * scale) + "px sans-serif";
+    ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    axis.ticks.forEach(function (t) {
+      var y = yOf(t);
+      ctx.strokeStyle = theme.grid; ctx.lineWidth = 1 * scale;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.fillStyle = theme.muted;
+      ctx.fillText(fmtY(t), pad.l - 7 * scale, y);
+    });
+    ctx.strokeStyle = theme.axis; ctx.lineWidth = 1.2 * scale;
+    ctx.beginPath(); ctx.moveTo(pad.l, h - pad.b); ctx.lineTo(w - pad.r, h - pad.b); ctx.stroke();
+    if (axis.min < 0 && axis.max > 0) {
+      var y0 = yOf(0);
+      ctx.beginPath(); ctx.moveTo(pad.l, y0); ctx.lineTo(w - pad.r, y0); ctx.stroke();
+    }
+    return yOf;
+  }
+  function drawXLabels(ctx, labels, plan, xOf, y, w, scale, theme) {
+    ctx.font = (12 * scale) + "px sans-serif";
+    ctx.fillStyle = theme.muted;
+    plan.indices.forEach(function (i) {
+      var text = truncateLabel(labels[i], plan.maxChars);
+      var x = xOf(i);
+      if (plan.rotate) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(-Math.PI / 5);
+        ctx.textAlign = "right"; ctx.textBaseline = "middle";
+        ctx.fillText(text, 0, 0);
+        ctx.restore();
+      } else {
+        var half = ctx.measureText(text).width / 2;
+        var cx = Math.max(half + 1, Math.min(w - half - 1, x));
+        ctx.textAlign = "center"; ctx.textBaseline = "top";
+        ctx.fillText(text, cx, y);
+      }
+    });
   }
   function drawLineChart(ctx, w, h, series, opts) {
     opts = opts || {};
     var scale = opts.scale || 1;
-    var pad = { l: 52 * scale, r: 12 * scale, t: 14 * scale, b: 28 * scale };
+    var theme = chartTheme(opts);
     var labels = opts.labels || [];
     var all = [];
-    series.forEach(function (s) { (s.values || []).forEach(function (v) { if (v !== null && v !== undefined && isFinite(v)) all.push(v); }); });
-    if (!all.length) { drawEmpty(ctx, w, h, "Sin datos en este periodo"); return; }
-    var min = opts.minZero ? 0 : Math.min.apply(null, all);
-    var max = Math.max.apply(null, all);
-    if (max - min < 0.0001) { max = min + 1; }
-    if (!opts.minZero) { var padY = (max - min) * 0.12 || 1; min -= padY; max += padY; }
-    var ticks = yTicks(min, max, 4); ticks._min = ticks[0]; ticks._max = ticks[ticks.length - 1];
-    if (opts.minZero) { ticks._min = 0; }
-    var yOf = function (v) { return pad.t + (h - pad.b - pad.t) * (1 - (v - ticks._min) / (ticks._max - ticks._min)); };
-    var xOf = function (i) { return labels.length > 1 ? pad.l + (w - pad.l - pad.r) * i / (labels.length - 1) : (pad.l + w - pad.r) / 2; };
-    drawAxes(ctx, w, h, scale, pad, ticks, opts.fmtY || fmtNum);
-    ctx.font = (12 * scale) + "px sans-serif";
-    ctx.fillStyle = "#6b7280"; ctx.textAlign = "center"; ctx.textBaseline = "top";
-    xLabelPositions(labels, 6).forEach(function (i) { ctx.fillText(String(labels[i]).slice(0, 12), xOf(i), h - 22 * scale); });
-    series.forEach(function (s) {
+    (series || []).forEach(function (s) {
+      (s.values || []).forEach(function (v) { if (v !== null && v !== undefined && isFinite(v)) all.push(v); });
+    });
+    if (!all.length) { drawEmpty(ctx, w, h, "Sin datos en este periodo", theme); return; }
+    var dataMin = Math.min.apply(null, all), dataMax = Math.max.apply(null, all);
+    if (!opts.minZero && dataMax > dataMin) {
+      var padY = (dataMax - dataMin) * 0.08;
+      dataMin -= padY; dataMax += padY;
+    }
+    var axis = axisTicks(dataMin, dataMax, { count: 4, minZero: !!opts.minZero });
+    var fmtY = axisFormatter(opts, axis);
+    var pad = { l: measurePadLeft(ctx, axis, fmtY, scale, w), r: 12 * scale, t: 14 * scale, b: 30 * scale };
+    var plan = planXLabels(labels, w - pad.l - pad.r, 12 * scale);
+    if (plan.rotate) pad.b = 62 * scale;
+    var yOf = drawAxes(ctx, w, h, scale, pad, axis, fmtY, theme);
+    var xOf = function (i) {
+      return labels.length > 1 ? pad.l + (w - pad.l - pad.r) * i / (labels.length - 1) : (pad.l + w - pad.r) / 2;
+    };
+    drawXLabels(ctx, labels, plan, xOf, h - pad.b + 7 * scale, w, scale, theme);
+    (series || []).forEach(function (s) {
       ctx.strokeStyle = s.color || PALETTE[0];
-      ctx.lineWidth = 2 * scale;
+      ctx.lineWidth = 2.2 * scale;
+      ctx.lineJoin = "round"; ctx.lineCap = "round";
       ctx.setLineDash(s.dashed ? [5 * scale, 4 * scale] : []);
       ctx.beginPath();
       var started = false;
@@ -263,32 +516,128 @@
   function drawBarChart(ctx, w, h, items, opts) {
     opts = opts || {};
     var scale = opts.scale || 1;
-    var pad = { l: 52 * scale, r: 12 * scale, t: 22 * scale, b: 28 * scale };
-    if (!items.length) { drawEmpty(ctx, w, h, "Sin datos en este periodo"); return; }
-    var max = Math.max.apply(null, items.map(function (x) { return x.value; }));
-    if (!isFinite(max) || max <= 0) max = 1;
-    var ticks = yTicks(0, max, 4); ticks._min = 0; ticks._max = ticks[ticks.length - 1];
-    drawAxes(ctx, w, h, scale, pad, ticks, opts.fmtY || fmtNum);
+    var theme = chartTheme(opts);
+    items = (items || []).filter(function (x) { return x && isFinite(x.value); });
+    if (!items.length) { drawEmpty(ctx, w, h, "Sin datos en este periodo", theme); return; }
+    var dataMin = Math.min.apply(null, items.map(function (x) { return x.value; }));
+    var dataMax = Math.max.apply(null, items.map(function (x) { return x.value; }));
+    var axis = axisTicks(dataMin, dataMax, { count: 4, minZero: true });
+    var fmtY = axisFormatter(opts, axis);
+    var fmtValue = typeof opts.fmtValue === "function" ? opts.fmtValue : fmtY;
+    var pad = { l: measurePadLeft(ctx, axis, fmtY, scale, w), r: 12 * scale, t: 24 * scale, b: 30 * scale };
+    var labels = items.map(function (x) { return x.label; });
+    var plan = planXLabels(labels, w - pad.l - pad.r, 12 * scale, { all: true });
+    if (plan.rotate) pad.b = 66 * scale;
+    else if (dataMin < 0) pad.b = 44 * scale;
+    var yOf = drawAxes(ctx, w, h, scale, pad, axis, fmtY, theme);
     var slot = (w - pad.l - pad.r) / items.length;
     var barW = Math.min(slot * 0.62, 52 * scale);
-    ctx.font = (11 * scale) + "px sans-serif";
+    var yZero = yOf(0);
+    ctx.font = (12 * scale) + "px sans-serif";
     items.forEach(function (item, i) {
       var x = pad.l + slot * i + (slot - barW) / 2;
-      var yTop = pad.t + (h - pad.b - pad.t) * (1 - item.value / ticks._max);
+      var yVal = yOf(item.value);
       ctx.fillStyle = item.color || PALETTE[i % PALETTE.length];
-      ctx.fillRect(x, yTop, barW, (h - pad.b) - yTop);
-      ctx.fillStyle = "#374151";
-      ctx.textAlign = "center"; ctx.textBaseline = "bottom";
-      ctx.fillText((opts.fmtY || fmtNum)(item.value), x + barW / 2, yTop - 4 * scale);
-      ctx.fillStyle = "#6b7280"; ctx.textBaseline = "top";
-      ctx.fillText(String(item.label).slice(0, 12), x + barW / 2, h - 22 * scale);
+      ctx.fillRect(x, Math.min(yVal, yZero), barW, Math.max(1.5 * scale, Math.abs(yZero - yVal)));
+      ctx.fillStyle = theme.text;
+      ctx.textAlign = "center";
+      if (item.value >= 0) { ctx.textBaseline = "bottom"; ctx.fillText(fmtValue(item.value), x + barW / 2, yVal - 4 * scale); }
+      else { ctx.textBaseline = "top"; ctx.fillText(fmtValue(item.value), x + barW / 2, yVal + 4 * scale); }
     });
+    drawXLabels(ctx, labels, plan, function (i) { return pad.l + slot * i + slot / 2; },
+      h - pad.b + 7 * scale, w, scale, theme);
   }
-  function drawEmpty(ctx, w, h, msg) {
-    ctx.clearRect(0, 0, w, h);
-    ctx.font = "14px sans-serif"; ctx.fillStyle = "#6b7280";
+  /* Gráfico redondo (pie) y de anillas (donut si opts.donut o innerRatio).
+     Leyenda: en la app va en HTML bajo el canvas (accesible y adaptable);
+     con opts.legend se dibuja dentro del canvas (PDF). Devuelve
+     { slices, total } con valores y porcentajes ya calculados. */
+  function drawPieChart(ctx, w, h, items, opts) {
+    opts = opts || {};
+    var scale = opts.scale || 1;
+    var theme = chartTheme(opts);
+    var data = pieSlices(items, opts);
+    if (!data.slices.length) {
+      drawEmpty(ctx, w, h, "Sin datos para repartir en este periodo", theme);
+      return data;
+    }
+    var fmtValue = typeof opts.fmtValue === "function" ? opts.fmtValue : function (v) { return fmtNum(v, 0); };
+    var innerRatio = opts.innerRatio !== undefined ? opts.innerRatio : (opts.donut ? 0.58 : 0);
+    innerRatio = Math.max(0, Math.min(0.85, innerRatio));
+    var legendSide = !!opts.legend && w >= 480 * scale;
+    var legendBottom = !!opts.legend && !legendSide;
+    var rowH = 24 * scale;
+    var legendH = legendBottom ? data.slices.length * rowH + 8 * scale : 0;
+    var cx, cy, r;
+    if (legendSide) {
+      cx = w * 0.30; cy = h / 2;
+      r = Math.min(w * 0.27, h / 2 - 10 * scale);
+    } else {
+      cx = w / 2; cy = (h - legendH) / 2;
+      r = Math.min(w, h - legendH) / 2 - 8 * scale;
+    }
+    r = Math.max(10 * scale, r);
+    var innerR = r * innerRatio;
+    data.slices.forEach(function (s) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, s.startAngle, s.endAngle);
+      if (innerR > 0) ctx.arc(cx, cy, innerR, s.endAngle, s.startAngle, true);
+      else ctx.lineTo(cx, cy);
+      ctx.closePath();
+      ctx.fillStyle = s.color;
+      ctx.fill();
+      ctx.strokeStyle = theme.surface;
+      ctx.lineWidth = 2 * scale;
+      ctx.stroke();
+    });
+    /* Porcentaje dentro de las porciones con sitio (≥ 7 %). */
+    ctx.font = "bold " + (13 * scale) + "px sans-serif";
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.fillText(msg, w / 2, h / 2);
+    data.slices.forEach(function (s) {
+      if (s.pct < 7 || data.slices.length === 1) return;
+      var mid = (s.startAngle + s.endAngle) / 2;
+      var lr = innerR > 0 ? (r + innerR) / 2 : r * 0.68;
+      ctx.fillStyle = textOnColor(s.color);
+      ctx.fillText(fmtPctSlice(s.pct), cx + Math.cos(mid) * lr, cy + Math.sin(mid) * lr);
+    });
+    if (innerR > 0 && (opts.centerValue || opts.centerLabel)) {
+      if (opts.centerValue) {
+        ctx.fillStyle = theme.text;
+        ctx.font = "bold " + (20 * scale) + "px sans-serif";
+        ctx.fillText(String(opts.centerValue), cx, cy - (opts.centerLabel ? 11 * scale : 0));
+      }
+      if (opts.centerLabel) {
+        ctx.fillStyle = theme.muted;
+        ctx.font = (12 * scale) + "px sans-serif";
+        ctx.fillText(String(opts.centerLabel), cx, cy + (opts.centerValue ? 15 * scale : 0));
+      }
+    }
+    if (opts.legend) {
+      var lx = legendSide ? w * 0.60 : 14 * scale;
+      var ly = legendSide
+        ? Math.max(16 * scale, cy - (data.slices.length * rowH) / 2 + rowH / 2)
+        : h - legendH + rowH / 2 + 4 * scale;
+      var maxTextW = (legendSide ? w - lx - 10 * scale : w - lx - 34 * scale);
+      ctx.font = (13 * scale) + "px sans-serif";
+      ctx.textAlign = "left"; ctx.textBaseline = "middle";
+      data.slices.forEach(function (s, i) {
+        var y = ly + i * rowH;
+        ctx.fillStyle = s.color;
+        ctx.fillRect(lx, y - 6 * scale, 12 * scale, 12 * scale);
+        ctx.fillStyle = theme.text;
+        var text = s.label + " — " + fmtValue(s.value) + " (" + fmtPctSlice(s.pct) + ")";
+        while (text.length > 4 && ctx.measureText(text).width > maxTextW) text = text.slice(0, -2);
+        if (text !== s.label + " — " + fmtValue(s.value) + " (" + fmtPctSlice(s.pct) + ")") text += "…";
+        ctx.fillText(text, lx + 20 * scale, y);
+      });
+    }
+    return data;
+  }
+  function drawDonutChart(ctx, w, h, items, opts) {
+    var o = {}, k;
+    opts = opts || {};
+    for (k in opts) o[k] = opts[k];
+    o.donut = true;
+    return drawPieChart(ctx, w, h, items, o);
   }
   function fitCanvas(canvas, heightCss) {
     var dpr = (typeof window !== "undefined" && window.devicePixelRatio) || 1;
@@ -310,27 +659,34 @@
     style.id = STYLES_ID;
     style.textContent = [
       ".rep-root .rep-chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}",
-      ".rep-root .rep-chip{min-height:44px;padding:10px 14px;border:1px solid var(--border,#d8dee6);border-radius:999px;background:var(--surface,#fff);color:var(--text,#1f2937);font-size:16px;cursor:pointer}",
-      ".rep-root .rep-chip.active{background:var(--accent,#5f7f5c);color:#fff;border-color:var(--accent,#5f7f5c)}",
+      ".rep-root .rep-chip{min-height:44px;padding:10px 14px;border:1px solid var(--line,#d8dee6);border-radius:999px;background:var(--surface,#fff);color:var(--text,#1f2937);font-size:16px;cursor:pointer}",
+      ".rep-root .rep-chip.active{background:var(--accent,#718b72);color:#fff;border-color:var(--accent,#718b72)}",
       ".rep-root .rep-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}",
       ".rep-root .rep-field label{display:block;font-size:14px;color:var(--muted,#6b7280);margin-bottom:4px}",
-      ".rep-root .rep-field input,.rep-root .rep-field select{width:100%;min-height:44px;font-size:16px;padding:10px 12px;border:1px solid var(--border,#d8dee6);border-radius:10px;background:var(--surface,#fff);color:var(--text,#1f2937);box-sizing:border-box}",
+      ".rep-root .rep-field input,.rep-root .rep-field select{width:100%;min-height:44px;font-size:16px;padding:10px 12px;border:1px solid var(--line,#d8dee6);border-radius:10px;background:var(--surface,#fff);color:var(--text,#1f2937);box-sizing:border-box}",
       ".rep-root .rep-check{display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px}",
       ".rep-root .rep-check input{width:22px;height:22px}",
       ".rep-root canvas.rep-chart{width:100%;display:block}",
       ".rep-root .rep-legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--muted,#6b7280);margin:6px 0 2px}",
       ".rep-root .rep-legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}",
       ".rep-root .rep-summary{display:grid;grid-template-columns:1fr 1fr;gap:10px}",
-      ".rep-root .rep-stat{background:var(--surface-muted,#f3f4f6);border-radius:12px;padding:12px}",
+      ".rep-root .rep-stat{background:var(--surface2,#f3f4f6);border-radius:12px;padding:12px}",
       ".rep-root .rep-stat b{display:block;font-size:20px}",
       ".rep-root .rep-stat span{font-size:14px;color:var(--muted,#6b7280)}",
       ".rep-root .rep-stat small{display:block;font-size:13px;color:var(--muted,#6b7280)}",
       ".rep-root .rep-table{width:100%;border-collapse:collapse;font-size:15px}",
-      ".rep-root .rep-table th,.rep-root .rep-table td{padding:9px 6px;border-bottom:1px solid var(--border,#e5e7eb);text-align:left}",
+      ".rep-root .rep-table th,.rep-root .rep-table td{padding:9px 6px;border-bottom:1px solid var(--line,#e5e7eb);text-align:left}",
       ".rep-root .rep-table td:last-child,.rep-root .rep-table th:last-child{text-align:right}",
       ".rep-root .rep-note{font-size:14px;color:var(--muted,#6b7280)}",
       ".rep-root .rep-actions{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}",
       ".rep-root .rep-actions .btn{min-height:44px;font-size:16px}",
+      ".rep-root canvas.rep-pie{max-width:340px;margin:0 auto}",
+      ".rep-root .rep-pie-legend{list-style:none;margin:10px 0 2px;padding:0;display:grid;gap:2px}",
+      ".rep-root .rep-pie-legend li{display:flex;align-items:center;gap:9px;min-height:32px;font-size:15px}",
+      ".rep-root .rep-pie-legend i{width:14px;height:14px;border-radius:4px;flex:0 0 auto}",
+      ".rep-root .rep-pie-label{flex:1;min-width:0;overflow-wrap:anywhere}",
+      ".rep-root .rep-pie-legend b{font-variant-numeric:tabular-nums;white-space:nowrap}",
+      ".rep-root .rep-pie-pct{color:var(--muted,#6b7280);min-width:56px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}",
       "@media(max-width:650px){.rep-root .rep-grid{grid-template-columns:1fr 1fr}.rep-root .rep-summary{grid-template-columns:1fr 1fr}}"
     ].join("\n");
     document.head.appendChild(style);
@@ -367,8 +723,13 @@
       title: "Gastos", empty: !items.length,
       emptyHint: "No hay gastos registrados en este periodo. Añade gastos en la sección Gastos y vuelve aquí para verlos.",
       summary: summary,
-      line: { labels: bucketLabels(buckets), series: lineSeries, fmtY: money, minZero: true },
-      bar: { items: byCat.slice(0, 8).map(function (c, i) { return { label: c.label, value: Math.round(c.value * 100) / 100, color: PALETTE[i % PALETTE.length] }; }), fmtY: money },
+      line: { labels: bucketLabels(buckets), series: lineSeries, unit: "eur", minZero: true },
+      bar: { items: byCat.slice(0, 8).map(function (c, i) { return { label: c.label, value: Math.round(c.value * 100) / 100, color: PALETTE[i % PALETTE.length] }; }), unit: "eur" },
+      pie: {
+        title: "Reparto por categoría", donut: true, fmtValue: money,
+        centerLabel: "Gasto total", centerValue: money(total),
+        items: byCat.map(function (c, i) { return { label: c.label, value: Math.round(c.value * 100) / 100, color: PALETTE[i % PALETTE.length] }; })
+      },
       table: {
         headers: ["Categoría", "Importe", "%"],
         rows: byCat.map(function (c) { return [c.label, money(c.value), fmtPct(total ? c.value / total * 100 : 0)]; })
@@ -403,12 +764,30 @@
     var barItems = (state && state.gradeStudent ? bySubject : byStudent).slice(0, 8).map(function (e, i) {
       return { label: e.label, value: e.value, color: PALETTE[i % PALETTE.length] };
     });
+    var bands = [
+      { label: "Suspenso (menos de 5)", value: 0, color: "#d96c5f" },
+      { label: "Aprobado (5 a 6,9)", value: 0, color: "#d9a441" },
+      { label: "Notable (7 a 8,9)", value: 0, color: "#7d9b76" },
+      { label: "Sobresaliente (9 a 10)", value: 0, color: "#5b8a9e" }
+    ];
+    items.forEach(function (x) {
+      var g = grade10(x);
+      if (g === null) return;
+      if (g < 5) bands[0].value++; else if (g < 7) bands[1].value++;
+      else if (g < 9) bands[2].value++; else bands[3].value++;
+    });
     return {
       title: "Notas", empty: !items.length,
       emptyHint: "No hay evaluaciones en este periodo. Añade notas en Clases particulares y vuelve aquí para verlas.",
       summary: summary,
-      line: { labels: bucketLabels(buckets), series: lineSeries, fmtY: function (v) { return fmtNum(v, 1); }, minZero: false },
-      bar: { items: barItems, fmtY: function (v) { return fmtNum(v, 1); } },
+      line: { labels: bucketLabels(buckets), series: lineSeries, minZero: false },
+      bar: { items: barItems },
+      pie: {
+        title: "Notas por franja", donut: true,
+        fmtValue: function (v) { return fmtNum(v, 0); },
+        centerLabel: "Evaluaciones", centerValue: String(items.length),
+        items: bands
+      },
       table: {
         headers: ["Fecha", "Alumno", "Nota"],
         rows: items.slice().sort(function (a, b) { return (b.date || "").localeCompare(a.date || ""); }).slice(0, 15).map(function (x) {
@@ -451,8 +830,18 @@
       title: title, empty: !items.length,
       emptyHint: "No hay registros de " + title.toLowerCase() + " en este periodo. Añade mediciones en Mi espacio (salud) y vuelve aquí para verlas.",
       summary: summary,
-      line: { labels: bucketLabels(buckets), series: lineSeries, fmtY: function (v) { return fmtNum(v, 1); }, minZero: false },
-      bar: { items: [], fmtY: function (v) { return fmtNum(v, 1); } },
+      line: { labels: bucketLabels(buckets), series: lineSeries, unit: unitLabel, minZero: false },
+      bar: { items: [] },
+      pie: type === "sleep" ? {
+        title: "Noches por duración", donut: false,
+        fmtValue: function (v) { return fmtNum(v, 0); },
+        items: [
+          { label: "Menos de 6 h", value: vals.filter(function (v) { return v < 6; }).length, color: "#d96c5f" },
+          { label: "De 6 a 7 h", value: vals.filter(function (v) { return v >= 6 && v < 7; }).length, color: "#d9a441" },
+          { label: "De 7 a 8 h", value: vals.filter(function (v) { return v >= 7 && v < 8; }).length, color: "#7d9b76" },
+          { label: "8 h o más", value: vals.filter(function (v) { return v >= 8; }).length, color: "#5b8a9e" }
+        ]
+      } : null,
       table: {
         headers: ["Fecha", title],
         rows: items.slice().sort(function (a, b) { return (b.date || "").localeCompare(a.date || ""); }).slice(0, 15).map(function (x) {
@@ -504,8 +893,18 @@
       title: "Hábitos", empty: !habits.length,
       emptyHint: "No tienes hábitos creados. Crea hábitos en la sección Hábitos y vuelve aquí para ver su cumplimiento.",
       summary: summary,
-      line: { labels: bucketLabels(buckets), series: [{ label: "Hábitos completados", color: PALETTE[4], values: bucketTotals(buckets) }], fmtY: function (v) { return fmtNum(v, 0); }, minZero: true },
-      bar: { items: perHabit.slice(0, 8).map(function (x, i) { return { label: x.label, value: x.pct, color: PALETTE[i % PALETTE.length] }; }), fmtY: function (v) { return fmtNum(v, 0) + " %"; } },
+      line: { labels: bucketLabels(buckets), series: [{ label: "Hábitos completados", color: PALETTE[1], values: bucketTotals(buckets) }], minZero: true },
+      bar: { items: perHabit.slice(0, 8).map(function (x, i) { return { label: x.label, value: x.pct, color: PALETTE[i % PALETTE.length] }; }), unit: "pct" },
+      pie: {
+        title: "Cumplimiento global", donut: true,
+        fmtValue: function (v) { return fmtNum(v, 0) + " días"; },
+        centerLabel: "Cumplimiento",
+        centerValue: (habits.length && days ? Math.round(totalDone / (habits.length * days) * 100) : 0) + " %",
+        items: [
+          { label: "Completados", value: totalDone, color: "#7d9b76" },
+          { label: "Pendientes", value: Math.max(0, habits.length * days - totalDone), color: "#d8cfc2" }
+        ]
+      },
       table: {
         headers: ["Hábito", "Días", "%"],
         rows: perHabit.map(function (x) { return [x.label, x.done + " de " + x.days, x.pct + " %"]; })
@@ -565,6 +964,22 @@
         return '<span><i style="background:' + (s.color || PALETTE[0]) + '"></i>' + esc(s.label) + "</span>";
       }).join("") + "</div>";
     }
+    var pieSection = "";
+    if (vm.pie && vm.pie.items && vm.pie.items.length) {
+      var pieData = pieSlices(vm.pie.items, { maxSlices: vm.pie.maxSlices });
+      if (pieData.slices.length) {
+        var fmtV = typeof vm.pie.fmtValue === "function" ? vm.pie.fmtValue : fmtNum;
+        var pieAria = vm.pie.title + ": " + pieData.slices.map(function (s) {
+          return s.label + " " + fmtV(s.value) + " (" + fmtPctSlice(s.pct) + ")";
+        }).join(", ");
+        pieSection = '<section class="card"><h2>' + esc(vm.pie.title) + "</h2>" +
+          '<canvas class="rep-chart rep-pie" data-chart="pie" role="img" aria-label="' + esc(pieAria) + '"></canvas>' +
+          '<ul class="rep-pie-legend">' + pieData.slices.map(function (s) {
+            return '<li><i style="background:' + s.color + '"></i><span class="rep-pie-label">' + esc(s.label) +
+              "</span><b>" + esc(fmtV(s.value)) + '</b><span class="rep-pie-pct">' + esc(fmtPctSlice(s.pct)) + "</span></li>";
+          }).join("") + "</ul></section>";
+      }
+    }
     var table = "";
     if (vm.table && vm.table.rows.length) {
       table = '<section class="card"><h2>Detalle</h2><div style="overflow-x:auto"><table class="rep-table"><thead><tr>' +
@@ -587,8 +1002,9 @@
       "</section>" +
       (vm.empty ? '<section class="card"><h2>' + esc(vm.title) + "</h2><p>" + esc(vm.emptyHint) + "</p></section>" :
         '<section class="card"><h2>' + esc(vm.title) + " · " + esc(rangeLabel(range)) + '</h2><div class="rep-summary">' + summary + "</div></section>" +
-        '<section class="card"><h2>Evolución</h2>' + legend + '<canvas class="rep-chart" data-chart="line"></canvas></section>' +
-        (vm.bar.items.length ? '<section class="card"><h2>Desglose</h2><canvas class="rep-chart" data-chart="bar"></canvas></section>' : "") +
+        '<section class="card"><h2>Evolución</h2>' + legend + '<canvas class="rep-chart" data-chart="line" role="img" aria-label="Gráfico de evolución de ' + esc(vm.title) + ' con los valores en el eje vertical"></canvas></section>' +
+        (vm.bar.items.length ? '<section class="card"><h2>Desglose</h2><canvas class="rep-chart" data-chart="bar" role="img" aria-label="Gráfico de barras de ' + esc(vm.title) + ' con los valores en el eje vertical"></canvas></section>' : "") +
+        pieSection +
         table);
     requestAnimationFrame(drawCharts);
   }
@@ -598,13 +1014,21 @@
     var vm = currentModel.vm;
     var lineCanvas = rootEl.querySelector('[data-chart="line"]');
     if (lineCanvas && vm.line) {
-      var fit = fitCanvas(lineCanvas, 220);
-      drawLineChart(fit.ctx, fit.w, fit.h, vm.line.series, { labels: vm.line.labels, fmtY: vm.line.fmtY, minZero: vm.line.minZero });
+      var fit = fitCanvas(lineCanvas, 230);
+      drawLineChart(fit.ctx, fit.w, fit.h, vm.line.series, { labels: vm.line.labels, unit: vm.line.unit, fmtY: vm.line.fmtY, minZero: vm.line.minZero });
     }
     var barCanvas = rootEl.querySelector('[data-chart="bar"]');
     if (barCanvas && vm.bar && vm.bar.items.length) {
-      var fitB = fitCanvas(barCanvas, 220);
-      drawBarChart(fitB.ctx, fitB.w, fitB.h, vm.bar.items, { fmtY: vm.bar.fmtY });
+      var fitB = fitCanvas(barCanvas, 240);
+      drawBarChart(fitB.ctx, fitB.w, fitB.h, vm.bar.items, { unit: vm.bar.unit, fmtY: vm.bar.fmtY, fmtValue: vm.bar.fmtValue });
+    }
+    var pieCanvas = rootEl.querySelector('[data-chart="pie"]');
+    if (pieCanvas && vm.pie && vm.pie.items && vm.pie.items.length) {
+      var fitP = fitCanvas(pieCanvas, 260);
+      drawPieChart(fitP.ctx, fitP.w, fitP.h, vm.pie.items, {
+        donut: !!vm.pie.donut, fmtValue: vm.pie.fmtValue, maxSlices: vm.pie.maxSlices,
+        centerLabel: vm.pie.centerLabel, centerValue: vm.pie.centerValue
+      });
     }
   }
 
@@ -615,8 +1039,15 @@
     var ctx = canvas.getContext("2d");
     ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, w, h);
     var scale = w / 620;
-    if (kind === "line") drawLineChart(ctx, w, h, vm.line.series, { labels: vm.line.labels, fmtY: vm.line.fmtY, minZero: vm.line.minZero, scale: scale });
-    else drawBarChart(ctx, w, h, vm.bar.items, { fmtY: vm.bar.fmtY, scale: scale });
+    /* El PDF va sobre fondo blanco: tema claro forzado y leyenda dentro
+       del canvas en el gráfico redondo (no hay HTML en la página). */
+    if (kind === "line") drawLineChart(ctx, w, h, vm.line.series, { labels: vm.line.labels, unit: vm.line.unit, fmtY: vm.line.fmtY, minZero: vm.line.minZero, scale: scale, theme: "light" });
+    else if (kind === "pie") drawPieChart(ctx, w, h, vm.pie.items, {
+      donut: !!vm.pie.donut, fmtValue: vm.pie.fmtValue, maxSlices: vm.pie.maxSlices,
+      centerLabel: vm.pie.centerLabel, centerValue: vm.pie.centerValue,
+      legend: true, scale: scale, theme: "light"
+    });
+    else drawBarChart(ctx, w, h, vm.bar.items, { unit: vm.bar.unit, fmtY: vm.bar.fmtY, fmtValue: vm.bar.fmtValue, scale: scale, theme: "light" });
     return canvas;
   }
   function renderPdfPage(vm, range, pageIndex, generatedAt) {
@@ -655,16 +1086,26 @@
       ctx.font = "24px sans-serif"; ctx.fillStyle = "#6b7280";
       ctx.fillText("Evolución en el periodo" + (state.compare ? " (línea discontinua: periodo anterior)" : ""), M, y);
     } else {
+      var hasPie = !!(vm.pie && vm.pie.items && vm.pie.items.length && pieSlices(vm.pie.items).slices.length);
       ctx.fillText("Desglose", M, y); y += 54;
       if (vm.bar.items.length) {
-        var bar = drawChartToCanvas("bar", vm, 1100, 520);
-        ctx.drawImage(bar, M, y, 1100, 520);
-        y += 570;
+        var barH = hasPie ? 430 : 520;
+        var bar = drawChartToCanvas("bar", vm, 1100, barH);
+        ctx.drawImage(bar, M, y, 1100, barH);
+        y += barH + 46;
+      }
+      if (hasPie) {
+        ctx.font = "bold 32px sans-serif"; ctx.fillStyle = "#1f2937";
+        ctx.fillText(vm.pie.title, M, y); y += 30;
+        var pie = drawChartToCanvas("pie", vm, 1100, 440);
+        ctx.drawImage(pie, M, y, 1100, 440);
+        y += 486;
       }
       ctx.font = "bold 32px sans-serif"; ctx.fillStyle = "#1f2937";
       ctx.fillText("Detalle", M, y); y += 50;
       ctx.font = "26px sans-serif";
-      var rows = (vm.table ? vm.table.rows : []).slice(0, 26);
+      var maxRows = Math.max(0, Math.floor((H - 150 - y) / 44));
+      var rows = (vm.table ? vm.table.rows : []).slice(0, Math.min(26, maxRows));
       rows.forEach(function (r) {
         var line = r.join("  ·  ");
         ctx.fillStyle = "#1f2937";
@@ -701,7 +1142,7 @@
     try {
       var base = "informe-" + state.dataset + "-" + range.start + "--" + range.end;
       var pages = [renderPdfPage(vm, range, 0, generatedAt)];
-      if (vm.bar.items.length || (vm.table && vm.table.rows.length)) pages.push(renderPdfPage(vm, range, 1, generatedAt));
+      if (vm.bar.items.length || (vm.pie && vm.pie.items && vm.pie.items.length) || (vm.table && vm.table.rows.length)) pages.push(renderPdfPage(vm, range, 1, generatedAt));
       var files = [];
       for (var i = 0; i < pages.length; i++) {
         files.push(await canvasToJpegFile(pages[i], base + "-pag" + (i + 1) + ".jpg"));
@@ -753,6 +1194,17 @@
       window.addEventListener("resize", onResize);
       rootEl._repResizeBound = true;
     }
+    /* Al cambiar el tema claro/oscuro (clase en body) los canvas se
+       redibujan con los colores nuevos; sin esto los números quedarían
+       con el contraste del tema anterior. */
+    if (!rootEl._repThemeBound && typeof MutationObserver !== "undefined" &&
+        typeof document !== "undefined" && document.body) {
+      var themeObserver = new MutationObserver(function () {
+        if (rootEl && rootEl.clientWidth) drawCharts();
+      });
+      themeObserver.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+      rootEl._repThemeBound = true;
+    }
     state.customStart = addDaysISO(todayISO(), -29);
     state.customEnd = todayISO();
     render();
@@ -763,6 +1215,26 @@
       mount: mount,
       version: VERSION,
       datasets: DATASETS,
+      /* API de gráficos reutilizable por otros módulos. Todos dibujan en
+         un ctx 2D ya escalado (w/h en píxeles CSS) y leen el tema de las
+         variables CSS salvo que opts.theme sea "light", "dark" u objeto.
+         - drawLineChart(ctx, w, h, [{label,color,dashed,values}], {labels, unit, fmtY, minZero, scale, theme})
+         - drawBarChart(ctx, w, h, [{label,value,color}], {unit, fmtY, fmtValue, scale, theme})
+         - drawPieChart / drawDonutChart(ctx, w, h, [{label,value,color}],
+             {donut, innerRatio, fmtValue, centerLabel, centerValue, legend, maxSlices, scale, theme})
+           → devuelve { slices: [{label,value,pct,color,startAngle,endAngle}], total }
+         unit: "eur" | "pct" | texto libre ("kg", "h") para el eje Y. */
+      charts: Object.freeze({
+        drawLineChart: drawLineChart,
+        drawBarChart: drawBarChart,
+        drawPieChart: drawPieChart,
+        drawDonutChart: drawDonutChart,
+        axisTicks: axisTicks,
+        pieSlices: pieSlices,
+        fmtAxisValue: fmtAxisValue,
+        planXLabels: planXLabels,
+        palette: PALETTE.slice()
+      }),
       /* Expuestos solo para pruebas automatizadas (node --test / node --check). */
       _test: {
         resolveRange: resolveRange, previousRange: previousRange,
@@ -772,7 +1244,14 @@
         weightKg: weightKg, diffDays: diffDays, addDaysISO: addDaysISO,
         buildExpensesModel: buildExpensesModel, buildGradesModel: buildGradesModel,
         buildMetricModel: buildMetricModel, buildHabitsModel: buildHabitsModel,
-        DATASETS: DATASETS, PRESETS: PRESETS
+        niceStep: niceStep, decimalsForStep: decimalsForStep, axisTicks: axisTicks,
+        fmtAxisValue: fmtAxisValue, fmtPctSlice: fmtPctSlice,
+        xLabelPositions: xLabelPositions, planXLabels: planXLabels,
+        truncateLabel: truncateLabel, largestRemainderPcts: largestRemainderPcts,
+        pieSlices: pieSlices, textOnColor: textOnColor,
+        drawLineChart: drawLineChart, drawBarChart: drawBarChart,
+        drawPieChart: drawPieChart, drawDonutChart: drawDonutChart,
+        DATASETS: DATASETS, PRESETS: PRESETS, PALETTE: PALETTE
       }
     });
   }

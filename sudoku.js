@@ -619,6 +619,49 @@ function onClick(e) {
   }
 }
 
+/* Estilos del tablero (punto 16: «que los cuadrados estén alineados unos
+   encima de otros»). Diagnóstico de la desalineación: el <style> se
+   añadía dentro de rootEl y el primer render() lo borraba al asignar
+   rootEl.innerHTML, así que el tablero se pintaba SIN CSS: 81 botones
+   en línea, de ancho según su contenido (vacía ≠ dígito ≠ notas),
+   saltando de fila donde cupieran. Ahora el estilo se inyecta en
+   document.head (como packing.js/lottery.js), fuera del root, y
+   sobrevive a cada render().
+   Alineación: rejilla 9×9 con columnas y filas minmax(0,1fr) iguales,
+   tablero cuadrado (aspect-ratio 1/1) y casillas con box-sizing:
+   border-box, de modo que los bordes gruesos de bloque 3×3 quedan
+   DENTRO de cada columna y no desplazan las siguientes. Sin gap.
+   Solo se pintan bordes derecho/inferior (el marco lo pone el
+   contenedor), así ninguna casilla suma píxeles extra. */
+var SUDOKU_CSS = [
+  ".sudoku-root .sudoku-status{display:flex;flex-wrap:wrap;gap:4px 16px;margin-bottom:12px}",
+  ".sudoku-root .sudoku-grid{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));grid-template-rows:repeat(9,minmax(0,1fr));gap:0;width:min(100%,430px);aspect-ratio:1/1;margin:0 auto;box-sizing:border-box;border:2px solid var(--text,#27352e);border-radius:4px;overflow:hidden;background:var(--surface,#fff)}",
+  ".sudoku-root .sudoku-cell{display:flex;align-items:center;justify-content:center;width:100%;height:100%;min-width:0;min-height:0;margin:0;padding:0;box-sizing:border-box;border:0;border-right:1px solid var(--line,#c9d2c4);border-bottom:1px solid var(--line,#c9d2c4);border-radius:0;appearance:none;-webkit-appearance:none;background:var(--surface,#fff);color:var(--text,#27352e);font:inherit;font-size:clamp(16px,5.2vw,22px);font-weight:500;line-height:1;text-align:center;cursor:pointer}",
+  ".sudoku-root .sudoku-cell:nth-child(9n){border-right:0}",
+  ".sudoku-root .sudoku-cell:nth-child(n+73){border-bottom:0}",
+  ".sudoku-root .sudoku-cell.given{font-weight:700}",
+  ".sudoku-root .sudoku-cell.box-right{border-right:2px solid var(--text,#27352e)}",
+  ".sudoku-root .sudoku-cell.box-bottom{border-bottom:2px solid var(--text,#27352e)}",
+  ".sudoku-root .sudoku-cell.related{background:var(--surface2,#eef1e8)}",
+  ".sudoku-root .sudoku-cell.same{background:#dbeafe}",
+  ".sudoku-root .sudoku-cell.selected{background:#bfdbfe;box-shadow:inset 0 0 0 2px var(--accent,#718b72)}",
+  ".sudoku-root .sudoku-cell.error{color:#b3261e;font-weight:700}",
+  ".sudoku-root .sudoku-cell:disabled{cursor:default;opacity:1}",
+  ".sudoku-root .sudoku-notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));place-items:center;width:100%;height:100%;font-size:clamp(8px,2.4vw,10px);line-height:1;color:var(--muted,#7d8980)}",
+  ".sudoku-root .sudoku-pad{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px;width:min(100%,430px);margin:12px auto 0;box-sizing:border-box}",
+  ".sudoku-root .sudoku-pad-btn{width:100%;min-width:0;min-height:44px;margin:0;padding:0;font-size:18px}",
+  "@media (max-width:340px){.sudoku-root .sudoku-pad{gap:4px}}"
+].join("\n");
+
+function injectStyles() {
+  if (typeof document === "undefined" || !document.head) return;
+  if (document.getElementById && document.getElementById("sudokuStyles")) return;
+  var style = document.createElement("style");
+  style.id = "sudokuStyles";
+  style.textContent = SUDOKU_CSS;
+  document.head.appendChild(style);
+}
+
 function mount(root, deps) {
   api = deps || {};
   rootEl = root;
@@ -633,29 +676,7 @@ function mount(root, deps) {
     rootEl.addEventListener("click", onClick);
     rootEl._sudokuBound = true;
   }
-  if (!rootEl._sudokuStyle) {
-    var style = typeof document !== "undefined" ? document.createElement("style") : null;
-    if (style) {
-      style.textContent =
-        ".sudoku-root .sudoku-status{display:flex;flex-wrap:wrap;gap:4px 16px;margin-bottom:12px}" +
-        ".sudoku-root .sudoku-grid{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));max-width:430px;margin:0 auto;border:2px solid var(--hatch-widget-border,#999)}" +
-        ".sudoku-root .sudoku-cell{aspect-ratio:1/1;min-width:0;min-height:0;padding:0;font-size:18px;font-weight:500;line-height:1;background:var(--hatch-widget-surface,#fff);color:var(--hatch-widget-text,#111);border:1px solid var(--hatch-widget-border,#bbb);border-right-width:1px;border-bottom-width:1px;cursor:pointer}" +
-        ".sudoku-root .sudoku-cell.given{font-weight:700}" +
-        ".sudoku-root .sudoku-cell.box-right{border-right-width:2px}" +
-        ".sudoku-root .sudoku-cell.box-bottom{border-bottom-width:2px}" +
-        ".sudoku-root .sudoku-cell.related{background:var(--hatch-widget-surface-muted,#eef)}" +
-        ".sudoku-root .sudoku-cell.same{background:#dbeafe}" +
-        ".sudoku-root .sudoku-cell.selected{background:#bfdbfe;outline:2px solid var(--hatch-widget-accent,#2563eb);outline-offset:-2px}" +
-        ".sudoku-root .sudoku-cell.error{color:#dc2626;font-weight:700}" +
-        ".sudoku-root .sudoku-cell:disabled{cursor:default}" +
-        ".sudoku-root .sudoku-notes{display:grid;grid-template-columns:repeat(3,1fr);width:100%;height:100%;font-size:9px;line-height:1.2;color:var(--hatch-widget-muted,#555)}" +
-        ".sudoku-root .sudoku-pad{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px;max-width:430px;margin:12px auto 0}" +
-        ".sudoku-root .sudoku-pad-btn{min-height:44px;padding:0;font-size:18px}" +
-        "@media (max-width:380px){.sudoku-root .sudoku-cell{font-size:16px}.sudoku-root .sudoku-notes{font-size:8px}}";
-      rootEl.appendChild(style);
-    }
-    rootEl._sudokuStyle = true;
-  }
+  injectStyles();
   render();
   startTimer();
 }
@@ -671,7 +692,8 @@ window.MiDiaSudoku = Object.freeze({
     LEVELS: LEVELS, LEVEL_ORDER: LEVEL_ORDER, countSolutions: countSolutions,
     countGivens: countGivens, isComplete: isComplete, newGame: newGame,
     validateGame: validateGame, formatTime: formatTime, levelLabel: levelLabel,
-    generateSolvedGrid: generateSolvedGrid, emptyNotes: emptyNotes
+    generateSolvedGrid: generateSolvedGrid, emptyNotes: emptyNotes,
+    SUDOKU_CSS: SUDOKU_CSS, injectStyles: injectStyles, cellClasses: cellClasses
   }
 });
 

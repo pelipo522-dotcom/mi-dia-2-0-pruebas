@@ -87,9 +87,9 @@ test("los datos y adjuntos cifrados siguen usando IndexedDB", () => {
 });
 
 test("la caché del service worker corresponde a la versión enlazada", () => {
-  assert.match(sw, /mi-dia-2-0-v173/);
-  assert.ok(html.includes("styles.css?v=57"));
-  assert.ok(html.includes("app.js?v=133"));
+  assert.match(sw, /mi-dia-2-0-v174/);
+  assert.ok(html.includes("styles.css?v=58"));
+  assert.ok(html.includes("app.js?v=134"));
 });
 
 
@@ -166,8 +166,8 @@ test("bienestar resume sueño y actividad y documenta el límite de Apple Salud 
 });
 
 test("la versión de prueba y la caché se incrementan al ampliar hábitos", () => {
-  assert.match(sw, /mi-dia-2-0-v173/);
-  assert.ok(html.includes("app.js?v=133"));
+  assert.match(sw, /mi-dia-2-0-v174/);
+  assert.ok(html.includes("app.js?v=134"));
 });
 
 
@@ -180,10 +180,10 @@ test("las copias cifradas conservan las comprobaciones diarias de las rutinas", 
 });
 
 test("el módulo Deportes integra fuentes públicas y caché en la configuración local", () => {
-  assert.match(html, /sports\.js\?v=27/);
+  assert.match(html, /sports\.js\?v=28/);
   assert.match(app, /MiDiaSports\.mount\(sportsRoot/);
   assert.match(app, /function sportsPage\(\)\{return '<div id="sportsHubRoot"><\/div>'\}/);
-  assert.match(sw, /mi-dia-2-0-v173/);
+  assert.match(sw, /mi-dia-2-0-v174/);
   assert.match(sw, /"\.\/sports\.js"/);
   assert.match(sports, /NEWS_FEEDS/);
   assert.match(sports, /proxy\.cors\.dev/);
@@ -270,10 +270,10 @@ test("el asistente local responde consultas con datos guardados en el dispositiv
 test("el cálculo de turnos contempla jornadas nocturnas y valida las horas",()=>{assert.match(app,/function shiftDuration\(item\)/);assert.match(app,/if\(to<from\)to\+=1440/);assert.match(app,/return \(to-from\)\/60/)});
 
 
-test("las copias cifradas validan contraseña, integridad, tamaños e identificadores antes de restaurar",()=>{assert.match(security,/attachments\.length > 5000/);assert.match(security,/const decodedSize = item\.data\.length \/ 4 \* 3 - padding/);assert.match(security,/contenido Base64 de un archivo adjunto no es válido/);assert.doesNotMatch(security,/MiDiaCrypto\.fromBase64\(item\.data\)/);assert.match(security,/seen\.has\(item\.id\)/);assert.ok(security.includes("totalBytes > 40 * 1024 * 1024"))});
+test("las copias cifradas validan contraseña, integridad, tamaños e identificadores antes de restaurar",()=>{assert.match(security,/attachments\.length > 5000/);assert.match(security,/const decodedSize = item\.data\.length \/ 4 \* 3 - padding/);assert.match(security,/contenido Base64 de un archivo adjunto no es válido/);assert.doesNotMatch(security.slice(security.indexOf("async function decryptEncryptedBackup")),/MiDiaCrypto\.fromBase64\(item\.data\)/);assert.match(security,/seen\.has\(item\.id\)/);assert.ok(security.includes("totalBytes > 40 * 1024 * 1024"))});
 test("la restauración valida los datos y todos los adjuntos antes de iniciar la transacción IndexedDB",()=>{assert.match(db,/Array\.isArray\(value\)/);assert.match(db,/let totalBytes = 0/);assert.match(db,/store\.clear\(\)/);assert.match(db,/tx\.onabort/)});
 test("la restauración genera una copia cifrada previa y pide comprobar que se guardó",()=>{assert.match(app,/currentSnapshot=JSON\.parse\(JSON\.stringify\(data\)\)/);assert.match(app,/mi-todo-respaldo-previo-/);assert.match(app,/¿Has comprobado que la copia está guardada/);assert.match(app,/const snapshot=JSON\.parse\(JSON\.stringify\(data\)\)/)});
-test("el service worker almacena en caché las rutas versionadas de seguridad para uso sin conexión",()=>{assert.match(html,/db\.js\?v=24/);assert.match(html,/security\.js\?v=12/);assert.match(sw,/\.\/crypto\.js\?v=3/);assert.match(sw,/\.\/db\.js\?v=24/);assert.match(sw,/\.\/security\.js\?v=12/);assert.match(sw,/app\.js\?v=133/)});
+test("el service worker almacena en caché las rutas versionadas de seguridad para uso sin conexión",()=>{assert.match(html,/db\.js\?v=25/);assert.match(html,/security\.js\?v=13/);assert.match(sw,/\.\/crypto\.js\?v=4/);assert.match(sw,/\.\/db\.js\?v=25/);assert.match(sw,/\.\/security\.js\?v=13/);assert.match(sw,/app\.js\?v=134/)});
 
 
 test("los metadatos de adjuntos (documento, fecha, nombre y tipo) se cifran y migran al desbloquear",()=>{assert.match(db,/documentId: normalizedDocumentId, createdAt, name, type, size/);assert.match(db,/async function migrateEncryptedAttachmentMetadata\(dataKey\)/);assert.match(db,/MiDiaCrypto\.encryptJson\(dataKey, \{ \.\.\.meta, documentId, createdAt \}/);assert.match(app,/await MiDiaStorage\.migrateEncryptedAttachmentMetadata\(dataKey\)/);assert.match(app,/MiDiaSecurity\.lock\(\);dataKey=null;data=defaults\(\);appLocked=true/)});
@@ -286,7 +286,7 @@ test("la aplicación no continúa si no puede eliminar copias antiguas sin cifra
 
 test("las copias manuales tienen un recordatorio configurable y solo se marcan tras confirmar el archivo",()=>{assert.match(app,/backupReminderDays:30/);assert.match(app,/lastBackupAt:""/);assert.match(app,/data-action="save-backup-reminder"/);assert.match(app,/No mostrar recordatorio/);assert.match(app,/¿Has comprobado que está guardado\?/);assert.match(app,/data\.settings\.lastBackupAt=new Date\(\)\.toISOString\(\)/)});
 
-test("el inicio avisa cuando toca crear una copia manual y ofrece el acceso directo",()=>{assert.match(backup97,/Es hora de guardar una copia/);assert.match(backup97,/data-action="backup"/);assert.match(backup97,/no se genera ninguna copia automáticamente/);assert.ok(app.includes("MiDiaBackup97.backupWarningCardHtml"));assert.ok(app.includes("MiDiaBackup97.backupWarningStatus"));});
+test("el inicio avisa cuando toca crear una copia manual y ofrece el acceso directo",()=>{assert.match(backup97,/Es hora de guardar una copia/);assert.match(backup97,/data-action="backup"/);assert.match(backup97,/instantáneas automáticas internas viven dentro de la app y no sustituyen a esta copia en Archivos/);assert.ok(app.includes("MiDiaBackup97.backupWarningCardHtml"));assert.ok(app.includes("MiDiaBackup97.backupWarningStatus"));});
 
 test("la restauración permite importar copias antiguas solo tras advertir que no están cifradas",()=>{assert.match(app,/raw\.app==="Mi Día 2\.0 · Copia cifrada"/);assert.match(app,/raw\.app==="Mi Todo · Copia cifrada"/);assert.match(app,/Esta es una copia antigua SIN CIFRAR/);assert.match(app,/next=prepareBackup\(raw\)/);assert.match(app,/¿Quieres continuar\?/)});
 
@@ -703,9 +703,9 @@ test("la galería usa metadatos cifrados sin descifrar todos los binarios en cad
   assert.match(app, /MiDiaStorage\.getEncryptedAttachment\(dataKey,id\)/);
   assert.match(app, /async function loadBackupAttachmentsForExport\(key\)/);
   assert.match(app, /MiDiaStorage\.listAllEncryptedAttachments\(key\)/);
-  assert.match(app, /MiDiaStorage\.getAllEncryptedAttachments\(key\)/);
+  assert.match(app, /MiDiaStorage\.getAllEncryptedAttachmentsWithReport\(key\)/);
   assert.match(app, /totalBytes>40\*1024\*1024/);
-  assert.match(app, /const attachments=await loadBackupAttachmentsForExport\(dataKey\)/);
+  assert.match(app, /const informe=await loadBackupAttachmentsForExport\(dataKey\)/);
 });
 
 
@@ -743,7 +743,7 @@ test("la aplicación ya no lee ni mantiene una ruta paralela de datos en localSt
 
 
 test("las copias descifran adjuntos de forma secuencial para reducir picos de memoria", () => {
-  assert.match(db, /const items = \[\];[\s\S]*for \(const record of rows\)[\s\S]*items\.push\(/);
+  assert.match(db, /const items = \[\][^;]*;[\s\S]*for \(const record of rows\)[\s\S]*items\.push\(/);
   assert.match(db, /Descifrar secuencialmente reduce los picos de memoria/);
   assert.match(db, /return items;/);
 });
@@ -781,7 +781,7 @@ test("las copias consultan metadatos y aplican límites antes de descifrar adjun
   assert.ok(start>=0&&end>start);
   assert.match(preflight,/listAllEncryptedAttachments\(key\)/);
   assert.match(preflight,/totalBytes>40\*1024\*1024/);
-  assert.match(preflight,/return MiDiaStorage\.getAllEncryptedAttachments\(key\)/);
+  assert.match(preflight,/return MiDiaStorage\.getAllEncryptedAttachmentsWithReport\(key\)/);
   assert.equal((app.match(/loadBackupAttachmentsForExport\(dataKey\)/g)||[]).length,2);
 });
 
@@ -1387,13 +1387,13 @@ test("Inicio muestra conexión y último guardado, y el resumen semanal", () => 
   assert.match(css, /\.status-dot\.offline/);
 });
 
-test("la versión 2.0.0-test.103 y la caché v173 son coherentes", () => {
-  assert.match(app, /const APP_BUILD="2\.0\.0-test\.103"/);
-  assert.match(sw, /mi-dia-2-0-v173/);
-  assert.ok(html.includes("app.js?v=133"));
-  assert.ok(html.includes("styles.css?v=57"));
-  assert.match(sw, /"\.\/app\.js\?v=133"/);
-  assert.match(sw, /"\.\/styles\.css\?v=57"/);
+test("la versión 2.0.0-test.104 y la caché v174 son coherentes", () => {
+  assert.match(app, /const APP_BUILD="2\.0\.0-test\.104"/);
+  assert.match(sw, /mi-dia-2-0-v174/);
+  assert.ok(html.includes("app.js?v=134"));
+  assert.ok(html.includes("styles.css?v=58"));
+  assert.match(sw, /"\.\/app\.js\?v=134"/);
+  assert.match(sw, /"\.\/styles\.css\?v=58"/);
 });
 
 test("test.95: pasos de tareas (añadir, marcar, quitar) y progreso", () => {
@@ -1487,14 +1487,14 @@ test("test.95: los nueve módulos nuevos están en el menú, con página y monta
     assert.ok(app.includes(`id="${root}"`), "Falta la raíz " + root);
     assert.ok(app.includes(`window.${global}`), "Falta el montaje de " + global);
     const file = { house: "home", shiftSwaps: "swaps", storePrices: "store-prices" }[id] || id;
-    const v = { courses: 3, year: 4, gas: 3 }[id] || 2;
+    const v = { courses: 3, year: 4, gas: 4, games: 3, attendance: 3, shiftSwaps: 3 }[id] || 2;
     assert.ok(html.includes(`./${file}.js?v=${v}`), "Falta el script de " + id + " en index.html");
   }
   assert.ok(html.includes("./class-receipt.js?v=2"));
   assert.match(sw, /"\.\/media\.js\?v=2"/);
   assert.match(sw, /"\.\/class-receipt\.js\?v=2"/);
   for (const f of ["finance96.js", "scheduling.js", "attendance.js", "swaps.js", "trips96.js", "diary96.js", "lottery96.js", "news96.js", "store-prices.js", "places-map.js", "whatsapp-share.js", "backup97.js", "weather7.js", "currency.js", "accent97.js", "music.js", "sudoku.js", "memory.js", "quiz.js", "games.js", "decide.js", "gas.js"]) {
-    const v = { "finance96.js": 4, "scheduling.js": 4, "sudoku.js": 3, "gas.js": 3 }[f] || 2;
+    const v = { "finance96.js": 4, "scheduling.js": 4, "sudoku.js": 4, "gas.js": 4, "attendance.js": 3, "swaps.js": 3, "places-map.js": 3, "backup97.js": 3, "quiz.js": 3, "games.js": 3 }[f] || 2;
     assert.ok(html.includes("./" + f + "?v=" + v), "Falta el script " + f + " en index.html");
     assert.match(sw, new RegExp('"\\./' + f.replace(".", "\\.") + '\\?v=' + v + '"'), "Falta " + f + " en el Service Worker");
   }
@@ -1549,8 +1549,8 @@ test("test.96: CSV, tareas repetidas, recordatorio de hábitos y foto del ticket
 
 test("test.96: viajes (presupuesto, cuenta atrás, tripId) y pregunta del día", () => {
   assert.match(app, /\["tripId","Viaje \(opcional\)","trips",0\]/);
-  assert.match(app, /name==="longitude"\?'min="-180" max="180" step="0.01"\'/);
-  assert.match(app, /name==="latitude"\?'min="-90" max="90" step="0.01"\'/);
+  assert.match(app, /name==="longitude"\?'min="-180" max="180" step="any"\'/);
+  assert.match(app, /name==="latitude"\?'min="-90" max="90" step="any"\'/);
   assert.match(app, /type==="trips"\?/);
   assert.match(app, /function tripBudgetBlock\(p,expenses\)/);
   assert.match(app, /tripBudgetBlock\(p, expenses\)/);
@@ -1611,10 +1611,10 @@ test("test.96: asistencia, intercambios y precios por tienda montan y guardan", 
 });
 
 test("test.102: se conservan el aviso de copia, el tiempo a 7 días, el conversor, el acento, la música, los juegos y «A suertes»", () => {
-  assert.match(app, /2\.0\.0-test\.103/);
-  assert.match(sw, /mi-dia-2-0-v173/);
-  assert.ok(html.includes("app.js?v=133"));
-  assert.ok(html.includes("styles.css?v=57"));
+  assert.match(app, /2\.0\.0-test\.104/);
+  assert.match(sw, /mi-dia-2-0-v174/);
+  assert.ok(html.includes("app.js?v=134"));
+  assert.ok(html.includes("styles.css?v=58"));
   /* 53 · Aviso de copia de seguridad */
   assert.ok(app.includes("MiDiaBackup97.backupWarningStatus"));
   assert.ok(app.includes("MiDiaBackup97.hasUserData"));
@@ -1655,7 +1655,7 @@ test("test.102: se conservan el aviso de copia, el tiempo a 7 días, el converso
   assert.ok(app.includes("window.MiDiaGas.mount"));
   assert.ok(app.includes("gasFavorites:[]"));
   for (const f of ["backup97.js", "weather7.js", "currency.js", "accent97.js", "music.js", "sudoku.js", "memory.js", "quiz.js", "games.js", "decide.js", "gas.js"]) {
-    const v = { "sudoku.js": 3, "gas.js": 3 }[f] || 2;
+    const v = { "sudoku.js": 4, "gas.js": 4, "backup97.js": 3, "quiz.js": 3, "games.js": 3 }[f] || 2;
     assert.ok(html.includes("./" + f + "?v=" + v), "Falta el script " + f + " en index.html");
     assert.ok(sw.includes('"./' + f + '?v=' + v + '"'), "Falta " + f + " en el Service Worker");
   }

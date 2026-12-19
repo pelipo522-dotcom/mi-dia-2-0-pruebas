@@ -1,8 +1,17 @@
 /* Mi Todo — Módulo Intercambio de turnos.
-   Registra los cambios de turno acordados con un compañero: fecha,
-   con quién, tu turno y el turno de la otra persona, más notas.
+   Registra los cambios de turno acordados con un compañero: DOS
+   fechas (la de mi turno nuevo y la del turno de mi compañero/a,
+   punto 13), con quién, tu turno y el turno de la otra persona,
+   más notas.
    Almacenamiento: colección propia `shiftSwaps` con
-   {id, date, withWhom, myShift, theirShift, notes}.
+   {id, date, myDate, theirDate, withWhom, myShift, theirShift, notes}.
+   `myDate` = fecha de mi turno nuevo; `theirDate` = fecha del turno
+   de mi compañero/a. `date` se conserva como alias de `myDate` para
+   no romper lo que ya lo leía (contador del mes en Módulos).
+   Migración suave: los registros antiguos solo traen `date`; se
+   interpretan como que ambos turnos eran ese mismo día
+   (myDate = theirDate = date) sin perder ningún dato, y al editarlos
+   el formulario ya muestra las dos fechas para ajustarlas.
    Es un módulo propio (no una sección dentro de Turnos) porque el
    intercambio es un flujo distinto al calendario de turnos: implica
    a otra persona, dos turnos y un acuerdo, y merece su propia lista
@@ -60,31 +69,68 @@ function parseDay(iso){
   return day;
 }
 
-/* sortSwaps(items): por fecha ascendente (el próximo intercambio
-   primero); sin fecha válida, al final, por id. No modifica la
-   lista recibida. */
+/* normalizeSwap(item): migración suave de un registro guardado.
+   - Registro nuevo: trae myDate y theirDate; `date` se sincroniza
+     como alias de myDate.
+   - Registro antiguo: solo trae `date`; se interpreta que los dos
+     turnos caían ese día (myDate = theirDate = date).
+   - Si falta una de las dos fechas pero existe la otra (o `date`),
+     se completa con la conocida: nunca se pierde la fecha que había.
+   Devuelve una copia nueva con el resto de campos intactos; no
+   modifica el registro recibido. */
+function normalizeSwap(item){
+  var src = item && typeof item === "object" ? item : {};
+  var out = {};
+  Object.keys(src).forEach(function(k){ out[k] = src[k]; });
+  var legacy = parseDay(String(src.date || "").slice(0, 10)) ? String(src.date).slice(0, 10) : "";
+  var myDate = parseDay(String(src.myDate || "").slice(0, 10)) ? String(src.myDate).slice(0, 10) : "";
+  var theirDate = parseDay(String(src.theirDate || "").slice(0, 10)) ? String(src.theirDate).slice(0, 10) : "";
+  if (!myDate) myDate = legacy || theirDate;
+  if (!theirDate) theirDate = legacy || myDate;
+  out.myDate = myDate;
+  out.theirDate = theirDate;
+  /* Alias de compatibilidad: la fecha «principal» es la de mi turno. */
+  out.date = myDate || legacy || String(src.date || "").slice(0, 10);
+  return out;
+}
+
+/* sortSwaps(items): por la fecha de mi turno nuevo ascendente (el
+   próximo intercambio primero); a igualdad, por la fecha del turno
+   del compañero/a; sin fecha válida, al final, por id. Los registros
+   antiguos se ordenan por su única fecha. No modifica la lista. */
 function sortSwaps(items){
-  var list = Array.isArray(items) ? items.slice() : [];
+  var list = (Array.isArray(items) ? items : []).map(normalizeSwap);
   list.sort(function(a, b){
-    var da = parseDay((a || {}).date);
-    var db = parseDay((b || {}).date);
-    if (da === null && db === null) return String((a || {}).id || "").localeCompare(String((b || {}).id || ""));
+    var da = parseDay(a.myDate);
+    var db = parseDay(b.myDate);
+    if (da === null && db === null) return String(a.id || "").localeCompare(String(b.id || ""));
     if (da === null) return 1;
     if (db === null) return -1;
     if (da !== db) return da - db;
-    return String((a || {}).id || "").localeCompare(String((b || {}).id || ""));
+    var ta = parseDay(a.theirDate);
+    var tb = parseDay(b.theirDate);
+    if (ta !== null && tb !== null && ta !== tb) return ta - tb;
+    return String(a.id || "").localeCompare(String(b.id || ""));
   });
   return list;
 }
 
 /* validateSwap(input): valida los datos del formulario. Devuelve
    {error} con el mensaje en español, o los datos limpios
-   {date, withWhom, myShift, theirShift, notes}. La fecha, la persona
-   y los dos turnos son obligatorios; las notas son opcionales. */
+   {date, myDate, theirDate, withWhom, myShift, theirShift, notes}.
+   Las DOS fechas, la persona y los dos turnos son obligatorios; las
+   notas son opcionales. Si la entrada es antigua (solo `date`, sin
+   myDate/theirDate) se acepta y esa fecha vale para los dos turnos;
+   pero si el formulario envía los dos campos, cada uno debe venir
+   relleno: vaciar uno es un error visible, no un silencio. */
 function validateSwap(input){
   var v = input || {};
-  var date = String(v.date || "").slice(0, 10);
-  if (!parseDay(date)) return { error: "Elige una fecha válida para el intercambio." };
+  var myRaw = v.myDate !== undefined ? v.myDate : v.date;
+  var theirRaw = v.theirDate !== undefined ? v.theirDate : v.date;
+  var myDate = String(myRaw || "").slice(0, 10);
+  if (!parseDay(myDate)) return { error: "Elige la fecha de tu turno nuevo." };
+  var theirDate = String(theirRaw || "").slice(0, 10);
+  if (!parseDay(theirDate)) return { error: "Elige la fecha del turno de tu compañero/a." };
   var withWhom = String(v.withWhom || "").trim().slice(0, MAX_TEXT_LENGTH);
   if (!withWhom) return { error: "Escribe con quién haces el intercambio." };
   var myShift = String(v.myShift || "").trim().slice(0, MAX_TEXT_LENGTH);
@@ -95,23 +141,29 @@ function validateSwap(input){
   if (notes.length > MAX_NOTES_LENGTH){
     return { error: "Las notas no pueden superar los " + MAX_NOTES_LENGTH + " caracteres." };
   }
-  return { date: date, withWhom: withWhom, myShift: myShift, theirShift: theirShift, notes: notes };
+  return { date: myDate, myDate: myDate, theirDate: theirDate, withWhom: withWhom, myShift: myShift, theirShift: theirShift, notes: notes };
 }
 
 /* upsertSwap(items, swap): crea el intercambio o sustituye el
-   existente con el mismo id. Devuelve una lista nueva; no modifica
-   la recibida. */
+   existente con el mismo id. Normaliza antes de guardar (un registro
+   antiguo editado queda ya con las dos fechas) y normaliza también
+   el resto de la lista, así la migración se persiste en el primer
+   guardado sin tocar nada más. Devuelve una lista nueva; no
+   modifica la recibida. */
 function upsertSwap(items, swap){
-  var list = Array.isArray(items) ? items.slice() : [];
+  var list = (Array.isArray(items) ? items : []).map(normalizeSwap);
+  var n = normalizeSwap(swap || {});
   var clean = {
-    id: String((swap || {}).id || ""),
-    date: String((swap || {}).date || "").slice(0, 10),
-    withWhom: String((swap || {}).withWhom || "").trim().slice(0, MAX_TEXT_LENGTH),
-    myShift: String((swap || {}).myShift || "").trim().slice(0, MAX_TEXT_LENGTH),
-    theirShift: String((swap || {}).theirShift || "").trim().slice(0, MAX_TEXT_LENGTH),
-    notes: String((swap || {}).notes || "").trim().slice(0, MAX_NOTES_LENGTH)
+    id: String(n.id || ""),
+    date: n.myDate,
+    myDate: n.myDate,
+    theirDate: n.theirDate,
+    withWhom: String(n.withWhom || "").trim().slice(0, MAX_TEXT_LENGTH),
+    myShift: String(n.myShift || "").trim().slice(0, MAX_TEXT_LENGTH),
+    theirShift: String(n.theirShift || "").trim().slice(0, MAX_TEXT_LENGTH),
+    notes: String(n.notes || "").trim().slice(0, MAX_NOTES_LENGTH)
   };
-  if (!clean.id || !parseDay(clean.date) || !clean.withWhom || !clean.myShift || !clean.theirShift) return list;
+  if (!clean.id || !parseDay(clean.myDate) || !parseDay(clean.theirDate) || !clean.withWhom || !clean.myShift || !clean.theirShift) return list;
   for (var i = 0; i < list.length; i++){
     if (String((list[i] || {}).id) === clean.id){
       list[i] = clean;
@@ -131,16 +183,18 @@ function removeSwap(items, id){
 
 /* ---------- Presentación ---------- */
 function readForm(){
-  var dateEl = document.getElementById("swDate");
+  var myDateEl = document.getElementById("swMyDate");
+  var theirDateEl = document.getElementById("swTheirDate");
   var withEl = document.getElementById("swWith");
   var myEl = document.getElementById("swMine");
   var theirEl = document.getElementById("swTheirs");
   var notesEl = document.getElementById("swNotes");
-  if (!dateEl || !withEl || !myEl || !theirEl || !notesEl){
+  if (!myDateEl || !theirDateEl || !withEl || !myEl || !theirEl || !notesEl){
     return { error: "No se ha podido leer el formulario. Cierra y vuelve a abrir el módulo." };
   }
   return validateSwap({
-    date: dateEl.value,
+    myDate: myDateEl.value,
+    theirDate: theirDateEl.value,
     withWhom: withEl.value,
     myShift: myEl.value,
     theirShift: theirEl.value,
@@ -155,13 +209,18 @@ function formHtml(){
       if (state.items[i].id === state.editingId){ editing = state.items[i]; break; }
     }
   }
-  var v = editing || { date: todayIso(), withWhom: "", myShift: "", theirShift: "", notes: "" };
+  /* Un registro antiguo se edita ya con las dos fechas rellenas
+     (ambas con su fecha de siempre) para que se puedan separar. */
+  var v = editing ? normalizeSwap(editing)
+    : { myDate: todayIso(), theirDate: todayIso(), withWhom: "", myShift: "", theirShift: "", notes: "" };
   return "<section class=\"card\"><h3>" + (editing ? "Editar intercambio" : "Registrar intercambio") + "</h3>" +
+    "<p class=\"muted\">Un cambio de turno tiene dos fechas: el día de tu turno nuevo y el día del turno de tu compañero/a. Pueden ser el mismo día o días distintos.</p>" +
     "<div class=\"form-grid\">" +
-    "<div class=\"field\"><label for=\"swDate\">Fecha del intercambio</label><input id=\"swDate\" type=\"date\" value=\"" + esc(String(v.date || "").slice(0, 10)) + "\"></div>" +
-    "<div class=\"field\"><label for=\"swWith\">Con quién</label><input id=\"swWith\" type=\"text\" maxlength=\"" + MAX_TEXT_LENGTH + "\" autocomplete=\"off\" placeholder=\"Nombre del compañero\" value=\"" + esc(v.withWhom || "") + "\"></div>" +
-    "<div class=\"field\"><label for=\"swMine\">Mi turno</label><input id=\"swMine\" type=\"text\" maxlength=\"" + MAX_TEXT_LENGTH + "\" autocomplete=\"off\" placeholder=\"Ejemplo: Noche 22:00–08:00\" value=\"" + esc(v.myShift || "") + "\"></div>" +
-    "<div class=\"field\"><label for=\"swTheirs\">Su turno</label><input id=\"swTheirs\" type=\"text\" maxlength=\"" + MAX_TEXT_LENGTH + "\" autocomplete=\"off\" placeholder=\"Ejemplo: Mañana 08:00–15:00\" value=\"" + esc(v.theirShift || "") + "\"></div>" +
+    "<div class=\"field\"><label for=\"swWith\">Con quién</label><input id=\"swWith\" type=\"text\" maxlength=\"" + MAX_TEXT_LENGTH + "\" autocomplete=\"off\" placeholder=\"Nombre del compañero/a\" value=\"" + esc(v.withWhom || "") + "\"></div>" +
+    "<div class=\"field\"><label for=\"swMyDate\">Fecha de mi turno nuevo</label><input id=\"swMyDate\" type=\"date\" required value=\"" + esc(v.myDate || "") + "\"></div>" +
+    "<div class=\"field\"><label for=\"swMine\">Mi turno nuevo</label><input id=\"swMine\" type=\"text\" maxlength=\"" + MAX_TEXT_LENGTH + "\" autocomplete=\"off\" placeholder=\"Ejemplo: Noche 22:00–08:00\" value=\"" + esc(v.myShift || "") + "\"></div>" +
+    "<div class=\"field\"><label for=\"swTheirDate\">Fecha del turno de mi compañero/a</label><input id=\"swTheirDate\" type=\"date\" required value=\"" + esc(v.theirDate || "") + "\"></div>" +
+    "<div class=\"field\"><label for=\"swTheirs\">Turno de mi compañero/a</label><input id=\"swTheirs\" type=\"text\" maxlength=\"" + MAX_TEXT_LENGTH + "\" autocomplete=\"off\" placeholder=\"Ejemplo: Mañana 08:00–15:00\" value=\"" + esc(v.theirShift || "") + "\"></div>" +
     "<div class=\"field full\"><label for=\"swNotes\">Notas (opcional)</label><textarea id=\"swNotes\" maxlength=\"" + MAX_NOTES_LENGTH + "\" placeholder=\"Ejemplo: Me lo devuelve el viernes que viene\">" + esc(v.notes || "") + "</textarea></div>" +
     "</div>" +
     "<div class=\"toolbar\"><button type=\"button\" class=\"btn primary\" data-sw-save>" + (editing ? "Guardar cambios" : "Guardar intercambio") + "</button>" +
@@ -172,13 +231,14 @@ function formHtml(){
 function listHtml(){
   var items = sortSwaps(state.items);
   var rows = items.map(function(item){
-    return "<div class=\"item\"><div class=\"item-main\"><b>" + esc(fmtDate(item.date)) + " · con " + esc(item.withWhom) + "</b>" +
-      "<small>Yo: " + esc(item.myShift) + " → " + esc(item.theirShift) + "</small>" +
+    return "<div class=\"item\"><div class=\"item-main\"><b>Con " + esc(item.withWhom) + "</b>" +
+      "<small>Mi turno nuevo: " + esc(fmtDate(item.myDate)) + " · " + esc(item.myShift) + "</small>" +
+      "<small>Turno de " + esc(item.withWhom) + ": " + esc(fmtDate(item.theirDate)) + " · " + esc(item.theirShift) + "</small>" +
       (item.notes ? "<p class=\"item-detail\">" + esc(item.notes) + "</p>" : "") +
       "</div><div class=\"item-controls\"><button type=\"button\" class=\"btn secondary\" data-sw-edit=\"" + esc(item.id) + "\">Editar</button> <button type=\"button\" class=\"btn secondary\" data-sw-delete=\"" + esc(item.id) + "\" aria-label=\"Eliminar este intercambio\">Eliminar</button></div></div>";
   }).join("");
   return "<section class=\"card\"><div class=\"section-head\"><div><h3>Mis intercambios</h3>" +
-    "<p>" + fmtNumber(items.length) + (items.length === 1 ? " intercambio guardado" : " intercambios guardados") + " · ordenados por fecha, el próximo primero</p></div>" +
+    "<p>" + fmtNumber(items.length) + (items.length === 1 ? " intercambio guardado" : " intercambios guardados") + " · ordenados por la fecha de tu turno nuevo, el próximo primero</p></div>" +
     (items.length ? "<button type=\"button\" class=\"btn secondary\" data-sw-clear>Borrar todos</button>" : "") + "</div>" +
     (rows || "<div class=\"empty\"><b>Sin intercambios todavía</b>Registra el primero con el formulario de arriba.</div>") + "</section>";
 }
@@ -214,7 +274,8 @@ async function onSave(){
   var editing = !!state.editingId;
   var item = {
     id: editing ? state.editingId : newId(),
-    date: parsed.date, withWhom: parsed.withWhom,
+    date: parsed.myDate, myDate: parsed.myDate, theirDate: parsed.theirDate,
+    withWhom: parsed.withWhom,
     myShift: parsed.myShift, theirShift: parsed.theirShift, notes: parsed.notes
   };
   try {
@@ -222,7 +283,7 @@ async function onSave(){
     if (saved && typeof saved.then === "function") await saved;
     state.editingId = null;
     render();
-    toast(editing ? "Intercambio actualizado." : "Intercambio guardado: " + fmtDate(item.date) + " con " + item.withWhom + ".");
+    toast(editing ? "Intercambio actualizado." : "Intercambio guardado con " + item.withWhom + ": tu turno el " + fmtDate(item.myDate) + " y el suyo el " + fmtDate(item.theirDate) + ".");
   } catch (e) {
     toast("No se ha podido guardar el intercambio: " + ((e && e.message) || "error desconocido"));
   }
@@ -238,9 +299,10 @@ function onEdit(id){
      se pulse "Guardar cambios". */
   state.editingId = id;
   render();
-  var dateEl = document.getElementById("swDate");
+  var dateEl = document.getElementById("swMyDate");
   if (dateEl) dateEl.focus();
-  toast("Editando el intercambio del " + fmtDate(found.date) + ". Revisa los datos y pulsa «Guardar cambios».");
+  var norm = normalizeSwap(found);
+  toast("Editando el intercambio con " + norm.withWhom + " (tu turno el " + fmtDate(norm.myDate) + ", el suyo el " + fmtDate(norm.theirDate) + "). Revisa los datos y pulsa «Guardar cambios».");
 }
 
 function onCancelEdit(){
@@ -257,8 +319,9 @@ async function onDelete(id){
   if (!item){ toast("Ese intercambio ya no está en la lista."); return; }
   var ok;
   try {
+    var normDel = normalizeSwap(item);
     ok = deps.confirm
-      ? await deps.confirm("¿Eliminar el intercambio del " + fmtDate(item.date) + " con " + item.withWhom + " (" + item.myShift + " por " + item.theirShift + ")? Esta acción no se puede deshacer.", "Eliminar intercambio")
+      ? await deps.confirm("¿Eliminar el intercambio con " + normDel.withWhom + " (tu turno el " + fmtDate(normDel.myDate) + ", " + normDel.myShift + "; el suyo el " + fmtDate(normDel.theirDate) + ", " + normDel.theirShift + ")? Esta acción no se puede deshacer.", "Eliminar intercambio")
       : true;
   } catch (e) {
     toast("No se ha podido pedir la confirmación: " + ((e && e.message) || "error desconocido"));
@@ -312,10 +375,25 @@ function onClick(e){
 }
 
 /* ---------- Montaje (lo llama app.js, como con Mis entrenamientos) ---------- */
+function injectStyles(){
+  if (typeof document === "undefined" || !document.head) return;
+  if (document.getElementById && document.getElementById("swapsStyles")) return;
+  var st = document.createElement("style");
+  st.id = "swapsStyles";
+  st.textContent = ".swaps-root input,.swaps-root textarea{font-size:16px;min-height:44px}" +
+    ".swaps-root .btn{min-height:44px}";
+  document.head.appendChild(st);
+}
+
 function mount(root, opts){
   deps = opts || {};
   rootEl = root;
-  state.items = Array.isArray(deps.items) ? deps.items.slice() : [];
+  if (rootEl.classList && rootEl.classList.add) rootEl.classList.add("swaps-root");
+  injectStyles();
+  /* Migración suave en memoria: los registros antiguos (una sola
+     fecha) se muestran ya con las dos fechas; se persisten así en
+     el primer guardado, sin escribir nada solo por abrir el módulo. */
+  state.items = (Array.isArray(deps.items) ? deps.items : []).map(normalizeSwap);
   state.editingId = null;
   if (!rootEl._swBound){
     rootEl.addEventListener("click", onClick);
@@ -334,6 +412,7 @@ window.MiDiaShiftSwaps = Object.freeze({
   VERSION: VERSION,
   mount: mount,
   sortSwaps: sortSwaps,
+  normalizeSwap: normalizeSwap,
   validateSwap: validateSwap,
   upsertSwap: upsertSwap,
   removeSwap: removeSwap

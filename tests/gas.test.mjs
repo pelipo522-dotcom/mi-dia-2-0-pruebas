@@ -223,3 +223,188 @@ test("la estrella guarda la favorita y el filtro solo muestra favoritas", async 
   assert.match(root.innerHTML, /FICTICIA SUR/);
   assert.ok(!root.innerHTML.includes("FICTICIA NORTE"), "con el filtro solo se ve la favorita");
 });
+
+/* ---------- Punto 19: mapa propio, refresco 30 min, errores ---------- */
+test("projectPoint centra tu posición y orienta norte arriba, este a la derecha", () => {
+  const c = G.projectPoint(MALAGA.lat, MALAGA.lon, MALAGA.lat, MALAGA.lon, 10);
+  assert.equal(c.x, G._test.MAP_W / 2);
+  assert.equal(c.y, G._test.MAP_H / 2);
+  const norte = G.projectPoint(MALAGA.lat + 0.09, MALAGA.lon, MALAGA.lat, MALAGA.lon, 10); // ~10 km al norte
+  assert.ok(norte.y < c.y - 90 && norte.y > c.y - 110, "10 km al norte ≈ 100 px arriba: " + norte.y);
+  assert.equal(norte.x, c.x);
+  const este = G.projectPoint(MALAGA.lat, MALAGA.lon + 0.1, MALAGA.lat, MALAGA.lon, 10);
+  assert.ok(este.x > c.x, "al este, x crece");
+  /* La longitud se corrige con el coseno: 1° de longitud «pesa» menos
+     en latitud 60 que en el ecuador. */
+  const ecuador = G.projectPoint(0, 1, 0, 0, 1).x - G._test.MAP_W / 2;
+  const norte60 = G.projectPoint(60, 1, 60, 0, 1).x - G._test.MAP_W / 2;
+  assert.ok(Math.abs(norte60 / ecuador - 0.5) < 0.01);
+});
+
+test("basePxPerKm encaja el radio en el lienzo y el zoom se recorta", () => {
+  const px = G.basePxPerKm(10);
+  assert.ok(10 * px <= G._test.MAP_H / 2, "el círculo de 10 km cabe con zoom 1");
+  assert.ok(G.basePxPerKm(5) > px, "radio menor, más píxeles por km");
+  assert.equal(G.clampZoom(100), 8);
+  assert.equal(G.clampZoom(0.01), 0.5);
+  assert.equal(G.clampZoom("no"), 1);
+  assert.equal(G.zoomStep(1, 1), 1.5);
+  assert.ok(Math.abs(G.zoomStep(1.5, -1) - 1) < 1e-9);
+  assert.equal(G.zoomStep(8, 1), 8, "no pasa del zoom máximo");
+  assert.equal(G.zoomStep(0.5, -1), 0.5, "no baja del zoom mínimo");
+});
+
+test("priceColor va de verde (barata) a rojo (cara) pasando por ámbar", () => {
+  const hue = (s) => Number(/^hsl\((\d+),/.exec(s)[1]);
+  assert.equal(hue(G.priceColor(1.399, 1.399, 1.459)), 130);
+  assert.equal(hue(G.priceColor(1.459, 1.399, 1.459)), 0);
+  const mid = hue(G.priceColor(1.429, 1.399, 1.459));
+  assert.ok(mid > 40 && mid < 90, "el precio medio es ámbar: " + mid);
+  assert.equal(G.priceRatio(1.4, 1.4, 1.4), 0, "todos iguales: todos «los más baratos»");
+  assert.equal(G.priceRatio(9, 1.4, 1.5), 1, "fuera de rango se recorta");
+  assert.equal(G.priceRatio(1, 1.4, 1.5), 0);
+});
+
+test("el refresco toca a los 30 minutos, solo con el módulo visible", () => {
+  const t0 = 1_000_000_000;
+  assert.equal(G.REFRESH_MINUTES, 30);
+  assert.equal(G.shouldRefresh(t0, t0 + 29 * 60 * 1000 + 59000), false);
+  assert.equal(G.shouldRefresh(t0, t0 + 30 * 60 * 1000), true);
+  assert.equal(G.shouldRefresh(0, t0), false, "sin consulta previa no hay refresco automático");
+  assert.equal(G.refreshDue(t0, t0 + 31 * 60 * 1000, true), true);
+  assert.equal(G.refreshDue(t0, t0 + 31 * 60 * 1000, false), false, "oculto: sin trabajo en segundo plano");
+  assert.equal(G.nextRefreshInMs(t0, t0), 30 * 60 * 1000);
+  assert.equal(G.nextRefreshInMs(t0, t0 + 31 * 60 * 1000), 0);
+  assert.equal(G.formatCountdown(30 * 60 * 1000), "30:00");
+  assert.equal(G.formatCountdown(61000), "1:01");
+  assert.equal(G.formatCountdown(0), "0:00");
+});
+
+test("los errores de red y de localidad salen en español, nunca crudos", () => {
+  for (const raw of ["Failed to fetch", "NetworkError when attempting to fetch resource", "Load failed", "The operation was aborted"]) {
+    const es = G.describePlaceFailure(new Error(raw));
+    assert.doesNotMatch(es, /fetch|Network|Load|aborted/i, raw);
+    assert.match(es, /localidad/);
+    assert.doesNotMatch(G.describeGasFailure(new Error(raw)), /fetch|Network|Load|aborted/i, raw);
+  }
+  assert.match(G.describeGasFailure(new Error("La fuente devolvió el estado 503.")), /HTTP 503/);
+  assert.equal(G.describePlaceFailure(new Error("No se encontró esa localidad.")), "No se encontró esa localidad.");
+  assert.match(G.describeGasFailure(new Error("algo raro en inglés")), /Comprueba la conexión/);
+});
+
+test("mount dibuja el mapa local con precios, leyenda y declaración MITERD", async () => {
+  const root = fakeRoot();
+  G.mount(root, { coords: MALAGA, placeName: "Málaga", fetch: okFetch, favorites: [] });
+  await tick();
+  assert.match(root.innerHTML, /Mapa de precios/);
+  assert.match(root.innerHTML, /gas-map-svg/);
+  assert.match(root.innerHTML, /data-gas-action="map-point" data-station="5"/);
+  assert.match(root.innerHTML, />1,399</, "la etiqueta del punto es el precio");
+  assert.match(root.innerHTML, /1,399 € · más barata/);
+  assert.match(root.innerHTML, /1,459 € · más cara/);
+  assert.match(root.innerHTML, /Precios oficiales MITERD; no son en tiempo real\. Último dato: 10 de diciembre de 2026/);
+  assert.match(root.innerHTML, /Última actualización: \d{1,2}:\d{2}/);
+  assert.match(root.innerHTML, /Próxima actualización automática en/);
+  assert.match(root.innerHTML, /Actualizar ahora/);
+  assert.match(root.innerHTML, /sin enviar tu ubicación a ningún servidor de mapas/);
+  /* Sin librerías ni teselas externas en todo el módulo. */
+  assert.doesNotMatch(source, /leaflet|openstreetmap|tile\.|tiles\.|mapbox|googleapis\.com\/maps/i);
+  G.unmount();
+});
+
+test("tocar un punto abre su ficha y los botones amplían y centran", async () => {
+  const root = fakeRoot();
+  G.mount(root, { coords: MALAGA, placeName: "Málaga", fetch: okFetch, favorites: [] });
+  await tick();
+  assert.ok(!root.innerHTML.includes("gas-map-ficha"), "sin ficha hasta tocar un punto");
+  root._handlers.click({ target: { closest: () => fakeBtn("map-point", { "data-station": "2" }) } });
+  assert.match(root.innerHTML, /gas-map-ficha/);
+  const ficha = root.innerHTML.slice(root.innerHTML.indexOf("gas-map-ficha"));
+  assert.match(ficha, /FICTICIA SUR/);
+  assert.match(ficha, /Calle Ficticia 2/);
+  assert.match(ficha, /1,429 €/);
+  assert.match(ficha, /Cómo llegar/);
+  root._handlers.click({ target: { closest: () => fakeBtn("zoom-in") } });
+  assert.equal(G._test.mapState().zoom, 1.5);
+  assert.match(root.innerHTML, /data-gas-zoom="1\.5"/);
+  root._handlers.click({ target: { closest: () => fakeBtn("zoom-out") } });
+  assert.equal(G._test.mapState().zoom, 1);
+  root._handlers.click({ target: { closest: () => fakeBtn("map-reset") } });
+  assert.deepEqual(G._test.mapState(), { zoom: 1, panX: 0, panY: 0, selectedId: "" });
+  G.unmount();
+});
+
+test("arrastrar el mapa lo desplaza y ese toque no abre la ficha", async () => {
+  const root = fakeRoot();
+  G.mount(root, { coords: MALAGA, fetch: okFetch, favorites: [] });
+  await tick();
+  const svg = { closest: () => svg, setPointerCapture() {}, getBoundingClientRect: () => ({ width: 360 }) };
+  root._handlers.pointerdown({ target: svg, pointerId: 1, clientX: 100, clientY: 100 });
+  root._handlers.pointermove({ target: svg, pointerId: 1, clientX: 140, clientY: 80 });
+  root._handlers.pointerup({ target: svg, pointerId: 1, clientX: 140, clientY: 80 });
+  assert.equal(G._test.mapState().panX, 40);
+  assert.equal(G._test.mapState().panY, -20);
+  root._handlers.click({ target: { closest: () => fakeBtn("map-point", { "data-station": "2" }) } });
+  assert.equal(G._test.mapState().selectedId, "", "el clic tras arrastrar no abre ficha");
+  root._handlers.click({ target: { closest: () => fakeBtn("map-point", { "data-station": "2" }) } });
+  assert.equal(G._test.mapState().selectedId, "2", "un toque limpio sí la abre");
+  G.unmount();
+});
+
+test("si el refresco falla se conservan los últimos precios con su fecha", async () => {
+  const root = fakeRoot();
+  let fail = false;
+  const fetchFn = async () => {
+    if (fail) throw new Error("Failed to fetch");
+    return { ok: true, json: async () => FIXTURE };
+  };
+  G.mount(root, { coords: MALAGA, fetch: fetchFn, favorites: [] });
+  await tick();
+  assert.match(root.innerHTML, /1,399 €/);
+  fail = true;
+  root._handlers.click({ target: { closest: () => fakeBtn("refresh") } });
+  await tick();
+  assert.match(root.innerHTML, /No se pudieron actualizar los precios/);
+  assert.match(root.innerHTML, /Comprueba la conexión a Internet/);
+  assert.doesNotMatch(root.innerHTML, /Failed to fetch/);
+  assert.match(root.innerHTML, /Se conservan los últimos precios consultados/);
+  assert.match(root.innerHTML, /1,399 €/, "los precios anteriores siguen visibles");
+  assert.match(root.innerHTML, /Último dato: 10 de diciembre de 2026/);
+  assert.match(root.innerHTML, /Reintentar/);
+  G.unmount();
+});
+
+test("buscar una localidad sin red da un error en español y conserva precios", async () => {
+  const root = fakeRoot();
+  const fetchFn = async (url) => {
+    if (String(url).includes("geocoding-api")) throw new Error("Failed to fetch");
+    return { ok: true, json: async () => FIXTURE };
+  };
+  G.mount(root, { coords: MALAGA, fetch: fetchFn, favorites: [] });
+  await tick();
+  root._handlers.click({ target: { closest: () => fakeBtn("manual") } });
+  root.querySelector("#gasPlace").value = "Localidad Ficticia";
+  root._handlers.click({ target: { closest: () => fakeBtn("search-place") } });
+  await tick();
+  assert.doesNotMatch(root.innerHTML, /Failed to fetch/);
+  assert.match(root.innerHTML, /No se pudo buscar la localidad\. Comprueba la conexión/);
+  assert.match(root.innerHTML, /1,399 €/, "los precios anteriores se conservan");
+  G.unmount();
+});
+
+test("el temporizador arranca al montar y se detiene al desmontar o salir", async () => {
+  const root = fakeRoot();
+  G.mount(root, { coords: MALAGA, fetch: okFetch, favorites: [] });
+  await tick();
+  assert.equal(G._test.isRefreshTimerRunning(), true);
+  G.unmount();
+  assert.equal(G._test.isRefreshTimerRunning(), false);
+  /* Salir del módulo sin desmontar: la raíz deja de estar en la página
+     y el siguiente tic detiene el temporizador solo. */
+  const root2 = fakeRoot();
+  G.mount(root2, { coords: MALAGA, fetch: okFetch, favorites: [] });
+  await tick();
+  root2.isConnected = false;
+  G._test.refreshTick(Date.now());
+  assert.equal(G._test.isRefreshTimerRunning(), false);
+});

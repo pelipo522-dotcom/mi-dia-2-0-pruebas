@@ -253,3 +253,52 @@ function fakeRoot() {
     _listeners: listeners
   };
 }
+
+/* Punto 16: «que los cuadrados estén alineados unos encima de otros».
+   La causa era que el <style> se inyectaba dentro del root y el
+   primer render() lo borraba con innerHTML: el tablero quedaba sin
+   CSS y los 81 botones fluían con ancho según su contenido. */
+test("punto 16: los estilos se inyectan en document.head, no dentro del root que render() borra", async () => {
+  const src = await readFile(new URL("../sudoku.js", import.meta.url), "utf8");
+  assert.match(src, /document\.head\.appendChild\(style\)/);
+  assert.doesNotMatch(src, /rootEl\.appendChild\(style\)/);
+  assert.match(src, /sudokuStyles/);
+});
+
+test("punto 16: la rejilla es 9x9 cuadrada, con columnas iguales y sin huecos", () => {
+  const css = Sudoku._test.SUDOKU_CSS;
+  assert.match(css, /\.sudoku-grid\{[^}]*display:grid/);
+  assert.match(css, /grid-template-columns:repeat\(9,minmax\(0,1fr\)\)/);
+  assert.match(css, /grid-template-rows:repeat\(9,minmax\(0,1fr\)\)/);
+  assert.match(css, /\.sudoku-grid\{[^}]*aspect-ratio:1\/1/);
+  assert.match(css, /\.sudoku-grid\{[^}]*gap:0/);
+  assert.match(css, /\.sudoku-grid\{[^}]*width:min\(100%,430px\)/);
+});
+
+test("punto 16: las casillas no desplazan columnas (border-box, bordes solo derecho/inferior)", () => {
+  const css = Sudoku._test.SUDOKU_CSS;
+  assert.match(css, /\.sudoku-cell\{[^}]*box-sizing:border-box/);
+  assert.match(css, /\.sudoku-cell\{[^}]*width:100%;height:100%/);
+  assert.match(css, /\.sudoku-cell\{[^}]*min-width:0;min-height:0/);
+  assert.match(css, /\.sudoku-cell\{[^}]*margin:0;padding:0/);
+  // Números centrados en su casilla.
+  assert.match(css, /\.sudoku-cell\{[^}]*display:flex;align-items:center;justify-content:center/);
+  // Bloques 3x3: borde grueso dentro de la columna (border-box), sin
+  // sumar ancho; última columna/fila sin borde (lo pone el marco).
+  assert.match(css, /\.sudoku-cell\.box-right\{border-right:2px solid/);
+  assert.match(css, /\.sudoku-cell\.box-bottom\{border-bottom:2px solid/);
+  assert.match(css, /\.sudoku-cell:nth-child\(9n\)\{border-right:0\}/);
+  assert.match(css, /\.sudoku-cell:nth-child\(n\+73\)\{border-bottom:0\}/);
+  // El teclado numérico tampoco se desborda en pantallas estrechas.
+  assert.match(css, /\.sudoku-pad\{[^}]*grid-template-columns:repeat\(9,minmax\(0,1fr\)\)/);
+  assert.match(css, /\.sudoku-pad-btn\{[^}]*min-width:0;min-height:44px/);
+});
+
+test("punto 16: las clases de bloque 3x3 caen en las columnas/filas 3 y 6, nunca en la 9", () => {
+  const game = Sudoku._test.newGame("facil", seededRng(3));
+  const classesAt = (row, col) => Sudoku._test.cellClasses(game, row * 9 + col).split(" ");
+  for (const col of [2, 5]) assert.ok(classesAt(0, col).includes("box-right"), "col " + col);
+  for (const col of [0, 1, 3, 4, 6, 7, 8]) assert.ok(!classesAt(0, col).includes("box-right"), "col " + col);
+  for (const row of [2, 5]) assert.ok(classesAt(row, 0).includes("box-bottom"), "fila " + row);
+  for (const row of [0, 1, 3, 4, 6, 7, 8]) assert.ok(!classesAt(row, 0).includes("box-bottom"), "fila " + row);
+});
