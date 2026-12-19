@@ -1,9 +1,23 @@
 Mi Todo — preview-release
 Fecha: 2026-12-19
-Build: 2.0.0-test.105
+Build: 2.0.0-test.106
 Rama: mi-dia-2-0
 
-Cambios de esta versión (lo mejor de las dos listas + Deportes estilo Mi-TV + Audiolibro):
+Cambios de esta versión (arreglos de la tercera auditoría):
+- Audiolibro a escala para tus 72 temas: la app ya no lee todos los PDF enteros para mostrar pantallas; usa un índice ligero de metadatos y solo lee el PDF que abres o escuchas. La primera vez tras actualizar indexa la biblioteca una sola vez, archivo a archivo.
+- La copia a Archivos ya no muere con la biblioteca: si los adjuntos superan 40 MB, la copia se crea igualmente con todos tus datos y los adjuntos que quepan (primero fotos, notas de voz y documentos; luego PDF de Audiolibro), declarando dentro del archivo qué PDF quedan fuera. Al restaurar en este iPhone se conservan los archivos que ya estén aquí; en un iPhone nuevo faltarían los excluidos y la app te lo dice antes y después.
+- Instantáneas automáticas sin duplicar la biblioteca: guardan tus datos y referencias a los adjuntos, así siguen siendo las últimas 5 aunque tengas 72 temas. A cambio, restaurar una instantánea no resucita un PDF que hayas borrado después; para eso está la copia en Archivos. Lo que falte o haya cambiado se declara al restaurar.
+- Al bloquear Mi Todo (PIN, inactividad o contraseña maestra) la voz se detiene: Audiolibro, Asesor y titulares ya no siguen leyendo tras la pantalla de bloqueo, y tu posición queda guardada.
+- Declaración de privacidad completa en Ajustes: qué sale exactamente a cada servicio (incluido el número de tu décimo de Lotería Nacional a la API de loterías y su recomprobación automática al abrir Inicio, la dirección que escribas a Nominatim, y que los servidores de imágenes ven tu IP). Tu repaso de oposiciones ahora se guarda cifrado.
+- Fechas corregidas: avisos de hábitos en tu hora local, festivos calculados también para diciembre de 2026 y 2028 en adelante (declarado cuando es cálculo y no lista oficial), tarea mensual del 31 que vuelve al 31 tras febrero, 29 de febrero que se muestra el 28 en años no bisiestos declarándolo, eventos que cruzan medianoche visibles al día siguiente y avisos de «empieza pronto» que miran la madrugada siguiente.
+- Noticias más honestas: si el reloj del iPhone está atrasado, el error lo nombra; los titulares hablados declaran su fecha real en vez de decir «de hoy» con caché vieja; y sin conexión ya no hay tormenta de reintentos, espera creciente con el fallo visible.
+- Botones más fáciles de tocar (44 px): favorito de Deportes, casillas de tareas y compra, pestañas y cabecera. Eventos deportivos manuales con botones de Apple Calendar y WhatsApp como los de la guía.
+- Seguridad: identificadores escapados al pintar (una copia manipulada ya no puede inyectar HTML), CSV que neutraliza fórmulas, enlaces validados al pintar y borrado total en orden seguro aunque otra pestaña bloquee la base.
+- Informe de clases optimizado para muchos alumnos y clases; si en tu iPhone siguiera fallando, dímelo: en las pruebas no se reprodujo con datos pequeños.
+- Service Worker actualizado a v176 (caché renovada, con activación bajo demanda) y con red lenta sirve la copia guardada sin esperar eternamente.
+
+Cambios de la versión anterior (test.105, ya incluidos):
+
 - Nuevo módulo Audiolibro (37 tarjetas en el directorio): botón «＋ Añadir PDF» (varios de golpe, pensado para los 72 temas), biblioteca buscable y ordenable con orden natural por número, tamaño y páginas visibles, progreso por documento, borrado con confirmación y aviso si el almacenamiento local se acerca al límite. Los PDF se guardan cifrados en el iPhone y no salen de él; lectura en voz alta en español por frases con velocidad y voz elegibles, salto de página e ir a página, posición guardada por documento aunque cierres la app, pantalla despierta mientras lee si iOS lo permite y aviso de que al bloquear o cambiar de app la lectura puede pausarse. PDF escaneado sin texto: OCR local lento y declarado, con progreso y cancelación. Límite declarado: la copia de seguridad admite hasta 40 MB de adjuntos totales; la app avisa antes de alcanzarlo.
 - Quiz de oposiciones ampliado: 288 preguntas, 4 por cada uno de los 72 temas oficiales, con explicación y tema visible. Repaso espaciado: las falladas reaparecen primero en las siguientes partidas hasta acertarlas.
 - Deportes estilo Mi-TV: clasificaciones de 20 competiciones (antes 5), sección «Hoy en TV deportes» ordenada por hora con filtro de gratis en España y «dónde verlo» por partido con datos legales conservadores (DAZN partido en abierto = comprobar, nunca confirmado para un partido concreto; sin enlaces piratas ni VPN), resultados de ayer o última jornada, añadir partido a Apple Calendar (.ics), compartir partido por WhatsApp con hora y dónde verlo, cuenta atrás de próximos favoritos y filtro de noticias del Málaga CF. Cobertura ESPN por liga sin verificar desde el entorno de pruebas: si una fuente no devuelve datos, se dice y se conserva la caché.

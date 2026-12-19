@@ -277,6 +277,93 @@
   }
 
   // ---------- Avisos dentro de la app ----------
+  // ¿Cruza medianoche? Hora de fin anterior o igual que la de inicio y
+  // sin fecha de fin: termina de madrugada del día siguiente (misma
+  // regla que ya usa buildIcs para el .ics).
+  function crossesMidnight(x) {
+    if (!x || x.endDate) return false;
+    var start = String(x.time || x.startTime || "").slice(0, 5);
+    var end = String(x.endTime || "").slice(0, 5);
+    return /^\d{2}:\d{2}$/.test(start) && /^\d{2}:\d{2}$/.test(end) && end <= start;
+  }
+  function daysBetweenKeys(a, b) {
+    var pa = String(a).split("-").map(Number), pb = String(b).split("-").map(Number);
+    return Math.round((Date.UTC(pb[0], pb[1] - 1, pb[2]) - Date.UTC(pa[0], pa[1] - 1, pa[2])) / 86400000);
+  }
+  function monthlyOccurrenceKey(anchorDay, y, m) {
+    var last = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    return y + "-" + pad(m) + "-" + pad(Math.min(anchorDay, last));
+  }
+  // eventCoversDate(event, dateKey): ¿el evento cubre ese día? Tiene en
+  // cuenta duración (endDate), repetición (diaria/semanal/mensual con
+  // día ancla: 31 ene -> 28 feb -> 31 mar) y cruce de medianoche
+  // (23:00-01:00 sin endDate también cubre el día siguiente, que es
+  // donde antes desaparecía de la agenda y de «Hoy y próximos avisos»).
+  function eventCoversDate(event, dateKey) {
+    if (!event || !isDateKey(event.date) || !isDateKey(dateKey)) return false;
+    if (event.date > dateKey) return false;
+    var span = event.endDate && event.endDate > event.date
+      ? daysBetweenKeys(event.date, event.endDate) : 0;
+    if (crossesMidnight(event)) span += 1;
+    var repeat = String(event.repeat || "No se repite");
+    if (repeat === "Diaria") return true;
+    if (repeat === "Semanal") return daysBetweenKeys(event.date, dateKey) % 7 <= span;
+    if (repeat === "Mensual") {
+      var anchor = Number(event.repeatAnchorDay) || Number(event.date.slice(8, 10));
+      var y = Number(dateKey.slice(0, 4)), m = Number(dateKey.slice(5, 7));
+      var occ = monthlyOccurrenceKey(anchor, y, m);
+      if (occ > dateKey) {
+        var prev = new Date(Date.UTC(y, m - 2, 1));
+        occ = monthlyOccurrenceKey(anchor, prev.getUTCFullYear(), prev.getUTCMonth() + 1);
+      }
+      var guard = 0;
+      while (daysBetweenKeys(occ, dateKey) > span && occ > event.date && guard++ < 120) {
+        var pp = new Date(Date.UTC(Number(occ.slice(0, 4)), Number(occ.slice(5, 7)) - 2, 1));
+        occ = monthlyOccurrenceKey(anchor, pp.getUTCFullYear(), pp.getUTCMonth() + 1);
+      }
+      return occ >= event.date && daysBetweenKeys(occ, dateKey) <= span;
+    }
+    return daysBetweenKeys(event.date, dateKey) <= span;
+  }
+
+  // pruneNotified(notified, todayKey): limpia el registro de avisos
+  // «empieza pronto» ya enviados sin borrar los de mañana. Antes se
+  // borraba todo lo que no acabara en hoy, así que un aviso de mañana
+  // 00:30 enviado hoy a las 23:45 se olvidaba y podía repetirse.
+  // Se conserva hoy y cualquier fecha futura; se borra lo pasado.
+  function pruneNotified(notified, todayKey) {
+    var out = {};
+    var today = isDateKey(todayKey) ? todayKey : keyDate(new Date());
+    Object.keys(isObject(notified) ? notified : {}).forEach(function (k) {
+      var date = k.slice(-10);
+      if (isDateKey(date) && date < today) return;
+      out[k] = notified[k];
+    });
+    return out;
+  }
+
+  // Aviso visible si la migración del sobre de clave (envelope) falla.
+  // El fallo vive en security.js y hoy solo va a la consola: si la
+  // causa es falta de espacio, fallará en silencio para siempre. Este
+  // mecanismo da el texto en español para toast y tarjeta; la
+  // integración (security.js devuelve el error, app.js lo muestra al
+  // desbloquear) va en el informe como parche exacto.
+  function envelopeMigrationNotice(error) {
+    var detail = error && error.message ? " (" + error.message + ")" : "";
+    return {
+      title: "No se ha podido reforzar la protección de tus datos",
+      body: "Mi Todo ha desbloqueado tus datos, pero no ha podido actualizar el sobre de clave a los parámetros actuales de cifrado" +
+        detail + ". Tus datos siguen cifrados como hasta ahora y no se ha perdido nada. " +
+        "Se reintentará en el próximo desbloqueo; si vuelve a salir este aviso, puede que falte espacio en el dispositivo: libera espacio y vuelve a abrir Mi Todo.",
+      toast: "No se ha podido actualizar la protección de tus datos. Se reintentará al desbloquear; si se repite, puede faltar espacio en el dispositivo."
+    };
+  }
+  function envelopeMigrationCardHtml(error) {
+    var notice = envelopeMigrationNotice(error);
+    return '<section class="card" role="alert"><h3>⚠ ' + escHtml(notice.title) + "</h3><p>" +
+      escHtml(notice.body) + "</p></section>";
+  }
+
   // Elementos de hoy y de los próximos días, para la tarjeta de Inicio.
   function upcomingItems(data, now) {
     /* Duck-type en vez de `instanceof Date`: un Date de otro reino V8
@@ -295,15 +382,30 @@
     });
     arr(data && data.events).forEach(function (x) {
       if (!x || !isDateKey(x.date)) return;
-      var end = x.endDate || x.date;
-      if (x.date === today || (x.date < today && end >= today)) todayItems.push(row("event", x, x.date, x.time || "", x.title, x.place || "Evento"));
-      else if (x.date > today && x.date <= addDays(today, 2)) {
-        (next[x.date] = next[x.date] || []).push(row("event", x, x.date, x.time || "", x.title, x.place || "Evento"));
+      /* Cubre hoy y los 2 días siguientes teniendo en cuenta duración,
+         repetición y cruce de medianoche: una cena de ayer 23:00-01:00
+         aparece hoy como que continúa, no desaparece. */
+      for (var offset = 0; offset <= 2; offset++) {
+        var day = addDays(today, offset);
+        if (!eventCoversDate(x, day)) continue;
+        var detail = x.place || "Evento";
+        if (crossesMidnight(x) && day > x.date) {
+          detail += " · continúa de madrugada (empezó el día anterior a las " +
+            String(x.time || "").slice(0, 5) + ")";
+        }
+        var r = row("event", x, day, x.time || "", x.title, detail);
+        if (offset === 0) todayItems.push(r);
+        else (next[day] = next[day] || []).push(r);
       }
     });
     arr(data && data.shifts).forEach(function (x) {
       if (!x || !isDateKey(x.date)) return;
-      if (x.date === today) todayItems.push(row("shift", x, x.date, x.startTime || "", x.title || ("Turno · " + (x.kind || "")), x.kind || "Turno"));
+      if (x.date === addDays(today, -1) && crossesMidnight(x)) {
+        todayItems.push(row("shift", x, today, x.startTime || "",
+          x.title || ("Turno · " + (x.kind || "")),
+          (x.kind || "Turno") + " · continúa de madrugada (empezó ayer a las " +
+            String(x.startTime || "").slice(0, 5) + ")"));
+      } else if (x.date === today) todayItems.push(row("shift", x, x.date, x.startTime || "", x.title || ("Turno · " + (x.kind || "")), x.kind || "Turno"));
       else if (x.date > today && x.date <= addDays(today, 2)) {
         (next[x.date] = next[x.date] || []).push(row("shift", x, x.date, x.startTime || "", x.title || ("Turno · " + (x.kind || "")), x.kind || "Turno"));
       }
@@ -402,27 +504,38 @@
 
   // Clases y turnos que empiezan pronto (para notificar mientras la app
   // está abierta). nowMs en milisegundos; leadMinutes, antelación.
+  // Cruza medianoche: hoy a las 23:45 con antelación de 60 min también
+  // avisa de lo de mañana a las 00:30 (antes solo miraba hoy y el aviso
+  // llegaba ya empezado el día, con menos de 30 min). La fecha que
+  // devuelve cada aviso es la suya (hoy o mañana), para que el registro
+  // de notificados distinga días: ver pruneNotified.
   function startingSoon(data, nowMs, leadMinutes) {
     var now = new Date(nowMs);
+    if (!Number.isFinite(now.getTime())) return [];
     var today = keyDate(now);
+    var tomorrow = addDays(today, 1);
     var lead = (Number(leadMinutes) || 60) * 60000;
     var out = [];
     function check(kind, list, timeField) {
       arr(list).forEach(function (x) {
-        if (!x || !isDateKey(x.date) || x.date !== today) return;
+        if (!x || !isDateKey(x.date) || (x.date !== today && x.date !== tomorrow)) return;
         if (kind === "lesson" && x.status === "Cancelada") return;
         var t = String(x[timeField] || "");
         var m = t.match(/^(\d{1,2}):(\d{2})$/);
         if (!m) return;
-        var start = new Date(today + "T" + pad(Number(m[1])) + ":" + m[2] + ":00");
+        var start = new Date(x.date + "T" + pad(Number(m[1])) + ":" + m[2] + ":00");
         if (!Number.isFinite(start.getTime())) return;
         if (start.getTime() > nowMs && start.getTime() <= nowMs + lead) {
-          out.push({ kind: kind, id: x.id, date: today, time: t, title: String(x.title || (kind === "lesson" ? "Clase particular" : "Turno")) });
+          out.push({ kind: kind, id: x.id, date: x.date, time: t, title: String(x.title || (kind === "lesson" ? "Clase particular" : "Turno")) });
         }
       });
     }
     check("lesson", data && data.lessons, "time");
     check("shift", data && data.shifts, "startTime");
+    out.sort(function (a, b) {
+      var ka = a.date + "T" + a.time, kb = b.date + "T" + b.time;
+      return ka < kb ? -1 : ka > kb ? 1 : 0;
+    });
     return out;
   }
 
@@ -617,6 +730,11 @@
     buildIcs: buildIcs,
     upcomingItems: upcomingItems,
     startingSoon: startingSoon,
+    eventCoversDate: eventCoversDate,
+    crossesMidnight: crossesMidnight,
+    pruneNotified: pruneNotified,
+    envelopeMigrationNotice: envelopeMigrationNotice,
+    envelopeMigrationCardHtml: envelopeMigrationCardHtml,
     planNotifications: planNotifications,
     hideNotificationContent: hideNotificationContent,
     version: "1",
@@ -625,6 +743,11 @@
       buildIcs: buildIcs,
       upcomingItems: upcomingItems,
       startingSoon: startingSoon,
+      eventCoversDate: eventCoversDate,
+      crossesMidnight: crossesMidnight,
+      pruneNotified: pruneNotified,
+      envelopeMigrationNotice: envelopeMigrationNotice,
+      envelopeMigrationCardHtml: envelopeMigrationCardHtml,
       planNotifications: planNotifications,
       hideNotificationContent: hideNotificationContent,
       foldIcsLine: foldIcsLine,

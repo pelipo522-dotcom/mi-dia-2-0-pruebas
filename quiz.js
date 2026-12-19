@@ -24,8 +24,17 @@
    dispositivo. La lista de repaso sigue el mismo patrón: deps
    opcionales reviewOposiciones/onReviewOposiciones para la colección
    cifrada o, si no se pasan, localStorage con la clave
-   "mi-dia-quiz-review-oposiciones"; solo contiene ids de preguntas
-   falladas y su número de fallos, ningún dato personal. Nada se envía
+   "mi-dia-quiz-review-oposiciones" pero CIFRADO con la clave de
+   datos de la sesión (MiDiaSecurity.encryptLocalJson, AES-256-GCM):
+   solo contiene ids de preguntas falladas y su número de fallos, y
+   aun así es dato personal de estudio, así que ya no va en claro
+   (auditoría 3, P-3). El formato antiguo en claro (array JSON) se
+   lee una vez y se reescribe cifrado en la misma clave, sin perder
+   el repaso; si el cifrado falla se conserva el formato antiguo y
+   se avisa en pantalla, nunca se borra en silencio. Sin
+   MiDiaSecurity (pruebas o uso suelto fuera de la app) se mantiene
+   el guardado en claro de siempre, porque no hay clave con la que
+   cifrar. Nada se envía
    a ningún servidor: el módulo no hace
    ninguna petición de red y funciona sin conexión. No usa diálogos
    nativos del navegador. */
@@ -856,7 +865,8 @@ function saveBestScore(storage, score, mode) {
 /* ---------- Repaso espaciado de oposiciones ----------
    La lista de repaso es un array de { id, fails } en orden de entrada
    (la fallada hace más tiempo, primero). Solo guarda ids de preguntas
-   del banco y cuántas veces se han fallado: ningún dato personal. */
+   del banco y cuántas veces se han fallado; es dato personal de
+   estudio de baja sensibilidad y se guarda cifrado (ver abajo). */
 
 var OPOS_IDS = {};
 OPOS_QUESTIONS.forEach(function (q) { OPOS_IDS[q.id] = true; });
@@ -898,10 +908,11 @@ function updateReview(review, questionId, correct) {
   return list;
 }
 
-/* Lee la lista de repaso del almacenamiento local. Devuelve [] si aún
-   no hay nada guardado y null si lo guardado está corrupto o el
-   almacenamiento no responde, para poder avisar en pantalla en vez
-   de perder el repaso en silencio. */
+/* Lee la lista de repaso del almacenamiento local en el formato
+   antiguo en claro (array JSON). Devuelve [] si aún no hay nada
+   guardado y null si lo guardado está corrupto, cifrado (hay que
+   usar loadReviewAsync) o el almacenamiento no responde, para poder
+   avisar en pantalla en vez de perder el repaso en silencio. */
 function loadReview(storage) {
   try {
     if (!storage || typeof storage.getItem !== "function") return null;
@@ -915,8 +926,10 @@ function loadReview(storage) {
   }
 }
 
-/* Guarda la lista de repaso (ya normalizada). Devuelve true si se
-   guardó y false si el almacenamiento falló, para avisar en español. */
+/* Guarda la lista de repaso (ya normalizada) en claro. Solo se usa
+   sin MiDiaSecurity (pruebas/uso suelto) y como formato antiguo de
+   lectura; en la app manda saveReviewAsync cifrado. Devuelve true
+   si se guardó y false si el almacenamiento falló. */
 function saveReview(storage, review) {
   try {
     if (!storage || typeof storage.setItem !== "function") return false;
@@ -924,6 +937,99 @@ function saveReview(storage, review) {
     return true;
   } catch (e) {
     return false;
+  }
+}
+
+/* ---------- Repaso cifrado (auditoría 3, P-3) ----------
+   Formato nuevo en la misma clave de localStorage:
+   { v: 1, encrypted: true, envelope: {…AES-256-GCM…} } cifrado con
+   la clave de datos de la sesión vía MiDiaSecurity.encryptLocalJson
+   (propósito «quiz-review-oposiciones»). El formato antiguo (array
+   en claro de test.105) se lee y se reescribe cifrado en la misma
+   clave al cargar: migración compatible sin perder el repaso. Si
+   cifrar o guardar falla, el array antiguo queda intacto y se
+   devuelve un aviso para mostrarlo; jamás se borra ni se sustituye
+   por una lista vacía en silencio. */
+var REVIEW_PURPOSE = "quiz-review-oposiciones";
+
+function isEncryptedReview(parsed) {
+  return !!(parsed && typeof parsed === "object" && !Array.isArray(parsed) &&
+    parsed.v === 1 && parsed.encrypted === true &&
+    parsed.envelope && typeof parsed.envelope === "object");
+}
+
+function hasSecurityCrypto(security) {
+  return !!(security && typeof security.encryptLocalJson === "function" &&
+    typeof security.decryptLocalJson === "function");
+}
+
+/* Guarda cifrado si hay MiDiaSecurity; si el cifrado o el guardado
+   fallan devuelve false y NO cae a guardar en claro (eso sería
+   bajar la protección en silencio). Sin MiDiaSecurity conserva el
+   comportamiento antiguo en claro. */
+async function saveReviewAsync(storage, review, security) {
+  if (!hasSecurityCrypto(security)) return saveReview(storage, review);
+  try {
+    if (!storage || typeof storage.setItem !== "function") return false;
+    var envelope = await security.encryptLocalJson(
+      normalizeReview(review), REVIEW_PURPOSE, REVIEW_KEY_OPOSICIONES);
+    storage.setItem(REVIEW_KEY_OPOSICIONES,
+      JSON.stringify({ v: 1, encrypted: true, envelope: envelope }));
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+/* Lee el repaso en cualquiera de los dos formatos y migra el
+   antiguo a cifrado. Devuelve { review, migrated, encrypted,
+   warning }: review es la lista (o null si no se pudo leer, con el
+   motivo en warning en español); migrated indica que el formato en
+   claro ya se reescribió cifrado. */
+async function loadReviewAsync(storage, security) {
+  var out = { review: null, migrated: false, encrypted: false, warning: "" };
+  try {
+    if (!storage || typeof storage.getItem !== "function") {
+      out.warning = "No se pudo leer tu repaso guardado en este dispositivo; empezará de cero.";
+      return out;
+    }
+    var raw = storage.getItem(REVIEW_KEY_OPOSICIONES);
+    if (!raw) { out.review = []; return out; }
+    var parsed = JSON.parse(raw);
+    if (Array.isArray(parsed)) {
+      out.review = normalizeReview(parsed);
+      if (hasSecurityCrypto(security)) {
+        out.migrated = await saveReviewAsync(storage, out.review, security);
+        out.encrypted = out.migrated;
+        if (!out.migrated) {
+          out.warning = "Tu repaso se ha leído, pero no se ha podido cifrar en este dispositivo; se conserva tal cual y se reintentará la próxima vez.";
+        }
+      }
+      return out;
+    }
+    if (isEncryptedReview(parsed)) {
+      out.encrypted = true;
+      if (!hasSecurityCrypto(security)) {
+        out.warning = "Tu repaso guardado está cifrado y no se puede leer sin desbloquear Mi Todo; no se ha tocado.";
+        return out;
+      }
+      var plain = await security.decryptLocalJson(
+        parsed.envelope, REVIEW_PURPOSE, REVIEW_KEY_OPOSICIONES);
+      if (!Array.isArray(plain)) {
+        out.warning = "Tu repaso guardado no tiene un formato válido; empezará de cero y no se ha tocado lo guardado.";
+        return out;
+      }
+      out.review = normalizeReview(plain);
+      return out;
+    }
+    out.warning = "No se pudo leer tu repaso guardado en este dispositivo; empezará de cero.";
+    return out;
+  } catch (e) {
+    out.review = null;
+    out.warning = out.encrypted
+      ? "No se pudo descifrar tu repaso guardado (puede que la clave haya cambiado al restaurar o recrear la protección); empezará de cero y lo guardado no se ha tocado."
+      : "No se pudo leer tu repaso guardado en este dispositivo; empezará de cero.";
+    return out;
   }
 }
 
@@ -954,8 +1060,22 @@ var state = {
   bestOposiciones: null,
   reviewOposiciones: [],
   reviewNote: "",
-  reviewWarning: ""
+  reviewWarning: "",
+  reviewLoading: false,
+  reviewUnreadable: false
 };
+var reviewWriteChain = Promise.resolve();
+
+/* MiDiaSecurity de la app (cifrado con la clave de la sesión) o el
+   inyectado en deps para las pruebas. Sin él no hay clave y se usa
+   el formato antiguo en claro, como antes. */
+function securityHook() {
+  if (hasSecurityCrypto(api.security)) return api.security;
+  if (typeof window !== "undefined" && hasSecurityCrypto(window.MiDiaSecurity)) {
+    return window.MiDiaSecurity;
+  }
+  return null;
+}
 
 function currentBest() {
   return state.mode === "oposiciones" ? state.bestOposiciones : state.best;
@@ -986,10 +1106,13 @@ function persistBest(score) {
   } catch (e) { /* sin almacenamiento local, la puntuación solo vive en la sesión */ }
 }
 
-/* Guarda la lista de repaso como se guardan los récords: en la
-   colección cifrada si la app pasa onReviewOposiciones y, si no, en
-   localStorage. Si no se puede guardar, se avisa en español y la
-   lista sigue viva en esta sesión. */
+/* Guarda la lista de repaso: en la colección cifrada si la app pasa
+   onReviewOposiciones y, si no, en localStorage cifrado con la
+   clave de la sesión (saveReviewAsync). Las escrituras se encadenan
+   para que dos respuestas seguidas no se pisen fuera de orden. Si
+   lo guardado estaba cifrado y no se pudo leer, no se sobrescribe:
+   el repaso de esta sesión no destruye el anterior. Si no se puede
+   guardar, se avisa en español y la lista sigue viva en la sesión. */
 function persistReview() {
   if (api.onReviewOposiciones) {
     try {
@@ -1006,13 +1129,27 @@ function persistReview() {
     }
     return;
   }
-  var saved = false;
-  try {
-    if (typeof localStorage !== "undefined") saved = saveReview(localStorage, state.reviewOposiciones);
-  } catch (e) { saved = false; }
-  if (!saved) {
-    toast("No se pudo guardar tu repaso de oposiciones en este dispositivo; seguirá activo en esta sesión.");
+  if (state.reviewUnreadable) {
+    toast("Tu repaso guardado no se pudo leer y no se sobrescribirá; el de esta sesión seguirá activo hasta cerrar.");
+    return;
   }
+  if (typeof localStorage === "undefined") {
+    toast("No se pudo guardar tu repaso de oposiciones en este dispositivo; seguirá activo en esta sesión.");
+    return;
+  }
+  var snapshot = state.reviewOposiciones.map(function (entry) {
+    return { id: entry.id, fails: entry.fails };
+  });
+  var security = securityHook();
+  reviewWriteChain = reviewWriteChain.then(function () {
+    return saveReviewAsync(localStorage, snapshot, security);
+  }).then(function (saved) {
+    if (!saved) {
+      toast("No se pudo guardar tu repaso de oposiciones en este dispositivo; seguirá activo en esta sesión.");
+    }
+  }).catch(function () {
+    toast("No se pudo guardar tu repaso de oposiciones en este dispositivo; seguirá activo en esta sesión.");
+  });
 }
 
 function startGame() {
@@ -1042,6 +1179,9 @@ function bestText() {
 function reviewText() {
   var pending = state.reviewOposiciones.length;
   var html = "";
+  if (state.reviewLoading) {
+    return "<p class=\"muted quiz-review-pending\">🔁 Cargando tu repaso cifrado…</p>";
+  }
   if (state.reviewWarning) {
     html += "<p class=\"muted quiz-review-warning\">⚠️ " + esc(state.reviewWarning) + "</p>";
   }
@@ -1123,7 +1263,7 @@ function render() {
       "<div class=\"toolbar\"><button type=\"button\" class=\"btn primary quiz-start-btn\" data-quiz-action=\"start\" style=\"min-height:44px\">Empezar partida</button></div>" +
       "</section>";
     html += "<section class=\"card\"><h3>Privacidad</h3>" +
-      "<p class=\"muted\">El juego es solo tuyo y no sale de este dispositivo: la mejor puntuación de cada modo y tu lista de repaso de oposiciones (solo los identificadores de las preguntas falladas) se guardan cifrados con el resto de tus datos (o en este dispositivo si la app aún no los conecta). Nada se envía a ningún servidor.</p></section>";
+      "<p class=\"muted\">El juego es solo tuyo y no sale de este dispositivo: tu lista de repaso de oposiciones (solo los identificadores de las preguntas falladas y cuántas veces) se guarda cifrada con tu clave, y las mejores puntuaciones se guardan sin cifrar en este dispositivo. Nada se envía a ningún servidor.</p></section>";
     rootEl.innerHTML = html;
     return;
   }
@@ -1241,7 +1381,12 @@ function onClick(e) {
   var option = t.getAttribute("data-quiz-option");
   if (option !== null && option !== undefined && option !== "") { answer(Number(option)); return; }
   var action = t.getAttribute("data-quiz-action");
-  if (action === "start") { startGame(); render(); }
+  if (action === "start") {
+    /* No empezar hasta leer el repaso cifrado: una partida sin él
+       podría guardar una lista que pise el repaso anterior. */
+    if (state.reviewLoading) { toast("Espera un instante: estamos cargando tu repaso cifrado."); return; }
+    startGame(); render();
+  }
   else if (action === "next") { next(); }
   else if (action === "finish") { finish(); }
 }
@@ -1280,6 +1425,8 @@ function mount(root, deps) {
   state.reviewOposiciones = [];
   state.reviewNote = "";
   state.reviewWarning = "";
+  state.reviewLoading = false;
+  state.reviewUnreadable = false;
   if (api.bestScore && Number.isFinite(api.bestScore.points) && Number.isFinite(api.bestScore.correct)) {
     state.best = { points: api.bestScore.points, correct: api.bestScore.correct, date: api.bestScore.date || "" };
   } else {
@@ -1296,22 +1443,33 @@ function mount(root, deps) {
   }
   if (Array.isArray(api.reviewOposiciones)) {
     state.reviewOposiciones = normalizeReview(api.reviewOposiciones);
-  } else {
-    var loadedReview = null;
-    try {
-      if (typeof localStorage !== "undefined") loadedReview = loadReview(localStorage);
-    } catch (e) { loadedReview = null; }
-    if (loadedReview === null) {
-      /* Sin almacenamiento o con datos corruptos: se empieza de cero,
-         pero avisando en pantalla, no en silencio. En entornos sin
-         localStorage (pruebas) no se muestra el aviso. */
-      if (typeof localStorage !== "undefined") {
-        state.reviewWarning = "No se pudo leer tu repaso guardado en este dispositivo; empezará de cero.";
+  } else if (typeof localStorage !== "undefined") {
+    /* Lectura asíncrona: descifra el formato nuevo o migra el
+       antiguo en claro a cifrado en la misma clave. Mientras carga,
+       la pantalla lo declara y no se puede empezar partida. Si no
+       se puede leer, se avisa en pantalla y lo guardado no se pisa.
+       En entornos sin localStorage (pruebas) no hay aviso. */
+    state.reviewLoading = true;
+    var mountedRoot = root;
+    loadReviewAsync(localStorage, securityHook()).then(function (result) {
+      state.reviewLoading = false;
+      if (result.review === null) {
+        state.reviewOposiciones = [];
+        state.reviewUnreadable = true;
+        state.reviewWarning = result.warning ||
+          "No se pudo leer tu repaso guardado en este dispositivo; empezará de cero.";
+      } else {
+        state.reviewOposiciones = result.review;
+        if (result.warning) state.reviewWarning = result.warning;
       }
+      if (rootEl === mountedRoot) render();
+    }).catch(function () {
+      state.reviewLoading = false;
       state.reviewOposiciones = [];
-    } else {
-      state.reviewOposiciones = loadedReview;
-    }
+      state.reviewUnreadable = true;
+      state.reviewWarning = "No se pudo leer tu repaso guardado en este dispositivo; empezará de cero.";
+      if (rootEl === mountedRoot) render();
+    });
   }
   if (!rootEl._quizBound) {
     rootEl.addEventListener("click", onClick);
@@ -1336,6 +1494,8 @@ window.MiDiaQuiz = Object.freeze({
   updateReview: updateReview,
   loadReview: loadReview,
   saveReview: saveReview,
+  loadReviewAsync: loadReviewAsync,
+  saveReviewAsync: saveReviewAsync,
   /* Expuestos solo para pruebas automatizadas (node --test / node --check). */
   _test: { CATEGORIES: CATEGORIES, QUESTIONS: QUESTIONS, OPOS_QUESTIONS: OPOS_QUESTIONS,
     TOPICS: TOPICS, BLOCKS: BLOCKS, MODES: MODES,

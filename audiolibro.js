@@ -7,9 +7,16 @@
      extracción usa el PDF.js empaquetado, el OCR el Tesseract local
      (document-ocr.js) y la voz es speechSynthesis del sistema.
    - Copia/restauración: la colección entra por defaults() en
-     prepareBackup y el PDF viaja como adjunto cifrado, con el límite
-     vigente de 40 MB de adjuntos totales por copia (se avisa en la UI
-     al acercarse). Borrado total: clearEncryptedAttachments + datos.
+     prepareBackup y el PDF viaja como adjunto cifrado. La copia a
+     Archivos admite 40 MB de adjuntos totales; si entre la
+     biblioteca y el resto de adjuntos (fotos, voz…) se supera, la
+     copia se hace igualmente con los datos y los adjuntos que
+     caben, declarando qué PDF quedan fuera (copia parcial
+     declarada, backup97 planPartialBackup). El aviso de la UI
+     cuenta TODOS los adjuntos, no solo la biblioteca. La
+     biblioteca se lista desde data.audiobooks y el PDF solo se lee
+     al abrirlo/escucharlo (lectura perezosa). Borrado total:
+     clearEncryptedAttachments + datos.
    - iOS puede pausar la voz al bloquear la pantalla o cambiar de app:
      aquí pausamos y guardamos la posición al ocultarse la app. */
 (function () {
@@ -226,6 +233,44 @@ function speechErrorMessage(code) {
   return map[String(code || "")] || "La lectura se ha detenido por un error de la voz del sistema. Tu posición está guardada; pulsa «Escuchar» para seguir.";
 }
 
+/* Aviso de copia contando TODOS los adjuntos (test.106, BQ-2):
+   antes solo contaba la biblioteca, así que 25 MB de temas + 20 MB
+   de fotos rompían la copia sin aviso previo útil. totals viene de
+   backup97 attachmentTotals (metadatos del índice ligero, sin leer
+   archivos); sin totals se declara que solo se cuenta la
+   biblioteca. La copia ya no muere por la biblioteca: si no cabe
+   todo, será parcial declarada. */
+var BACKUP_LIMIT_BYTES = 40 * 1024 * 1024;
+var BACKUP_WARN_BYTES = 30 * 1024 * 1024;
+
+function attachmentBackupWarning(libraryBytes, libraryCount, totals) {
+  var library = Math.max(0, Number(libraryBytes) || 0);
+  var count = Math.max(0, Number(libraryCount) || 0);
+  var hasTotals = !!(totals && Number.isFinite(Number(totals.totalBytes)));
+  var total = hasTotals ? Math.max(0, Number(totals.totalBytes) || 0) : library;
+  var other = hasTotals
+    ? Math.max(0, Number(totals.otherBytes != null ? totals.otherBytes : total - library) || 0)
+    : 0;
+  var base = "Tu biblioteca ocupa " + formatBytes(library) + " en " + count + " documento(s)" +
+    (hasTotals
+      ? "; todos tus adjuntos (biblioteca, fotos, voz y documentos) ocupan " + formatBytes(total) +
+        (other > 0 ? ", de los que " + formatBytes(other) + " no son de Audiolibro" : "") + ". "
+      : " (aún no se ha podido contar el resto de adjuntos). ");
+  if (total > BACKUP_LIMIT_BYTES) {
+    return { level: "partial", totalBytes: total, libraryBytes: library, otherBytes: other,
+      text: base + "⚠️ Una copia cifrada a Archivos admite " + formatBytes(BACKUP_LIMIT_BYTES) +
+        " de adjuntos: se creará igualmente con todos tus datos y los adjuntos que quepan, y los PDF de Audiolibro que queden fuera se declararán antes de crearla y dentro de la propia copia. Tus datos nunca se quedan sin copia por la biblioteca." };
+  }
+  if (total > BACKUP_WARN_BYTES) {
+    return { level: "warn", totalBytes: total, libraryBytes: library, otherBytes: other,
+      text: base + "⚠️ Te acercas al límite de " + formatBytes(BACKUP_LIMIT_BYTES) +
+        " de adjuntos por copia a Archivos; si lo superas, la copia será parcial declarada (datos siempre dentro, algunos PDF fuera y declarados)." };
+  }
+  return { level: "ok", totalBytes: total, libraryBytes: library, otherBytes: other,
+    text: base + "Los PDF entran en la copia de seguridad cifrada como adjuntos (límite: " +
+      formatBytes(BACKUP_LIMIT_BYTES) + " de adjuntos en total por copia)." };
+}
+
 function validatePdfMeta(file) {
   if (!file) return "No se ha seleccionado ningún archivo.";
   var name = String(file.name || "");
@@ -247,7 +292,7 @@ var state = {
   selectedId: null, pagesText: null, page: 0, chunk: 0,
   playing: false, finished: false,
   status: "", error: "", busy: "", progress: null,
-  storage: null, wakeStatus: "", cancelRequested: false,
+  storage: null, attachmentTotals: null, wakeStatus: "", cancelRequested: false,
   ocrController: null
 };
 var textCache = {}; /* id -> pagesText (solo memoria, no se guarda) */
@@ -439,10 +484,26 @@ async function refreshStorage() {
     try { state.storage = storageWarning(await navigator.storage.estimate()); }
     catch (_) { state.storage = storageWarning(null); }
   } else state.storage = storageWarning(null);
+  /* Totales de TODOS los adjuntos para el aviso de copia: los da
+     app.js desde los metadatos del índice ligero (sin leer
+     archivos). Si falla, el aviso declara que solo cuenta la
+     biblioteca en vez de inventar la cifra. */
+  if (api && typeof api.attachmentTotals === "function") {
+    try { state.attachmentTotals = await api.attachmentTotals(); }
+    catch (_) { state.attachmentTotals = null; }
+  } else if (api && api.attachmentTotals && typeof api.attachmentTotals === "object") {
+    state.attachmentTotals = api.attachmentTotals;
+  }
   var node = rootEl && rootEl.querySelector("[data-audiobook-storage]");
   if (node && state.storage) {
     node.textContent = state.storage.text;
     node.className = "audiobook-storage level-" + state.storage.level;
+  }
+  var warningNode = rootEl && rootEl.querySelector("[data-audiobook-backup-warning]");
+  if (warningNode) {
+    var libraryBytes = state.items.reduce(function (sum, b) { return sum + (Number(b.size) || 0); }, 0);
+    warningNode.textContent = attachmentBackupWarning(
+      libraryBytes, state.items.length, state.attachmentTotals).text;
   }
 }
 
@@ -477,6 +538,16 @@ async function addFiles(files) {
       state.progress = { label: "Guardando cifrado «" + title + "» en tu iPhone…", pct: 100 };
       updateProgressNode();
       var meta = await api.saveAttachment(file, id);
+      /* Indexado incremental (índice ligero de metadatos): así el
+         primer listado tras añadir los 72 temas no tiene que
+         indexarlos todos de golpe. Si falla, el PDF está guardado
+         igual y se indexará al listar; se declara, no se calla. */
+      if (typeof api.indexAttachment === "function") {
+        try { await api.indexAttachment(meta.id); }
+        catch (_) {
+          problems.push("«" + title + "» se ha guardado, pero no se ha podido indexar ahora; se indexará automáticamente al abrir la biblioteca.");
+        }
+      }
       var book = {
         id: id, title: title, fileName: file.name, size: file.size,
         attachmentId: meta.id, pages: pagesText.length,
@@ -771,10 +842,8 @@ function render() {
     "Puedes añadir varios PDF de golpe (por ejemplo, tema-01…tema-72): la biblioteca se ordena por número.</p>" +
     '<p data-audiobook-storage class="audiobook-storage' + (state.storage ? " level-" + state.storage.level : "") + '">' +
       esc(state.storage ? state.storage.text : "Comprobando el espacio local…") + "</p>" +
-    "<p class=\"muted\">Tu biblioteca ocupa " + formatBytes(totalBytes) + " en " + state.items.length + " documento(s). " +
-    (totalBytes > 30 * 1024 * 1024
-      ? "⚠️ Ojo: la copia de seguridad cifrada admite hoy 40 MB de adjuntos en total; con una biblioteca así de grande la copia puede fallar (te avisará, no se hará una copia incompleta en silencio)."
-      : "Los PDF entran en la copia de seguridad cifrada como adjuntos (límite actual: 40 MB de adjuntos en total por copia).") +
+    '<p class="muted" data-audiobook-backup-warning>' +
+    esc(attachmentBackupWarning(totalBytes, state.items.length, state.attachmentTotals).text) +
     "</p>" + progressHtml() + "</section>" +
     playerHtml() +
     '<section class="card"><div class="section-head"><div><h3>📚 Mi biblioteca</h3><p>' +
@@ -896,6 +965,7 @@ async function onChange(event) {
 }
 
 function bindGlobals() {
+    window.addEventListener("mi-todo:stop-speech", () => { if (state.playing) pauseReading("⏸ Pausado al bloquear Mi Todo. Tu posición está guardada."); });
   if (globalBound) return;
   globalBound = true;
   var s = synth();
@@ -968,6 +1038,8 @@ window.MiDiaAudiolibro = Object.freeze({
   speechErrorMessage: speechErrorMessage,
   validatePdfMeta: validatePdfMeta,
   titleFromFileName: titleFromFileName,
+  attachmentBackupWarning: attachmentBackupWarning,
+  BACKUP_LIMIT_BYTES: BACKUP_LIMIT_BYTES,
   MAX_FILE_BYTES: MAX_FILE_BYTES,
   MAX_OCR_PAGES: MAX_OCR_PAGES
 });

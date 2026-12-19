@@ -4,21 +4,21 @@
 // Los recursos esenciales deben estar disponibles para activar la PWA.
 // OCR/PDF y otros recursos pesados son opcionales: un fallo en ellos no
 // debe impedir instalar ni actualizar la aplicación principal.
-const CACHE_NAME = "mi-dia-2-0-v175";
+const CACHE_NAME = "mi-dia-2-0-v176";
 
 const CORE_FILES = [
   "./",
   "./index.html",
-  "./styles.css?v=59",
-  "./app.js?v=135",
+  "./styles.css?v=60",
+  "./app.js?v=136",
   "./crypto.js?v=4",
-  "./db.js?v=26",
-  "./security.js?v=14",
-  "./sports.js?v=29",
-  "./lottery.js?v=2",
+  "./db.js?v=27",
+  "./security.js?v=15",
+  "./sports.js?v=30",
+  "./lottery.js?v=3",
   "./stickers.js?v=2",
   "./tarot.js?v=2",
-  "./reminders.js?v=6",
+  "./reminders.js?v=7",
   "./manifest.json",
   "./icon.svg"
 ];
@@ -32,42 +32,42 @@ const OPTIONAL_FILES = [
   "./sports.js",
   "./lottery.js",
   "./lottery96.js?v=2",
-  "./news96.js?v=2",
+  "./news96.js?v=3",
   "./stickers.js",
   "./tarot.js",
   "./reminders.js",
-  "./reports.js?v=5",
-  "./media.js?v=2",
+  "./reports.js?v=6",
+  "./media.js?v=3",
   "./home.js?v=2",
   "./workouts.js?v=2",
-  "./wishlist.js?v=2",
-  "./courses.js?v=3",
+  "./wishlist.js?v=3",
+  "./courses.js?v=4",
   "./tickets.js?v=2",
-  "./year.js?v=5",
-  "./stored.js?v=2",
+  "./year.js?v=6",
+  "./stored.js?v=3",
   "./packing.js?v=2",
-  "./attendance.js?v=4",
+  "./attendance.js?v=5",
   "./swaps.js?v=3",
   "./store-prices.js?v=2",
   "./places-map.js?v=3",
   "./class-receipt.js?v=2",
-  "./scheduling.js?v=4",
+  "./scheduling.js?v=5",
   "./trips96.js?v=2",
-  "./diary96.js?v=2",
-  "./finance96.js?v=4",
-  "./whatsapp-share.js?v=2",
-  "./backup97.js?v=4",
+  "./diary96.js?v=3",
+  "./finance96.js?v=5",
+  "./whatsapp-share.js?v=3",
+  "./backup97.js?v=5",
   "./weather7.js?v=2",
   "./currency.js?v=2",
   "./accent97.js?v=2",
-  "./music.js?v=2",
+  "./music.js?v=3",
   "./sudoku.js?v=4",
   "./memory.js?v=2",
-  "./quiz.js?v=4",
+  "./quiz.js?v=5",
   "./games.js?v=4",
   "./decide.js?v=2",
   "./gas.js?v=5",
-  "./audiolibro.js?v=1",
+  "./audiolibro.js?v=2",
   "./tv.js?v=4",
   "./quotes.js?v=2",
   "./health-import.js?v=2",
@@ -128,7 +128,13 @@ self.addEventListener("fetch", event => {
 
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);
-    try {
+    // Red lenta (test.106): si hay copia en caché y la red tarda más
+    // de 3 s, se sirve la copia y se revalida en segundo plano. Solo
+    // navegación y recursos sin ?v=, para no mezclar shell nuevo con
+    // módulos viejos versionados.
+    const cachedFirst = (request.mode === "navigate" || !url.searchParams.has("v"))
+      ? await cache.match(request) : null;
+    const network = (async () => {
       const fresh = await fetch(request);
       if (fresh && fresh.ok) {
         // Un fallo de cuota/caché no debe convertir una respuesta de red
@@ -139,6 +145,16 @@ self.addEventListener("fetch", event => {
         }
       }
       return fresh;
+    })();
+    try {
+      if (cachedFirst) {
+        event.waitUntil(network.catch(() => {}));
+        return await Promise.race([
+          network.catch(() => cachedFirst),
+          new Promise(resolve => setTimeout(() => resolve(cachedFirst), 3000))
+        ]);
+      }
+      return await network;
     } catch (networkError) {
       const cached = await cache.match(request);
       if (cached) return cached;

@@ -338,35 +338,57 @@ async function refreshToday(force){
   return;
  }
  mountedSettings={...mountedSettings,todayCache:{fetchedAt:new Date().toISOString(),events,errors:[...failed]}};
- await saveSettings();
+ try{await saveSettings()}catch(error){
+  if(status)status.textContent="Se consultaron hoy y ayer, pero no se pudieron guardar en este dispositivo: "+((error&&error.message)||"error desconocido")+". Se muestran ahora, pero pueden no estar al reabrir Deportes.";
+ }
  if(generation!==todayGeneration||root!==mountedRoot)return;
  redraw();
  const nextStatus=mountedRoot.querySelector("#sportsTodayStatus");
  if(nextStatus)nextStatus.textContent="Hoy y ayer actualizados: "+new Date().toLocaleString("es-ES")+(failed.size?". No respondieron: "+[...failed].join(", ")+"; el resto sí se muestra.":". Todas las competiciones destacadas respondieron.");
 }
-function setTodayStatus(message){
- const status=mountedRoot?.querySelector("#sportsTodayStatus");
+function setTodayStatus(message,event){
+ const manual=String(event?.id||"").startsWith("manual-");
+ const status=mountedRoot?.querySelector(manual?"#sportsManualStatus":"#sportsTodayStatus")
+  ||mountedRoot?.querySelector("#sportsManualStatus")
+  ||mountedRoot?.querySelector("#sportsTodayStatus")
+  ||mountedRoot?.querySelector("#sportsLiveStatus");
  if(status)status.textContent=message;
 }
+function guardSportsAction(promise,selector,message){
+ return Promise.resolve(promise).catch(error=>{
+  const status=mountedRoot?.querySelector(selector)||mountedRoot?.querySelector("#sportsLiveStatus");
+  const text=message+" ("+((error&&error.message)||"error desconocido")+")";
+  if(status)status.textContent=text;
+  if(typeof console!=="undefined"&&console.error)console.error("Deportes:",error);
+ });
+}
 async function shareMatchIcs(event){
- if(mountedDeps.confirmPlainExport&&!(await mountedDeps.confirmPlainExport("el archivo .ics de este partido"))){setTodayStatus("Exportación cancelada. No se ha generado ningún archivo.");return}
+ try{
+ if(mountedDeps.confirmPlainExport&&!(await mountedDeps.confirmPlainExport("el archivo .ics de este partido"))){setTodayStatus("Exportación cancelada. No se ha generado ningún archivo.",event);return}
  const ics=buildMatchIcs(event);
- if(!ics){setTodayStatus("Este partido no tiene fecha confirmada, así que no se puede crear el archivo .ics.");return}
+ if(!ics){setTodayStatus("Este partido no tiene fecha confirmada, así que no se puede crear el archivo .ics.",event);return}
  const filename="mi-todo-partido-"+String(event.title||"partido").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,40)+".ics";
  const blob=new Blob([ics],{type:"text/calendar;charset=utf-8"});
  try{
   const file=new File([blob],filename,{type:"text/calendar"});
-  if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:event.title});setTodayStatus("Archivo .ics generado: elige Calendario en la hoja de compartir para añadirlo. Una PWA no puede escribir directamente en Apple Calendar.");return}
- }catch(error){if(error&&error.name==="AbortError"){setTodayStatus("Compartir cancelado. No se ha añadido nada a Calendario.");return}}
+  if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:event.title});setTodayStatus("Archivo .ics generado: elige Calendario en la hoja de compartir para añadirlo. Una PWA no puede escribir directamente en Apple Calendar.",event);return}
+ }catch(error){if(error&&error.name==="AbortError"){setTodayStatus("Compartir cancelado. No se ha añadido nada a Calendario.",event);return}}
  const url=URL.createObjectURL(blob),a=document.createElement("a");
  a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();
  setTimeout(()=>URL.revokeObjectURL(url),30000);
- setTodayStatus("Archivo .ics generado: ábrelo desde Archivos para añadirlo a Apple Calendar. Una PWA no puede escribir directamente en Calendario.");
+ setTodayStatus("Archivo .ics generado: ábrelo desde Archivos para añadirlo a Apple Calendar. Una PWA no puede escribir directamente en Calendario.",event);
+ }catch(error){
+  setTodayStatus("No se ha podido generar el archivo .ics: "+((error&&error.message)||"error desconocido")+". Inténtalo de nuevo.",event);
+ }
 }
 async function shareMatchWhatsApp(event){
- const share=window.MiDiaWhatsAppShare;
- if(!share||typeof share.openWhatsAppShare!=="function"){setTodayStatus("No se ha podido cargar el módulo de WhatsApp. Recarga la app e inténtalo de nuevo.");return}
- await share.openWhatsAppShare(matchWhatsAppText(event));
+ try{
+  const share=window.MiDiaWhatsAppShare;
+  if(!share||typeof share.openWhatsAppShare!=="function"){setTodayStatus("No se ha podido cargar el módulo de WhatsApp. Recarga la app e inténtalo de nuevo.",event);return}
+  await share.openWhatsAppShare(matchWhatsAppText(event));
+ }catch(error){
+  setTodayStatus("No se ha podido abrir WhatsApp: "+((error&&error.message)||"error desconocido")+". Inténtalo de nuevo.",event);
+ }
 }
 /* Clasificaciones ampliadas: 20 competiciones por ESPN (no oficial,
    mismo origen que partidos y goleadores); las 5 originales conservan
@@ -439,7 +461,8 @@ async function refreshStandings(force){
  if(!entry&&selected.tsdb){
   const today=dayISO(localDate()),quota=mountedSettings.standingsQuota||{date:today,count:0},used=quota.date===today?(Number(quota.count)||0):0;
   if(used<5){
-   mountedSettings={...mountedSettings,standingsQuota:{date:today,count:used+1}};await saveSettings();
+   mountedSettings={...mountedSettings,standingsQuota:{date:today,count:used+1}};
+   try{await saveSettings()}catch(error){if(status)status.textContent="No se pudo guardar el contador del respaldo de TheSportsDB: "+((error&&error.message)||"error desconocido")+". Se sigue probando el respaldo."}
    if(status)status.textContent="ESPN no ha respondido. Probando el respaldo de TheSportsDB…";
    try{
     const json=await fetchJSON("https://www.thesportsdb.com/api/v1/json/123/lookuptable.php?l="+selected.tsdb,16000),rawTable=Array.isArray(json?.table)?json.table:[];
@@ -450,8 +473,10 @@ async function refreshStandings(force){
   }else if(status)status.textContent="ESPN no ha respondido y hoy ya se usó el límite prudente de 5 consultas al respaldo gratuito de TheSportsDB.";
  }
  if(entry){
-  mountedSettings={...mountedSettings,standingsCache:{...(mountedSettings.standingsCache||{}),[selected.id]:entry}};await saveSettings();
-  if(content)content.innerHTML=standingsTableHTML(entry);if(status)status.textContent="Clasificación actualizada correctamente ("+entry.source+").";
+  mountedSettings={...mountedSettings,standingsCache:{...(mountedSettings.standingsCache||{}),[selected.id]:entry}};
+  let saved=true;try{await saveSettings()}catch(error){saved=false}
+  if(content)content.innerHTML=standingsTableHTML(entry);
+  if(status)status.textContent=saved?"Clasificación actualizada correctamente ("+entry.source+").":"Clasificación consultada ("+entry.source+"), pero no se pudo guardar en este dispositivo; puede no estar al reabrir Deportes.";
  }else if(status){
   status.textContent=(hasRows?"No se pudo actualizar. Se conserva la última tabla guardada. ":"No se pudo consultar esta clasificación. ")+"Comprueba tu conexión y pulsa «↻ Consultar clasificación» para reintentarlo. No se han inventado datos.";
  }
@@ -694,7 +719,7 @@ function inferNewsSport(feedSport,title,summary){
 }
 function newsCard(item){
  const image=isHttpUrl(item.image)?'<img class="sports-news-img" src="'+safe(item.image)+'" alt="" loading="lazy">':"";
- return '<article class="sports-news-item">'+(image?'<div class="sports-news-image">'+image+'</div>':"")+'<div class="sports-news-copy"><div class="sports-news-meta"><b>'+safe(item.publisher)+'</b>'+(isMalagaNews(item)?'<span class="sports-malaga-badge">💙 Málaga CF</span>':"")+'<span>'+safe(item.sport)+'</span><time>'+safe(formatDate(item.date))+'</time></div><a class="sports-news-title" href="'+safe(item.url)+'" target="_blank" rel="noopener noreferrer">'+safe(item.title)+'</a>'+(item.summary?'<p>'+safe(item.summary)+'</p>':"")+'<a class="sports-news-link" href="'+safe(item.url)+'" target="_blank" rel="noopener noreferrer">Leer en el medio ↗</a></div></article>';
+ return '<article class="sports-news-item">'+(image?'<div class="sports-news-image">'+image+'</div>':"")+'<div class="sports-news-copy"><div class="sports-news-meta"><b>'+safe(item.publisher)+'</b>'+(isMalagaNews(item)?'<span class="sports-malaga-badge">💙 Málaga CF</span>':"")+'<span>'+safe(item.sport)+'</span><time>'+safe(formatDate(item.date))+'</time></div><a class="sports-news-title" href="'+(isHttpUrl(item.url)?safe(item.url):'#')+'" target="_blank" rel="noopener noreferrer">'+safe(item.title)+'</a>'+(item.summary?'<p>'+safe(item.summary)+'</p>':"")+'<a class="sports-news-link" href="'+(isHttpUrl(item.url)?safe(item.url):'#')+'" target="_blank" rel="noopener noreferrer">Leer en el medio ↗</a></div></article>';
 }
 const NEWS_SHOWN_FIRST=3,NEWS_SHOWN_STEP=10;
 function isMalagaNews(item){return /m[áa]laga/i.test(String(item?.title||"")+" "+String(item?.summary||""))}
@@ -735,14 +760,21 @@ function render(settings,manual){
  (favs.length?'<section class="card sports-favorites"><h3>Mis favoritos</h3><div class="sports-favorite-list">'+favs.map(x=>'<span class="pill">'+safe(x)+'</span>').join("")+'</div></section>':"")+
  (current.sport==="football"?todayPanel(settings,manual):"")+newsPanel(settings)+pressCalendarsPanel(current.sport)+(current.sport==="football"?standingsPanel(settings)+leadersPanel(settings):"")+
  '<section class="card sports-results"><div class="sports-results-head"><div><h3>Eventos y partidos</h3><p class="muted">Todos los eventos disponibles durante los próximos 30 días</p></div><span class="pill" id="sportsCount">'+(cache?.events?.length||0)+' eventos guardados</span></div>'+statusFilterHTML()+'<div id="sportsLiveStatus" class="sports-live-status">'+(cache?"Mostrando los últimos datos guardados.":"Pulsa Actualizar para consultar las fuentes públicas.")+'</div><div id="sportsEventList">'+(cache?.events?.length?cache.events.filter(e=>!current.query||JSON.stringify(e).toLowerCase().includes(current.query.toLowerCase())).map(e=>eventCard(e,settings)).join(""):'<div class="empty"><b>Aún no hay datos descargados</b>Conéctate a Internet y pulsa Actualizar. Los calendarios manuales siguen disponibles.</div>')+'</div></section>'+
- '<section class="card sports-manual"><div class="sports-results-head"><div><h3>Mis eventos guardados</h3><p class="muted">Registros manuales de esta instalación</p></div><button class="btn secondary" data-new="sports">Añadir evento</button></div>'+(manualRows.length?manualRows.map(e=>'<article class="sports-event sports-event--link" data-match-detail="manual-'+safe(e.id)+'" title="Toca para ver el detalle del partido"><div class="sports-event-date">'+safe(e.date||"")+'</div><div class="sports-event-main"><b>'+safe(e.title||"Evento")+'</b><small>'+safe([e.sport,e.competition,e.homeTeam,e.awayTeam,e.time].filter(Boolean).join(" · "))+'</small></div><span class="pill">'+safe(e.status||"Guardado")+'</span><button type="button" class="item-action" data-delete="sports:'+safe(e.id)+'" aria-label="Eliminar '+safe(e.title||"Evento")+'">×</button></article>').join(""):'<p class="muted">Todavía no tienes eventos manuales.</p>')+'</section>'+
- '<p class="sports-disclaimer">Las fuentes externas son independientes y pueden ofrecer coberturas distintas. ESPN es una interfaz pública no oficial; TheSportsDB tiene límites en su modalidad gratuita; las clasificaciones se consultan bajo demanda y se limitan a cinco intentos diarios; las tablas de goleadores, asistencias y porterías a cero se consultan en ESPN al abrir Deportes o cambiar de competición si la caché local tiene más de 45 minutos, y si la fuente no publica alguna tabla para una competición se dice expresamente sin inventar datos. Las noticias se leen del archivo que actualiza cada hora el robot de GitHub; si el archivo no está disponible, los RSS se leen a través de proxies públicos (proxy.cors.dev, con AllOrigins como respaldo) porque los medios no permiten la lectura directa desde Safari; si un medio no responde en ninguno, aparece en Fuentes sin respuesta y se puede abrir desde Fuentes. OpenF1 ofrece datos históricos desde 2023 y reserva el directo para planes de pago. La aplicación no garantiza marcadores en directo ni actualizaciones en segundo plano. «Dónde verlo en España» es una guía legal y conservadora verificada el 2026-12-19: el partido en abierto de DAZN en LaLiga se marca «por comprobar» y nunca como confirmado para un partido concreto; sin enlaces piratas ni VPN.</p>';
+ '<section class="card sports-manual"><div class="sports-results-head"><div><h3>Mis eventos guardados</h3><p class="muted">Registros manuales de esta instalación</p></div><button class="btn secondary" data-new="sports">Añadir evento</button></div>'+'<div id="sportsManualStatus" class="sports-live-status" role="status" aria-live="polite"></div>'+(manualRows.length?manualRows.map(e=>'<article class="sports-event sports-event--link" data-match-detail="manual-'+safe(e.id)+'" title="Toca para ver el detalle del partido"><div class="sports-event-date">'+safe(e.date||"")+'</div><div class="sports-event-main"><b>'+safe(e.title||"Evento")+'</b><small>'+safe([e.sport,e.competition,e.homeTeam,e.awayTeam,e.time].filter(Boolean).join(" · "))+'</small>'+(e.date?'<div class="sports-match-actions"><button type="button" class="btn secondary" data-match-ics="manual-'+safe(e.id)+'">📅 Apple Calendar (.ics)</button><button type="button" class="btn secondary" data-match-whatsapp="manual-'+safe(e.id)+'">Compartir por WhatsApp</button></div>':'<small>Sin fecha: no se puede crear el archivo .ics hasta que le pongas fecha.</small><div class="sports-match-actions"><button type="button" class="btn secondary" data-match-whatsapp="manual-'+safe(e.id)+'">Compartir por WhatsApp</button></div>')+'</div><span class="pill">'+safe(e.status||"Guardado")+'</span><button type="button" class="item-action" data-delete="sports:'+safe(e.id)+'" aria-label="Eliminar '+safe(e.title||"Evento")+'">×</button></article>').join(""):'<p class="muted">Todavía no tienes eventos manuales.</p>')+'</section>'+
+ '<p class="sports-disclaimer">Las fuentes externas son independientes y pueden ofrecer coberturas distintas. ESPN es una interfaz pública no oficial; TheSportsDB tiene límites en su modalidad gratuita; las clasificaciones se consultan bajo demanda en ESPN (sin límite diario propio en la app; se guardan en caché 6 horas) y solo si ESPN no responde se prueba el respaldo gratuito de TheSportsDB en las 5 ligas originales, con un límite prudente de 5 consultas diarias a ese respaldo; las tablas de goleadores, asistencias y porterías a cero se consultan en ESPN al abrir Deportes o cambiar de competición si la caché local tiene más de 45 minutos, y si la fuente no publica alguna tabla para una competición se dice expresamente sin inventar datos. Las noticias se leen del archivo que actualiza cada hora el robot de GitHub; si el archivo no está disponible, los RSS se leen a través de proxies públicos (proxy.cors.dev, con AllOrigins como respaldo) porque los medios no permiten la lectura directa desde Safari; si un medio no responde en ninguno, aparece en Fuentes sin respuesta y se puede abrir desde Fuentes. OpenF1 ofrece datos históricos desde 2023 y reserva el directo para planes de pago. La aplicación no garantiza marcadores en directo ni actualizaciones en segundo plano. «Dónde verlo en España» es una guía legal y conservadora verificada el 2026-12-19: el partido en abierto de DAZN en LaLiga se marca «por comprobar» y nunca como confirmado para un partido concreto; sin enlaces piratas ni VPN.</p>';
 }
 async function saveSettings(){
  mountedSettings={...mountedSettings};
  await persistSettings(mountedSettings);
 }
 async function refresh(force){
+ try{await refreshInner(force)}catch(error){
+  const status=mountedRoot?.querySelector("#sportsLiveStatus");
+  if(status)status.textContent="No se pudo actualizar Deportes: "+((error&&error.message)||"error desconocido")+". Se conservan los últimos datos guardados.";
+  if(typeof console!=="undefined"&&console.error)console.error("Deportes:",error);
+ }
+}
+async function refreshInner(force){
  const root=mountedRoot;if(!root)return;
  const generation=++refreshGeneration;
  const key=cacheKey(current.sport,current.league,current.dateOffset,current.otherSport),existing=cacheFor(mountedSettings,key);
@@ -793,6 +825,13 @@ async function fetchSportsNews(){
 }
 async function refreshNews(force){
  const root=mountedRoot;if(!root)return;
+ try{await refreshNewsInner(force)}catch(error){
+  const status=root.querySelector("#sportsNewsStatus");
+  if(status)status.textContent="No se pudieron actualizar las noticias deportivas: "+((error&&error.message)||"error desconocido")+". Se conservan las últimas guardadas; pulsa «↻ Actualizar noticias» para reintentarlo.";
+ }
+}
+async function refreshNewsInner(force){
+ const root=mountedRoot;if(!root)return;
  current.newsShown=NEWS_SHOWN_FIRST;
  const status=root.querySelector("#sportsNewsStatus"),list=root.querySelector("#sportsNewsList");
  if(status)status.textContent="Consultando noticias de los medios…";
@@ -822,27 +861,27 @@ function bind(root){
     no burbujea, pero sí se captura). */
  root.addEventListener("error",e=>{const img=e.target;if(img&&img.tagName==="IMG"&&img.classList.contains("sports-news-img"))img.style.display="none"},true);
  root.addEventListener("click",async e=>{
-  const tab=e.target.closest("[data-sport]");if(tab){current.sport=tab.dataset.sport;current.league=(current.sport==="football"||current.sport==="basketball")?"featured":(sportFor(current.sport).leagues?.[0]?.[0]||"featured");current.dateOffset=0;redraw();refresh(true);return}
-  if(e.target.closest("[data-sports-refresh]")){refresh(true);return}
-  if(e.target.closest("[data-news-refresh]")){refreshNews(true);return}
+  const tab=e.target.closest("[data-sport]");if(tab){current.sport=tab.dataset.sport;current.league=(current.sport==="football"||current.sport==="basketball")?"featured":(sportFor(current.sport).leagues?.[0]?.[0]||"featured");current.dateOffset=0;redraw();guardSportsAction(refresh(true),"#sportsLiveStatus","No se pudo actualizar Deportes.");return}
+  if(e.target.closest("[data-sports-refresh]")){guardSportsAction(refresh(true),"#sportsLiveStatus","No se pudo actualizar Deportes.");return}
+  if(e.target.closest("[data-news-refresh]")){guardSportsAction(refreshNews(true),"#sportsNewsStatus","No se pudieron actualizar las noticias deportivas.");return}
   const moreBtn=e.target.closest("[data-news-more]");if(moreBtn){current.newsShown=(current.newsShown||NEWS_SHOWN_FIRST)+NEWS_SHOWN_STEP;const list=root.querySelector("#sportsNewsList"),items=mountedSettings.newsCache?.items||[];if(list)list.innerHTML=newsListHTML(newsFiltered(items),'<div class="empty">No hay noticias para este filtro.</div>');return}
-  if(e.target.closest("[data-standings-refresh]")){refreshStandings(true);return}
-  if(e.target.closest("[data-today-refresh]")){refreshToday(true);return}
+  if(e.target.closest("[data-standings-refresh]")){guardSportsAction(refreshStandings(true),"#sportsStandingsStatus","No se pudo consultar la clasificación.");return}
+  if(e.target.closest("[data-today-refresh]")){guardSportsAction(refreshToday(true),"#sportsTodayStatus","No se pudo actualizar hoy y ayer.");return}
   const todayFilter=e.target.closest("[data-today-filter]");if(todayFilter){current.todayFilter=todayFilter.dataset.todayFilter;redraw();return}
-  const icsBtn=e.target.closest("[data-match-ics]");if(icsBtn){const match=findKnownEvent(icsBtn.dataset.matchIcs);if(match)shareMatchIcs(match);else setTodayStatus("No se encontró el partido en la caché. Actualiza Deportes e inténtalo de nuevo.");return}
-  const waBtn=e.target.closest("[data-match-whatsapp]");if(waBtn){const match=findKnownEvent(waBtn.dataset.matchWhatsapp);if(match)shareMatchWhatsApp(match);else setTodayStatus("No se encontró el partido en la caché. Actualiza Deportes e inténtalo de nuevo.");return}
-  if(e.target.closest("[data-leaders-refresh]")){refreshLeaders(true);return}
+  const icsBtn=e.target.closest("[data-match-ics]");if(icsBtn){const match=findKnownEvent(icsBtn.dataset.matchIcs);if(match)guardSportsAction(shareMatchIcs(match),"#sportsManualStatus","No se ha podido generar el archivo .ics.");else setTodayStatus("No se encontró el partido en la caché. Actualiza Deportes e inténtalo de nuevo.");return}
+  const waBtn=e.target.closest("[data-match-whatsapp]");if(waBtn){const match=findKnownEvent(waBtn.dataset.matchWhatsapp);if(match)guardSportsAction(shareMatchWhatsApp(match),"#sportsManualStatus","No se ha podido abrir WhatsApp.");else setTodayStatus("No se encontró el partido en la caché. Actualiza Deportes e inténtalo de nuevo.");return}
+  if(e.target.closest("[data-leaders-refresh]")){guardSportsAction(refreshLeaders(true),"#sportsLeadersStatus","No se pudieron consultar goleadores, asistencias y porterías a cero.");return}
   const statusButton=e.target.closest("[data-status-filter]");if(statusButton){current.statusFilter=statusButton.dataset.statusFilter;renderFilteredEvents();return}
-  const day=e.target.closest("[data-sports-day]");if(day){current.dateOffset=day.dataset.sportsDay==="0"?0:current.dateOffset+Number(day.dataset.sportsDay);const input=root.querySelector("#sportsDate");if(input)input.value=dayISO(localDate(current.dateOffset));refresh(true);return}
-  const team=e.target.closest("[data-fav-team]");if(team){const value=team.dataset.favTeam,items=favFor(mountedSettings,"favoriteTeams");mountedSettings.favoriteTeams=items.includes(value)?items.filter(x=>x!==value):[...items,value];await saveSettings();redraw();refresh(false);return}
-  const comp=e.target.closest("[data-fav-comp]");if(comp){const value=comp.dataset.favComp,items=favFor(mountedSettings,"favoriteCompetitions");mountedSettings.favoriteCompetitions=items.includes(value)?items.filter(x=>x!==value):[...items,value];await saveSettings();redraw();refresh(false);return}
+  const day=e.target.closest("[data-sports-day]");if(day){current.dateOffset=day.dataset.sportsDay==="0"?0:current.dateOffset+Number(day.dataset.sportsDay);const input=root.querySelector("#sportsDate");if(input)input.value=dayISO(localDate(current.dateOffset));guardSportsAction(refresh(true),"#sportsLiveStatus","No se pudo actualizar Deportes.");return}
+  const team=e.target.closest("[data-fav-team]");if(team){const value=team.dataset.favTeam,items=favFor(mountedSettings,"favoriteTeams");mountedSettings.favoriteTeams=items.includes(value)?items.filter(x=>x!==value):[...items,value];try{await saveSettings()}catch(error){mountedSettings.favoriteTeams=items;redraw();const st=root.querySelector("#sportsLiveStatus");if(st)st.textContent="No se pudo guardar el equipo favorito: "+((error&&error.message)||"error desconocido")+". No se ha cambiado nada.";return}redraw();guardSportsAction(refresh(false),"#sportsLiveStatus","No se pudo actualizar Deportes.");return}
+  const comp=e.target.closest("[data-fav-comp]");if(comp){const value=comp.dataset.favComp,items=favFor(mountedSettings,"favoriteCompetitions");mountedSettings.favoriteCompetitions=items.includes(value)?items.filter(x=>x!==value):[...items,value];try{await saveSettings()}catch(error){mountedSettings.favoriteCompetitions=items;redraw();const st=root.querySelector("#sportsLiveStatus");if(st)st.textContent="No se pudo guardar la competición favorita: "+((error&&error.message)||"error desconocido")+". No se ha cambiado nada.";return}redraw();guardSportsAction(refresh(false),"#sportsLiveStatus","No se pudo actualizar Deportes.");return}
  });
  root.addEventListener("change",e=>{
-  if(e.target.id==="sportsLeague"){current.league=e.target.value;refresh(true)}
+  if(e.target.id==="sportsLeague"){current.league=e.target.value;guardSportsAction(refresh(true),"#sportsLiveStatus","No se pudo actualizar Deportes.")}
   if(e.target.id==="sportsStandingsLeague"){current.standingsLeague=e.target.value;const chosen=standingsCacheFor(mountedSettings,STANDING_LEAGUES.find(x=>x.id===current.standingsLeague)||STANDING_LEAGUES[0]),content=root.querySelector("#sportsStandingsContent"),status=root.querySelector("#sportsStandingsStatus");if(content)content.innerHTML=standingsTableHTML(chosen);if(status)status.textContent=chosen?"Mostrando la última clasificación guardada.":"Pulsa «Consultar clasificación» para descargarla."}
-  if(e.target.id==="sportsLeadersLeague"){current.leadersLeague=e.target.value;const chosen=mountedSettings.leadersCache?.[current.leadersLeague],content=root.querySelector("#sportsLeadersContent"),status=root.querySelector("#sportsLeadersStatus"),pill=root.querySelector(".sports-leaders-controls .pill");if(content)content.innerHTML=leadersContentHTML(chosen);if(pill)pill.textContent=chosen?.fetchedAt?"Actualizado "+new Date(chosen.fetchedAt).toLocaleString("es-ES",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"Sin descargar";if(status)status.textContent=chosen&&isLeadersCacheFresh(chosen)?"Mostrando las últimas tablas guardadas (menos de 45 minutos).":"Consultando las tablas de esta competición…";if(!chosen||!isLeadersCacheFresh(chosen))refreshLeaders(false)}
+  if(e.target.id==="sportsLeadersLeague"){current.leadersLeague=e.target.value;const chosen=mountedSettings.leadersCache?.[current.leadersLeague],content=root.querySelector("#sportsLeadersContent"),status=root.querySelector("#sportsLeadersStatus"),pill=root.querySelector(".sports-leaders-controls .pill");if(content)content.innerHTML=leadersContentHTML(chosen);if(pill)pill.textContent=chosen?.fetchedAt?"Actualizado "+new Date(chosen.fetchedAt).toLocaleString("es-ES",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"Sin descargar";if(status)status.textContent=chosen&&isLeadersCacheFresh(chosen)?"Mostrando las últimas tablas guardadas (menos de 45 minutos).":"Consultando las tablas de esta competición…";if(!chosen||!isLeadersCacheFresh(chosen))guardSportsAction(refreshLeaders(false),"#sportsLeadersStatus","No se pudieron consultar goleadores, asistencias y porterías a cero.")}
   if(e.target.id==="sportsNewsFilter"){current.newsFilter=e.target.value;current.newsShown=NEWS_SHOWN_FIRST;const list=root.querySelector("#sportsNewsList"),items=mountedSettings.newsCache?.items||[];if(list)list.innerHTML=newsListHTML(newsFiltered(items),'<div class="empty">No hay noticias para este filtro.</div>')}
-  if(e.target.id==="sportsDate"){const picked=new Date(e.target.value+"T12:00:00"),base=new Date();base.setHours(12,0,0,0);current.dateOffset=Math.round((picked-base)/DAY_MS);refresh(true)}
+  if(e.target.id==="sportsDate"){const picked=new Date(e.target.value+"T12:00:00"),base=new Date();base.setHours(12,0,0,0);current.dateOffset=Math.round((picked-base)/DAY_MS);guardSportsAction(refresh(true),"#sportsLiveStatus","No se pudo actualizar Deportes.")}
   if(e.target.id==="sportsOther"){current.otherSport=e.target.value;current.league="featured";redraw();refresh(true)}
  });
  root.addEventListener("input",e=>{
@@ -856,12 +895,12 @@ async function mount(root,settings,onSave,manual,deps){
  const key=cacheKey(current.sport,current.league,current.dateOffset,current.otherSport),cache=cacheFor(mountedSettings,key);
  const hasFailedEntries=(cache?.events||[]).some(event=>event.error);
  const cacheAge=cache?.fetchedAt?Date.now()-new Date(cache.fetchedAt).getTime():Infinity;
- if(!cache?.fetchedAt||!cache?.events?.length||hasFailedEntries||!Number.isFinite(cacheAge)||cacheAge>15*60*1000)await refresh(true);
- else await refresh(false);
+ if(!cache?.fetchedAt||!cache?.events?.length||hasFailedEntries||!Number.isFinite(cacheAge)||cacheAge>15*60*1000)await guardSportsAction(refresh(true),"#sportsLiveStatus","No se pudo actualizar Deportes.");
+ else await guardSportsAction(refresh(false),"#sportsLiveStatus","No se pudo actualizar Deportes.");
  const newsAge=mountedSettings.newsCache?.fetchedAt?Date.now()-new Date(mountedSettings.newsCache.fetchedAt).getTime():Infinity;
- if(newsAge>60*60*1000)refreshNews(true).catch(error=>console.warn("Noticias deportivas:",error));
- if(current.sport==="football"&&!isLeadersCacheFresh(mountedSettings.leadersCache?.[current.leadersLeague]))refreshLeaders(false).catch(error=>console.warn("Goleadores:",error));
- if(current.sport==="football")refreshToday(false).catch(error=>console.warn("Hoy en TV deportes:",error));
+ if(newsAge>60*60*1000)refreshNews(true).catch(error=>{const st=mountedRoot?.querySelector("#sportsNewsStatus");if(st)st.textContent="No se pudieron actualizar las noticias deportivas: "+((error&&error.message)||"error desconocido")+". Se conservan las últimas guardadas.";if(typeof console!=="undefined"&&console.error)console.error("Noticias deportivas:",error)});
+ if(current.sport==="football"&&!isLeadersCacheFresh(mountedSettings.leadersCache?.[current.leadersLeague]))guardSportsAction(refreshLeaders(false),"#sportsLeadersStatus","No se pudieron consultar goleadores, asistencias y porterías a cero.");
+ if(current.sport==="football")guardSportsAction(refreshToday(false),"#sportsTodayStatus","No se pudo actualizar hoy y ayer.");
 }
-window.MiDiaSports={render, mount, refreshNewsCache:fetchSportsNews, version:"1.0.0",pure:{watchInfo,todayMatches,yesterdayResults,groupByCompetition,countdownText,nextFavoriteMatches,buildMatchIcs,matchWhatsAppText,todayPanel,parseEspnStandings,standingsTableHTML,standingsPanel,STANDING_LEAGUES,WATCH_RULES,WATCH_VERIFIED,isMalagaNews,newsFiltered,allKnownEvents,parseLeaders,leadersContentHTML,leadersPanel,leadersUrls,fetchLeaders,isLeadersCacheFresh,LEADERS_CACHE_MS,LEADER_TABLES,FOOTBALL}};
+window.MiDiaSports={render, mount, refreshNewsCache:fetchSportsNews, version:"1.0.0",pure:{render,manualAsEvent,watchInfo,todayMatches,yesterdayResults,groupByCompetition,countdownText,nextFavoriteMatches,buildMatchIcs,matchWhatsAppText,todayPanel,parseEspnStandings,standingsTableHTML,standingsPanel,STANDING_LEAGUES,WATCH_RULES,WATCH_VERIFIED,isMalagaNews,newsFiltered,allKnownEvents,parseLeaders,leadersContentHTML,leadersPanel,leadersUrls,fetchLeaders,isLeadersCacheFresh,LEADERS_CACHE_MS,LEADER_TABLES,FOOTBALL}};
 })();

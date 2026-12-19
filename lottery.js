@@ -15,8 +15,15 @@
    incluye la tabla de importes por categoría (escrutinio), así que en los
    juegos de combinaciones se muestra la categoría y se indica que el importe
    sigue el escrutinio oficial. En Nacional el importe por décimo sí es exacto.
-   Privacidad (LOPD): los números solo se envían a la fuente de resultados
-   para la consulta; las consultas se guardan cifradas en este dispositivo
+   Privacidad (LOPD): a la fuente solo viaja el juego consultado y,
+   en Lotería Nacional, el número del décimo con la fecha del sorteo
+   (check_numbers); el resto de juegos se evalúa en el dispositivo
+   contra la combinación descargada y sus números no salen. La
+   recomprobación de guardados también se dispara sola, una vez por
+   sesión, al abrir Inicio (app.js maybeCheckLotteryAlerts), así que
+   un décimo guardado puede enviarse sin pulsar nada en este módulo.
+   El importe jugado nunca se envía: el premio total se calcula aquí.
+   Las consultas se guardan cifradas en este dispositivo
    (IndexedDB, como el resto de módulos) y se borran con el diálogo de
    confirmación propio de la app. El OCR es local (Tesseract en el dispositivo).
    La comprobación es informativa: lo único válido para cobrar es la lista
@@ -469,7 +476,16 @@ function injectStyles(){
   document.head.appendChild(st);
 }
 
-function esc(v){ return api && api.esc ? api.esc(v) : String(v == null ? "" : v); }
+/* Escape completo también sin deps (auditoría 3, E-1/P-6): el
+   respaldo anterior devolvía el texto tal cual, así que un id de
+   consulta con comillas de una copia manipulada rompía el atributo
+   data-lot-delete si el módulo se montaba sin api.esc. */
+function esc(v){
+  if (api && api.esc) return api.esc(v);
+  return String(v == null ? "" : v).replace(/[&<>"']/g, function(c){
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
+}
 function moneyFmt(cents){
   if (api && api.money) return api.money(cents / 100);
   return (cents / 100).toLocaleString("es-ES", { style: "currency", currency: "EUR" });
@@ -501,7 +517,7 @@ function selectedDraw(){
 
 function gamePills(){
   return "<div class=\"lot-game-pills\" role=\"group\" aria-label=\"Sorteo\">" + GAMES.map(function(g){
-    return "<button type=\"button\" class=\"btn " + (g.slug === state.game ? "primary" : "secondary") + "\" data-lot-game=\"" + g.slug + "\" aria-pressed=\"" + (g.slug === state.game) + "\">" + g.icon + " " + esc(g.name) + "</button>";
+    return "<button type=\"button\" class=\"btn " + (g.slug === state.game ? "primary" : "secondary") + "\" data-lot-game=\"" + esc(g.slug) + "\" aria-pressed=\"" + (g.slug === state.game) + "\">" + g.icon + " " + esc(g.name) + "</button>";
   }).join("") + "</div>";
 }
 
@@ -668,7 +684,7 @@ function render(){
     loading + error + resultHtml() + "</section>" +
     drawInfoHtml(game) + historyHtml() +
     "<section class=\"card\"><h3>Importante</h3><p class=\"muted\">Esta comprobación es <b>informativa</b>. Los resultados proceden de la API pública y gratuita de Loterias API, con datos oficiales de SELAE. Lo único válido para cobrar un premio es la lista oficial de SELAE y el décimo o resguardo físico.</p>" +
-    "<p class=\"muted\">Tus números solo se envían a la fuente de resultados para hacer la consulta. Las consultas se guardan cifradas en este dispositivo y puedes borrarlas cuando quieras; no se comparten con nadie más.</p>" +
+    "<p class=\"muted\">Qué sale de tu iPhone: solo el juego que consultas y, en Lotería Nacional, el número de tu décimo con la fecha del sorteo, que se envían a Loterias API para calcular el premio; eso incluye la recomprobación automática de tus números guardados al abrir Inicio (una vez por sesión). En el resto de juegos tus números no salen: se comparan aquí con la combinación ganadora descargada, y el importe jugado nunca se envía. Las consultas se guardan cifradas en este dispositivo y puedes borrarlas cuando quieras.</p>" +
     "<p><a href=\"" + SELAE_URL + "\" target=\"_blank\" rel=\"noopener noreferrer\">Lista oficial de SELAE ↗</a> · <a href=\"" + LOTERIASAPI_CHECK_URL + "\" target=\"_blank\" rel=\"noopener noreferrer\">Comprobador de Loterias API ↗</a></p></section>";
 }
 

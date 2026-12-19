@@ -120,7 +120,22 @@ var state = {
   photoError: ""
 };
 
-function esc(v) { return api && api.esc ? api.esc(v) : String(v == null ? "" : v); }
+/* Escape completo también sin deps (auditoría 3, E-1/P-6): el
+   respaldo anterior devolvía el texto tal cual, así que un id o un
+   nombre con comillas de una copia manipulada rompía el atributo
+   HTML si el módulo se montaba sin api.esc. */
+function esc(v) {
+  if (api && api.esc) return api.esc(v);
+  return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
+}
+/* La foto guardada solo puede ser la data URL JPEG que produce
+   shrinkPhoto. Cualquier otro valor (copia manipulada) no se pinta
+   como src: ni URL externa (fuga de IP) ni esquema peligroso. */
+function safePhotoSrc(v) {
+  return typeof v === "string" && v.indexOf("data:image/jpeg") === 0 ? v : "";
+}
 function dateFmt(s) { return api && api.dateText ? api.dateText(s) : (s || ""); }
 function say(msg) { if (api && api.toast) api.toast(msg); }
 
@@ -133,8 +148,8 @@ function sortedItems() {
 }
 
 function rowHtml(item) {
-  var thumb = item.photo
-    ? "<img src=\"" + esc(item.photo) + "\" alt=\"Foto de " + esc(item.name) + "\" width=\"64\" height=\"64\" loading=\"lazy\">"
+  var thumb = safePhotoSrc(item.photo)
+    ? "<img src=\"" + esc(safePhotoSrc(item.photo)) + "\" alt=\"Foto de " + esc(item.name) + "\" width=\"64\" height=\"64\" loading=\"lazy\">"
     : "<span aria-hidden=\"true\">📦</span>";
   return "<div class=\"stored-row\"><div class=\"stored-thumb\">" + thumb + "</div>" +
     "<div><b>" + esc(item.name) + "</b><br>" +

@@ -67,7 +67,7 @@ test("sin titulares devuelve texto vacío", () => {
 
 test("un titular se convierte en una frase corta con su fuente", () => {
   const text = MiDiaNews96.headlinesToSpeechText([HEADLINES[0]]);
-  assert.equal(text, "Estos son los titulares de hoy. Primero, El Málaga gana en casa por dos goles a cero, de Diario SUR.");
+  assert.equal(text, "Estos son los titulares guardados. No consta cuándo se descargaron, así que pueden no ser de hoy. Primero, El Málaga gana en casa por dos goles a cero, de Diario SUR.");
 });
 
 test("lee como mucho 5 titulares, en orden y con ordinales", () => {
@@ -86,7 +86,7 @@ test("sin fuente no añade «de», y quita URLs y etiquetas HTML", () => {
     { title: "Titular sin fuente" },
     { title: "Mira esto https://ejemplo.test/noticia y <b>negrita</b> al final", source: "Diario SUR" },
   ]);
-  assert.equal(text, "Estos son los titulares de hoy. Primero, Titular sin fuente. Segundo, Mira esto y negrita al final, de Diario SUR.");
+  assert.equal(text, "Estos son los titulares guardados. No consta cuándo se descargaron, así que pueden no ser de hoy. Primero, Titular sin fuente. Segundo, Mira esto y negrita al final, de Diario SUR.");
 });
 
 test("recorta los titulares muy largos y no modifica los datos", () => {

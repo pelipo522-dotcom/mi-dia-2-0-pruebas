@@ -1180,3 +1180,56 @@ body.dark{color:var(--text)}
 .audiobook-error{color:var(--danger,#b3261e);font-weight:600;line-height:1.5}
 .audiobook-status{font-weight:600;line-height:1.5}
 @media(max-width:480px){.audiobook-controls .btn{flex:1 1 40%}.audiobook-main-btn{flex:1 1 55%}}
+
+/* --- Objetivos táctiles 44 px (auditoría 3, ER-11) ---
+   Reglas quirúrgicas al final: ganan por cascada a las medidas
+   anteriores sin tocar colores (el contraste del texto atenuado,
+   ≥5,17:1, queda intacto) ni la estructura. Donde el glifo debe
+   seguir pequeño (casilla de tarea/compra) el área de toque es
+   44×44 y el cuadro visible se dibuja de 20×20 centrado. */
+.sports-fav{display:inline-flex;align-items:center;gap:5px;min-width:44px;min-height:44px;padding:6px 10px;border-radius:999px;background:var(--surface2);font-size:11px;line-height:1.25;text-align:left}
+.sports-comp-fav{padding:6px 10px}
+.sports-tab{min-height:44px}
+.sports-status-filter{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:8px 13px;font-size:11px}
+.sports-match-actions .btn{min-height:44px}
+.sports-event-details summary{display:flex;align-items:center;min-height:44px}
+.sports-standings-controls select{min-height:44px;font-size:16px}
+.sports-news-controls select{min-height:44px;font-size:16px}
+.check{appearance:none;-webkit-appearance:none;width:44px;height:44px;flex:0 0 44px;margin:0;padding:0;border:0;background:transparent;display:grid;place-items:center;cursor:pointer}
+.check::before{content:"";grid-area:1/1;width:20px;height:20px;border:2px solid var(--muted);border-radius:6px;background:var(--surface);box-sizing:border-box}
+.check::after{content:"✓";grid-area:1/1;font-size:14px;font-weight:800;line-height:1;color:#fff;opacity:0}
+.check:checked::before{background:var(--accent-dark);border-color:var(--accent-dark)}
+.check:checked::after{opacity:1}
+.check:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:10px}
+.dark .check:checked::after{color:#241d18}
+.top-actions .icon-btn,.top-actions .avatar{min-width:44px;min-height:44px;width:44px;height:44px}
+.item-controls .item-action{min-height:44px;min-width:44px}
+.quote-favorite{width:44px;height:44px;min-width:44px;min-height:44px}
+.recent-chip{min-height:44px}
+.attachment-gallery-trigger{min-height:44px}
+.home-widget-order-row button{min-width:44px;min-height:44px}
+.calendar-agenda-date .toolbar .btn{min-height:44px}
+.attachment-pick,.universal-attachments .attachment-pick{min-height:44px}
+.md-pdf-page-actions button{width:44px;height:44px;min-width:44px;min-height:44px}
+.project-details summary{display:flex;align-items:center;min-height:44px}
+.attachment-library-toolbar select{min-height:44px;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--text)}
+input[type="month"]{min-height:44px;font-size:16px}
+.task-step{min-height:44px}
+.task-step-add input{min-height:44px;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:#fbfcf9;color:var(--text)}
+.dark .task-step-add input{background:#26332b}
+.audiobook-toolbar select{min-height:44px;font-size:16px}
+@media(max-width:650px){
+ .top-actions{gap:5px}
+ .top-actions .icon-btn,.top-actions .avatar{min-width:44px;min-height:44px;width:44px;height:44px}
+ .brand{min-width:0}
+ .brand small{white-space:nowrap}
+}
+@media(max-width:380px){
+ .topbar{padding-left:10px;padding-right:10px}
+ .top-actions{gap:4px}
+ .top-actions .icon-btn,.top-actions .avatar{min-width:44px;min-height:44px;width:44px;height:44px}
+ .brand{gap:7px}
+ .brand-mark{width:34px;height:34px;flex:0 0 34px}
+}
+.brand{min-height:44px}
+.sports-event-side a{display:inline-flex;align-items:center;min-height:44px;padding:0 6px}

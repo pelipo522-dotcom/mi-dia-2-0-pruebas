@@ -60,40 +60,42 @@ function fmtNumber(n){
    En cualquier otro caso se devuelve una única entrada con el título
    de la clase como nombre, para poder pasar lista aunque el alumno
    no esté en la ficha de alumnos. No modifica los datos recibidos. */
-function lessonStudents(lesson, students){
-  var l = lesson || {};
+function studentIndex(students){
   var list = Array.isArray(students) ? students : [];
+  var byId = {}, byName = {};
+  for (var i = 0; i < list.length; i++){
+    var st = list[i];
+    if (!st) continue;
+    if (st.id != null) byId[String(st.id)] = st;
+    var name = String(st.title || "").trim().toLowerCase();
+    if (name && !byName[name]) byName[name] = st;
+  }
+  return { byId: byId, byName: byName };
+}
+function lessonStudentsWithIndex(lesson, index){
+  var l = lesson || {};
   if (Array.isArray(l.studentIds) && l.studentIds.length){
-    var byId = {};
-    for (var i = 0; i < list.length; i++){
-      if (list[i] && list[i].id != null) byId[String(list[i].id)] = list[i];
-    }
     var found = [];
     for (var j = 0; j < l.studentIds.length; j++){
-      var s = byId[String(l.studentIds[j])];
+      var s = index.byId[String(l.studentIds[j])];
       if (s) found.push({ id: s.id, name: String(s.title || "").trim() || "Alumno" });
     }
     if (found.length) return found;
   }
   if (l.studentId != null && String(l.studentId) !== ""){
-    for (var k = 0; k < list.length; k++){
-      if (String(list[k].id) === String(l.studentId)){
-        return [{ id: list[k].id, name: String(list[k].title || "").trim() || "Alumno" }];
-      }
-    }
+    var byId = index.byId[String(l.studentId)];
+    if (byId) return [{ id: byId.id, name: String(byId.title || "").trim() || "Alumno" }];
   }
   var title = String(l.title || "").trim();
   if (title){
-    var lower = title.toLowerCase();
-    for (var m = 0; m < list.length; m++){
-      if (String(list[m].title || "").trim().toLowerCase() === lower){
-        return [{ id: list[m].id, name: String(list[m].title || "").trim() }];
-      }
-    }
+    var byName = index.byName[title.toLowerCase()];
+    if (byName) return [{ id: byName.id, name: String(byName.title || "").trim() }];
   }
   return [{ id: "", name: title || "Clase sin nombre" }];
 }
-
+function lessonStudents(lesson, students){
+  return lessonStudentsWithIndex(lesson, studentIndex(students));
+}
 function recordKey(record){
   return String(record.lessonId || "") + "||" + String(record.studentId || "") + "||" + String(record.studentName || "").toLowerCase();
 }
@@ -364,19 +366,21 @@ function onClick(e){
     ? e.target.closest("[data-at-mark],[data-at-add],[data-at-delete],[data-at-clear]")
     : null;
   if (!t) return;
-  if (t.hasAttribute("data-at-clear")){ onClearAll(); return; }
-  if (t.hasAttribute("data-at-delete")){ onDelete(t.getAttribute("data-at-delete")); return; }
+  if (t.hasAttribute("data-at-clear")){ onClearAll().catch(function(e){ toast("No se han podido borrar los registros de asistencia: " + ((e && e.message) || "error desconocido")); }); return; }
+  if (t.hasAttribute("data-at-delete")){ onDelete(t.getAttribute("data-at-delete")).catch(function(e){ toast("No se ha podido eliminar la asistencia: " + ((e && e.message) || "error desconocido")); }); return; }
   if (t.hasAttribute("data-at-mark")){
-    onMark(t.getAttribute("data-at-mark"), t.getAttribute("data-at-student") || "", t.getAttribute("data-at-name") || "", t.getAttribute("data-at-status"));
+    onMark(t.getAttribute("data-at-mark"), t.getAttribute("data-at-student") || "", t.getAttribute("data-at-name") || "", t.getAttribute("data-at-status"))
+      .catch(function(e){ toast("No se ha podido guardar la asistencia: " + ((e && e.message) || "error desconocido")); });
     return;
   }
   if (t.hasAttribute("data-at-add")){
     var lessonId = t.getAttribute("data-at-add");
-    var select = rootEl.querySelector("[data-at-add-select=\"" + lessonId + "\"]");
+    var select = null; rootEl.querySelectorAll("[data-at-add-select]").forEach(function(el){ if (el.getAttribute("data-at-add-select") === lessonId) select = el; });
     if (!select || !select.value){ toast("Elige primero el alumno."); return; }
     var option = select.options[select.selectedIndex];
     var name = option ? String(option.textContent || "").trim() : "";
-    onMark(lessonId, select.value, name, t.getAttribute("data-at-status"));
+    onMark(lessonId, select.value, name, t.getAttribute("data-at-status"))
+      .catch(function(e){ toast("No se ha podido guardar la asistencia: " + ((e && e.message) || "error desconocido")); });
   }
 }
 
@@ -462,7 +466,17 @@ function parseDateIso(s){
   if (d.getFullYear() !== +m[1] || d.getMonth() !== +m[2] - 1 || d.getDate() !== +m[3]) return null;
   return d;
 }
-function validDateIso(s){ return parseDateIso(s) ? String(s).slice(0, 10) : ""; }
+var validDateCache = {}, validDateCacheSize = 0;
+function validDateIso(s){
+  var key = String(s || "").slice(0, 10);
+  if (Object.prototype.hasOwnProperty.call(validDateCache, key)) return validDateCache[key];
+  var value = parseDateIso(key) ? key : "";
+  /* Caché acotada: las fechas se repiten mucho entre clases y
+     registros de asistencia; sin tope crecería con datos importados. */
+  if (validDateCacheSize > 5000){ validDateCache = {}; validDateCacheSize = 0; }
+  validDateCache[key] = value; validDateCacheSize++;
+  return value;
+}
 function addDaysIso(iso, n){
   var d = parseDateIso(iso);
   if (!d) return iso;
@@ -525,7 +539,7 @@ function reportRange(periodId, today, lessons){
   return { id: id, label: label, start: start, end: end, days: diffDaysIso(start, end) + 1 };
 }
 
-function normalizeLesson(lesson, students){
+function normalizeLesson(lesson, students, index){
   var l = lesson || {};
   var subject = String(l.subject || "").trim();
   return {
@@ -537,7 +551,7 @@ function normalizeLesson(lesson, students){
     minutes: parseMinutes(l.duration),
     amount: parseAmount(l.amount),
     subject: subject || "Sin asignatura",
-    alumnos: lessonStudents(l, students),
+    alumnos: index ? lessonStudentsWithIndex(l, index) : lessonStudents(l, students),
     prevCancelled: String(l.prevCancelled || "").trim() === "Sí"
   };
 }
@@ -551,9 +565,10 @@ function alumnoKey(alumno){
    Devuelve {events, registradas, marcasPrevias, previas,
    yaRegistradas}. Cada evento: {date, alumno, alumnoKey, materia,
    origen: "estado"|"previa", lessonId}. Ver criterios arriba. */
-function cancellationEvents(lessons, students){
-  var norm = (Array.isArray(lessons) ? lessons : [])
-    .map(function(l){ return normalizeLesson(l, students); })
+function cancellationEvents(lessons, students, preNormalized){
+  var index = preNormalized ? null : studentIndex(students);
+  var norm = (preNormalized || (Array.isArray(lessons) ? lessons : [])
+    .map(function(l){ return normalizeLesson(l, students, index); }))
     .filter(function(l){ return !!l.date; })
     .sort(function(a, b){
       var ka = a.date + "T" + a.time, kb = b.date + "T" + b.time;
@@ -673,7 +688,8 @@ function classReport(lessons, opts){
   if (validDateIso(o.start) && validDateIso(o.end) && o.start <= o.end){
     range = { id: "libre", label: "Periodo elegido", start: String(o.start).slice(0, 10), end: String(o.end).slice(0, 10), days: diffDaysIso(o.start, o.end) + 1 };
   }
-  var norm = all.map(function(l){ return normalizeLesson(l, students); });
+  var sIndex = studentIndex(students);
+  var norm = all.map(function(l){ return normalizeLesson(l, students, sIndex); });
   var sinFecha = norm.filter(function(l){ return !l.date; }).length;
   var inPeriod = norm.filter(function(l){ return l.date && l.date >= range.start && l.date <= range.end; });
 
@@ -713,7 +729,7 @@ function classReport(lessons, opts){
   /* Cancelaciones sin duplicar, calculadas sobre todo el historial
      (una marca puede referirse a una cancelada de antes del periodo)
      y filtradas después al periodo elegido. */
-  var canc = cancellationEvents(all, students);
+  var canc = cancellationEvents(all, students, norm);
   var cancInPeriod = canc.events.filter(function(e){ return e.date >= range.start && e.date <= range.end; });
   var yaRegistradasEnPeriodo = 0;
   /* Marcas ya registradas cuya clase actual cae en el periodo: se
@@ -775,7 +791,10 @@ function classReport(lessons, opts){
 
   /* Evolución: por semana (lunes a domingo) hasta ~4 meses de rango;
      por mes natural en rangos más largos. Incluye periodos a cero. */
-  var gran = range.days <= 124 ? "semana" : "mes";
+  /* Rangos de más de 20 años (p. ej. una fecha con el año mal
+     tecleado) se agrupan por año: por meses serían miles de
+     cubetas y el gráfico/tabla crecerían sin aportar nada. */
+  var gran = range.days <= 124 ? "semana" : (range.days > 365.25 * 20 ? "ano" : "mes");
   var buckets = [], bucketIndex = {};
   if (gran === "semana"){
     var cur = mondayOfIso(range.start), lastMonday = mondayOfIso(range.end);
@@ -783,6 +802,12 @@ function classReport(lessons, opts){
       bucketIndex[cur] = buckets.length;
       buckets.push({ key: cur, label: shortDayLabel(cur), clases: 0, cancelaciones: 0, importe: 0, horas: 0 });
       cur = addDaysIso(cur, 7);
+    }
+  } else if (gran === "ano") {
+    for (var yy = +range.start.slice(0, 4); yy <= +range.end.slice(0, 4); yy++){
+      var yKey = String(yy);
+      bucketIndex[yKey] = buckets.length;
+      buckets.push({ key: yKey, label: yKey, clases: 0, cancelaciones: 0, importe: 0, horas: 0 });
     }
   } else {
     var y = +range.start.slice(0, 4), m = +range.start.slice(5, 7);
@@ -795,7 +820,7 @@ function classReport(lessons, opts){
     }
   }
   function bucketFor(date){
-    var k = gran === "semana" ? mondayOfIso(date) : date.slice(0, 7);
+    var k = gran === "semana" ? mondayOfIso(date) : (gran === "ano" ? date.slice(0, 4) : date.slice(0, 7));
     return bucketIndex[k] == null ? null : buckets[bucketIndex[k]];
   }
   inPeriod.forEach(function(l){
@@ -1185,7 +1210,7 @@ function renderReport(){
   }
 
   /* Evolución */
-  var granLabel = model.evolucion.granularity === "semana" ? "semana" : "mes";
+  var granLabel = model.evolucion.granularity === "semana" ? "semana" : (model.evolucion.granularity === "ano" ? "año" : "mes");
   html += chartSectionHtml("Evolución de clases por " + granLabel, "evolucion",
     "Línea de clases impartidas y cancelaciones por " + granLabel,
     "<p class=\"clases-inf-note\">Línea continua: clases impartidas. Línea discontinua: cancelaciones sin duplicar.</p>");
@@ -1262,7 +1287,10 @@ function renderReport(){
 }
 
 function fitReportCanvas(canvas, heightCss){
-  var dpr = (typeof window !== "undefined" && window.devicePixelRatio) || 1;
+  /* DPR limitado a 2: el informe pinta hasta 8 canvas a la vez y a
+     DPR 3 cada bitmap ocuparía más del doble sin ganancia visible
+     en gráficos de barras/líneas. */
+  var dpr = Math.min(2, (typeof window !== "undefined" && window.devicePixelRatio) || 1);
   var w = canvas.clientWidth || (canvas.parentElement && canvas.parentElement.clientWidth) || 320;
   var h = heightCss || 230;
   canvas.width = Math.max(1, Math.round(w * dpr));
@@ -1545,7 +1573,7 @@ function reportPdfPlan(model, opts){
     blocks.push(pdfHeadingBlock("Cómo se calcula"));
     blocks.push(pdfNoteBlock(REPORT_HOW_TEXT.replace(/^Cómo se calcula: /, "").replace(/^./, function(c){ return c.toUpperCase(); })));
   } else {
-    var granLabel = model.evolucion.granularity === "semana" ? "semana" : "mes";
+    var granLabel = model.evolucion.granularity === "semana" ? "semana" : (model.evolucion.granularity === "ano" ? "año" : "mes");
 
     blocks.push(pdfHeadingBlock("Resumen del periodo"));
     blocks.push(pdfStatsBlock(summaryStats(model)));
@@ -1657,6 +1685,7 @@ function reportPdfPlan(model, opts){
 /* ---------- Dibujo de las páginas del plan en canvas A4 ---------- */
 function fitPdfText(ctx, text, maxWidth){
   var out = String(text == null ? "" : text);
+  if (out.length > 220) out = out.slice(0, 220);
   if (!ctx.measureText) return out;
   while (out.length > 1 && ctx.measureText(out).width > maxWidth) out = out.slice(0, -2);
   if (out !== String(text == null ? "" : text)) out += "…";
@@ -1856,6 +1885,7 @@ async function buildReportPdf(opts){
   for (var i = 0; i < plan.pageCount; i++){
     var pageCanvas = drawPdfPage(plan, model, i, failedCharts);
     files.push(await canvasToJpegFile(pageCanvas, plan.baseName + "-pag" + (i + 1) + ".jpg"));
+    pageCanvas.width = 0; pageCanvas.height = 0; /* libera el bitmap A4 ya convertido */
   }
   var pdf;
   try {
@@ -1929,9 +1959,17 @@ async function exportReportPdf(){
     toast("Ya se está generando el PDF del informe; espera a que termine.");
     return;
   }
-  if (reportDeps.confirmPlainExport && !(await reportDeps.confirmPlainExport("el PDF del informe de clases"))){
-    setPdfStatus("Exportación cancelada. No se ha generado ningún PDF.", false);
-    toast("Exportación cancelada. No se ha generado ningún PDF.");
+  try {
+    if (reportDeps.confirmPlainExport && !(await reportDeps.confirmPlainExport("el PDF del informe de clases"))){
+      setPdfStatus("Exportación cancelada. No se ha generado ningún PDF.", false);
+      toast("Exportación cancelada. No se ha generado ningún PDF.");
+      return;
+    }
+  } catch (error) {
+    var confirmMsg = "No se ha podido pedir la confirmación para generar el PDF: " +
+      ((error && error.message) || "error desconocido") + ". No se ha generado ningún PDF.";
+    setPdfStatus(confirmMsg, true);
+    toast(confirmMsg);
     return;
   }
   reportState.pdfBusy = true;
@@ -1965,7 +2003,13 @@ function onReportClick(e){
   if (!t) return;
   if (t.hasAttribute("data-ci-open")){ openReport(); return; }
   if (t.hasAttribute("data-ci-close")){ closeReport(); return; }
-  if (t.hasAttribute("data-ci-pdf")){ exportReportPdf(); return; }
+  if (t.hasAttribute("data-ci-pdf")){
+    exportReportPdf().catch(function(e){
+      var msg = "No se ha podido generar el PDF: " + ((e && e.message) || "error desconocido");
+      setPdfStatus(msg, true); toast(msg);
+    });
+    return;
+  }
   if (t.hasAttribute("data-ci-period")){
     reportState.period = t.getAttribute("data-ci-period") || "mes";
     /* El aviso del PDF anterior era de otro periodo: se limpia para

@@ -41,7 +41,11 @@ var DATA_COLLECTIONS = [
   "vacationRequests", "savedNews", "mediaItems", "cinemaVisits",
   "homeItems", "homeMaintenance", "workouts", "wishlist", "courses",
   "tickets", "storedItems", "packingLists", "attendance", "shiftSwaps",
-  "storePrices", "trash", "favoriteQuotes"
+  "storePrices", "trash", "favoriteQuotes",
+  /* test.106 (BQ-2): sin estas, una biblioteca de Audiolibro llena
+     no contaba como "datos que proteger" y no saltaba ningún aviso
+     de copia. */
+  "audiobooks", "music", "decideOptions", "gasFavorites", "notes"
 ];
 
 function esc(s) {
@@ -345,6 +349,234 @@ function markFilesCopySaved(settings) {
   return previous;
 }
 
+/* ---------- Copia parcial declarada (test.106, BQ-2) ----------
+   La copia cifrada a Archivos admite 40 MB de adjuntos por archivo
+   (límite prudente de memoria en iPhone, security.js). Antes, con
+   la biblioteca de 72 temas por encima, la copia moría entera: ni
+   siquiera los datos salían del móvil. Ahora la copia de datos
+   NUNCA muere por la biblioteca: planPartialBackup decide, solo con
+   metadatos (sin leer ningún adjunto), qué entra y qué queda fuera,
+   y lo excluido se declara antes de crear la copia y dentro de la
+   propia copia (partialBackupDeclaration). Prioridad: primero los
+   adjuntos que no son PDF de Audiolibro (fotos, voz, documentos:
+   suelen ser únicos), después los PDF de Audiolibro, en orden de
+   antigüedad dentro de cada grupo; si uno no cabe se prueba el
+   siguiente, para aprovechar el espacio. Al restaurar una copia
+   parcial en un dispositivo que aún tiene los excluidos, se
+   conservan (db.js replaceEncryptedSnapshot con
+   keepExistingAttachments); si no están, se declara cuáles faltan. */
+var BACKUP_ATTACHMENT_LIMIT_BYTES = 40 * 1024 * 1024;
+var BACKUP_ATTACHMENT_WARN_BYTES = 30 * 1024 * 1024;
+
+function attachmentIdSet(value) {
+  var set = new Set();
+  if (!value) return set;
+  if (typeof value.forEach === "function") {
+    value.forEach(function (id) { if (typeof id === "string" && id) set.add(id); });
+  }
+  return set;
+}
+
+/* Totales de TODOS los adjuntos (no solo Audiolibro) desde sus
+   metadatos: es la cifra que deben usar los avisos previos. */
+function attachmentTotals(items, audiobookAttachmentIds) {
+  var audiobookIds = attachmentIdSet(audiobookAttachmentIds);
+  var totals = {
+    count: 0, totalBytes: 0,
+    audiobookCount: 0, audiobookBytes: 0,
+    otherCount: 0, otherBytes: 0,
+    invalidCount: 0,
+    limitBytes: BACKUP_ATTACHMENT_LIMIT_BYTES,
+    warnBytes: BACKUP_ATTACHMENT_WARN_BYTES,
+    overWarn: false, overLimit: false
+  };
+  (Array.isArray(items) ? items : []).forEach(function (item) {
+    if (!item || typeof item.id !== "string" || !item.id ||
+        !Number.isSafeInteger(item.size) || item.size < 0) {
+      totals.invalidCount++;
+      return;
+    }
+    totals.count++;
+    totals.totalBytes += item.size;
+    if (audiobookIds.has(item.id) || item.isAudiobook) {
+      totals.audiobookCount++;
+      totals.audiobookBytes += item.size;
+    } else {
+      totals.otherCount++;
+      totals.otherBytes += item.size;
+    }
+  });
+  totals.overWarn = totals.totalBytes > totals.warnBytes;
+  totals.overLimit = totals.totalBytes > totals.limitBytes;
+  return totals;
+}
+
+function planPartialBackup(items, options) {
+  var opts = options || {};
+  var limitBytes = Number.isSafeInteger(opts.limitBytes) && opts.limitBytes > 0
+    ? opts.limitBytes
+    : BACKUP_ATTACHMENT_LIMIT_BYTES;
+  var audiobookIds = attachmentIdSet(opts.audiobookAttachmentIds);
+  var totals = attachmentTotals(items, audiobookIds);
+  var valid = [], excluded = [];
+  (Array.isArray(items) ? items : []).forEach(function (item) {
+    if (!item || typeof item.id !== "string" || !item.id ||
+        !Number.isSafeInteger(item.size) || item.size < 0) {
+      excluded.push({
+        id: item && typeof item.id === "string" ? item.id : "",
+        documentId: item && typeof item.documentId === "string" ? item.documentId : "",
+        name: String((item && item.name) || "archivo").slice(0, 255),
+        size: 0,
+        isAudiobook: !!(item && (audiobookIds.has(item.id) || item.isAudiobook)),
+        reason: "metadatos no válidos"
+      });
+      return;
+    }
+    valid.push({
+      id: item.id,
+      documentId: typeof item.documentId === "string" ? item.documentId : "",
+      name: String(item.name || "archivo").slice(0, 255),
+      size: item.size,
+      createdAt: String(item.createdAt || ""),
+      isAudiobook: audiobookIds.has(item.id) || !!item.isAudiobook
+    });
+  });
+  var ordered = valid.slice().sort(function (a, b) {
+    if (a.isAudiobook !== b.isAudiobook) return a.isAudiobook ? 1 : -1;
+    var byDate = a.createdAt.localeCompare(b.createdAt);
+    if (byDate) return byDate;
+    return a.name.localeCompare(b.name, "es");
+  });
+  var included = [], includedBytes = 0;
+  ordered.forEach(function (item) {
+    if (includedBytes + item.size <= limitBytes) {
+      included.push(item);
+      includedBytes += item.size;
+    } else {
+      excluded.push({
+        id: item.id,
+        documentId: item.documentId,
+        name: item.name,
+        size: item.size,
+        isAudiobook: item.isAudiobook,
+        reason: item.isAudiobook
+          ? "PDF de Audiolibro que no cabe en el límite de 40 MB de adjuntos por copia"
+          : "adjunto que no cabe en el límite de 40 MB de adjuntos por copia"
+      });
+    }
+  });
+  var excludedBytes = excluded.reduce(function (sum, item) { return sum + item.size; }, 0);
+  var excludedAudiobooks = excluded.filter(function (item) { return item.isAudiobook; });
+  return {
+    partial: excluded.length > 0,
+    limitBytes: limitBytes,
+    included: included,
+    includedIds: included.map(function (item) { return item.id; }),
+    excluded: excluded,
+    excludedIds: excluded.map(function (item) { return item.id; }).filter(Boolean),
+    includedBytes: includedBytes,
+    excludedBytes: excludedBytes,
+    totalBytes: totals.totalBytes,
+    totals: totals,
+    excludedAudiobookCount: excludedAudiobooks.length,
+    excludedAudiobookBytes: excludedAudiobooks.reduce(function (sum, item) { return sum + item.size; }, 0),
+    excludedOtherCount: excluded.length - excludedAudiobooks.length
+  };
+}
+
+/* Declaración que viaja DENTRO de la copia cifrada (payload.partialBackup)
+   para que al restaurarla se sepa exactamente qué quedó fuera. Solo
+   nombres/tamaños de adjuntos, dentro del cifrado de la copia. */
+function partialBackupDeclaration(plan) {
+  if (!plan || !plan.partial) return null;
+  return {
+    partial: true,
+    limitBytes: plan.limitBytes,
+    includedCount: plan.included.length,
+    includedBytes: plan.includedBytes,
+    excludedCount: plan.excluded.length,
+    excludedBytes: plan.excludedBytes,
+    excluded: plan.excluded.slice(0, 5000).map(function (item) {
+      return {
+        id: String(item.id || "").slice(0, 256),
+        documentId: String(item.documentId || "").slice(0, 256),
+        name: String(item.name || "archivo").slice(0, 255),
+        size: Number.isSafeInteger(item.size) && item.size >= 0 ? item.size : 0,
+        isAudiobook: !!item.isAudiobook,
+        reason: String(item.reason || "").slice(0, 200)
+      };
+    })
+  };
+}
+
+/* Valida/sanea una declaración leída de una copia al restaurar. */
+function sanitizePartialBackupDeclaration(raw) {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw) || raw.partial !== true ||
+      !Array.isArray(raw.excluded)) return null;
+  var excluded = raw.excluded.slice(0, 5000).filter(function (item) {
+    return item && typeof item === "object" && !Array.isArray(item);
+  }).map(function (item) {
+    return {
+      id: String(item.id || "").slice(0, 256),
+      documentId: String(item.documentId || "").slice(0, 256),
+      name: String(item.name || "archivo").slice(0, 255),
+      size: Number.isSafeInteger(item.size) && item.size >= 0 ? item.size : 0,
+      isAudiobook: !!item.isAudiobook,
+      reason: String(item.reason || "").slice(0, 200)
+    };
+  });
+  return {
+    partial: true,
+    limitBytes: Number.isSafeInteger(raw.limitBytes) && raw.limitBytes > 0
+      ? raw.limitBytes : BACKUP_ATTACHMENT_LIMIT_BYTES,
+    includedCount: Number.isSafeInteger(raw.includedCount) && raw.includedCount >= 0 ? raw.includedCount : 0,
+    includedBytes: Number.isSafeInteger(raw.includedBytes) && raw.includedBytes >= 0 ? raw.includedBytes : 0,
+    excludedCount: excluded.length,
+    excludedBytes: excluded.reduce(function (sum, item) { return sum + item.size; }, 0),
+    excluded: excluded
+  };
+}
+
+/* Texto exacto para avisar ANTES de crear la copia parcial (diálogo
+   de confirmación propio de la app). "" si no es
+   parcial: la copia completa no necesita este aviso. */
+function partialBackupWarningText(plan) {
+  if (!plan || !plan.partial) return "";
+  var parts = [];
+  if (plan.excludedAudiobookCount) {
+    parts.push(plan.excludedAudiobookCount + " PDF de Audiolibro (" +
+      snapshotBytesText(plan.excludedAudiobookBytes) + ")");
+  }
+  if (plan.excludedOtherCount) {
+    parts.push(plan.excludedOtherCount + " adjunto(s) más");
+  }
+  return "Tus adjuntos ocupan " + snapshotBytesText(plan.totalBytes) +
+    " en total y una copia admite " + snapshotBytesText(plan.limitBytes) +
+    " de adjuntos. La copia se creará igualmente con todos tus datos y " +
+    plan.included.length + " adjunto(s) (" + snapshotBytesText(plan.includedBytes) +
+    "); quedarán fuera " + parts.join(" y ") +
+    ", declarado dentro de la propia copia. Si restauras esta copia en este iPhone, los archivos que ya estén aquí se conservan; en un iPhone nuevo faltarían los excluidos y tendrías que volver a añadirlos.";
+}
+
+/* Texto exacto tras restaurar una copia parcial, según lo que la
+   restauración conservó en el dispositivo y lo que falta. */
+function partialRestoreResultText(declaration, result) {
+  if (!declaration || !declaration.partial) return "";
+  var missing = result && Array.isArray(result.missingDeclaredAttachments)
+    ? result.missingDeclaredAttachments.length : 0;
+  var kept = result && Number.isSafeInteger(result.keptAttachmentCount)
+    ? result.keptAttachmentCount : 0;
+  var text = "Era una copia parcial: " + declaration.excludedCount +
+    " adjunto(s) quedaron fuera al crearla (" + snapshotBytesText(declaration.excludedBytes) + ").";
+  if (kept) text += " Se han conservado " + kept + " archivo(s) que ya estaban en este dispositivo.";
+  if (missing) {
+    text += " Faltan " + missing + " de los excluidos porque no estaban en este dispositivo: vuelve a añadirlos si los necesitas (por ejemplo, los PDF de Audiolibro).";
+  } else if (declaration.excludedCount) {
+    text += " Todos los excluidos ya estaban en este dispositivo y se han conservado.";
+  }
+  return text;
+}
+
 /* ---------- Cuarentena (B-07): textos para la interfaz ---------- */
 
 /* Frase de aviso cuando hay registros dañados apartados en
@@ -380,9 +612,32 @@ function quarantineCardHtml(entries) {
    deja escribir en silencio en Archivos, así que la copia automática
    es interna y no sustituye a la copia manual. */
 function autoSnapshotLimitText() {
-  return "Mi Todo guarda instantáneas cifradas automáticas dentro de la propia app en este iPhone (al abrirla y tras guardar cambios, conservando las últimas). " +
+  return "Mi Todo guarda las últimas 5 instantáneas cifradas automáticas dentro de la propia app en este iPhone (al abrirla y tras guardar cambios). " +
+    "No duplican tus archivos: guardan tus datos y referencias a los adjuntos, así que siguen siendo 5 aunque tu biblioteca de Audiolibro sea grande; a cambio, restaurar una instantánea recupera los datos y los archivos que sigan en este iPhone, pero no resucita un PDF que hayas borrado después. " +
     "iOS no permite que una app web guarde archivos en Archivos sin que tú lo confirmes, así que ninguna copia automática llega sola a Archivos: para eso, comparte una instantánea o crea la copia cifrada manual. " +
     "Si borras la app o pierdes el móvil, las instantáneas internas se pierden con ella.";
+}
+
+/* Texto exacto tras restaurar una instantánea por referencia, según
+   lo conservado/ausente/cambiado que devuelva db.js. "" si no hay
+   nada que declarar. */
+function snapshotRestoreResultText(result) {
+  if (!result) return "";
+  var parts = [];
+  var missing = Array.isArray(result.missingAttachments) ? result.missingAttachments.length : 0;
+  var changed = Array.isArray(result.changedAttachments) ? result.changedAttachments.length : 0;
+  var kept = Number.isSafeInteger(result.keptAttachmentCount) ? result.keptAttachmentCount : 0;
+  if (missing) {
+    parts.push(missing + " archivo(s) de la instantánea ya no estaban en este iPhone y no se han podido recuperar desde ella (las instantáneas no duplican los archivos): vuelve a añadirlos si los necesitas");
+  }
+  if (changed) {
+    parts.push(changed + " archivo(s) habían cambiado desde la instantánea y se ha conservado su versión actual");
+  }
+  if (kept) {
+    parts.push("se han conservado " + kept + " archivo(s) añadidos después de la instantánea");
+  }
+  if (!parts.length) return "";
+  return "Aviso: " + parts.join("; ") + ".";
 }
 
 function snapshotReasonLabel(reason) {
@@ -497,7 +752,16 @@ window.MiDiaBackup97 = Object.freeze({
   markBackupConfirmed: markBackupConfirmed,
   quarantineWarningText: quarantineWarningText,
   quarantineCardHtml: quarantineCardHtml,
+  BACKUP_ATTACHMENT_LIMIT_BYTES: BACKUP_ATTACHMENT_LIMIT_BYTES,
+  BACKUP_ATTACHMENT_WARN_BYTES: BACKUP_ATTACHMENT_WARN_BYTES,
+  attachmentTotals: attachmentTotals,
+  planPartialBackup: planPartialBackup,
+  partialBackupDeclaration: partialBackupDeclaration,
+  sanitizePartialBackupDeclaration: sanitizePartialBackupDeclaration,
+  partialBackupWarningText: partialBackupWarningText,
+  partialRestoreResultText: partialRestoreResultText,
   autoSnapshotLimitText: autoSnapshotLimitText,
+  snapshotRestoreResultText: snapshotRestoreResultText,
   snapshotReasonLabel: snapshotReasonLabel,
   snapshotBytesText: snapshotBytesText,
   createAutoSnapshotScheduler: createAutoSnapshotScheduler,

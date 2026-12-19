@@ -74,7 +74,7 @@ var state = {
   form: { title: "", provider: "", startDate: "", endDate: "", examDate: "", certificate: false, status: "" }
 };
 
-function esc(v){ return api && api.esc ? api.esc(v) : String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+function esc(v){ return api && api.esc ? api.esc(v) : String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
 function dateFmt(s){
   if (api && api.dateText && s) return api.dateText(s);
   return s || "";

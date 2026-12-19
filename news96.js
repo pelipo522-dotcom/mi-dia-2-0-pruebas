@@ -54,13 +54,159 @@ function getUtteranceCtor(deps){
   return null;
 }
 
+/* ---------- Fecha real de los titulares y reloj del dispositivo ----------
+   La voz no debe decir «titulares de hoy» si la caché es vieja: quien
+   escucha sin mirar la pantalla se lo cree. La intro declara siempre
+   cuándo se descargaron (savedAt de la caché) o que no consta.
+   Y si un documento del robot viene fechado en el futuro respecto al
+   reloj del dispositivo, la causa probable es que ese reloj está
+   atrasado: el error lo nombra en español en vez de decir solo
+   «archivo viejo o vacío» y caer a los proxies en silencio. */
+var CLOCK_SKEW_TOLERANCE_MS = 15 * 60 * 1000;
+
+function savedAtMs(value){
+  if (value == null || value === "") return null;
+  var n = typeof value === "number" ? value : Date.parse(String(value));
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+function formatSavedAt(ms){
+  try {
+    return new Date(ms).toLocaleString("es-ES", {
+      weekday: "long", day: "numeric", month: "long",
+      hour: "2-digit", minute: "2-digit"
+    });
+  } catch (e) { return new Date(ms).toISOString(); }
+}
+function sameLocalDay(a, b){
+  var da = new Date(a), db = new Date(b);
+  return da.getFullYear() === db.getFullYear() &&
+    da.getMonth() === db.getMonth() && da.getDate() === db.getDate();
+}
+/* headlinesIntro(savedAt, nowMs): frase inicial honesta para la voz. */
+function headlinesIntro(savedAt, nowMs){
+  var saved = savedAtMs(savedAt);
+  var now = Number.isFinite(Number(nowMs)) && nowMs != null ? Number(nowMs) : Date.now();
+  if (saved === null) {
+    return "Estos son los titulares guardados. No consta cuándo se descargaron, así que pueden no ser de hoy.";
+  }
+  if (saved - now > CLOCK_SKEW_TOLERANCE_MS) {
+    return "Estos son los titulares guardados. Su fecha de descarga (" + formatSavedAt(saved) +
+      ") es posterior a la hora actual del dispositivo, así que el reloj del dispositivo puede estar atrasado. Comprueba la fecha y la hora en los ajustes del iPhone.";
+  }
+  if (sameLocalDay(saved, now)) {
+    return "Estos son los titulares de hoy, descargados el " + formatSavedAt(saved) + ".";
+  }
+  return "Estos son los titulares guardados, descargados el " + formatSavedAt(saved) +
+    ". No son de hoy: la última descarga es de esa fecha.";
+}
+
+/* robotNewsStatus(doc, nowMs, maxAgeMs): ¿se puede usar el news.json
+   del robot? Devuelve { usable, reason, message } con el motivo en
+   español. Un generatedAt en el futuro (más allá de la tolerancia de
+   15 min por pequeñas diferencias de reloj) nombra el reloj del
+   dispositivo como causa probable. Dentro de la tolerancia se acepta
+   como fresco, con aviso en message. */
+function robotNewsStatus(doc, nowMs, maxAgeMs){
+  var now = Number.isFinite(Number(nowMs)) && nowMs != null ? Number(nowMs) : Date.now();
+  var maxAge = Number.isFinite(Number(maxAgeMs)) && Number(maxAgeMs) > 0
+    ? Number(maxAgeMs) : 6 * 3600000;
+  if (!doc || typeof doc !== "object" || Array.isArray(doc) || doc.version !== 1) {
+    return { usable: false, reason: "bad-doc",
+      message: "El archivo de noticias del robot no tiene el formato esperado." };
+  }
+  var generatedAt = Date.parse(doc.generatedAt || "");
+  if (!Number.isFinite(generatedAt)) {
+    return { usable: false, reason: "bad-date",
+      message: "El archivo de noticias del robot no trae una fecha válida." };
+  }
+  var age = now - generatedAt;
+  if (age < -CLOCK_SKEW_TOLERANCE_MS) {
+    return { usable: false, reason: "clock-behind",
+      message: "Las noticias del robot vienen fechadas en el futuro (" + formatSavedAt(generatedAt) +
+        ") respecto a este dispositivo. La causa probable es que el reloj del dispositivo está atrasado: comprueba la fecha y la hora en los ajustes del iPhone. Mientras tanto se intentará con las fuentes directas y se conservarán los titulares guardados con su fecha." };
+  }
+  if (age >= maxAge) {
+    return { usable: false, reason: "stale",
+      message: "El archivo de noticias del robot es de hace más de " +
+        Math.round(maxAge / 3600000) + " horas (" + formatSavedAt(generatedAt) + ")." };
+  }
+  var sections = doc.home && doc.home.sections;
+  if (!Array.isArray(sections) ||
+      !sections.some(function(s){ return Array.isArray(s.items) && s.items.length > 0; })) {
+    return { usable: false, reason: "empty",
+      message: "El archivo de noticias del robot no trae titulares." };
+  }
+  return { usable: true, reason: "ok",
+    message: age < 0
+      ? "Titulares del robot aceptados; su fecha va unos minutos por delante del reloj del dispositivo."
+      : "" };
+}
+
+/* newsCacheStatus(savedAt, nowMs, refreshAfterMs): edad de la caché y
+   si toca refrescar. Una caché fechada en el futuro ya no congela el
+   refresco hasta que el reloj la «alcance»: toca refrescar y se
+   nombra el reloj como causa probable. */
+function newsCacheStatus(savedAt, nowMs, refreshAfterMs){
+  var now = Number.isFinite(Number(nowMs)) && nowMs != null ? Number(nowMs) : Date.now();
+  var refreshAfter = Number.isFinite(Number(refreshAfterMs)) && Number(refreshAfterMs) > 0
+    ? Number(refreshAfterMs) : 60 * 60 * 1000;
+  var saved = savedAtMs(savedAt);
+  if (saved === null) return { ageMs: null, refreshDue: true, clockSuspect: false, message: "" };
+  var age = now - saved;
+  if (age < -CLOCK_SKEW_TOLERANCE_MS) {
+    return { ageMs: age, refreshDue: true, clockSuspect: true,
+      message: "Los titulares guardados están fechados en el futuro (" + formatSavedAt(saved) +
+        "). La causa probable es que el reloj del dispositivo está atrasado; comprueba la fecha y la hora en los ajustes del iPhone." };
+  }
+  return { ageMs: age, refreshDue: age >= refreshAfter, clockSuspect: false, message: "" };
+}
+
+/* ---------- Backoff de noticias sin red ----------
+   Sin red, cada render de Inicio puede relanzar la descarga completa
+   (robot + 8 fuentes × 2 proxies × 2 intentos): decenas de peticiones
+   en segundos que no van a funcionar y gastan batería/datos. Política:
+   como mucho UN intento por proxy y fuente (sin bucle de reintentos
+   inmediatos) y, si la descarga completa falla, espera creciente
+   antes del siguiente intento automático: 30 s, 2 min, 5 min, 15 min,
+   30 min y 1 h como máximo. El fallo no se esconde: newsFailureMessage
+   da el texto visible con la hora del próximo intento. El botón
+   manual «Actualizar noticias» puede saltarse la espera (es una
+   decisión de la persona), pero no el límite de intentos por fuente. */
+var NEWS_RETRY_DELAYS_MS = [30000, 120000, 300000, 900000, 1800000, 3600000];
+var MAX_NEWS_ATTEMPTS_PER_SOURCE = 2; /* uno por proxy, sin repetir */
+
+function newsRetryDelayMs(consecutiveFailures){
+  var n = Math.max(1, Math.trunc(Number(consecutiveFailures)) || 1);
+  return NEWS_RETRY_DELAYS_MS[Math.min(n - 1, NEWS_RETRY_DELAYS_MS.length - 1)];
+}
+function nextNewsRetryAt(lastFailureAtMs, consecutiveFailures){
+  var last = Number(lastFailureAtMs);
+  if (!Number.isFinite(last) || last <= 0) return 0;
+  return last + newsRetryDelayMs(consecutiveFailures);
+}
+/* ¿Puede lanzarse ahora un intento AUTOMÁTICO de noticias? */
+function newsAttemptAllowed(lastFailureAtMs, consecutiveFailures, nowMs){
+  var now = Number.isFinite(Number(nowMs)) && nowMs != null ? Number(nowMs) : Date.now();
+  if (!consecutiveFailures) return true;
+  return now >= nextNewsRetryAt(lastFailureAtMs, consecutiveFailures);
+}
+function newsFailureMessage(consecutiveFailures, lastFailureAtMs, nowMs){
+  var next = nextNewsRetryAt(lastFailureAtMs, consecutiveFailures);
+  var when = next ? formatSavedAt(next) : "";
+  return "No se han podido actualizar las noticias (sin conexión o fuentes caídas). " +
+    "Se conservan los titulares guardados con su fecha. " +
+    (when ? "El próximo intento automático será el " + when +
+      "; también puedes pulsar «Actualizar noticias» para intentarlo ahora." : "");
+}
+
 /* ---------- Texto para leer en voz alta ---------- */
-/* headlinesToSpeechText(headlines) convierte hasta 5 titulares
-   [{ title, source }] en un texto corto para la voz: intro, un
-   titular por frase con su ordinal y su fuente si la hay, sin URLs
-   ni etiquetas HTML. Devuelve "" si no hay ningún titular válido.
-   No modifica los datos recibidos. */
-function headlinesToSpeechText(headlines){
+/* headlinesToSpeechText(headlines, opts) convierte hasta 5 titulares
+   [{ title, source }] en un texto corto para la voz: intro con la
+   fecha real de descarga (opts.savedAt, o el savedAt que adjunta
+   headlinesFromNewsCache), un titular por frase con su ordinal y su
+   fuente si la hay, sin URLs ni etiquetas HTML. Devuelve "" si no hay
+   ningún titular válido. No modifica los datos recibidos. */
+function headlinesToSpeechText(headlines, opts){
   var list = Array.isArray(headlines) ? headlines : [];
   var items = [];
   for (var i = 0; i < list.length && items.length < MAX_HEADLINES; i++) {
@@ -73,7 +219,9 @@ function headlinesToSpeechText(headlines){
     items.push({ title: title, source: source });
   }
   if (!items.length) return "";
-  var parts = ["Estos son los titulares de hoy."];
+  var savedAt = opts && opts.savedAt != null ? opts.savedAt
+    : (list && list.savedAt != null ? list.savedAt : null);
+  var parts = [headlinesIntro(savedAt, opts && opts.now)];
   for (var j = 0; j < items.length; j++) {
     var sentence = ORDINALS[j] + ", " + items[j].title;
     if (items[j].source) sentence += ", de " + items[j].source;
@@ -85,8 +233,11 @@ function headlinesToSpeechText(headlines){
 /* ---------- Titulares desde la caché de noticias de la app ---------- */
 /* headlinesFromNewsCache(cache) aplana data.settings.newsCache en
    orden (Málaga, Andalucía, España) y devuelve hasta 5 titulares
-   [{ title, source }]. Devuelve [] si no hay caché o no hay
-   titulares. No modifica los datos recibidos. */
+   [{ title, source }]. La fecha de descarga de la caché (savedAt) viaja
+   adjunta a la lista como propiedad no enumerable, para que la voz
+   declare la fecha real sin cambiar la forma de los titulares.
+   Devuelve [] si no hay caché o no hay titulares. No modifica los
+   datos recibidos. */
 function headlinesFromNewsCache(cache){
   var sections = (cache && cache.sections) || [];
   var out = [];
@@ -97,6 +248,11 @@ function headlinesFromNewsCache(cache){
       if (!title) continue;
       out.push({ title: title, source: cleanText(items[i].source) });
     }
+  }
+  if (cache && cache.savedAt != null) {
+    try {
+      Object.defineProperty(out, "savedAt", { value: cache.savedAt, enumerable: false });
+    } catch (e) { /* sin fecha adjunta, la intro dirá que no consta */ }
   }
   return out;
 }
@@ -113,7 +269,7 @@ function headlinesFromNewsCache(cache){
    fallo muestra un toast visible. */
 function speakHeadlines(headlines, deps){
   deps = deps || {};
-  var text = headlinesToSpeechText(headlines);
+  var text = headlinesToSpeechText(headlines, { savedAt: deps.savedAt, now: deps.now });
   if (!text) {
     toastMsg(deps, "No hay titulares para leer.");
     return { spoken: false, reason: "no-headlines" };
@@ -134,7 +290,14 @@ function speakHeadlines(headlines, deps){
       if (/^es([-_]|$)/i.test(voices[i].lang || "")) { utter.voice = voices[i]; break; }
     }
     speech.speak(utter);
-    toastMsg(deps, "Leyendo los titulares…");
+    var knownSavedAt = deps.savedAt != null ? deps.savedAt
+      : (headlines && headlines.savedAt != null ? headlines.savedAt : null);
+    var intro = headlinesIntro(knownSavedAt, deps.now);
+    /* Con fecha conocida y no de hoy, el aviso visible también lo dice;
+       sin fecha, la propia voz ya declara que no consta. */
+    toastMsg(deps, knownSavedAt != null && !/^Estos son los titulares de hoy/.test(intro)
+      ? "Leyendo los titulares guardados. " + intro
+      : "Leyendo los titulares…");
     return { spoken: true };
   } catch (err) {
     toastMsg(deps, "No se ha podido leer los titulares: " + ((err && err.message) || "error desconocido"));
@@ -181,7 +344,15 @@ window.MiDiaNews96 = Object.freeze({
   VERSION: VERSION,
   MAX_HEADLINES: MAX_HEADLINES,
   headlinesToSpeechText: headlinesToSpeechText,
+  headlinesIntro: headlinesIntro,
   headlinesFromNewsCache: headlinesFromNewsCache,
+  robotNewsStatus: robotNewsStatus,
+  newsCacheStatus: newsCacheStatus,
+  newsRetryDelayMs: newsRetryDelayMs,
+  nextNewsRetryAt: nextNewsRetryAt,
+  newsAttemptAllowed: newsAttemptAllowed,
+  newsFailureMessage: newsFailureMessage,
+  MAX_NEWS_ATTEMPTS_PER_SOURCE: MAX_NEWS_ATTEMPTS_PER_SOURCE,
   speakHeadlines: speakHeadlines,
   stopHeadlines: stopHeadlines,
   isSpeaking: isSpeaking,

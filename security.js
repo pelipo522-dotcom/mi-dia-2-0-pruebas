@@ -331,15 +331,17 @@
     // re-envuelve la misma clave de datos con los parámetros actuales y se
     // guarda el sobre nuevo. El desbloqueo ya ha tenido éxito, así que un
     // fallo aquí no lo invalida: se reintentará en el próximo desbloqueo.
+    let envelopeMigrationError = null;
     if (needsMigration) {
       try {
         const migratedEnvelope = await MiDiaCrypto.wrapDataKey(dataKey, password);
         await MiDiaStorage.saveSecurityConfig({ keyEnvelope: migratedEnvelope, createdAt: config.createdAt });
       } catch (migrationError) {
         console.warn("No se pudo migrar el sobre de clave a los parámetros actuales. Se reintentará en el próximo desbloqueo.", migrationError);
+        envelopeMigrationError = migrationError;
       }
     }
-    return { data, dataKey, migrated: false };
+    return { data, dataKey, migrated: false, envelopeMigrationError };
   }
 
   // B-07: recuperación cuando el registro principal está dañado pero
@@ -452,13 +454,91 @@
     });
   }
 
+  /* ---------- Voz al bloquear (auditoría 3, E-2) ----------
+     La lectura en voz alta (Audiolibro, Asesor, titulares) usa el
+     speechSynthesis compartido del navegador: si la app se bloquea
+     por dentro (PIN por inactividad, contraseña maestra o pagehide)
+     la voz NO se paraba sola y podía seguir leyendo contenido
+     privado tras la pantalla de bloqueo.
+     Mecanismo: stopAllSpeech() (1) avisa a los lectores registrados
+     con registerSpeechStopper (cada uno para su cadena y guarda su
+     posición), (2) emite el evento «mi-todo:stop-speech» en window
+     para módulos que prefieran escuchar, y (3) cancela siempre
+     speechSynthesis como red de seguridad, aunque ningún lector se
+     haya registrado. Nunca lanza: bloquear no puede fallar por la
+     voz; los errores de un lector se devuelven y se registran en
+     consola, pero no impiden parar a los demás ni la cancelación.
+     lock() lo llama siempre (cubre contraseña maestra y pagehide);
+     el bloqueo por PIN no pasa por lock() (la clave sigue en
+     memoria), así que app.js debe llamar a stopAllSpeech() desde
+     clearPrivateViews(), el único punto común a los tres bloqueos. */
+  const speechStoppers = new Set();
+
+  function registerSpeechStopper(stopper) {
+    if (typeof stopper !== "function") {
+      throw new Error("El lector de voz debe registrar una función para parar la lectura.");
+    }
+    speechStoppers.add(stopper);
+    return function unregisterSpeechStopper() { speechStoppers.delete(stopper); };
+  }
+
+  function stopAllSpeech() {
+    const errors = [];
+    for (const stopper of [...speechStoppers]) {
+      try { stopper(); } catch (error) { errors.push(error); }
+    }
+    try {
+      if (typeof window !== "undefined" && window &&
+          typeof window.dispatchEvent === "function" &&
+          typeof CustomEvent === "function") {
+        window.dispatchEvent(new CustomEvent("mi-todo:stop-speech"));
+      }
+    } catch (error) { errors.push(error); }
+    try {
+      const synth = typeof window !== "undefined" && window ? window.speechSynthesis : null;
+      if (synth && typeof synth.cancel === "function") synth.cancel();
+    } catch (error) { errors.push(error); }
+    if (errors.length && typeof console !== "undefined" && console.warn) {
+      console.warn("No se pudo parar toda la lectura en voz alta al bloquear:", errors);
+    }
+    return { stopped: speechStoppers.size, errors };
+  }
+
   function lock() {
     sessionGeneration++;
     activeKey = null;
     clearQuickPin();
+    stopAllSpeech();
   }
 
   function getActiveKey() { return activeKey; }
+
+  /* ---------- Cifrado de valores locales pequeños ----------
+     Para datos de estudio/juego que hoy vivían en claro en
+     localStorage (p. ej. el repaso de oposiciones de quiz.js): se
+     cifran con la misma clave de datos de la sesión (AES-256-GCM,
+     IV aleatorio y AAD por propósito, vía MiDiaCrypto.encryptJson)
+     y solo se puede descifrar con la app desbloqueada. El propósito
+     se prefija con «local:» para que un sobre de aquí nunca pueda
+     hacerse pasar por el registro principal ni por un adjunto.
+     Sin sesión desbloqueada lanza un error en español: quien llama
+     debe declararlo y no guardar en claro como alternativa. */
+  function localPurpose(purpose) {
+    if (typeof purpose !== "string" || !/^[a-z0-9][a-z0-9-]{0,59}$/.test(purpose)) {
+      throw new Error("Propósito de cifrado local no válido.");
+    }
+    return "local:" + purpose;
+  }
+
+  async function encryptLocalJson(value, purpose, id = "") {
+    if (!activeKey) throw new Error("Desbloquea Mi Todo para guardar este dato cifrado.");
+    return MiDiaCrypto.encryptJson(activeKey, value, localPurpose(purpose), String(id));
+  }
+
+  async function decryptLocalJson(envelope, purpose, id = "") {
+    if (!activeKey) throw new Error("Desbloquea Mi Todo para leer este dato cifrado.");
+    return MiDiaCrypto.decryptJson(activeKey, envelope, localPurpose(purpose), String(id));
+  }
 
   // El verificador del PIN existe únicamente en memoria. Nunca se persiste.
   let quickPinVerifier = null;
@@ -624,6 +704,11 @@
     // copia, se declara dentro de la propia copia cifrada.
     const quarantine = sanitizeQuarantineDeclaration(options.quarantine);
     if (quarantine.length) payload.quarantine = quarantine;
+    // Copia parcial declarada (test.106): qué adjuntos quedan fuera
+    // viaja dentro de la propia copia cifrada, saneado.
+    const partialBackup = globalThis.MiDiaBackup97 && globalThis.MiDiaBackup97.sanitizePartialBackupDeclaration
+      ? globalThis.MiDiaBackup97.sanitizePartialBackupDeclaration(options.partialBackup) : null;
+    if (partialBackup) payload.partialBackup = partialBackup;
     const encryptedPayload = await MiDiaCrypto.encryptJson(backupKey, payload, "backup-payload", "mi-dia-backup-v" + BACKUP_FORMAT_VERSION);
     return {
       app: "Mi Todo · Copia cifrada",
@@ -636,7 +721,7 @@
   // Convierte una instantánea interna descifrada (db.js,
   // getAutoSnapshotPayload) en una copia manual cifrada con
   // contraseña, lista para compartir a Archivos con un toque.
-  async function exportAutoSnapshotBackup(password, snapshotPayload) {
+  async function exportAutoSnapshotBackup(password, snapshotPayload, options = {}) {
     if (!snapshotPayload || typeof snapshotPayload !== "object" || Array.isArray(snapshotPayload) ||
         !snapshotPayload.data || typeof snapshotPayload.data !== "object" || Array.isArray(snapshotPayload.data) ||
         !Array.isArray(snapshotPayload.attachments)) {
@@ -653,7 +738,7 @@
         blob: new Blob([MiDiaCrypto.fromBase64(item.data)], { type: item.type || "application/octet-stream" })
       };
     });
-    return exportEncryptedBackup(password, snapshotPayload.data, attachments, { quarantine: snapshotPayload.quarantine });
+    return exportEncryptedBackup(password, snapshotPayload.data, attachments, { quarantine: snapshotPayload.quarantine, partialBackup: options && options.partialBackup });
   }
 
   async function decryptEncryptedBackup(raw, password) {
@@ -751,5 +836,5 @@
     return payload;
   }
 
-  window.MiDiaSecurity = Object.freeze({ initialize, lock, getActiveKey, verifyMasterPassword, configureQuickPin, hasQuickPin, clearQuickPin, verifyQuickPin, exportEncryptedBackup, decryptEncryptedBackup, inspectEncryptedBackup, exportAutoSnapshotBackup, BACKUP_FORMAT_VERSION });
+  window.MiDiaSecurity = Object.freeze({ initialize, lock, getActiveKey, verifyMasterPassword, configureQuickPin, hasQuickPin, clearQuickPin, verifyQuickPin, exportEncryptedBackup, decryptEncryptedBackup, inspectEncryptedBackup, exportAutoSnapshotBackup, BACKUP_FORMAT_VERSION, registerSpeechStopper, stopAllSpeech, encryptLocalJson, decryptLocalJson });
 })();

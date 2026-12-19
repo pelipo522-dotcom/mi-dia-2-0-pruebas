@@ -30,7 +30,7 @@ var state = {
   form: { name: "", price: "", priority: "Normal", forWhom: "", occasion: "" }
 };
 
-function esc(v){ return api && api.esc ? api.esc(v) : String(v == null ? "" : v); }
+function esc(v){ return api && api.esc ? api.esc(v) : String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
 function moneyFmt(n){
   if (api && api.money) return api.money(n);
   return Number(n || 0).toLocaleString("es-ES", { style: "currency", currency: "EUR" });

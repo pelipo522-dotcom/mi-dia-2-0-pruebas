@@ -393,6 +393,127 @@ function availableYears(data) {
   return Object.keys(years).map(function (k) { return Number(k); }).sort(function (a, b) { return b - a; });
 }
 
+/* ---------- Festivos por año (nacionales + Andalucía) ----------
+   Antes la app solo traía la lista de 2027 y en diciembre de 2026 o
+   en 2028 en adelante afirmaba «No hay festivos oficiales en este
+   mes», que es falso. Ahora los festivos se CALCULAN para cualquier
+   año: fijos nacionales, Día de Andalucía (28 feb), Epifanía y Jueves
+   Santo (autonómicos andaluces, como en la lista de 2027) y Viernes
+   Santo desde el Domingo de Pascua calculado (algoritmo de Butcher).
+   Si un festivo fijo cae en domingo se traslada al lunes, como hizo
+   Andalucía en 2027 (28 feb -> 1 mar, 15 ago -> 16 ago).
+   HONESTIDAD: solo 2027 está contrastado con el BOJA en la app; para
+   otros años es un cálculo habitual, no la lista oficial publicada:
+   los traslados concretos y las fiestas locales de Marbella (en 2027,
+   11 jun y 19 oct) los fija cada año el BOJA/ayuntamiento y pueden
+   variar. Por eso holidayInfo() lo declara y ningún texto debe decir
+   «no hay festivos» a secas cuando no hay datos. */
+var HOLIDAY_FIXED = [
+  { month: 1, day: 1, name: "Año Nuevo", scope: "Nacional" },
+  { month: 1, day: 6, name: "Epifanía del Señor", scope: "Andalucía" },
+  { month: 2, day: 28, name: "Día de Andalucía", scope: "Andalucía" },
+  { month: 5, day: 1, name: "Fiesta del Trabajo", scope: "Nacional" },
+  { month: 8, day: 15, name: "Asunción de la Virgen", scope: "Andalucía" },
+  { month: 10, day: 12, name: "Fiesta Nacional de España", scope: "Nacional" },
+  { month: 11, day: 1, name: "Todos los Santos", scope: "Nacional" },
+  { month: 12, day: 6, name: "Día de la Constitución", scope: "Nacional" },
+  { month: 12, day: 8, name: "Inmaculada Concepción", scope: "Nacional" },
+  { month: 12, day: 25, name: "Navidad", scope: "Nacional" }
+];
+/* Fiestas locales conocidas y contrastadas, por año. No se inventan
+   para años sin dato: holidayInfo() avisa de que faltan. */
+var HOLIDAY_LOCAL_KNOWN = {
+  2027: [
+    { date: "2027-06-11", name: "Fiesta local de Marbella", scope: "Marbella" },
+    { date: "2027-10-19", name: "Fiesta local de Marbella", scope: "Marbella" }
+  ]
+};
+var HOLIDAY_VERIFIED_YEAR = 2027;
+
+function pad2(n) { return String(n).padStart(2, "0"); }
+function holidayKey(y, m, d) { return y + "-" + pad2(m) + "-" + pad2(d); }
+
+/* Domingo de Pascua (calendario gregoriano, algoritmo de Butcher). */
+function easterSunday(year) {
+  var y = Math.trunc(Number(year));
+  if (!Number.isFinite(y)) return "";
+  var a = y % 19, b = Math.floor(y / 100), c = y % 100;
+  var d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
+  var g = Math.floor((b - f + 1) / 3);
+  var h = (19 * a + b - d - g + 15) % 30;
+  var i = Math.floor(c / 4), k = c % 4;
+  var l = (32 + 2 * e + 2 * i - h - k) % 7;
+  var m = Math.floor((a + 11 * h + 22 * l) / 451);
+  var month = Math.floor((h + l - 7 * m + 114) / 31);
+  var day = ((h + l - 7 * m + 114) % 31) + 1;
+  return holidayKey(y, month, day);
+}
+function shiftHolidayKey(key, days) {
+  var p = String(key).split("-").map(Number);
+  var d = new Date(Date.UTC(p[0], p[1] - 1, p[2] + days));
+  return holidayKey(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate());
+}
+function weekdayOfKey(key) {
+  var p = String(key).split("-").map(Number);
+  return new Date(Date.UTC(p[0], p[1] - 1, p[2])).getUTCDay();
+}
+
+/* holidaysForYear(year): [{date, name, scope}] ordenados por fecha.
+   Año no válido o fuera de 1900-2200: [] (y holidayInfo lo declara;
+   [] nunca significa «ese año no hay festivos»). */
+function holidaysForYear(year) {
+  var y = Math.trunc(Number(year));
+  if (!Number.isFinite(y) || y < 1900 || y > 2200) return [];
+  var out = HOLIDAY_FIXED.map(function (h) {
+    var date = holidayKey(y, h.month, h.day);
+    var name = h.name;
+    if (weekdayOfKey(date) === 0) { /* domingo -> lunes */
+      date = shiftHolidayKey(date, 1);
+      name = h.name + (/^(Epifanía|Asunción|Fiesta)/.test(h.name) ? " (trasladada)" : " (trasladado)");
+    }
+    return { date: date, name: name, scope: h.scope };
+  });
+  var easter = easterSunday(y);
+  out.push({ date: shiftHolidayKey(easter, -3), name: "Jueves Santo", scope: "Andalucía" });
+  out.push({ date: shiftHolidayKey(easter, -2), name: "Viernes Santo", scope: "Nacional" });
+  (HOLIDAY_LOCAL_KNOWN[y] || []).forEach(function (h) {
+    out.push({ date: h.date, name: h.name, scope: h.scope });
+  });
+  out.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : a.name.localeCompare(b.name, "es"); });
+  return out;
+}
+function holidaysOn(dateKey) {
+  var key = String(dateKey || "").slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(key)) return [];
+  return holidaysForYear(Number(key.slice(0, 4))).filter(function (h) { return h.date === key; });
+}
+/* holidayInfo(year): lista + declaración honesta de su fiabilidad. */
+function holidayInfo(year) {
+  var y = Math.trunc(Number(year));
+  var holidays = holidaysForYear(y);
+  if (!holidays.length) {
+    return { year: y, holidays: [], calculated: false, verified: false,
+      note: "No hay datos de festivos para ese año en la app; eso no significa que no los haya. Consulta el calendario laboral oficial en el BOJA." };
+  }
+  var verified = y === HOLIDAY_VERIFIED_YEAR;
+  return { year: y, holidays: holidays, calculated: true, verified: verified,
+    note: verified
+      ? "Calendario laboral de Andalucía y fiestas locales de Marbella de 2027, contrastado en la app."
+      : "Festivos calculados para " + y + " (nacionales, Andalucía y Semana Santa). Los traslados concretos y las fiestas locales de Marbella los publica cada año el BOJA y pueden variar; solo 2027 está contrastado en la app." };
+}
+/* holidayMonthInfo(year, month0): festivos de ese mes (month0 = 0-11)
+   y el texto honesto para cuando no hay ninguno en el mes. */
+function holidayMonthInfo(year, month0) {
+  var info = holidayInfo(year);
+  var m = Math.trunc(Number(month0));
+  var list = info.holidays.filter(function (h) { return Number(h.date.slice(5, 7)) === m + 1; });
+  return { year: info.year, month: m, holidays: list, calculated: info.calculated,
+    verified: info.verified, note: info.note,
+    emptyMessage: info.calculated
+      ? "No hay festivos calculados en este mes según el calendario nacional y andaluz calculado. Las fiestas locales de Marbella de este año pueden no estar incluidas; consúltalas en el BOJA."
+      : info.note };
+}
+
 /* ---------- Presentación ---------- */
 var api = null;
 var rootEl = null;
@@ -753,7 +874,12 @@ if (typeof window !== "undefined") {
   window.MiDiaYear = Object.freeze({
     VERSION: VERSION,
     mount: mount,
-    yearStats: yearStats
+    yearStats: yearStats,
+    easterSunday: easterSunday,
+    holidaysForYear: holidaysForYear,
+    holidaysOn: holidaysOn,
+    holidayInfo: holidayInfo,
+    holidayMonthInfo: holidayMonthInfo
   });
 }
 

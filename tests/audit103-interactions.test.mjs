@@ -47,7 +47,7 @@ test("B-04 nextRepeatDate clampa el mes destino (31 ene -> 28 feb, 31 mar -> 30 
 });
 
 test("B-04 el manejador [data-toggle] reutiliza nextRepeatDate y ya no usa setMonth", () => {
-  assert.match(toggleRegion, /nextRepeatDate\(x\.date\|\|today\(\),x\.repeat\)/);
+  assert.match(toggleRegion, /nextRepeatDate\(x\.date\|\|today\(\),x\.repeat,anchorDay\)/);
   assert.doesNotMatch(toggleRegion, /setMonth/);
 });
 
@@ -57,7 +57,7 @@ test("B-04 el manejador actualiza lastGenerated y la ocurrencia desplaza el avis
   assert.match(toggleRegion, /remindedAt:""/);
   // El aviso se desplaza los mismos días que la fecha (misma aritmética
   // que shiftIsoDateTime en scheduling.js).
-  assert.match(toggleRegion, /Date\.parse\(x\.reminderAt\)\+deltaDays\*86400000/);
+  assert.match(toggleRegion, /shiftIsoDateTime\(x\.reminderAt,deltaDays\)/);
   // Id determinista como el del generador, para que ni dos clics dupliquen.
   assert.match(toggleRegion, /id:"rec-"\+x\.id\+"-"\+nextDate/);
 });
@@ -126,7 +126,7 @@ test("B-05 (2) salir del Diario o pulsar otra acción pide confirmación con el 
 
 test("B-05 (3) el bloqueo guarda el audio parcial en vez de descartarlo", () => {
   assert.match(code, /function stopVoiceRecordingForLock\(\)\{/);
-  assert.match(code, /function clearPrivateViews\(\)\{stopVoiceRecordingForLock\(\);/);
+  assert.match(code, /function clearPrivateViews\(\)\{try\{if\(typeof window!=="undefined"&&window\.MiDiaSecurity&&MiDiaSecurity\.stopAllSpeech\)MiDiaSecurity\.stopAllSpeech\(\)\}catch\(e\)\{\}stopVoiceRecordingForLock\(\);/);
   // clearPrivateViews ya no descarta la grabación.
   assert.doesNotMatch(code, /function clearPrivateViews\(\)\{discardVoiceRecording\(\);/);
   // onstop solo descarta si el descarte fue explícito o se perdió la sesión:
@@ -173,6 +173,6 @@ test("B-12 toda data-action del HTML/JS tiene su case en el dispatcher", async (
   assert.ok(cases.has("toggle-voice-recording"), "el case de voz existe");
 });
 
-test("B-12 scheduling.js no se tocó para esto: nextRepeatDate sigue intacto", () => {
-  assert.match(schedulingSrc, /function nextRepeatDate\(dateKey, repeat\)\{/);
+test("B-12 nextRepeatDate existe (con día ancla desde test.106)", () => {
+  assert.match(schedulingSrc, /function nextRepeatDate\(dateKey, repeat, anchorDay\)\{/);
 });

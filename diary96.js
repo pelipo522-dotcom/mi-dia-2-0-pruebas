@@ -151,6 +151,77 @@ function questionOfDay(dateIso){
   return DAILY_QUESTIONS[index];
 }
 
+/* ---------- «Tal día como hoy» y aniversarios (29 de febrero) ----------
+   Un recuerdo o entrada del 29-02 solo existe en años bisiestos. En
+   años normales se observa el 28-02 (no desaparece 3 de cada 4 años)
+   y se DECLARA: cada resultado lleva leapDayObserved y una nota para
+   mostrar («del 29 de febrero; este año se muestra el 28»). En año
+   bisiesto aparece el propio 29-02, sin nota. La misma regla sirve
+   para cumpleaños con fecha 29-02 si algún día se guardan. */
+function isLeapYear(y){ return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; }
+
+/* anniversaryMatch(dateIso, todayIso): null si no toca hoy; si toca,
+   { observed: "AAAA-MM-DD", leapDayObserved: bool, note: string }. */
+function anniversaryMatch(dateIso, todayIso){
+  var date = String(dateIso || "").slice(0, 10);
+  var today = String(todayIso || "").slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{4}-\d{2}-\d{2}$/.test(today)) return null;
+  if (date.slice(5) === today.slice(5)) {
+    return { observed: today, leapDayObserved: false, note: "" };
+  }
+  var year = Number(today.slice(0, 4));
+  if (date.slice(5) === "02-29" && today.slice(5) === "02-28" && !isLeapYear(year)) {
+    return { observed: today, leapDayObserved: true,
+      note: "Del 29 de febrero: este año, que no es bisiesto, se muestra el 28 de febrero." };
+  }
+  return null;
+}
+
+/* onThisDayItems(entries, memories, todayIso): como la función de
+   app.js (solo años anteriores, más reciente primero) pero con la
+   regla del 29-02. Cada elemento: { kind, item, leapDayObserved,
+   note }. No modifica los datos recibidos. */
+function onThisDayItems(entries, memories, todayIso){
+  var today = String(todayIso || "").slice(0, 10);
+  var year = Number(today.slice(0, 4));
+  var out = [];
+  function collect(list, kind){
+    (Array.isArray(list) ? list : []).forEach(function(x){
+      if (!x || Number(String(x.date || "").slice(0, 4)) >= year) return;
+      var match = anniversaryMatch(x.date, today);
+      if (match) out.push({ kind: kind, item: x,
+        leapDayObserved: match.leapDayObserved, note: match.note });
+    });
+  }
+  collect(entries, "diary");
+  collect(memories, "memory");
+  out.sort(function(a, b){
+    return String(b.item.date || "").localeCompare(String(a.item.date || ""));
+  });
+  return out;
+}
+
+/* ---------- Nota de voz: borrado del audio sin huérfanos ----------
+   Si se quita la nota de la lista y luego falla el borrado del audio
+   cifrado, el audio queda huérfano e invisible: ocupa espacio, entra
+   en instantáneas y en la copia, y nadie lo ve. Regla: si el audio
+   no se ha podido borrar, la nota NO se da por eliminada: se queda
+   visible en la lista (gestionable, se puede reintentar) y se avisa
+   en español nombrando el problema. Esta función pura decide el
+   resultado; app.js la aplica en deleteVoiceNote. */
+function voiceNoteDeleteOutcome(note, audioDeleted, error){
+  var title = (note && note.title) ? String(note.title) : "Nota de voz";
+  if (audioDeleted) {
+    return { keepNote: false, orphanAudio: false,
+      toast: "Nota de voz eliminada." };
+  }
+  return { keepNote: true, orphanAudio: true,
+    toast: "No se ha podido borrar el audio de «" + title + "»" +
+      (error && error.message ? " (" + error.message + ")" : "") +
+      ". La nota se queda en tu lista para que puedas reintentarlo; " +
+      "si la diéramos por eliminada, el audio quedaría ocupando espacio sin verse." };
+}
+
 /* ---------- Presentación ---------- */
 /* dailyQuestionCardHtml(question, dateIso): tarjeta con la pregunta
    del día para la página del Diario. Si no se pasa pregunta (o viene
@@ -185,6 +256,9 @@ window.MiDiaDiary96 = Object.freeze({
   questions: Object.freeze(DAILY_QUESTIONS.slice()),
   configure: configure,
   questionOfDay: questionOfDay,
+  anniversaryMatch: anniversaryMatch,
+  onThisDayItems: onThisDayItems,
+  voiceNoteDeleteOutcome: voiceNoteDeleteOutcome,
   dailyQuestionCardHtml: dailyQuestionCardHtml,
   dailyQuestionHomeCard: dailyQuestionHomeCard
 });

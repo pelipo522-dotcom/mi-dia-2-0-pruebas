@@ -664,7 +664,7 @@ test("Guardas: sin confirm/prompt nativos y API nueva exportada", () => {
     assert.doesNotMatch(src, /(?<![\w.])prompt\s*\(/, name + " no debe usar prompt()");
   }
   assert.match(dbSrc, /getQuarantine,/);
-  assert.match(dbSrc, /createAutoSnapshot, listAutoSnapshots, deleteAutoSnapshot, getAutoSnapshotPayload, restoreAutoSnapshot/);
+  assert.match(dbSrc, /createAutoSnapshot, listAutoSnapshots, deleteAutoSnapshot, getAutoSnapshotPayload, getAutoSnapshotAttachmentMetadata, restoreAutoSnapshot, clearSnapshotAndIndexRecordsForWipe/);
   assert.match(securitySrc, /inspectEncryptedBackup, exportAutoSnapshotBackup/);
   assert.match(backup97Src, /createAutoSnapshotScheduler: createAutoSnapshotScheduler/);
   assert.match(dbSrc, /const DB_VERSION = 3;/, "la cuarentena y las instantáneas no suben la versión de la base de datos");

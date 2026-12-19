@@ -640,7 +640,9 @@
     return drawPieChart(ctx, w, h, items, o);
   }
   function fitCanvas(canvas, heightCss) {
-    var dpr = (typeof window !== "undefined" && window.devicePixelRatio) || 1;
+    /* DPR máximo 2: bitmaps de gráfico acotados en memoria sin
+       pérdida visible en barras/líneas/anillos. */
+    var dpr = Math.min(2, (typeof window !== "undefined" && window.devicePixelRatio) || 1);
     var w = (canvas.clientWidth || (canvas.parentElement && canvas.parentElement.clientWidth) || 320);
     var h = heightCss || 220;
     canvas.width = Math.max(1, Math.round(w * dpr));
@@ -1011,6 +1013,12 @@
 
   function drawCharts() {
     if (!rootEl || !currentModel) return;
+    try { drawChartsInner(); } catch (error) {
+      if (typeof console !== "undefined" && console.error) console.error("Módulo Informes (gráficos):", error);
+      say("No se han podido dibujar los gráficos: " + ((error && error.message) || "error desconocido") + ". Las cifras de las tablas siguen siendo correctas.");
+    }
+  }
+  function drawChartsInner() {
     var vm = currentModel.vm;
     var lineCanvas = rootEl.querySelector('[data-chart="line"]');
     if (lineCanvas && vm.line) {
@@ -1137,9 +1145,15 @@
   async function exportPdf() {
     if (!currentModel) return;
     // B-28: el PDF va en claro; aviso previo con diálogo propio.
-    if (api && typeof api.confirmPlainExport === "function" &&
-        !(await api.confirmPlainExport("el PDF del informe"))) {
-      say("Exportación cancelada. No se ha generado ningún PDF.");
+    try {
+      if (api && typeof api.confirmPlainExport === "function" &&
+          !(await api.confirmPlainExport("el PDF del informe"))) {
+        say("Exportación cancelada. No se ha generado ningún PDF.");
+        return;
+      }
+    } catch (error) {
+      say("No se ha podido pedir la confirmación para generar el PDF: " +
+        ((error && error.message) || "error desconocido") + ". No se ha generado ningún PDF.");
       return;
     }
     var vm = currentModel.vm, range = currentModel.range;
@@ -1152,6 +1166,7 @@
       var files = [];
       for (var i = 0; i < pages.length; i++) {
         files.push(await canvasToJpegFile(pages[i], base + "-pag" + (i + 1) + ".jpg"));
+        pages[i].width = 0; pages[i].height = 0;
       }
       if (window.MiDiaPDF && typeof window.MiDiaPDF.build === "function") {
         var pdf = await window.MiDiaPDF.build(files);
@@ -1174,7 +1189,11 @@
     var prBtn = event.target.closest("[data-preset]");
     if (prBtn) { state.preset = prBtn.dataset.preset; render(); return; }
     var actionBtn = event.target.closest("[data-action]");
-    if (actionBtn && actionBtn.dataset.action === "pdf") { exportPdf(); }
+    if (actionBtn && actionBtn.dataset.action === "pdf") {
+      exportPdf().catch(function (error) {
+        say("No se ha podido generar el PDF: " + ((error && error.message) || "error desconocido"));
+      });
+    }
   }
   function onChange(event) {
     var t = event.target;

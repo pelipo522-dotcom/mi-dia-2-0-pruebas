@@ -408,7 +408,11 @@ function resolveDeps(deps) {
 
 async function openWhatsAppShare(text, deps) {
   var d = resolveDeps(deps);
-  var current = cleanText(text);
+  var current;
+  try { current = cleanText(text); } catch (err) {
+    d.toast("No se ha podido preparar el texto para WhatsApp. Inténtalo de nuevo.");
+    return false;
+  }
   if (!current) { d.toast(EMPTY_MESSAGE); return false; }
   if (d.confirm) {
     var ok = false;
@@ -433,7 +437,13 @@ async function openWhatsAppShare(text, deps) {
 
 /* Atajo: construye el texto de un registro y abre el flujo de revisión. */
 async function shareRecord(kind, record, helpers, deps) {
-  var text = buildShareText(kind, record, helpers);
+  var text;
+  try {
+    text = buildShareText(kind, record, helpers);
+  } catch (err) {
+    resolveDeps(deps).toast("No se ha podido preparar el texto para WhatsApp. Inténtalo de nuevo.");
+    return false;
+  }
   if (!cleanText(text)) {
     var d = resolveDeps(deps);
     d.toast("No hay datos para compartir en este registro.");

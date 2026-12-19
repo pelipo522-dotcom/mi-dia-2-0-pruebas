@@ -137,18 +137,18 @@ test("buildMatchEvent prepara el evento de Agenda vinculado al partido", () => {
 });
 
 /* ---------- Versiones de test.99 ---------- */
-test("APP_BUILD es test.105, la caché es v175 y los pins son coherentes", () => {
-  assert.match(app, /const APP_BUILD="2\.0\.0-test\.105"/);
-  assert.match(sw, /mi-dia-2-0-v175/);
-  assert.ok(html.includes("styles.css?v=59"));
-  assert.ok(html.includes("app.js?v=135"));
-  assert.ok(html.includes("sports.js?v=29"));
-  assert.ok(html.includes("reminders.js?v=6"));
-  assert.match(sw, /"\.\/app\.js\?v=135"/);
-  assert.match(sw, /"\.\/styles\.css\?v=59"/);
-  assert.match(sw, /"\.\/sports\.js\?v=29"/);
-  assert.match(sw, /"\.\/reminders\.js\?v=6"/);
-  assert.ok(release.includes("Build: 2.0.0-test.105"));
+test("APP_BUILD es test.106, la caché es v176 y los pins son coherentes", () => {
+  assert.match(app, /const APP_BUILD="2\.0\.0-test\.106"/);
+  assert.match(sw, /mi-dia-2-0-v176/);
+  assert.ok(html.includes("styles.css?v=60"));
+  assert.ok(html.includes("app.js?v=136"));
+  assert.ok(html.includes("sports.js?v=30"));
+  assert.ok(html.includes("reminders.js?v=7"));
+  assert.match(sw, /"\.\/app\.js\?v=136"/);
+  assert.match(sw, /"\.\/styles\.css\?v=60"/);
+  assert.match(sw, /"\.\/sports\.js\?v=30"/);
+  assert.match(sw, /"\.\/reminders\.js\?v=7"/);
+  assert.ok(release.includes("Build: 2.0.0-test.106"));
   assert.match(release, /Partidos y eventos tocables en Inicio/);
 });
 
@@ -172,8 +172,8 @@ test("itemRow hace tocable el título del evento y marca el partido vinculado", 
   assert.match(app, /is-highlighted/);
   assert.match(app, /data-event-highlight/);
   // Editar y borrar siguen existiendo y no se tocan.
-  assert.match(app, /data-edit="'\+k\+':'\+x\.id\+'">Editar · adjuntar/);
-  assert.match(app, /data-delete="'\+k\+':'\+x\.id\+'">×/);
+  assert.match(app, /data-edit="'\+k\+':'\+esc\(x\.id\)\+'">Editar · adjuntar/);
+  assert.match(app, /data-delete="'\+k\+':'\+esc\(x\.id\)\+'">×/);
 });
 
 /* ---------- Diálogos de detalle ---------- */

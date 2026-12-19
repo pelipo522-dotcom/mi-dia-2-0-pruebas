@@ -165,10 +165,10 @@ function starButtons(current, id) {
   var html = "";
   for (var i = 1; i <= 5; i++) {
     html += "<button type=\"button\" class=\"btn " + (Number(current) === i ? "primary" : "secondary") +
-      "\" data-media-star=\"" + id + ":" + i + "\" aria-pressed=\"" + (Number(current) === i) + "\" aria-label=\"Valorar con " + i + " de 5 estrellas\">" +
+      "\" data-media-star=\"" + esc(id) + ":" + i + "\" aria-pressed=\"" + (Number(current) === i) + "\" aria-label=\"Valorar con " + i + " de 5 estrellas\">" +
       (i <= Number(current || 0) ? "★" : "☆") + "</button>";
   }
-  html += "<button type=\"button\" class=\"btn secondary\" data-media-star=\"" + id + ":0\" aria-label=\"Quitar la valoración\">Sin valorar</button>";
+  html += "<button type=\"button\" class=\"btn secondary\" data-media-star=\"" + esc(id) + ":0\" aria-label=\"Quitar la valoración\">Sin valorar</button>";
   return html;
 }
 

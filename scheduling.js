@@ -62,12 +62,27 @@ function pad2(n){
 
 /* ---------- Repetición de tareas ---------- */
 
-/* nextRepeatDate(dateKey, repeat) devuelve la fecha AAAA-MM-DD de la
-   siguiente ocurrencia, o "" si no se repite o los datos no son
-   válidos. Mensual con día 31 cae al último día del mes destino
-   (31 ene -> 28 feb); a partir de ahí la cadena sigue desde ese día
-   (28 feb -> 28 mar). */
-function nextRepeatDate(dateKey, repeat){
+/* Día ancla de una repetición mensual: el día original (29-31) que hay
+   que conservar aunque un mes corto lo recorte. Se guarda en el campo
+   opcional repeatAnchorDay de la tarea (compatible con datos antiguos:
+   si falta, se deduce del día de su fecha). Sin ancla, 31 ene -> 28 feb
+   -> 28 mar para siempre; con ancla, 31 ene -> 28 feb -> 31 mar. */
+function monthlyAnchorDay(taskOrDay){
+  var raw = (taskOrDay && typeof taskOrDay === "object")
+    ? (taskOrDay.repeatAnchorDay != null ? taskOrDay.repeatAnchorDay
+       : String(taskOrDay.date || "").slice(8, 10))
+    : taskOrDay;
+  var n = Number(raw);
+  return Number.isInteger(n) && n >= 1 && n <= 31 ? n : 0;
+}
+
+/* nextRepeatDate(dateKey, repeat, anchorDay) devuelve la fecha
+   AAAA-MM-DD de la siguiente ocurrencia, o "" si no se repite o los
+   datos no son válidos. Mensual con día 31 cae al último día del mes
+   destino (31 ene -> 28 feb) y, si se pasa el día ancla original,
+   vuelve a él en cuanto el mes lo permite (28 feb -> 31 mar con
+   ancla 31). Sin ancla se usa el día de dateKey, como antes. */
+function nextRepeatDate(dateKey, repeat, anchorDay){
   var day = parseDay(dateKey);
   if (day === null) return "";
   if (repeat === "Diaria") return dayKey(day + 24 * 60 * 60 * 1000);
@@ -78,7 +93,8 @@ function nextRepeatDate(dateKey, repeat){
     var month = d.getUTCMonth() + 1;
     if (month > 11){ month = 0; year += 1; }
     var lastDay = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
-    var date = Math.min(d.getUTCDate(), lastDay);
+    var anchor = monthlyAnchorDay(anchorDay) || d.getUTCDate();
+    var date = Math.min(anchor, lastDay);
     return year + "-" + pad2(month + 1) + "-" + pad2(date);
   }
   return "";
@@ -154,13 +170,18 @@ function generateRecurringTasks(tasks, todayIso){
     if (!isDateKey(task.date)) continue;
     var base = isDateKey(task.lastGenerated) ? String(task.lastGenerated) : String(task.date);
     if (parseDay(base) === null) continue;
+    /* Ancla mensual: repeatAnchorDay guardado o, en tareas antiguas sin
+       ese campo, el día de la fecha original de la tarea. Ojo: si la
+       tarea antigua ya derivó (nació un 28 feb de un 31 ene sin ancla),
+       ya no se puede saber que el ancla era 31; se conserva el 28. */
+    var anchorDay = repeat === "Mensual" ? monthlyAnchorDay(task) : 0;
 
     /* Avanza hasta la última ocurrencia con fecha <= hoy. */
     var due = "";
     var cursor = base;
     var steps = 0;
     while (steps < MAX_ADVANCE_STEPS){
-      var candidate = nextRepeatDate(cursor, repeat);
+      var candidate = nextRepeatDate(cursor, repeat, anchorDay);
       if (!candidate || candidate > todayKey) break;
       due = candidate;
       cursor = candidate;
@@ -168,11 +189,14 @@ function generateRecurringTasks(tasks, todayIso){
     }
     if (!due) continue;
 
-    /* El marcador avanza siempre, se cree la ocurrencia o no. */
-    if (task.lastGenerated !== due){
+    /* El marcador avanza siempre, se cree la ocurrencia o no. Y el ancla
+       mensual queda guardada en la tarea origen para que la cadena no
+       derive en aperturas siguientes. */
+    if (task.lastGenerated !== due || (anchorDay && task.repeatAnchorDay !== anchorDay)){
       var updated = {};
       for (var k in task) updated[k] = task[k];
       updated.lastGenerated = due;
+      if (anchorDay) updated.repeatAnchorDay = anchorDay;
       next[j] = updated;
       changed[j] = true;
     }
@@ -192,6 +216,7 @@ function generateRecurringTasks(tasks, todayIso){
     occurrence.date = due;
     occurrence.done = false;
     occurrence.lastGenerated = due;
+    if (anchorDay) occurrence.repeatAnchorDay = anchorDay;
     occurrence.remindedAt = "";
     occurrence.reminderAt = shiftIsoDateTime(task.reminderAt, deltaDays);
     if (Array.isArray(task.steps)){
@@ -223,14 +248,35 @@ function hourMinutes(value){
   return Number(String(value).slice(0, 2)) * 60 + Number(String(value).slice(3, 5));
 }
 
+/* localDateTimeIso(value) expresa un instante (Date, milisegundos o
+   ISO con zona) en hora LOCAL del dispositivo: «AAAA-MM-DDTHH:MM».
+   Es lo que hay que pasar a habitsDueForReminder; pasar
+   new Date().toISOString() (UTC) hacía que en Madrid el aviso de las
+   08:00 saltara a las 09:00 en invierno y a las 10:00 en verano, y
+   de madrugada se mirara el día anterior. Devuelve "" si no es válido. */
+function localDateTimeIso(value){
+  var d = null;
+  if (value && typeof value.getTime === "function") d = new Date(value.getTime());
+  else if (typeof value === "number" && Number.isFinite(value)) d = new Date(value);
+  else if (typeof value === "string" && /(?:Z|[+-]\d{2}:?\d{2})$/i.test(value.trim())) {
+    var ms = Date.parse(value);
+    if (Number.isFinite(ms)) d = new Date(ms);
+  }
+  if (!d || !Number.isFinite(d.getTime())) return "";
+  return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()) +
+    "T" + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+}
+
 /* habitsDueForReminder(habits, habitChecks, nowIso, habitReminders)
    devuelve los hábitos a los que toca avisar ahora mismo:
    - tienen reminderHour («HH:MM») y esa hora ya ha pasado hoy;
    - aún no se han marcado hoy (habitChecks[id][hoy] es falso);
    - aún no se ha avisado de ellos hoy.
-   nowIso es la fecha y hora actual en ISO local («AAAA-MM-DDTHH:MM»
-   o con segundos); se toma su fecha y su hora tal cual, sin
-   convertir zonas, igual que hace la app con today() y keyDate().
+   nowIso admite: Date, milisegundos, ISO local («AAAA-MM-DDTHH:MM»,
+   se toma tal cual) o ISO con zona («…Z», p. ej. toISOString()): en
+   ese caso se convierte primero a la hora local del dispositivo, que
+   es la hora a la que está puesto el recordatorio del hábito. Así el
+   aviso salta a su hora aunque quien llama pase UTC.
    habitReminders es el mapa { <id hábito>: «AAAA-MM-DD» } con la
    última fecha en la que se avisó de cada hábito (ver
    markHabitsReminded); es opcional: sin él, no se filtra por
@@ -248,8 +294,11 @@ function habitsDueForReminder(habits, habitChecks, nowIso, habitReminders){
      `instanceof Date` aquí y caería a String(nowIso) («Fri Dec 11…», no
      ISO), con lo que las comparaciones de hora fallarían en silencio. */
   if (nowIso && typeof nowIso.getTime === "function") {
-    nowText = nowIso.getFullYear() + "-" + pad2(nowIso.getMonth() + 1) + "-" +
-      pad2(nowIso.getDate()) + "T" + pad2(nowIso.getHours()) + ":" + pad2(nowIso.getMinutes());
+    nowText = localDateTimeIso(nowIso);
+  } else if (typeof nowIso === "number" ||
+             (typeof nowIso === "string" && /(?:Z|[+-]\d{2}:?\d{2})$/i.test(nowIso.trim()))) {
+    /* Instante con zona (UTC de toISOString()): a hora local. */
+    nowText = localDateTimeIso(nowIso);
   } else {
     nowText = String(nowIso || "");
   }
@@ -293,6 +342,8 @@ window.MiDiaScheduling = Object.freeze({
   VERSION: VERSION,
   REPEAT_VALUES: REPEAT_VALUES,
   nextRepeatDate: nextRepeatDate,
+  monthlyAnchorDay: monthlyAnchorDay,
+  localDateTimeIso: localDateTimeIso,
   shiftIsoDateTime: shiftIsoDateTime,
   generateRecurringTasks: generateRecurringTasks,
   habitsDueForReminder: habitsDueForReminder,

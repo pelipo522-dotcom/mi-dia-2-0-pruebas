@@ -67,10 +67,21 @@ function formatAmountEs(amount){
 }
 
 /* csvCell(value): escapa un valor para CSV con ";" como separador.
-   Entrecomilla si contiene ";", comillas, salto de línea o espacios
-   en los extremos; las comillas internas se duplican. */
+   Entrecomilla si contiene ";" o comillas; las comillas internas se
+   duplican y los saltos de línea se convierten en espacios.
+   Neutralización de fórmulas (auditoría 3, P-5): una celda que al
+   abrirse en Excel/Numbers empezaría por "=", "+", "-" o "@" —tras
+   quitar espacios, tabuladores o CR iniciales, que el recorte ya
+   elimina— se prefija con un apóstrofo para que se lea como texto y
+   no se ejecute como fórmula (p. ej. un concepto importado
+   «=cmd|...»). Excepción: un número puro con signo («-5,00»,
+   «+1.234,50») no puede ser fórmula (sin operadores ni referencias)
+   y se conserva como número para que la columna de importe siga
+   sumando en la hoja de cálculo. */
 function csvCell(value){
   var s = String(value == null ? "" : value).replace(/\r\n|\r|\n/g, " ").replace(/\s+/g, " ").trim();
+  var pureNumber = /^[+-]?\d{1,3}(?:\.\d{3})*(?:,\d+)?$/.test(s) || /^[+-]?\d+(?:[.,]\d+)?$/.test(s);
+  if (!pureNumber && /^[=+\-@]/.test(s)) s = "'" + s;
   if (/[;"]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
   return s;
 }

@@ -112,7 +112,7 @@ test("A-12 wipeAllData limpia las claves propias de localStorage", () => {
   for (const key of ["midia20_data", "mi-dia-currency-rates-v1", "mi-dia-memory-best", "mi-dia-quiz-best"]) {
     assert.ok(app.includes(`"${key}"`), `falta la clave ${key} en el borrado`);
   }
-  assert.ok(app.includes("for(const key of WIPE_LOCAL_STORAGE_KEYS)localStorage.removeItem(key)"), "falta el bucle de limpieza de localStorage");
+  assert.ok(app.includes("for(const key of WIPE_LOCAL_STORAGE_KEYS){try{localStorage.removeItem(key)}"), "falta el bucle de limpieza de localStorage");
 });
 
 test("A-13 wipeAllData pide la contraseña maestra y la verifica antes de borrar", () => {
@@ -187,9 +187,11 @@ test("A-26 el dictado del Asesor avisa de que el audio puede ir a los servidores
 
 /* ---------- A-27 / A-28: texto de privacidad ---------- */
 test("A-27/A-28 Ajustes explica los proxies públicos y lo guardado sin cifrar", () => {
-  assert.ok(app.includes("proxies públicos (proxy.cors.dev y AllOrigins)"), "falta la frase de los proxies");
-  assert.ok(app.includes("pueden ver tu dirección IP y la dirección pública pedida"), "falta qué ven los proxies");
-  assert.ok(app.includes("Los tipos de cambio y las mejores puntuaciones de los juegos se guardan sin cifrar"), "falta la frase de tipos de cambio y puntuaciones");
+  assert.ok(app.includes("proxies públicos proxy.cors.dev y AllOrigins"), "falta la frase de los proxies");
+  assert.ok(app.includes("que ven tu IP y la dirección pública del RSS"), "falta qué ven los proxies");
+  assert.ok(app.includes("Guardado sin cifrar en este dispositivo:</b> los tipos de cambio, las mejores puntuaciones"), "falta la frase de tipos de cambio y puntuaciones");
+  assert.ok(app.includes("número de tu décimo con la fecha del sorteo"), "falta declarar el décimo a la API de loterías");
+  assert.ok(app.includes("a Nominatim (OpenStreetMap)"), "falta declarar Nominatim");
 });
 
 /* ---------- A-33: «A la compra» en todas las recetas ---------- */
