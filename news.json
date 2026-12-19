@@ -1,12 +1,20 @@
 {
  "version": 1,
- "generatedAt": "2026-12-19T07:15:01.838Z",
+ "generatedAt": "2026-12-19T07:59:31.259Z",
  "home": {
   "sections": [
    {
     "key": "malaga",
     "title": "Málaga y provincia",
     "items": [
+     {
+      "title": "Casi tres años de prisión por robar con violencia en Bilbao bollería por valor de 3,89 euros",
+      "url": "https://www.diariosur.es/sociedad/tres-anos-prision-robar-violencia-bilbao-bolleria-20261219084001-ntrc.html",
+      "date": "Sat, 19 Dec 2026 08:40:02 +0100",
+      "source": "Alba Cárcamo",
+      "image": "https://s3.ppllstatics.com/rc/www/multimedia/sociedad/2026/12/19/Clipboard-kG0-U40959898857RmC-1200x840@RC.jpg",
+      "description": "La Audiencia Provincial de Bizkaia desestima el recurso del procesado al confirmar que el altercado físico ocurrido en el local comercial tuvo como objetivo principal asegurar el botín sustraído"
+     },
      {
       "title": "Últimas pinceladas de Idígoras a su mural más entrañable en El Palo: «Estoy pintando buena gente»",
       "url": "https://www.diariosur.es/malaga-capital/ultimas-pinceladas-idigoras-mural-gente-elpalo-20261218054500-nt.html",
@@ -22,14 +30,6 @@
       "source": "Encarni Hinojosa",
       "image": "https://s2.ppllstatics.com/diariosur/www/multimedia/2026/12/19/loteria_terminaciones_lead_02--1200x672.jpg",
       "description": "No todo se ciñe a tener un décimo con las mismas cinco cifras de un primer premio de la Lotería de Navidad; que los últimos números coincidan, también tiene su recompensa"
-     },
-     {
-      "title": "El 60% de los conductores reclama inteligencia artificial para aparcar como paso previo al coche autónomo",
-      "url": "https://www.diariosur.es/motor/reportajes/conductores-reclama-inteligencia-artificial-aparcar-paso-previo-20261219071300-nt.html",
-      "date": "Sat, 19 Dec 2026 07:13:02 +0100",
-      "source": "Copiloto",
-      "image": "https://s2.ppllstatics.com/abc/www/multimedia/motor/2026/12/19/foto-parking-RY9whLq0GCNE0Y4TsWcKBIL-1200x840@diario_abc.jpg",
-      "description": "Un estudio internacional revela que el 47% de los automovilistas ya ve con buenos ojos la conducción autónoma, pero exige resolver antes los problemas diarios de estacionamiento, congestión y transporte público"
      }
     ],
     "sourcesOk": 3,
@@ -41,28 +41,28 @@
     "title": "Andalucía",
     "items": [
      {
+      "title": "La Navidad impulsa el turismo con 133.000 vuelos y la reapertura del AVE Madrid-Andalucía - Infobae",
+      "url": "https://news.google.com/rss/articles/CBMi1wFBVV95cUxORUl2Y2EtSDA5Y0VhYm5WZGc5WXhTdVhKZ3F2ZkI4SnhFTFlycEhFZEJUczMybmxrcVU4d3cwWU5NbXBxaXludVQxSlc0S1BIckYzRXhhMHdhT0xjRmE5RFo2dmRMTmlydHpEc0Itel9BQVhfMDZMRWZhTTE1NXo5Nkc3Q0lkbjRzcFlkSjNRZktfeDhSUHpkdmZSRkdLdXdUSXBrMUR1YkFlS0xOa1ZkcF9TNmEzbVpxc0tPQm9YbDNwV0ZrLXNzdG1KRzlmb1d2RkNIakFRVdIB8gFBVV95cUxOM3BweTc1YXQ5d1otTUdnd2dkQUJrbGhmZ0hua0Z3VXVIdncxdV9kVnRMdnFzcVRIblVHa19fUWlTMVpBYzRzS2ZHbGtJY0xmcXprWE05eHhsWEphWUFmTVVfVFhkQlBCdnB2YmhldktMT2lhSWtWYVlGMTVac2htbHFuT0c3SWdRcE9MM2dkYTZIWWFVQWlhNnUzUjYtQk1TY1dHZ2l4TTdIYkhEN2xSQS1YZmx2Y0daSllBSk1feldrR2EzbThRWURvby1BRkx1TkpFNDYzSzEwZEk0Q09WSmhwRUk0czBiazNsWjhhWGtmQQ?oc=5",
+      "date": "Sat, 19 Dec 2026 07:45:00 GMT",
+      "source": "Infobae",
+      "image": "",
+      "description": "<a href=\"https://news.google.com/rss/articles/CBMi1wFBVV95cUxORUl2Y2EtSDA5Y0VhYm5WZGc5WXhTdVhKZ3F2ZkI4SnhFTFlycEhFZEJUczMybmxrcVU4d3cwWU5NbXBxaXludVQxSlc0S1BIckYzRXhhMHdhT0xjRmE5RFo2dmRMTmlydHpEc0Itel9BQVhfMDZMRWZhTTE1NXo5Nkc3Q0lkbjRzcFlkSjNRZktfeDhSUHpkdmZSRk"
+     },
+     {
+      "title": "Andalucía afronta un sábado de lluvias y fuertes vientos, con temperaturas de hasta 22 grados - La Noción",
+      "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxPRWt4TEJ6bDFldHdXM29PQzlQY011MDZqNXdSSm05T0JHWFNodVJOV2xjU2hWMXkyMHB3UTltY2ZPbFVMSnAwbFpwM3FLUW92dVpuRmQ3SS1iNFVOdnJOQ1hUVlVuN2R5SjhEdm44Y1l3MVhkOEhSY2dXekFXY1V1R1VkemZnQlV3MkJWYUdxS2FadWJ3VktvVl9OUl9NV1BiS2VQMHBjaw?oc=5",
+      "date": "Sat, 19 Dec 2026 07:17:31 GMT",
+      "source": "La Noción",
+      "image": "",
+      "description": "<a href=\"https://news.google.com/rss/articles/CBMipwFBVV95cUxPRWt4TEJ6bDFldHdXM29PQzlQY011MDZqNXdSSm05T0JHWFNodVJOV2xjU2hWMXkyMHB3UTltY2ZPbFVMSnAwbFpwM3FLUW92dVpuRmQ3SS1iNFVOdnJOQ1hUVlVuN2R5SjhEdm44Y1l3MVhkOEhSY2dXekFXY1V1R1VkemZnQlV3MkJWYUdxS2FadWJ3VktvVl9OUl"
+     },
+     {
       "title": "\"Gente de Andalucía\" nos trae los mejores sabores de la Navidad desde el patio de la Diputación de Sevilla - Canal Sur",
       "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxPQWdzd3lfM3doWE5UNGNWdFpvV3VNemZXTzZlYkplOFNTTzJJdUJ6TFBwWEpISUZJMEx1NGxOQlByVFY2UVU1cnJuQ1Bkc2MzV1ZNeGtOYllZVWN3LXk3Q0ZTUGlUOFVGdy1nZ1lMZ3B3enhLckxva0pzYTJzSDh6N2ZUVWpfN3drVDZsbXd6SHAyQ0h4aTc5NA?oc=5",
       "date": "Sat, 19 Dec 2026 07:04:50 GMT",
       "source": "Canal Sur",
       "image": "",
       "description": "<a href=\"https://news.google.com/rss/articles/CBMimAFBVV95cUxPQWdzd3lfM3doWE5UNGNWdFpvV3VNemZXTzZlYkplOFNTTzJJdUJ6TFBwWEpISUZJMEx1NGxOQlByVFY2UVU1cnJuQ1Bkc2MzV1ZNeGtOYllZVWN3LXk3Q0ZTUGlUOFVGdy1nZ1lMZ3B3enhLckxva0pzYTJzSDh6N2ZUVWpfN3drVDZsbXd6SHAyQ0h4aTc5NA?oc="
-     },
-     {
-      "title": "“Lances” ofrece un amplio resumen de los Campeonatos de Andalucía de Cetrería - Canal Sur",
-      "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxNNEwxMkZjdFg3SHgwajA3REZqSWYydmszQ1Bxc0ZWQWttY1Zfa3AtaUdjNTdENHE5cUxHZTlrSVlyREtpNG1kQjYyd3RMM3E3eGd6NnFyZk02aXgtbmktNWlrZ045akJEdkl0ZnJBbHN3OFpscl9VRXM5bTNkdElZTFNkdkVNOXVUdy1QQTRzZUc2ZUo4ek1nM29tWEt3QQ?oc=5",
-      "date": "Sat, 19 Dec 2026 07:04:47 GMT",
-      "source": "Canal Sur",
-      "image": "",
-      "description": "<a href=\"https://news.google.com/rss/articles/CBMingFBVV95cUxNNEwxMkZjdFg3SHgwajA3REZqSWYydmszQ1Bxc0ZWQWttY1Zfa3AtaUdjNTdENHE5cUxHZTlrSVlyREtpNG1kQjYyd3RMM3E3eGd6NnFyZk02aXgtbmktNWlrZ045akJEdkl0ZnJBbHN3OFpscl9VRXM5bTNkdElZTFNkdkVNOXVUdy1QQTRzZUc2ZUo4ek1nM29tWE"
-     },
-     {
-      "title": "Andalucía destina 1,5 millones de euros a apoyar a sus comunidades en el exterior - La Región",
-      "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxPVE0xNEJKNFJTVFJuN2pvRmVwLVRMcHBnXzRONU9LMXlvTjZ5N1B2NnphMHAzVDVwZ0lIOXpDSTNzR0J3LWZCMVQtSlM0emFrQ2NxLVM0ajhVX1hzanpHT2R5V1M4TjFOQkY2Y2prMW5iVEx5aEJhamxUUEhjTDFURHRWZTFGYnI3ZEZ6em91em9pRHVyd1ZSYQ?oc=5",
-      "date": "Sat, 19 Dec 2026 06:51:00 GMT",
-      "source": "La Región",
-      "image": "",
-      "description": "<a href=\"https://news.google.com/rss/articles/CBMimAFBVV95cUxPVE0xNEJKNFJTVFJuN2pvRmVwLVRMcHBnXzRONU9LMXlvTjZ5N1B2NnphMHAzVDVwZ0lIOXpDSTNzR0J3LWZCMVQtSlM0emFrQ2NxLVM0ajhVX1hzanpHT2R5V1M4TjFOQkY2Y2prMW5iVEx5aEJhamxUUEhjTDFURHRWZTFGYnI3ZEZ6em91em9pRHVyd1ZSYQ?oc="
      }
     ],
     "sourcesOk": 2,
@@ -74,28 +74,28 @@
     "title": "España",
     "items": [
      {
+      "title": "M. Rajoy o alguien de su entorno",
+      "url": "https://www.eldiario.es/blog/el-boletin-del-director/m-rajoy-alguien-entorno_132_13748065.html",
+      "date": "Sat, 19 Dec 2026 07:39:10 +0000",
+      "source": "Ignacio Escolar",
+      "image": "https://static.eldiario.es/clip/f57d9e83-6b56-4475-b752-1843452172a7_16-9-discover-aspect-ratio_default_0.jpg",
+      "description": "'El boletín del director' es una carta semanal de Ignacio Escolar exclusiva para socios y socias de elDiario.es. Si tú también lo quieres leer y recibir cada sábado en tu buzón, hazte socio o socia Se acercan las cenas de Navidad y, con ellas, el cu&ntilde;ado"
+     },
+     {
+      "title": "Comer productos de temporada no es una moda actual: nuestros antepasados ya lo hacían hace cuatro millones de años",
+      "url": "https://www.eldiario.es/spin/comer-productos-temporada-no-moda-actual-antepasados-hacian-cuatro-millones-anos-pm_1_13740963.html",
+      "date": "Sat, 19 Dec 2026 07:30:13 +0000",
+      "source": "Àlex Gonzàlez",
+      "image": "https://static.eldiario.es/clip/8383edbf-be9d-4671-8237-e310e7cc9998_16-9-discover-aspect-ratio_default_0.jpg",
+      "description": "Un estudio de fósiles dentales de cinco especies de homininos revela que adaptar la alimentación a las estaciones pudo tener un papel clave en la evolución humana ¿Por qué desaparecieron los neandertales? Un estudio señala el papel decisivo que tuvo el Homo sa"
+     },
+     {
       "title": "Del tamaño de un caballo y con brazos diminutos: el dinosaurio que aporta nuevas pistas sobre el origen de las aves",
       "url": "https://www.eldiario.es/spin/tamano-caballo-brazos-diminutos-dinosaurio-aporta-nuevas-pistas-origen-aves-pm_1_13740800.html",
       "date": "Sat, 19 Dec 2026 06:59:49 +0000",
       "source": "Àlex Gonzàlez",
       "image": "https://static.eldiario.es/clip/3b53a43b-ebc3-4504-8882-0ee0847c8f02_16-9-discover-aspect-ratio_default_0.jpg",
       "description": "El esqueleto de un depredador que vivió hace entre 85 y 100 millones de años revela que la evolución de los dinosaurios hacia las aves no siguió un camino lineal Los dinosaurios alcanzaron tamaños descomunales y la ciencia explica qué les impidió hacerse mucho"
-     },
-     {
-      "title": "Warner Bros lleva a la Corte Suprema de California la batalla judicial entre 'The Pitt' y 'Urgencias'",
-      "url": "https://www.eldiario.es/spin/warner-bros-lleva-corte-suprema-california-batalla-judicial-the-pitt-urgencias-pm_1_13738123.html",
-      "date": "Sat, 19 Dec 2026 06:30:31 +0000",
-      "source": "Àlex Gonzàlez",
-      "image": "https://static.eldiario.es/clip/8c025518-c135-48f4-aa95-ebf52e6bf870_16-9-discover-aspect-ratio_default_0_x937y368.jpg",
-      "description": "La compañía busca evitar un prolongado litigio y cree que el conflicto judicial podría sentar un precedente peligroso para la libertad creativa en Hollywood La serie que es un éxito más allá de la pantalla: ha conseguido una mayor donación de órganos en Estado"
-     },
-     {
-      "title": "El tiempo en Madrid este fin de semana: el paso de la borrasca Diane dejará precipitaciones, nevadas y viento intenso",
-      "url": "https://www.eldiario.es/madrid/somos/tiempo-madrid-semana-paso-borrasca-diane-dejara-precipitaciones-nevadas-viento-intenso-pm_1_13747122.html",
-      "date": "Sat, 19 Dec 2026 05:02:38 +0000",
-      "source": "Gadea Plaza",
-      "image": "https://static.eldiario.es/clip/099407bf-15ac-4a5b-9691-9626dd85bd23_16-9-discover-aspect-ratio_default_0.jpg",
-      "description": "El sábado se esperan precipitaciones más intensas durante las horas centrales y la cota de nieve bajará hasta los 1.300 metros en la Sierra al final del día Anticorrupción ordena auditar los contratos de mascarillas del Gobierno de Ayuso en busca de irregulari"
      }
     ],
     "sourcesOk": 3,
@@ -104,11 +104,271 @@
    }
   ],
   "partial": false,
-  "savedAt": 1797664501838
+  "savedAt": 1797667171259
  },
  "sports": {
-  "fetchedAt": "2026-12-19T07:15:01.838Z",
+  "fetchedAt": "2026-12-19T07:59:31.259Z",
   "items": [
+   {
+    "id": "AS · Fútbol-https://as.com/futbol/internacional/mercado-de-fichajes-en-directo-rumores-altas-y-bajas-de-laliga-premier-serie-a-f202612-d-19/",
+    "publisher": "AS · Fútbol",
+    "sport": "Fútbol",
+    "title": "Mercado de fichajes, en directo: rumores, altas y bajas de LaLiga, Premier, Serie A...",
+    "summary": "Sigue en directo las últimas noticias sobre el mercado de fichajes del 19 de diciembre de 2026: bajas, altas...",
+    "date": "Sat, 19 Dec 2026 07:50:14 GMT",
+    "image": "https://img.asmedia.epimg.net/resizer/v2/DFHZEFVXKFAMNEEBBAQCTEBSR4.jpg?auth=ff49aa3579578dcf962e5a0bd6100c99b390994e6dde93dfb9b769a190468ae8",
+    "url": "https://as.com/futbol/internacional/mercado-de-fichajes-en-directo-rumores-altas-y-bajas-de-laliga-premier-serie-a-f202612-d-19/"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/ciclismo/2026/12/19/der-poel-aert-reavivan-eterna-batalla-amberes-abre-inicio-navidad-barro.html",
+    "publisher": "MARCA",
+    "sport": "Fútbol",
+    "title": "Van der Poel y Van Aert reavivan su eterna batalla con una Navidad en el barro",
+    "summary": "El neerlandés y el belga protagonizan este sábado el primero de sus seis enfrentamientos previstos antes del Mundial de ciclocrós de Ostende",
+    "date": "Sat, 19 Dec 2026 08:46:14 +0100",
+    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/19/6b2635f197323.jpeg",
+    "url": "https://www.marca.com/ciclismo/2026/12/19/der-poel-aert-reavivan-eterna-batalla-amberes-abre-inicio-navidad-barro.html"
+   },
+   {
+    "id": "AS · Fútbol-https://as.com/futbol/internacional/si-estas-en-tu-sano-juicio-no-haces-una-entrada-asi-f202612-n/",
+    "publisher": "AS · Fútbol",
+    "sport": "Fútbol",
+    "title": "“Si estás en tu sano juicio, no haces una entrada así”",
+    "summary": "Ronald Araújo se sincera desde Inglaterra. El jugador del Liverpool reconoció los problemas mentales que pasó durante una época en el Barça. “No me sentía bien con nada, ni en casa ni jugando...”.",
+    "date": "Sat, 19 Dec 2026 07:45:30 GMT",
+    "image": "https://img.asmedia.epimg.net/resizer/v2/FXLSNAZDN5CCTKLERBQWC2VLOY.jpg?auth=90c8fd7e226b6752cec9bdb782f42a55670966eafd5e95554de6328024e6bc13",
+    "url": "https://as.com/futbol/internacional/si-estas-en-tu-sano-juicio-no-haces-una-entrada-asi-f202612-n/"
+   },
+   {
+    "id": "AS · Fútbol-https://as.com/futbol/primera/el-cuentakilometros-de-giuliano-echa-humo-f202612-n/",
+    "publisher": "AS · Fútbol",
+    "sport": "Fútbol",
+    "title": "El cuentakilómetros de Giuliano echa humo",
+    "summary": "Tras las rotaciones coperas, el internacional argentino se queda como el único futbolista del Atlético que ha jugado en todos los partidos. Ante el Celta, pese a sus señales de fatiga, le espera el número 25.",
+    "date": "Sat, 19 Dec 2026 07:43:59 GMT",
+    "image": "https://img.asmedia.epimg.net/resizer/v2/KF55SGU4HFPKFOFCHGPSYIGARU.jpg?auth=0a2a61dd467ccb5512092669505550dfadd218a7d2729360ce77e89df282ca0d",
+    "url": "https://as.com/futbol/primera/el-cuentakilometros-de-giuliano-echa-humo-f202612-n/"
+   },
+   {
+    "id": "AS · Fútbol-https://as.com/futbol/primera/los-espejos-de-endrick-f202612-n/",
+    "publisher": "AS · Fútbol",
+    "sport": "Fútbol",
+    "title": "Los espejos de Endrick",
+    "summary": "Robinho, James, Kaká o Higuain fueron jugadores que hicieron público su deseo de marcharse, antes de hacerlo. “Quiero salir”, aseveró Endrick. El club sigue firme en su oposición.",
+    "date": "Sat, 19 Dec 2026 07:42:26 GMT",
+    "image": "https://img.asmedia.epimg.net/resizer/v2/FWRDUOOJMBF6LA6OGKUZWVNU2Q.jpg?auth=54a088a38e8732063256a2edc55e4b38d84293b9a3d26969dc26e660cada9496",
+    "url": "https://as.com/futbol/primera/los-espejos-de-endrick-f202612-n/"
+   },
+   {
+    "id": "AS · Fútbol-https://as.com/futbol/internacional/el-increible-hull-f202612-n/",
+    "publisher": "AS · Fútbol",
+    "sport": "Fútbol",
+    "title": "El increíble Hull",
+    "summary": "Los ‘tigers’, revelación de una Premier a la que ascendieron 9 años después como favoritos para descender, están a 2 puntos de la Champions. McBurnie, Tzolakis y Mendy brillan.",
+    "date": "Sat, 19 Dec 2026 07:42:13 GMT",
+    "image": "https://img.asmedia.epimg.net/resizer/v2/D2YTBDVWABFOJDY634FZKGHNLE.jpeg?auth=f73e6218ebb7e8cb7c826e941f008ba7f6a56fd571e73d05b0702d4164c1bc63",
+    "url": "https://as.com/futbol/internacional/el-increible-hull-f202612-n/"
+   },
+   {
+    "id": "AS · Fútbol-https://as.com/futbol/primera/los-arbitros-mejor-pagados-f202612-n/",
+    "publisher": "AS · Fútbol",
+    "sport": "Fútbol",
+    "title": "Los árbitros mejor pagados",
+    "summary": "Los españoles logran subir su nómina anual hasta los 300.000 euros, por delante de otras ligas europeas. Aunque por detrás de NBA, NHL y NFL.",
+    "date": "Sat, 19 Dec 2026 07:42:04 GMT",
+    "image": "https://img.asmedia.epimg.net/resizer/v2/UW2JAUWMYBJHHJ5JARZAWGJYP4.jpg?auth=801b401a4fbc913013722ee484755f297a0d1cc07bb17802cba5d0d0dbf38c23",
+    "url": "https://as.com/futbol/primera/los-arbitros-mejor-pagados-f202612-n/"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/futbol/real-madrid/2026/12/19/diego-ribas-desvela-rechazo-real-madrid-sonaba-me-estuvieran-haciendo-favor.html",
+    "publisher": "MARCA",
+    "sport": "Fútbol",
+    "title": "Diego Ribas: \"A la tercera que nos dijeron 'esto es el Real Madrid' dimos las gracias y nos fuimos\"",
+    "summary": "El exfutbolista brasileño recuerda la reunión que mantuvo con la cúpula madridista en casa de Mijatovic cuando brillaba en el Werder Bremen",
+    "date": "Sat, 19 Dec 2026 08:37:58 +0100",
+    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/04/07/69d563c206068.jpeg",
+    "url": "https://www.marca.com/futbol/real-madrid/2026/12/19/diego-ribas-desvela-rechazo-real-madrid-sonaba-me-estuvieran-haciendo-favor.html"
+   },
+   {
+    "id": "AS · Fútbol-https://as.com/futbol/videos/la-locura-que-puede-vivirse-en-el-camp-nou-en-el-barca-real-sociedad-f202612-v/",
+    "publisher": "AS · Fútbol",
+    "sport": "Fútbol",
+    "title": "La locura que puede vivirse en el Camp Nou en el Barça - Real Sociedad",
+    "summary": "Culés y donostiarras promedian 4 y 2 goles por partido respectivamente. Los últimos enfrentamientos entre los dos equipos nos han dejado muchos goles. Atleti y Madrid buscan en Galicia no descolgarse definitivmente de la liga. Regresan los Pronósticos de As co",
+    "date": "Sat, 19 Dec 2026 07:36:29 GMT",
+    "image": "https://vdmedia.as.com/mcv/diarioas/multimedia/20261219/1251369_073000_video_1200.mp4",
+    "url": "https://as.com/futbol/videos/la-locura-que-puede-vivirse-en-el-camp-nou-en-el-barca-real-sociedad-f202612-v/"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/ciclismo/2026/12/19/nuevas-claves-caso-oscar-freire-movil-desaparecido-recurso-prision-acusaciones-cruzadas.html",
+    "publisher": "MARCA",
+    "sport": "Otros",
+    "title": "El caso Freire se complica",
+    "summary": "El tricampeón del mundo niega los hechos, mientras su defensa estudia emprender acciones legales contra los dos denunciantes",
+    "date": "Sat, 19 Dec 2026 08:33:59 +0100",
+    "image": "https://www.dailymotion.com/crawler/video/xc6h4la",
+    "url": "https://www.marca.com/ciclismo/2026/12/19/nuevas-claves-caso-oscar-freire-movil-desaparecido-recurso-prision-acusaciones-cruzadas.html"
+   },
+   {
+    "id": "Relevo-https://www.relevo.com/atletismo/cross-internacional-venta-de-banos-2026-46-edicion.html",
+    "publisher": "Relevo",
+    "sport": "Otros",
+    "title": "El cross de Venta de Baños llega a su 46.ª edición con Kiptoo y Chepkwemoi como últimos ganadores",
+    "summary": "Historia, circuito y últimos ganadores del Cross de Venta de Baños, la gran cita del cross en España, que celebra su 46.ª edición el 20 de diciembre. The post El cross de Venta de Baños llega a su 46.ª edición con Kiptoo y Chepkwemoi como últimos ganadores app",
+    "date": "Sat, 19 Dec 2026 07:30:30 +0000",
+    "image": "https://www.relevo.com/wp-content/uploads/2026/12/rodrigue-kwizera-europeo-cross-belgrado-2026-RFEA.jpg",
+    "url": "https://www.relevo.com/atletismo/cross-internacional-venta-de-banos-2026-46-edicion.html"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/tiramillas/ciencia/2026/12/19/anthropic-apuesta-100-millones-demostrar-hallazgos-ia-convertirse-avances-cientificos-reales.html",
+    "publisher": "MARCA",
+    "sport": "Otros",
+    "title": "Anthropic apuesta 100 millones por demostrar si los hallazgos de su IA pueden convertirse en avances científicos reales",
+    "summary": "La compañía responsable de Claude quiere financiar a investigadores de todo el mundo para verificar cientos de hipótesis relacionadas con la genética",
+    "date": "Sat, 19 Dec 2026 08:30:19 +0100",
+    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/19/6b26314fd346a.jpeg",
+    "url": "https://www.marca.com/tiramillas/ciencia/2026/12/19/anthropic-apuesta-100-millones-demostrar-hallazgos-ia-convertirse-avances-cientificos-reales.html"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/futbol/2026/12/19/familia-maradona-prepara-conocer-veredicto-muerte.html",
+    "publisher": "MARCA",
+    "sport": "Otros",
+    "title": "La familia de Maradona se prepara para conocer el veredicto por su muerte",
+    "summary": "Diego Maradona Jr. acompañará a sus hermanos el próximo martes, cuando se conocerá la sentencia sobre los seis acusados",
+    "date": "Sat, 19 Dec 2026 08:27:03 +0100",
+    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/04/20/69e670e3bb2f2.jpeg",
+    "url": "https://www.marca.com/futbol/2026/12/19/familia-maradona-prepara-conocer-veredicto-muerte.html"
+   },
+   {
+    "id": "AS · Motor-https://as.com/motor/motociclismo/marquez-no-lo-tiene-claro-f202612-n/",
+    "publisher": "AS · Motor",
+    "sport": "Motor",
+    "title": "Márquez no lo tiene claro",
+    "summary": "El español descarta la opción de convertirse en piloto probador, pero todavía no ha decidido cómo afrontará el futuro: “2027 debe ser un año de descanso y luego, veremos”.",
+    "date": "Sat, 19 Dec 2026 07:23:19 GMT",
+    "image": "https://img.asmedia.epimg.net/resizer/v2/4AEWGBXJGRKFXAAZRMDNDMWVQA.jpg?auth=1d2bccabd54304fac74401821c605ed31f0991f9c093b93fa9f81ae3ec84f3a5",
+    "url": "https://as.com/motor/motociclismo/marquez-no-lo-tiene-claro-f202612-n/"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/futbol/mundial/opinion/2026/12/19/mundial-marruecos.html",
+    "publisher": "MARCA",
+    "sport": "Fútbol",
+    "title": "\"Hacer el Mundial con o contra Marruecos\"",
+    "summary": "Los 'Comprimidos', de J.I. Gallardo",
+    "date": "Sat, 19 Dec 2026 08:20:20 +0100",
+    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/19/6b263029ba1b0.jpeg",
+    "url": "https://www.marca.com/futbol/mundial/opinion/2026/12/19/mundial-marruecos.html"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/cadiz/20261219/1004264847/cadiz-multado-lanzamiento-objetos-copa.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Otros",
+    "title": "El Cádiz, multado por el lanzamiento de objetos en la Copa",
+    "summary": "Ayer ya contamos en MD que la victoria el pasado jueves del <b>Sporting de Gijón</b> en <b>Cádiz </b>2-4 dejó además un incidente de público. Suceso del que dejó constancia el colegiado de Segunda división, Dámaso Arcediano Monescillo. Según recogió en el acta",
+    "date": "19 Dec 2026 08:18:23 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/19/6b262fb1d568f.jpeg",
+    "url": "https://www.mundodeportivo.com/futbol/cadiz/20261219/1004264847/cadiz-multado-lanzamiento-objetos-copa.html"
+   },
+   {
+    "id": "AS · Fútbol-https://as.com/futbol/videos/doce-meses-de-espera-para-ver-el-mejor-gol-en-propia-del-ano-que-calamidad-f202612-v/",
+    "publisher": "AS · Fútbol",
+    "sport": "Fútbol",
+    "title": "Doce meses de espera para ver el mejor gol en propia del año: ¡qué calamidad!",
+    "summary": "El portero del Nantes, un histórico del fútbol francés ahora viviendo días oscuros, se hizo este autogol con 0-3 en su propio estadio ante el Versalles.",
+    "date": "Sat, 19 Dec 2026 07:14:43 GMT",
+    "image": "https://vdmedia.as.com/mcv/diarioas/multimedia/20261219/1251367_070910_video_1200.mp4",
+    "url": "https://as.com/futbol/videos/doce-meses-de-espera-para-ver-el-mejor-gol-en-propia-del-ano-que-calamidad-f202612-v/"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/baloncesto/nba/2026/12/19/doncic-arrasa-lakers-meten-presion-spurs-hugo-gonzalez-brilla-aday-mara-sigue-sumando.html",
+    "publisher": "MARCA",
+    "sport": "Otros",
+    "title": "Doncic arrasa, Hugo González brilla y Aday Mara sigue sumando",
+    "summary": "El jugador de los Celtics aporta 15 puntos en la octava victoria consecutiva de Boston, mientras que el pívot firma seis puntos y cuatro rebotes con Oklahoma",
+    "date": "Sat, 19 Dec 2026 08:14:33 +0100",
+    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/19/6b262eb240bdb.png",
+    "url": "https://www.marca.com/baloncesto/nba/2026/12/19/doncic-arrasa-lakers-meten-presion-spurs-hugo-gonzalez-brilla-aday-mara-sigue-sumando.html"
+   },
+   {
+    "id": "AS · Baloncesto-https://as.com/baloncesto/nba/la-madre-de-todas-las-desgracias-f202612-n/",
+    "publisher": "AS · Baloncesto",
+    "sport": "Baloncesto",
+    "title": "La madre de todas las desgracias",
+    "summary": "Los Thunder siguen acumulando lesiones: la última, con muy mala pinta, de Ajay Mitchell en la rodilla izquierda. Aday Mara, suplente en el regreso de Hartenstein.",
+    "date": "Sat, 19 Dec 2026 07:13:04 GMT",
+    "image": "https://img.asmedia.epimg.net/resizer/v2/JPMDU2YYCRJ3FAVZ3N6NAGNPKY.jpg?auth=140ac774f672ebab19eedc53853f51138fe3c2844132cac7817371a3ae8ceb62",
+    "url": "https://as.com/baloncesto/nba/la-madre-de-todas-las-desgracias-f202612-n/"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/20261219/1004264846/juan-carlos-ex-jugador-masia-ludopata-intente-suicidarme-tres-veces.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Otros",
+    "title": "Juan Carlos, ex jugador de La Masia y ludópata: \"Intenté suicidarme tres veces\"",
+    "summary": "<b>Juan Carlos</b> tiene 43 años y una vida que quiere dejar atrás. Lejos quedan ya los cinco años que pasó en <b>La Masia</b> vistiendo los colores del <b>Barça</b>. Su carrera la truncó, entre otras cosas, su adicción al juego, algo de lo que aún no se ha po",
+    "date": "19 Dec 2026 08:11:04 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/19/6b262c51000e2.jpeg",
+    "url": "https://www.mundodeportivo.com/futbol/20261219/1004264846/juan-carlos-ex-jugador-masia-ludopata-intente-suicidarme-tres-veces.html"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/athletic-bilbao/20261219/1004264764/jauregizar-vuelve-fueros.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Fútbol",
+    "title": "La mejor versión de Jauregizar vuelve a salir a escena en el Athletic",
+    "summary": "\"Estoy cogiendo buenas sensaciones, sensaciones que necesitaba ya para jugar a mi fútbol y disfrutar en el campo. En Granada lo pude hacer”.",
+    "date": "19 Dec 2026 08:10:00 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/02/6b105911f409b.jpeg",
+    "url": "https://www.mundodeportivo.com/futbol/athletic-bilbao/20261219/1004264764/jauregizar-vuelve-fueros.html"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/actualidad/20261219/1004264843/carles-puigdemont-lagrimas-incapaz-continuar-hoy-he-vuelto-casa-dct.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Otros",
+    "title": "Carles Puigdemont, entre lágrimas, incapaz de continuar: \"Hoy he vuelto a casa\"",
+    "summary": "El expresidente de la Generalitat <b>Carles Puigdemont </b>vivió&nbsp;con emoción <b>su retorno a Girona</b> y en el salón de plenos del Ayuntamiento no dudó en reivindicar el trabajo llevado a cabo durante nueve años en Bélgica. El político se mostró emociona",
+    "date": "19 Dec 2026 08:03:14 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/19/6b262b770ecad.jpeg",
+    "url": "https://www.mundodeportivo.com/actualidad/20261219/1004264843/carles-puigdemont-lagrimas-incapaz-continuar-hoy-he-vuelto-casa-dct.html"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/baloncesto/nba/20261219/1004264844/aday-mara-pega-bajon-importante.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Otros",
+    "title": "Aday Mara pega un bajón importante",
+    "summary": "No todas las noches serán de juerga y alegría para Aday Mara. Al unicornio español le dio el bajón tras un mes de mucha fiesta con la semana de paréntesis de su lesión, quedándose en apenas 6 puntos, 4 rebotes y 1 asistencia en 26 minutos en la derrota de los ",
+    "date": "19 Dec 2026 08:02:30 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/19/6b262b45206e0.jpeg",
+    "url": "https://www.mundodeportivo.com/baloncesto/nba/20261219/1004264844/aday-mara-pega-bajon-importante.html"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/bienestar/alimentacion/2026/12/19/desayuno-infalible-chris-evans-lucir-musculos-capitan-america-vez-has-comido-huevos-pesto-has-hecho-te-perdiendo.html",
+    "publisher": "MARCA",
+    "sport": "Otros",
+    "title": "El desayuno infalible de Chris Evans para lucir los músculos de Capitán América: \"Te lo estás perdiendo\"",
+    "summary": "El actor de Marvel presume de una receta sencilla que años después se hizo viral en TikTok",
+    "date": "Sat, 19 Dec 2026 08:01:33 +0100",
+    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/18/6b2515b16d5f2.png",
+    "url": "https://www.marca.com/bienestar/alimentacion/2026/12/19/desayuno-infalible-chris-evans-lucir-musculos-capitan-america-vez-has-comido-huevos-pesto-has-hecho-te-perdiendo.html"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/tiramillas/ciencia/2026/12/19/2022-perro-escarbo-suelo-paseaba-dueno-parque-desenterro-vasija-ceramica-rota-hallazgo-importantes-polonia.html",
+    "publisher": "MARCA",
+    "sport": "Otros",
+    "title": "Un perro escarbó el suelo al pasear por el parque: uno de los hallazgo más importantes de Polonia",
+    "summary": "Tuvo lugar en las cercanías de la ciudad de Wałbrzych",
+    "date": "Sat, 19 Dec 2026 08:01:01 +0100",
+    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/18/6b2553419f0e5.jpeg",
+    "url": "https://www.marca.com/tiramillas/ciencia/2026/12/19/2022-perro-escarbo-suelo-paseaba-dueno-parque-desenterro-vasija-ceramica-rota-hallazgo-importantes-polonia.html"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/bienestar/salud/2026/12/19/ramon-arcusa-duo-dinamico-plena-forma-90-anos-ejercicio-fisico-clave-prolongar-vida-salud.html",
+    "publisher": "MARCA",
+    "sport": "Otros",
+    "title": "Ramón Arcusa, del Dúo Dinámico, en plena forma a los 90 años",
+    "summary": "No solo es importante cumplir años, sino hacerlo bien",
+    "date": "Sat, 19 Dec 2026 08:00:39 +0100",
+    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/18/6b2591ca2e3ad.jpeg",
+    "url": "https://www.marca.com/bienestar/salud/2026/12/19/ramon-arcusa-duo-dinamico-plena-forma-90-anos-ejercicio-fisico-clave-prolongar-vida-salud.html"
+   },
    {
     "id": "Relevo-https://www.relevo.com/ciclismo/copa-mundo-ciclocross-amberes-koksijde-2026-van-aert-orts.html",
     "publisher": "Relevo",
@@ -120,10 +380,30 @@
     "url": "https://www.relevo.com/ciclismo/copa-mundo-ciclocross-amberes-koksijde-2026-van-aert-orts.html"
    },
    {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/real-madrid/20261219/1004264526/real-madrid-estrena-copa-reina-argual.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Otros",
+    "title": "El Real Madrid se estrena en la Copa de la Reina ante el Argual",
+    "summary": "El <b>Real Madrid femenino s</b>e estrena en la<b> Copa de la Reina.</b> Será en La Palma, donde <b>las jugadoras blancas se enfrentarán a partido único al Argual (19.00 horas/Teledeporte) en el estadio Municipal de Aceró (La Palma).&nbsp;</b>",
+    "date": "19 Dec 2026 08:00:00 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/18/6b25007ae4a96.jpeg",
+    "url": "https://www.mundodeportivo.com/futbol/real-madrid/20261219/1004264526/real-madrid-estrena-copa-reina-argual.html"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/actualidad/20261219/1004264765/son-tres-numeros-nunca-deberia-empezar-decimo-loteria-navidad-nunca-tocan-dct.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Otros",
+    "title": "Estos son los tres números por los que nunca debería empezar tu décimo de Lotería de Navidad: casi nunca tocan",
+    "summary": "La cuenta atrás para el <b>Sorteo Extraordinario de la Lotería de Navidad </b>ya ha comenzado. El próximo 22 de diciembre, el Teatro Real de Madrid volverá a convertirse en el centro de todas las miradas, con millones de personas pendientes de los niños de San",
+    "date": "19 Dec 2026 08:00:00 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/files/fp/uploads/2025/12/22/6948ff9671493.r_d.869-579-0.jpeg",
+    "url": "https://www.mundodeportivo.com/actualidad/20261219/1004264765/son-tres-numeros-nunca-deberia-empezar-decimo-loteria-navidad-nunca-tocan-dct.html"
+   },
+   {
     "id": "AS · Fútbol-https://as.com/futbol/primera/quizas-habia-algo-de-psicologico-en-la-maldicion-del-madrid-en-riazor-f202612-n/",
     "publisher": "AS · Fútbol",
     "sport": "Fútbol",
-    "title": "“Quizás había algo de psicológico en la maldición del Madrid en Riazor”",
+    "title": "Makaay: “Valerón era un genio y el mejor jugador con el que coincidí en mi carrera”",
     "summary": "En los cuatro años que estuvo en el Depor, el Madrid no asaltó A Coruña. Luego, hizo a Casillas el gol más rápido de la historia. Roy Makaay charla con AS: Olise, Mbappé, Valerón...",
     "date": "Sat, 19 Dec 2026 06:50:43 GMT",
     "image": "https://img.asmedia.epimg.net/resizer/v2/GBDEAJDX4ZC5HLIQZBI7LZFQPM.jpeg?auth=61d6ea49c46b1980de7ba5220b9e82ffccc92726dc7322559506fd2e6b8001a0",
@@ -138,26 +418,6 @@
     "date": "Sat, 19 Dec 2026 07:50:17 +0100",
     "image": "https://www.dailymotion.com/crawler/video/xc6hvhe",
     "url": "https://www.marca.com/futbol/2026/12/19/cuantos-toques-capaz-dar-pedri-bola-navida-video.html"
-   },
-   {
-    "id": "AS · Fútbol-https://as.com/futbol/internacional/mercado-de-fichajes-en-directo-rumores-altas-y-bajas-de-laliga-premier-serie-a-f202612-d-19/",
-    "publisher": "AS · Fútbol",
-    "sport": "Fútbol",
-    "title": "Mercado de fichajes, en directo: rumores, altas y bajas de LaLiga, Premier, Serie A...",
-    "summary": "Sigue en directo las últimas noticias sobre el mercado de fichajes del 19 de diciembre de 2026: bajas, altas...",
-    "date": "Sat, 19 Dec 2026 06:49:38 GMT",
-    "image": "https://img.asmedia.epimg.net/resizer/v2/DFHZEFVXKFAMNEEBBAQCTEBSR4.jpg?auth=ff49aa3579578dcf962e5a0bd6100c99b390994e6dde93dfb9b769a190468ae8",
-    "url": "https://as.com/futbol/internacional/mercado-de-fichajes-en-directo-rumores-altas-y-bajas-de-laliga-premier-serie-a-f202612-d-19/"
-   },
-   {
-    "id": "AS · Fútbol-https://as.com/futbol/a-la-tercera-que-nos-dijeron-esto-es-el-real-madrid-dimos-las-gracias-y-nos-fuimos-f202612-n/",
-    "publisher": "AS · Fútbol",
-    "sport": "Fútbol",
-    "title": "“A la tercera que nos dijeron ‘esto es el Real Madrid’ dimos las gracias y nos fuimos”",
-    "summary": "El brasileño Diego Ribas detalló cómo fue la reunión con el club blanco cuando militaba en el Bremen. “Tuvimos una reunión en La Moraleja, en casa del entonces director deportivo, Mijatovic”.",
-    "date": "Sat, 19 Dec 2026 06:46:24 GMT",
-    "image": "https://img.asmedia.epimg.net/resizer/v2/YUCO7EL45BDKRLEPJM7DUGUFQM.jpg?auth=aa6e3943fa74975dd743e30b732f7c7cb86c874127dd6c7480443ec3c66f540d",
-    "url": "https://as.com/futbol/a-la-tercera-que-nos-dijeron-esto-es-el-real-madrid-dimos-las-gracias-y-nos-fuimos-f202612-n/"
    },
    {
     "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/internacional/major-league-soccer/20261219/1004264842/1-0-vancouver-thomas-mueller-campeon-mls-noquear-new-england-carles-gil.html",
@@ -193,7 +453,7 @@
     "id": "MARCA-https://www.marca.com/tiramillas/sociedad/2026/12/19/kayar-puerto-senegal-vida-empieza-cayuco-tres-historias-ida-vuelta.html",
     "publisher": "MARCA",
     "sport": "Otros",
-    "title": "Kayar, el puerto de Senegal donde la vida empieza en un cayuco: tres historias de ida y vuelta",
+    "title": "El puerto de Senegal donde la vida empieza en un cayuco: tres historias de ida y vuelta",
     "summary": "Ousmane, Moussa y Amadou conocen el otro lado del viaje y cuentan a MARCA su historia durante sus vacaciones en Kayar (Senegal): sus vidas cuentan la otra cara de la emigración desde uno de los puertos de salida hacia Canarias",
     "date": "Sat, 19 Dec 2026 07:40:56 +0100",
     "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/16/6b22a515067f3.jpeg",
@@ -203,7 +463,7 @@
     "id": "AS · Fútbol-https://as.com/futbol/primera/bakero-del-barcelona-actual-me-identifico-con-fermin-f202612-n/",
     "publisher": "AS · Fútbol",
     "sport": "Fútbol",
-    "title": "Bakero: “Del Barcelona actual me identifico con Fermín”",
+    "title": "Bakero: “Oyarzábal puede jugar en cualquier club del mundo”",
     "summary": "El exjugador de Real y Barcelona analiza en una entrevista a AS el duelo en el Camp Nou, el legado de Expósito y Cruyff y el exigente choque ante los culés.",
     "date": "Sat, 19 Dec 2026 06:40:13 GMT",
     "image": "https://img.asmedia.epimg.net/resizer/v2/672DIFVPURHT5HFPCWWGMLAWL4.jpg?auth=24dfaa4a8beeb457338bf4bab5180a74b5a307f777f77e4a248b67ed9edc9afe",
@@ -233,11 +493,21 @@
     "id": "MARCA-https://www.marca.com/motor/formula1/2026/12/19/cumbre-ferrari-massimo-rivola-semana-posible-anuncio-inminente.html",
     "publisher": "MARCA",
     "sport": "Otros",
-    "title": "Cumbre entre Ferrari y Massimo Rivola este fin de semana, con posible anuncio inminente",
+    "title": "Cumbre entre Ferrari y Rivola con posible anuncio inminente",
     "summary": "Podría decidirse finalmente su fichaje como nuevo 'capo' de la Scuderia",
     "date": "Sat, 19 Dec 2026 07:30:18 +0100",
     "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/18/6b257cc5d9e6f.jpeg",
     "url": "https://www.marca.com/motor/formula1/2026/12/19/cumbre-ferrari-massimo-rivola-semana-posible-anuncio-inminente.html"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/athletic-bilbao/20261219/1004264743/unico-mal-trago-athletic-copa-recibiendo-primera-san-mames.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Fútbol",
+    "title": "El único mal trago del Athletic en Copa fue recibiendo a un Primera en San Mamés",
+    "summary": "En <b>Granada </b>volvió a quedar patente que el Athletic es un equipo de lo más fiable en el cara o cruz de la<b> Copa del Rey</b>. <b>Ha superado 28 de las 29 eliminatorias a partido único disputadas desde el cambio de formato del torneo en 2019</b>. Además ",
+    "date": "19 Dec 2026 07:30:00 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/files/fp/uploads/2025/02/26/67bf63e70757b.r_d.1331-827-0.jpeg",
+    "url": "https://www.mundodeportivo.com/futbol/athletic-bilbao/20261219/1004264743/unico-mal-trago-athletic-copa-recibiendo-primera-san-mames.html"
    },
    {
     "id": "Mundo Deportivo-https://www.mundodeportivo.com/actualidad/20261219/1004264840/precio-luz-hoy-sabado-19-diciembre-franjas-tramos-cuando-mas-barata-dct.html",
@@ -263,7 +533,7 @@
     "id": "MARCA-https://www.marca.com/motor/motogp/2026/12/19/jorge-martin-tardar-mi-nuevo-proyecto-lograr.html",
     "publisher": "MARCA",
     "sport": "Otros",
-    "title": "Jorge Martín abre un restaurante: \"No es una locura\"",
+    "title": "Jorge Martín mete la cabeza en el sushi y los nigiris: \"No es una locura\"",
     "summary": "Estrena su restaurante Kumo en Madrid y habla con MARCA de su ya pasado luchando con Marc Márquez o su futuro con Yamaha",
     "date": "Sat, 19 Dec 2026 07:05:52 +0100",
     "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/18/6b2510a6c74f7.jpeg",
@@ -466,7 +736,7 @@
     "title": "Doncic, Reaves y la ley del 77",
     "summary": "Los Lakers repiten victoria en pista de los Timberwolves y marcan territorio en la Conferencia Oeste. Sus dos estrellas calcan sus números en los dos partidos.",
     "date": "Sat, 19 Dec 2026 05:46:11 GMT",
-    "image": "https://img.asmedia.epimg.net/resizer/v2/Q2QWDX56LRLG7FRI2RD7AEU3BI.jpg?auth=d45aa7354f4f4a558bf85dc0b0f802b4aa6081e2c473b97cfd2b4ea0a194290c",
+    "image": "https://vdmedia.as.com/mcv/diarioas/multimedia/20261219/1251368_071606_video_1200.mp4",
     "url": "https://as.com/baloncesto/nba/doncic-reaves-y-la-ley-del-77-f202612-n/"
    },
    {
@@ -508,16 +778,6 @@
     "date": "Sat, 19 Dec 2026 04:23:41 GMT",
     "image": "https://img.asmedia.epimg.net/resizer/v2/TQNPVF44HNAIXP4RNLE5OKHKB4.jpg?auth=73a20fd839807549ba4da9ed4b358db61a2cc838335a5c88d00f481bae2ea945",
     "url": "https://as.com/baloncesto/una-final-por-la-copa-f202612-n/"
-   },
-   {
-    "id": "AS · Fútbol-https://as.com/us/futbol/vancouver-whitecaps-vence-por-la-minima-a-new-england-revolution-y-se-corona-campeon-de-la-ms-cup-f202612-n/",
-    "publisher": "AS · Fútbol",
-    "sport": "Fútbol",
-    "title": "Vancouver Whitecaps vence por la mínima a New England Revolution y se corona campeón de la MS Cup",
-    "summary": "Mathías Laborda, que ingresó en el primer tiempo por la lesión de Édier Ocampo, se vistió de héroe y le dio a los Vancouver Whitecaps el primer título de la MLS Cup de su historia.",
-    "date": "Sat, 19 Dec 2026 04:22:48 GMT",
-    "image": "https://img.asmedia.epimg.net/resizer/v2/4BETANBTMRJ2XG6MXJ2MOOBTBA.jpg?auth=657f7b8b7dde7cb45f7698bf46a8c67d5c32461e064e777c3c5d17068fc6cfd5",
-    "url": "https://as.com/us/futbol/vancouver-whitecaps-vence-por-la-minima-a-new-england-revolution-y-se-corona-campeon-de-la-ms-cup-f202612-n/"
    },
    {
     "id": "AS · Baloncesto-https://as.com/baloncesto/nba/se-busca-al-campeon-de-la-nba-f202612-n/",
@@ -580,56 +840,6 @@
     "url": "https://www.mundodeportivo.com/futbol/fc-barcelona/20261219/1004264789/busca-broche-oro.html"
    },
    {
-    "id": "AS · Fútbol-https://as.com/opinion/endrick-no-es-romario-f202612-n/",
-    "publisher": "AS · Fútbol",
-    "sport": "Fútbol",
-    "title": "Endrick no es Romario",
-    "summary": "Endrick no es Romario",
-    "date": "Sat, 19 Dec 2026 00:45:37 GMT",
-    "image": "https://img.asmedia.epimg.net/resizer/v2/NN6KUEPU3ZDR7I6MUYV7A6KRSU.jpg?auth=a7a70aa8ba03f6820f1de4289e7ee282c3df7266b678aeac8c3be21f2ca4cd57",
-    "url": "https://as.com/opinion/endrick-no-es-romario-f202612-n/"
-   },
-   {
-    "id": "AS · Fútbol-https://as.com/futbol/primera/alineacion-posible-de-la-real-sociedad-ante-el-barcelona-en-laliga-ea-sports-f202612-n/",
-    "publisher": "AS · Fútbol",
-    "sport": "Fútbol",
-    "title": "Alineación posible de la Real Sociedad ante el Barcelona en LaLiga EA Sports",
-    "summary": "Kubo puede tener de nuevo la oportunidad de inicio y Remiro recuperará la portería. Oyarzabal será el principal arma ofensiva.",
-    "date": "Sat, 19 Dec 2026 00:44:03 GMT",
-    "image": "https://img.asmedia.epimg.net/resizer/v2/J2J63ZT36NFSJELEUPIM6CABMI.jpeg?auth=192d425a4fbdce839f8651504def2a6c54b749ee97d63967bb683191aab14b48",
-    "url": "https://as.com/futbol/primera/alineacion-posible-de-la-real-sociedad-ante-el-barcelona-en-laliga-ea-sports-f202612-n/"
-   },
-   {
-    "id": "AS · Fútbol-https://as.com/opinion/la-real-esta-en-la-playlist-f202612-n/",
-    "publisher": "AS · Fútbol",
-    "sport": "Fútbol",
-    "title": "La Real está en la ‘playlist’",
-    "summary": "La Real Sociedad busca cerrar un 2026 histórico cambiando la ‘música’ del Camp Nou por el ‘txuri-urdin’ antes de las fiestas.",
-    "date": "Sat, 19 Dec 2026 00:42:43 GMT",
-    "image": "https://img.asmedia.epimg.net/resizer/v2/SIMAGXUFGNBQVOBJNQWAMF7NAA.jpg?auth=cc247913606a5cb49f58181fa0ab6b15eeeec5be6afb192db1d34e689c2c270f",
-    "url": "https://as.com/opinion/la-real-esta-en-la-playlist-f202612-n/"
-   },
-   {
-    "id": "AS · Fútbol-https://as.com/futbol/primera/un-ano-de-matarazzo-al-timon-de-la-real-f202612-n/",
-    "publisher": "AS · Fútbol",
-    "sport": "Fútbol",
-    "title": "Un año de Matarazzo al timón de la Real",
-    "summary": "El estadounidense cumple este domingo un año en el banquillo txuri-urdin tras relevar a Sergio Francisco, logrando una Copa y una clasificación europea.",
-    "date": "Sat, 19 Dec 2026 00:41:31 GMT",
-    "image": "https://img.asmedia.epimg.net/resizer/v2/4G63RBIYSZHGROAULHVWUHPVBE.jpg?auth=5c79c6fe50248f7b4574b4aa522126f8176b9ab605cd28308348f356c4dbf7c3",
-    "url": "https://as.com/futbol/primera/un-ano-de-matarazzo-al-timon-de-la-real-f202612-n/"
-   },
-   {
-    "id": "AS · Fútbol-https://as.com/futbol/primera/inigo-vuelve-a-casa-por-navidad-f202612-n/",
-    "publisher": "AS · Fútbol",
-    "sport": "Fútbol",
-    "title": "Iñigo vuelve a casa por Navidad",
-    "summary": "El entrenador del Villarreal admira a un Arrasate que sacó de él lo mejor como jugador.",
-    "date": "Sat, 19 Dec 2026 00:37:47 GMT",
-    "image": "https://img.asmedia.epimg.net/resizer/v2/W4HUQMGQ5ZC6HEH2NF3Z6JK6TE.webp?auth=66a71e5a239e4a9f3b65f978ac4a561aa71b37139fb38d02a81eb4d7703f4a7b",
-    "url": "https://as.com/futbol/primera/inigo-vuelve-a-casa-por-navidad-f202612-n/"
-   },
-   {
     "id": "MARCA-https://www.marca.com/futbol/album/2026/12/19/portadas-dia.html",
     "publisher": "MARCA",
     "sport": "Otros",
@@ -670,16 +880,6 @@
     "url": "https://www.marca.com/futbol/real-madrid/2026/12/19/mbappe-alia-matematica.html"
    },
    {
-    "id": "MARCA-https://www.marca.com/baloncesto/euroliga/2026/12/18/sekulic-lograremos-salir-adelante-hemos-olvidado-jugar-baloncesto.html",
-    "publisher": "MARCA",
-    "sport": "Baloncesto",
-    "title": "Sekulic: \"No hemos olvidado cómo jugar al baloncesto\"",
-    "summary": "El entrenador del Barcelona valora el estado de su equipo tras la séptima derrota seguida",
-    "date": "Fri, 18 Dec 2026 23:50:27 +0100",
-    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/18/6b25b81296aae.jpeg",
-    "url": "https://www.marca.com/baloncesto/euroliga/2026/12/18/sekulic-lograremos-salir-adelante-hemos-olvidado-jugar-baloncesto.html"
-   },
-   {
     "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/premier-league/20261218/1004264828/hull-city-sensacion-premier-investigado.html",
     "publisher": "Mundo Deportivo",
     "sport": "Fútbol",
@@ -688,16 +888,6 @@
     "date": "18 Dec 2026 23:50:17 +0100",
     "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/10/17/6ad37b03376b9.png",
     "url": "https://www.mundodeportivo.com/futbol/premier-league/20261218/1004264828/hull-city-sensacion-premier-investigado.html"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/femenino/copa-reina/20261218/1004264826/1-1-sevilla-apea-badalona-copa-penaltis.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Otros",
-    "title": "1-1: El Sevilla apea al Badalona de la Copa en los penaltis",
-    "summary": "El Sevilla apeó al Badalona Woman en los octavos de final de la Copa de la Reina en la tanda de penaltis tras un partido no exento de polémica que finalizó 1-1. El conjunto andaluz se adelantó muy pronto con un gol de Xenia (6') pero el tanto no debió haber su",
-    "date": "18 Dec 2026 23:44:28 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/18/6b25b6e3ccb72.jpeg",
-    "url": "https://www.mundodeportivo.com/futbol/femenino/copa-reina/20261218/1004264826/1-1-sevilla-apea-badalona-copa-penaltis.html"
    },
    {
     "id": "Mundo Deportivo-https://www.mundodeportivo.com/actualidad/20261218/1004264810/amantes-galletas-rinden-producto-lidl-delicioso-economico-e-ideal-compartir-navidad-smd.html",
@@ -890,16 +1080,6 @@
     "url": "https://www.mundodeportivo.com/futbol/bundesliga/20261218/1004264782/bayern.html"
    },
    {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/athletic-bilbao/20261218/1004264798/depor-remonta-in-extremis-athletic-le-atraganta-copa.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Otros",
-    "title": "El Dépor remonta in extremis ante un Athletic al que se le atraganta la Copa",
-    "summary": "La Copa de la Reina sigue siendo una competición gafe para el Athletic. Las leonas hincaron ayer la rodilla, esta vez en octavos de final, tras perder frente al Deportivo en A Coruña. Clara Pinedo adelantó a las rojiblancas en el minuto 3, pero Rivas selló la ",
-    "date": "18 Dec 2026 22:36:41 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/files/fp/uploads/2026/12/18/6b25a72acbf55.r_d.439-487-0.jpeg",
-    "url": "https://www.mundodeportivo.com/futbol/athletic-bilbao/20261218/1004264798/depor-remonta-in-extremis-athletic-le-atraganta-copa.html"
-   },
-   {
     "id": "Mundo Deportivo-https://www.mundodeportivo.com/elotromundo/television/20261218/1004264800/rtve-fulmina-nuevos-programas-1-apenas-dos-semanas-estreno-dct.html",
     "publisher": "Mundo Deportivo",
     "sport": "Otros",
@@ -928,186 +1108,6 @@
     "date": "Fri, 18 Dec 2026 21:27:29 GMT",
     "image": "https://img.asmedia.epimg.net/resizer/v2/ZDTBHEWRFBDPVHARDFE53XZEOE.jpg?auth=3e4f20c2acea3f915da0ed5493b98bb23af29ca77ecb53bd957caa30b8a4cf45",
     "url": "https://as.com/futbol/primera/posible-alineacion-del-barca-ante-la-real-sociedad-flick-no-se-guardara-nada-f202612-n/"
-   },
-   {
-    "id": "MARCA-https://www.marca.com/futbol/bundesliga/cronica/2026/12/18/bayern-sana-heridas-frena-caida.html",
-    "publisher": "MARCA",
-    "sport": "Otros",
-    "title": "El Bayern sana sus heridas y frena la caída",
-    "summary": "Los goles de Luis Díaz y Upamecano devuelven al conjunto bávaro a la senda de la victoria tras arrancar la jornada en cuarta posición de la Bundesliga",
-    "date": "Fri, 18 Dec 2026 22:24:01 +0100",
-    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/18/6b25a2366d7f4.jpeg",
-    "url": "https://www.marca.com/futbol/bundesliga/cronica/2026/12/18/bayern-sana-heridas-frena-caida.html"
-   },
-   {
-    "id": "MARCA-https://www.marca.com/futbol/copa-rey/2026/12/18/coste-sueno.html",
-    "publisher": "MARCA",
-    "sport": "Fútbol",
-    "title": "El coste de un sueño",
-    "summary": "El Europa necesita 60.000 euros para tener VAR ante el Real Madrid en el Nou Sardenya, una factura que pone a prueba el dinero que le ha dado la propia Copa del Rey",
-    "date": "Fri, 18 Dec 2026 22:21:14 +0100",
-    "image": "https://www.dailymotion.com/crawler/video/xc6dkee",
-    "url": "https://www.marca.com/futbol/copa-rey/2026/12/18/coste-sueno.html"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/tressesenta/20261218/1004264742/1568-relojero-felipe-ii-subio-agua-tajo-100-metros-alcazar-toledo-450-anos-monje-automata-atribuido-aun-camina-smd.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Otros",
-    "title": "Entre los años 1568 y 1569, el relojero de Felipe II subió agua del Tajo casi 100 metros hasta el Alcázar de Toledo",
-    "summary": "A partir del siglo XVI, los <b>técnicos al servicio del poder (</b>ingenieros, pilotos, arquitectos, cosmógrafos, cartógrafos, etc.) empezaron a tener gran protagonismo en las monarquías de los estados modernos por su facultad y capacidad de inventar objetos m",
-    "date": "18 Dec 2026 22:16:18 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/11/11/6af4920323fc8.jpeg",
-    "url": "https://www.mundodeportivo.com/tressesenta/20261218/1004264742/1568-relojero-felipe-ii-subio-agua-tajo-100-metros-alcazar-toledo-450-anos-monje-automata-atribuido-aun-camina-smd.html"
-   },
-   {
-    "id": "AS · Motor-https://as.com/opinion/la-pataleta-de-un-mal-perdedor-f202612-n/",
-    "publisher": "AS · Motor",
-    "sport": "Motor",
-    "title": "La pataleta de un mal perdedor",
-    "summary": "Desde que Marc Márquez conquistó en Portimão su décimo título y luego anunció su retirada, solo ha habido una voz discordante con su grandeza: la de Valentino Rossi.",
-    "date": "Fri, 18 Dec 2026 21:09:33 GMT",
-    "image": "https://img.asmedia.epimg.net/resizer/v2/I6DAR537TZNHFFWRLY5QGIOQU4.jpg?auth=9d3ba83473db776edd6471655eb01fb88c35156076f45e4810fd5c58e8bc1446",
-    "url": "https://as.com/opinion/la-pataleta-de-un-mal-perdedor-f202612-n/"
-   },
-   {
-    "id": "AS · Baloncesto-https://as.com/baloncesto/euroliga/baskonia-paris-en-directo-euroliga-hoy-en-vivo-f202612-n/",
-    "publisher": "AS · Baloncesto",
-    "sport": "Baloncesto",
-    "title": "Baskonia - París, en directo: Euroliga, hoy en vivo",
-    "summary": "Baskonia - París, en directo: Euroliga, hoy en vivo",
-    "date": "Fri, 18 Dec 2026 21:08:45 GMT",
-    "image": "https://img.asmedia.epimg.net/resizer/v2/NYEGHOFTE5KENBTC4NGCZY4M44.jpg?auth=5a76319089273c8d5bf9b17f877d4699a03d3c7660693837765a175b32cb7221",
-    "url": "https://as.com/baloncesto/euroliga/baskonia-paris-en-directo-euroliga-hoy-en-vivo-f202612-n/"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/bundesliga/20261218/1004264780/bayern-no-cierra-puerta-vuelta-lewy-siempre-sera-bienvenido.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Fútbol",
-    "title": "El Bayern no cierra la puerta a la vuelta de Lewy: \"Siempre será bienvenido aquí\"",
-    "summary": "El culebrón de un hipotético regreso de<b> Rober Lewandowski</b> al <b><a href=\"https://www.mundodeportivo.com/futbol/bundesliga/20261218/1004264782/bayern.html\">Bayern de Múnich </a></b>sigue dando mucho de qué hablar en el entorno de la entidad bávara a pesa",
-    "date": "18 Dec 2026 22:03:06 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/files/fp/uploads/2023/05/18/6466408b3c5d4.r_d.2075-835-0.jpeg",
-    "url": "https://www.mundodeportivo.com/futbol/bundesliga/20261218/1004264780/bayern-no-cierra-puerta-vuelta-lewy-siempre-sera-bienvenido.html"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/actualidad/20261218/1004264768/afra-blanco-sindicalista-no-culpa-persona-migrante-jovenes-esten-cobrando-poco-culpa-empresario-no-reparte-dct.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Otros",
-    "title": "Afra Blanco: \"No es culpa de la persona migrante que los jóvenes cobren poco. Es culpa del empresario\"",
-    "summary": "Uno de los temas más polémicos en la actualidad es el tema de la inmigración. Es una realidad que en nuestro país hay diversidad de opiniones sobre los migrantes que llegan en busca una vida mejor. Algunos partidos políticos tienen un discurso que p<b>one en d",
-    "date": "18 Dec 2026 21:53:57 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/10/08/6ac79e0034025.png",
-    "url": "https://www.mundodeportivo.com/actualidad/20261218/1004264768/afra-blanco-sindicalista-no-culpa-persona-migrante-jovenes-esten-cobrando-poco-culpa-empresario-no-reparte-dct.html"
-   },
-   {
-    "id": "AS · Baloncesto-https://as.com/baloncesto/euroliga/el-torbellino-baskonista-arrasa-al-paris-en-el-buesa-f202612-n/",
-    "publisher": "AS · Baloncesto",
-    "sport": "Baloncesto",
-    "title": "El torbellino baskonista arrasa al París en el Buesa",
-    "summary": "El conjunto de Perasovic firmó una primera parte soberana en la que endosó 63 puntos al conjunto de Nadir Hifi",
-    "date": "Fri, 18 Dec 2026 20:46:16 GMT",
-    "image": "https://img.asmedia.epimg.net/resizer/v2/QKW5E4LXC5N7PJ5277MUYGMO4Q.jpg?auth=ef3f68d4095395188d27e1482922f52212be1c454a5cb97ca09e9c5cb60d86e1",
-    "url": "https://as.com/baloncesto/euroliga/el-torbellino-baskonista-arrasa-al-paris-en-el-buesa-f202612-n/"
-   },
-   {
-    "id": "AS · Fútbol-https://as.com/futbol/primera/lukaku-ofrecido-al-celta-f202612-n/",
-    "publisher": "AS · Fútbol",
-    "sport": "Fútbol",
-    "title": "Lukaku, ofrecido al Celta",
-    "summary": "La dirección deportiva celeste ha recibido la llamada de un intermediario planteando la posibilidad de que el internacional belga recale en Vigo en enero.",
-    "date": "Fri, 18 Dec 2026 20:33:04 GMT",
-    "image": "https://vdmedia.as.com/mcv/diarioas/multimedia/20260301/1143287_072901_video_1200.mp4",
-    "url": "https://as.com/futbol/primera/lukaku-ofrecido-al-celta-f202612-n/"
-   },
-   {
-    "id": "MARCA-https://www.marca.com/futbol/atletico/2026/12/18/atletico-madrileno-pierde-dos-nuevos-puntos-algeciras.html",
-    "publisher": "MARCA",
-    "sport": "Otros",
-    "title": "El Atlético Madrileño pierde dos nuevos puntos ante el Algeciras",
-    "summary": "El equipo de Torres empata a uno en Alcalá tras adelantarse... y no ser capaz de mantener la ventaja conseguida con el tanto de Álvaro Santos. Óscar Castro consiguió el tanto visitante",
-    "date": "Fri, 18 Dec 2026 21:22:33 +0100",
-    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/18/6b2590d0bac9c.jpeg",
-    "url": "https://www.marca.com/futbol/atletico/2026/12/18/atletico-madrileno-pierde-dos-nuevos-puntos-algeciras.html"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/actualidad/20261218/1004264751/ministerio-interior-confirma-nuevas-medidas-proteccion-evacuacion-posibles-tsunamis-espana-dct.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Otros",
-    "title": "Nuevas medidas de protección y evacuación ante posibles tsunamis en España",
-    "summary": "El ministro del Interior en funciones, Fernando Grande-Marlaska, ha presidido este jueves 17 de diciembre el X Pleno del Consejo Nacional de Protección Civil, que ha aprobado por unanimidad las dos últimas directrices básicas pendientes de actualización, corre",
-    "date": "18 Dec 2026 21:22:08 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/03/20/69bd4ed979379.jpeg",
-    "url": "https://www.mundodeportivo.com/actualidad/20261218/1004264751/ministerio-interior-confirma-nuevas-medidas-proteccion-evacuacion-posibles-tsunamis-espana-dct.html"
-   },
-   {
-    "id": "AS · Baloncesto-https://as.com/baloncesto/desolacion-con-tyrese-haliburton-f202612-n/",
-    "publisher": "AS · Baloncesto",
-    "sport": "Baloncesto",
-    "title": "Desolación con Haliburton",
-    "summary": "El base estará fuera de juego indefinidamente por una recaída en la distensión del isquiotibial izquierdo. Una noticia devastadora para Indiana Pacers.",
-    "date": "Fri, 18 Dec 2026 20:18:45 GMT",
-    "image": "https://img.asmedia.epimg.net/resizer/v2/X72NDXC2BFLZRPI2DWYU5VTP2A.jpg?auth=daf010ea317a2dde58c097ba01488302170b3ef98df91d39dc52a9776a719ed7",
-    "url": "https://as.com/baloncesto/desolacion-con-tyrese-haliburton-f202612-n/"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/premier-league/20261218/1004264757/maresca.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Otros",
-    "title": "El City no cierra la puerta a fichar: \"En enero pueden pasar muchas cosas\"",
-    "summary": "El entrenador del <b>Manchester City, Enzo Maresca,</b>&nbsp;considera que los jugadores estarían <i>\"muy contentos\"</i> de incorporarse a su plantilla si se realizan fichajes en enero, a pesar de las posibles sanciones que pesan sobre la entidad por 114 infra",
-    "date": "18 Dec 2026 20:54:17 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/18/6b258f08e06ab.jpeg",
-    "url": "https://www.mundodeportivo.com/futbol/premier-league/20261218/1004264757/maresca.html"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/padel/premier-padel/20261218/1004264745/andrea-ustero-elige-entrenador-principal-llevara-proyecto-bea-gonzalez-nombre-apellido.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Otros",
-    "title": "Andrea Ustero elige a su entrenador principal y el que llevará su proyecto con Bea González: este es su nombre y apellido",
-    "summary": "El tablero se mueve con fuerza en el pádel femenino y se desata la tormenta: tres de las cuatro primeras parejas no siguen tras un cierre de curso explosivo. Entre rupturas y lesiones que alteran el trono, el mercado obliga a recomponer jerarquías a toda veloc",
-    "date": "18 Dec 2026 20:48:58 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/files/fp/uploads/2026/12/18/6b2588101723a.r_d.603-624-0.jpeg",
-    "url": "https://www.mundodeportivo.com/padel/premier-padel/20261218/1004264745/andrea-ustero-elige-entrenador-principal-llevara-proyecto-bea-gonzalez-nombre-apellido.html"
-   },
-   {
-    "id": "AS · Baloncesto-https://as.com/baloncesto/euroliga/el-barca-se-asoma-al-abismo-f202612-n/",
-    "publisher": "AS · Baloncesto",
-    "sport": "Baloncesto",
-    "title": "El Barça se asoma al abismo",
-    "summary": "Los azulgranas encadenan seis derrotas consecutivas en Euroliga, su peor racha bajo el actual formato. La baja de Punter y la ausencia de generación, claves. De 8-3 al 8-9. Del coliderato al abismo. Hoy, la Virtus.",
-    "date": "Fri, 18 Dec 2026 19:45:45 GMT",
-    "image": "https://img.asmedia.epimg.net/resizer/v2/A7HWPCK22JM2NBNNLYBJRQWSW4.jpg?auth=6856f1286b945abb3b568222bce691eb350733642b9516bb2dfce95260dd47b2",
-    "url": "https://as.com/baloncesto/euroliga/el-barca-se-asoma-al-abismo-f202612-n/"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/actualidad/20261218/1004264756/pareja-viaja-barcelona-celebrar-luna-miel-no-da-credito-le-sucede-nunca-pense-esto-pasaria-dct.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Otros",
-    "title": "Una pareja viaja a BCN y no da crédito a lo que le sucede: \"Nunca pensé que esto nos pasaría\"",
-    "summary": "Un viaje romántico a <b>Barcelona </b>terminó convirtiéndose en una experiencia que una pareja de turistas difícilmente olvidará. Lo que comenzó como una grabación para guardar un <b>recuerdo de su luna de miel</b> acabó captando un <b>robo en plena calle</b>.",
-    "date": "18 Dec 2026 20:35:07 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/files/fp/uploads/2025/09/06/68bc33e0e24f5.r_d.1170-1008-0.jpeg",
-    "url": "https://www.mundodeportivo.com/actualidad/20261218/1004264756/pareja-viaja-barcelona-celebrar-luna-miel-no-da-credito-le-sucede-nunca-pense-esto-pasaria-dct.html"
-   },
-   {
-    "id": "AS · Fútbol-https://as.com/futbol/primera/aguirre-lleva-a-gaya-a-estar-en-su-prime-701-metros-por-encima-de-los-24-kmh-ante-el-atletico-f202612-n/",
-    "publisher": "AS · Fútbol",
-    "sport": "Fútbol",
-    "title": "Aguirre lleva a Gayà a estar en su prime: 701 metros por encima de los 24 km/h ante el Atlético",
-    "summary": "El capitán afronta la última jornada del año tras ser el jugador más intenso el pasado domingo en el Metropolitano.",
-    "date": "Fri, 18 Dec 2026 19:29:37 GMT",
-    "image": "https://img.asmedia.epimg.net/resizer/v2/HMHD62QT35JGVCSX34XS2C6ID4.jpg?auth=6a20b1be16497fad711a8e7bc08fd2651e2fe2e297bac6e3046685fe5abd25ac",
-    "url": "https://as.com/futbol/primera/aguirre-lleva-a-gaya-a-estar-en-su-prime-701-metros-por-encima-de-los-24-kmh-ante-el-atletico-f202612-n/"
-   },
-   {
-    "id": "AS · Baloncesto-https://as.com/baloncesto/videos/sigue-en-directo-el-ucam-murcia-car-amara-lleida-de-la-jornada-14-de-la-liga-u-f202612-v/",
-    "publisher": "AS · Baloncesto",
-    "sport": "Baloncesto",
-    "title": "Sigue en directo el UCAM Murcia CAR - Amara Lleida de la jornada 14 de la Liga U",
-    "summary": "Afrontamos la jornada número 14 de la Liga U con un partido espectacular entre murcianos y ilerdenses.",
-    "date": "Fri, 18 Dec 2026 19:26:09 GMT",
-    "image": "https://www.youtube.com/watch?v=q_AxhXZdsRU",
-    "url": "https://as.com/baloncesto/videos/sigue-en-directo-el-ucam-murcia-car-amara-lleida-de-la-jornada-14-de-la-liga-u-f202612-v/"
    }
   ],
   "errors": [],
