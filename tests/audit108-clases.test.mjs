@@ -1,4 +1,4 @@
-/* Auditoría 4 (test.108) — informe de clases a escala (E-2):
+/* Auditoría 4 (test.109) — informe de clases a escala (E-2):
    detalle, lista del alumno, tabla de alumnos y características
    paginados con «Mostrar más» y contador, y PDF acotado a 30
    páginas declarado antes de generar y dentro del propio PDF.

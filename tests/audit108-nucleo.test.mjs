@@ -1,4 +1,4 @@
-/* Auditoría 4 · núcleo (test.108): evento que cruza medianoche, .ics
+/* Auditoría 4 · núcleo (test.109): evento que cruza medianoche, .ics
    válido con RRULE, copia manipulada saneada, insignia por cobrar,
    festivos calculados, hora local de instantáneas, cuota, aviso al
    compartir el día y toast de éxito tras guardado fallido.
@@ -94,4 +94,16 @@ test("botones × con etiqueta accesible", () => {
   assert.match(app, /aria-label="Eliminar '\+esc\(x\.title\|\|"elemento"\)\+'"/);
   assert.match(app, /aria-label="Eliminar hábito /);
   assert.match(app, /aria-label="Quitar de guardadas: /);
+});
+
+test("conexiones finales: informe PDF, copia >5000, instantánea, biblioteca, noticias", () => {
+  assert.match(app, /confirmPlainExport:confirmPlainExport,confirm:confirmDialog/);
+  assert.doesNotMatch(app, /La copia contiene demasiados archivos adjuntos/);
+  assert.match(app, /overflowIds\|\|\[\]\)\.map\(id=>\(\{id,reason:"adjunto fuera del límite de 5000/);
+  assert.match(app, /const audiobookIds=meta\.audiobookAttachmentIds\|\|\[\]/);
+  assert.match(app, /meta\.items\.filter\(x=>!x\.missing\)/);
+  assert.match(app, /getAttachmentMetadata\(dataKey,favId\)/);
+  assert.match(app, /await loadNews\(false\)/);
+  assert.match(app, /registerNewsFailure\(\)/);
+  assert.match(app, /result\.warning\)toast\(result\.warning\)/);
 });

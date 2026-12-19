@@ -1,7 +1,18 @@
 Mi Todo — preview-release
 Fecha: 2026-12-19
-Build: 2.0.0-test.108
+Build: 2.0.0-test.109
 Rama: mi-dia-2-0
+
+Cambios de esta versión (conexiones finales de la cuarta auditoría):
+- Informe de clases: si el PDF supera 30 páginas, la app te lo dice con el número exacto y te ofrece generar las primeras 30 declaradas dentro del propio PDF, o cancelar.
+- Copia cifrada con más de 5.000 adjuntos: ya no se bloquea antes de planificar; los que no entran quedan declarados dentro del archivo, también en la copia previa a restaurar.
+- Instantánea a Archivos: se clasifica con los datos de la propia instantánea (no con los actuales) y, si faltan archivos, te avisa antes de crearla aunque el resto entre entero.
+- Biblioteca: favorito, etiquetas y nota se leen de los metadatos ligeros, sin descifrar el adjunto entero.
+- Noticias: la actualización automática pasa por la puerta de reintentos y registra éxitos y fallos, para no insistir sin red al reabrir.
+- Repaso de oposiciones: si no se pudiera cifrar al desbloquear, el aviso exacto se muestra en pantalla.
+- Validación de GitHub en verde: el temporizador de timeout de Nominatim ya no usa unref, que en Node 22 (CI) dejaba la promesa colgada y cancelaba pruebas; en el navegador no cambia nada y el timeout se sigue cumpliendo.
+- Service Worker actualizado a v179 (caché renovada, con activación bajo demanda).
+
 
 Cambios de esta versión (cuarta auditoría completa: arreglos y cierre del desarrollo por el momento):
 - Apple Calendar: un evento para mañana ya no exporta la fecha de finalización de hoy (el formulario ya no la precarga y avisa si el fin es anterior al inicio); el archivo .ics nunca lleva el fin antes que el inicio, y las repeticiones diarias/semanales/mensuales/anuales viajan con su regla de repetición (RRULE) hasta su fecha de fin si la tiene. Un evento de 23:00 a 01:00 sin fecha de fin ya cubre también el día siguiente en la Agenda.

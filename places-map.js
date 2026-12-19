@@ -274,7 +274,7 @@ function fetchNominatim(fetchImpl, url, options){
       err.timeoutMs = timeoutMs;
       reject(err);
     }, timeoutMs);
-    if (timer && typeof timer.unref === "function") timer.unref();
+    /* Sin unref: el timeout debe dispararse sí o sí (en CI con Node 22, unref dejaba la promesa colgada y cancelaba 12 pruebas). */
   });
   return Promise.race([
     Promise.resolve().then(function(){ return fetchImpl(url, init); }),
