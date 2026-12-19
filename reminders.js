@@ -1,3 +1,4 @@
+function plural(n,sing,plur){return Number(n)===1?sing:plur}
 // Mi Todo · Calendario y recordatorios (reminders.js v2)
 // Llevar eventos deportivos, tareas, avisos y turnos a Apple Calendar
 // mediante un archivo .ics generado en el dispositivo, y avisos dentro
@@ -879,7 +880,7 @@
         return '<option value="' + v + '"' + (Number(prefs.days) === v ? " selected" : "") + '>' + (v === 365 ? "Todo el año" : "Próximos " + v + " días") + '</option>';
       }).join("") + '</select></div>' +
       '</div>' +
-      '<p class="muted" data-sync-count>Se exportarán ' + items.length + ' elemento(s) en el periodo elegido.</p>' +
+      '<p class="muted" data-sync-count>Se exportarán ' + items.length+' '+plural(items.length,"elemento","elementos")+' en el periodo elegido.</p>' +
       '<div class="toolbar"><button class="btn primary" data-sync-download>Descargar archivo .ics</button>' +
       '<button class="btn secondary" data-sync-open-calendar>Ir a la agenda</button></div>' +
       (lastExport ? '<small class="muted">Última exportación: ' + escHtml(lastExport) + '.</small>' : '') +
@@ -941,7 +942,7 @@
         data.settings.calendarSync = prefs;
         try { await api.save(); } catch (err) { /* la descarga ya se hizo; el aviso de fecha es secundario */ }
         renderPanel(root, api);
-        api.toast("Calendario exportado (" + items.length + " elemento(s)). Ábrelo con Apple Calendar.");
+        api.toast("Calendario exportado (" + items.length+" "+plural(items.length,"elemento","elementos")+"). Ábrelo con Apple Calendar.");
       } catch (err) {
         api.toast("No se pudo generar el archivo .ics.");
       }

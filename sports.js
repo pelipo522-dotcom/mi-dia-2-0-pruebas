@@ -1,3 +1,4 @@
+function plural(n,sing,plur){return Number(n)===1?sing:plur}
 /* Mi Todo · Centro deportivo conectado
  * Fuentes públicas: ESPN scoreboard (no oficial), OpenF1 y TheSportsDB.
  * Preferencias y caché se guardan dentro de la configuración local cifrada.
@@ -862,7 +863,7 @@ function renderFilteredEvents(){
  const key=cacheKey(current.sport,current.league,current.dateOffset,current.otherSport),cache=cacheFor(mountedSettings,key),list=root.querySelector("#sportsEventList"),count=root.querySelector("#sportsCount");
  if(!list)return;const rows=filterEvents(cache?.events||[]);
  list.innerHTML=rows.length?agendaGroupsHTML(rows,mountedSettings):'<div class="empty">No hay eventos para este filtro.</div>';
- if(count)count.textContent=rows.length+" eventos";
+ if(count)count.textContent=rows.length+" "+plural(rows.length,"evento","eventos");
  root.querySelectorAll("[data-status-filter]").forEach(b=>b.classList.toggle("active",b.dataset.statusFilter===current.statusFilter));
 }
 
@@ -1051,7 +1052,7 @@ async function refreshInner(force){
   mountedSettings={...mountedSettings,cache};await saveSettings();
   renderFilteredEvents();
   status.textContent="Actualizado: "+new Date(fetchedAt).toLocaleString("es-ES")+" · "+(failures.length?"Algunas fechas o competiciones no respondieron; se conservan sus últimos datos disponibles.":fresh.length?"Calendario de 30 días consultado correctamente.":"La fuente respondió, pero no comunicó eventos en esta ventana de 30 días.");
-  count.textContent=filterEvents(events).length+" eventos";
+  count.textContent=filterEvents(events).length+" "+plural(filterEvents(events).length,"evento","eventos");
   const pill=root.querySelector(".sports-toolbar-top .pill");if(pill)pill.textContent="Última consulta: "+new Date(fetchedAt).toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"});
  }catch(error){
   if(generation!==refreshGeneration||root!==mountedRoot)return;

@@ -1,7 +1,15 @@
 Mi Todo — preview-release
 Fecha: 2026-12-19
-Build: 2.0.0-test.109
+Build: 2.0.0-test.110
 Rama: mi-dia-2-0
+
+Cambios de esta versión (pulido final de textos):
+- Plurales correctos en toda la app: ya no se lee «1 elemento(s)» ni «1 PDF(s)»; cada cantidad lleva su singular o plural en español.
+- Lotería: el lugar de compra «Online» pasa a «En línea»; tus décimos guardados con el nombre antiguo se siguen viendo bien.
+- Avisos emergentes más breves y se retiran al cambiar de módulo, para no tapar contenido.
+- Accesibilidad: los campos de los formularios anuncian su nombre en español a VoiceOver.
+- Service Worker actualizado a v180 (caché renovada, con activación bajo demanda).
+
 
 Cambios de esta versión (conexiones finales de la cuarta auditoría):
 - Informe de clases: si el PDF supera 30 páginas, la app te lo dice con el número exacto y te ofrece generar las primeras 30 declaradas dentro del propio PDF, o cancelar.

@@ -1,3 +1,4 @@
+function plural(n,sing,plur){return Number(n)===1?sing:plur}
 "use strict";
 (() => {
   const LEGACY_KEY = "midia20_data";
@@ -299,7 +300,7 @@
         if (typeof MiDiaStorage.listAutoSnapshots === "function") snapshots = await MiDiaStorage.listAutoSnapshots();
       } catch {}
       const failure = new Error(snapshots.length
-        ? "Tu contraseña es correcta, pero los datos principales están dañados y no se pueden descifrar. No se ha modificado nada. Hay " + snapshots.length + " instantánea(s) automática(s) interna(s); la más reciente es del " + String(snapshots[0].createdAt).slice(0, 10) + ". Escribe tu contraseña maestra y pulsa «Restaurar la instantánea más reciente» para recuperar ese estado."
+        ? "Tu contraseña es correcta, pero los datos principales están dañados y no se pueden descifrar. No se ha modificado nada. Hay " + snapshots.length+" "+plural(snapshots.length,"instantánea","instantáneas")+""+" "+plural(snapshots.length,"automática","automáticas")+""+" "+plural(snapshots.length,"interna","internas")+"; la más reciente es del " + String(snapshots[0].createdAt).slice(0, 10) + ". Escribe tu contraseña maestra y pulsa «Restaurar la instantánea más reciente» para recuperar ese estado."
         : "Tu contraseña es correcta, pero los datos principales están dañados y no se pueden descifrar. No se ha modificado nada y no hay instantáneas automáticas internas. Si tienes una copia cifrada en Archivos, consérvala: es la vía de recuperación.");
       failure.code = "MAIN_DATA_CORRUPT";
       failure.snapshotCount = snapshots.length;

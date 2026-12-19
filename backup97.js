@@ -1,3 +1,4 @@
+function plural(n,sing,plur){return Number(n)===1?sing:plur}
 /* Mi Todo — Aviso de copia de seguridad (test.97).
    La app avisa en Inicio y en el Asesor cuando llevas tiempo sin hacer
    una copia de seguridad cifrada, para no perder nada si le pasa algo al
@@ -624,14 +625,14 @@ function partialBackupWarningText(plan) {
       snapshotBytesText(plan.excludedAudiobookBytes) + ")");
   }
   if (plan.excludedOtherCount) {
-    parts.push(plan.excludedOtherCount + " adjunto(s) más");
+    parts.push(plan.excludedOtherCount+" "+plural(plan.excludedOtherCount,"adjunto","adjuntos")+" más");
   }
   return "Tus adjuntos ocupan " + snapshotBytesText(plan.totalBytes) +
     " en total (" + (plan.totalCount || plan.included.length + plan.excluded.length) +
-    " archivo(s)) y una copia admite " + snapshotBytesText(plan.limitBytes) +
+    " " + plural(plan.totalCount || plan.included.length + plan.excluded.length, "archivo", "archivos") + ") y una copia admite " + snapshotBytesText(plan.limitBytes) +
     " y " + (plan.limitCount || BACKUP_ATTACHMENT_LIMIT_COUNT) +
     " archivos de adjuntos. La copia se creará igualmente con todos tus datos y " +
-    plan.included.length + " adjunto(s) (" + snapshotBytesText(plan.includedBytes) +
+    plan.included.length+" "+plural(plan.included.length,"adjunto","adjuntos")+" (" + snapshotBytesText(plan.includedBytes) +
     "); quedarán fuera " + parts.join(" y ") +
     ", declarado dentro de la propia copia. Si restauras esta copia en este dispositivo, los archivos que ya estén aquí se conservan; en un dispositivo nuevo faltarían los excluidos y tendrías que volver a añadirlos.";
 }
@@ -644,9 +645,8 @@ function partialRestoreResultText(declaration, result) {
     ? result.missingDeclaredAttachments.length : 0;
   var kept = result && Number.isSafeInteger(result.keptAttachmentCount)
     ? result.keptAttachmentCount : 0;
-  var text = "Era una copia parcial: " + declaration.excludedCount +
-    " adjunto(s) quedaron fuera al crearla (" + snapshotBytesText(declaration.excludedBytes) + ").";
-  if (kept) text += " Se han conservado " + kept + " archivo(s) que ya estaban en este dispositivo.";
+  var text = "Era una copia parcial: " + declaration.excludedCount+" "+plural(declaration.excludedCount,"adjunto","adjuntos")+" "+(declaration.excludedCount===1?"quedó":"quedaron")+" fuera al crearla (" + snapshotBytesText(declaration.excludedBytes) + ").";
+  if (kept) text += " Se han conservado " + kept+" "+plural(kept,"archivo","archivos")+" que ya estaban en este dispositivo.";
   if (missing) {
     text += " Faltan " + missing + " de los excluidos porque no estaban en este dispositivo: vuelve a añadirlos si los necesitas (por ejemplo, los PDF de Audiolibro).";
   } else if (declaration.excludedCount) {
@@ -706,13 +706,13 @@ function snapshotRestoreResultText(result) {
   var changed = Array.isArray(result.changedAttachments) ? result.changedAttachments.length : 0;
   var kept = Number.isSafeInteger(result.keptAttachmentCount) ? result.keptAttachmentCount : 0;
   if (missing) {
-    parts.push(missing + " archivo(s) de la instantánea ya no estaban en este dispositivo y no se han podido recuperar desde ella (las instantáneas no duplican los archivos): vuelve a añadirlos si los necesitas");
+    parts.push(missing+" "+plural(missing,"archivo","archivos")+" de la instantánea "+(missing===1?"ya no estaba en este dispositivo y no se ha podido recuperar":"ya no estaban en este dispositivo y no se han podido recuperar")+" desde ella (las instantáneas no duplican los archivos): vuelve a añadirlos si los necesitas");
   }
   if (changed) {
-    parts.push(changed + " archivo(s) habían cambiado desde la instantánea y se ha conservado su versión actual");
+    parts.push(changed+" "+plural(changed,"archivo","archivos")+" "+(changed===1?"había cambiado desde la instantánea y se ha conservado su versión actual":"habían cambiado desde la instantánea y se ha conservado su versión actual"));
   }
   if (kept) {
-    parts.push("se han conservado " + kept + " archivo(s) añadidos después de la instantánea");
+    parts.push("se han conservado " + kept+" "+plural(kept,"archivo","archivos")+" añadidos después de la instantánea");
   }
   if (!parts.length) return "";
   return "Aviso: " + parts.join("; ") + ".";

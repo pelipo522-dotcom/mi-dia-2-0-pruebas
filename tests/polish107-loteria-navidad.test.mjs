@@ -432,7 +432,7 @@ test("formulario de Navidad: campos pintados, guardar sin red y detalle en el hi
   assert.match(root.innerHTML, /Sorteo: .*22 de diciembre de \d{4}/);
   assert.match(root.innerHTML, /Guardar mi décimo/);
   assert.match(root.innerHTML, /Administración/);
-  assert.match(root.innerHTML, /Online/);
+  assert.match(root.innerHTML, /En línea/);
 
   input(root, "lotDecimo", "01234");
   input(root, "lotSerie", "987");

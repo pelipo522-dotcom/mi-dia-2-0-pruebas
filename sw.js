@@ -4,21 +4,21 @@
 // Los recursos esenciales deben estar disponibles para activar la PWA.
 // OCR/PDF y otros recursos pesados son opcionales: un fallo en ellos no
 // debe impedir instalar ni actualizar la aplicación principal.
-const CACHE_NAME = "mi-dia-2-0-v179";
+const CACHE_NAME = "mi-dia-2-0-v180";
 
 const CORE_FILES = [
   "./",
   "./index.html",
   "./styles.css?v=62",
-  "./app.js?v=139",
+  "./app.js?v=140",
   "./crypto.js?v=4",
   "./db.js?v=29",
-  "./security.js?v=17",
-  "./sports.js?v=32",
-  "./lottery.js?v=4",
+  "./security.js?v=18",
+  "./sports.js?v=33",
+  "./lottery.js?v=5",
   "./stickers.js?v=2",
   "./tarot.js?v=2",
-  "./reminders.js?v=9",
+  "./reminders.js?v=10",
   "./manifest.json",
   "./icon.svg"
 ];
@@ -56,7 +56,7 @@ const OPTIONAL_FILES = [
   "./diary96.js?v=3",
   "./finance96.js?v=5",
   "./whatsapp-share.js?v=3",
-  "./backup97.js?v=7",
+  "./backup97.js?v=8",
   "./weather7.js?v=2",
   "./currency.js?v=2",
   "./accent97.js?v=2",
@@ -67,7 +67,7 @@ const OPTIONAL_FILES = [
   "./games.js?v=5",
   "./decide.js?v=2",
   "./gas.js?v=7",
-  "./audiolibro.js?v=4",
+  "./audiolibro.js?v=5",
   "./tv.js?v=4",
   "./quotes.js?v=2",
   "./health-import.js?v=2",

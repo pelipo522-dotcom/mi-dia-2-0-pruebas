@@ -1,4 +1,4 @@
-/* Auditoría 4 · test.109: .ics válido y repeticiones.
+/* Auditoría 4 · test.110: .ics válido y repeticiones.
    - DTEND siempre posterior a DTSTART, también con la endDate
      precargada en el pasado al crear un evento futuro (hallazgo 1
      de navegador-nucleo.md) y cruzando medianoche.

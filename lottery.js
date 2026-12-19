@@ -137,7 +137,7 @@ function nacionalPrizeLine(label, p){
 }
 
 /* ---------- Navidad y El Niño: fechas, campos y parte del premio ---------- */
-var PLACE_TYPES = ["Administración", "Bar", "Trabajo", "Online", "Otro"];
+var PLACE_TYPES = ["Administración", "Bar", "Trabajo", "En línea", "Otro"];
 var MONTHS_ES = ["enero", "febrero", "marzo", "abril", "mayo", "junio",
   "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 var WEEKDAYS_ES = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
@@ -215,6 +215,7 @@ function nacionalPrizeText(centsPerDecimo, entry){
 function placeLabel(entry){
   if (!entry || typeof entry !== "object") return "";
   var type = scalarText(entry.placeType).trim();
+  if (type === "Online") type = "En línea"; /* registros de versiones anteriores */
   var place = scalarText(entry.place).trim();
   if (type && place && type.toLowerCase() !== place.toLowerCase()) return type + " · " + place;
   return place || type;
@@ -290,6 +291,7 @@ function buildSpecialTicket(game, inp, todayIso){
       return { error: "Tu parte no puede ser más que el dinero jugado en total." };
   }
   var placeType = scalarText(inp.placeType).trim();
+  if (placeType === "Online") placeType = "En línea";
   if (placeType && PLACE_TYPES.indexOf(placeType) < 0) placeType = "Otro";
   var place = scalarText(inp.place).trim().slice(0, 80);
   var drawDate = specialDrawDate(game, todayIso);

@@ -1,4 +1,4 @@
-/* Auditoría 4 · test.109: fuentes externas.
+/* Auditoría 4 · test.110: fuentes externas.
    - Goleadores: respuesta ESPN 200 con tablas vacías no sobrescribe
      la última buena (E-3); tablas parciales conservadas y declaradas.
    - Cachés con fecha futura no son frescas (E-6) en Deportes y

@@ -1,4 +1,4 @@
-/* Auditoría 4 · núcleo (test.109): evento que cruza medianoche, .ics
+/* Auditoría 4 · núcleo (test.110): evento que cruza medianoche, .ics
    válido con RRULE, copia manipulada saneada, insignia por cobrar,
    festivos calculados, hora local de instantáneas, cuota, aviso al
    compartir el día y toast de éxito tras guardado fallido.

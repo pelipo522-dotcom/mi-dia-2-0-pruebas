@@ -1,3 +1,4 @@
+function plural(n,sing,plur){return Number(n)===1?sing:plur}
 /* Mi Todo · Módulo Audiolibro (test.105).
    Sube PDFs (pensado también para decenas de temas de oposiciones) y la
    app los lee en voz alta en español, todo local en el iPhone:
@@ -280,7 +281,7 @@ function attachmentBackupWarning(libraryBytes, libraryCount, totals) {
   var other = hasTotals
     ? Math.max(0, Number(totals.otherBytes != null ? totals.otherBytes : total - library) || 0)
     : 0;
-  var base = "Tu biblioteca ocupa " + formatBytes(library) + " en " + count + " documento(s)" +
+  var base = "Tu biblioteca ocupa " + formatBytes(library) + " en " + count+" "+plural(count,"documento","documentos")+"" +
     (hasTotals
       ? "; todos tus adjuntos (biblioteca, fotos, voz y documentos) ocupan " + formatBytes(total) +
         (other > 0 ? ", de los que " + formatBytes(other) + " no son de Audiolibro" : "") + ". "
@@ -663,7 +664,7 @@ async function addFiles(files) {
   var added = 0, problems = [];
   for (var i = 0; i < list.length; i++) {
     var file = list[i];
-    if (state.cancelRequested) { problems.push("Añadido cancelado: quedan " + (list.length - i) + " archivo(s) sin procesar."); break; }
+    if (state.cancelRequested) { problems.push("Añadido cancelado: " + (list.length - i === 1 ? "queda 1 archivo" : "quedan " + (list.length - i) + " archivos") + " sin procesar."); break; }
     var invalid = validatePdfMeta(file);
     if (invalid) { problems.push(invalid); continue; }
     var title = titleFromFileName(file.name);
@@ -720,11 +721,11 @@ async function addFiles(files) {
     }
   }
   state.busy = ""; state.progress = null;
-  state.status = added ? ("✅ " + added + " PDF(s) añadido(s) a tu biblioteca, cifrados en este dispositivo.") : "";
+  state.status = added ? ("✅ " + added+" "+plural(added,"PDF","PDF")+""+" "+plural(added,"añadido","añadidos")+" a tu biblioteca, cifrados en este dispositivo.") : "";
   state.error = problems.join(" ");
   await refreshStorage();
   render();
-  if (added) toast(added + " PDF(s) añadido(s) a Audiolibro.");
+  if (added) toast(added+" "+plural(added,"PDF","PDF")+""+" "+plural(added,"añadido","añadidos")+" a Audiolibro.");
 }
 
 async function openBook(id) {
@@ -898,7 +899,7 @@ function playerHtml() {
       esc(v.name) + " (" + esc(v.lang) + ")</option>";
   }).join("");
   var head = '<div class="section-head"><div><h3>🎧 ' + esc(book.title) + "</h3><p>" +
-    formatBytes(book.size) + " · " + book.pages + " página(s)" +
+    formatBytes(book.size) + " · " + book.pages+" "+plural(book.pages,"página","páginas")+"" +
     (book.source === "ocr" ? " · texto reconocido con OCR local" : book.source === "sin-texto" ? " · sin texto (escaneado)" : "") +
     "</p></div></div>";
   if (book.source === "sin-texto" || !state.pagesText) {
@@ -1000,7 +1001,7 @@ function render() {
     "</p>" + progressHtml() + "</section>" +
     playerHtml() +
     '<section class="card"><div class="section-head"><div><h3>📚 Mi biblioteca</h3><p>' +
-      state.items.length + " documento(s) · " + formatBytes(totalBytes) + "</p></div></div>" +
+      state.items.length+" "+plural(state.items.length,"documento","documentos")+" · " + formatBytes(totalBytes) + "</p></div></div>" +
     '<div class="audiobook-toolbar">' +
       '<input class="search-input" type="search" data-audiobook-search placeholder="Buscar por nombre (ej. tema 12)…" ' +
         'aria-label="Buscar en la biblioteca" autocomplete="off" value="' + esc(state.query) + '">' +
