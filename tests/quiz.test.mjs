@@ -286,7 +286,7 @@ test("mount ofrece el selector de modo y el bloque de temas en oposiciones", () 
   root.click({ "data-quiz-mode": "oposiciones" });
   assert.match(root.innerHTML, /quizBlock/);
   assert.match(root.innerHTML, /Todos los temas \(1-72\)/);
-  assert.match(root.innerHTML, /preguntas, 2 por cada uno de los 72 temas/);
+  assert.match(root.innerHTML, /preguntas, 4 por cada uno de los 72 temas/);
   for (const block of Quiz._test.BLOCKS) {
     assert.ok(root.innerHTML.includes(block.label), "Falta el bloque " + block.id);
   }

@@ -1136,6 +1136,12 @@
   }
   async function exportPdf() {
     if (!currentModel) return;
+    // B-28: el PDF va en claro; aviso previo con diálogo propio.
+    if (api && typeof api.confirmPlainExport === "function" &&
+        !(await api.confirmPlainExport("el PDF del informe"))) {
+      say("Exportación cancelada. No se ha generado ningún PDF.");
+      return;
+    }
     var vm = currentModel.vm, range = currentModel.range;
     var generatedAt = new Date().toLocaleString("es-ES", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
     say("Preparando el PDF…");

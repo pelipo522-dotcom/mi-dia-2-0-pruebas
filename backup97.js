@@ -21,6 +21,14 @@ var VERSION = 1;
    de Inicio lo usan a través de backupWarningStatus. */
 var BACKUP_WARNING_DAYS = 30;
 
+/* Punto 4 (test.105): umbral del aviso de instantánea compartida a
+   Archivos. Si la última instantánea compartida (o copia confirmada en
+   Archivos) tiene MÁS de 7 días, Inicio avisa. Es un aviso distinto y
+   anterior al de copia manual de 30 días: cuando el de 30 días ya se
+   está mostrando, este se calla para no duplicar (ver
+   snapshotShareWarningStatus, opción backupWarningShowing). */
+var SNAPSHOT_SHARE_WARNING_DAYS = 7;
+
 /* Colecciones de datos del usuario (las mismas que defaults() en app.js,
    salvo los ajustes y los mapas de marcas, que se comprueban aparte).
    Si cualquiera tiene al menos un elemento, hay datos que proteger. */
@@ -216,10 +224,126 @@ function markBackupConfirmed(settings) {
   var previous = (settings && settings.lastBackupAt) || "";
   if (settings && typeof settings === "object") {
     settings.lastBackupAt = backupConfirmedAt();
+    settings.lastFilesCopyAt = settings.lastBackupAt;
   }
   return previous;
 }
 
+
+
+/* ---------- Instantánea compartida a Archivos (punto 4, test.105) ---------- */
+
+/* Fecha efectiva de la última copia que salió de la app hacia Archivos:
+   la más reciente entre la instantánea compartida
+   (settings.lastSnapshotSharedAt) y la copia manual confirmada
+   (settings.lastBackupAt / settings.lastFilesCopyAt). Así, hacer la
+   copia manual también pone a cero este aviso y no se duplica el
+   recordatorio de 30 días. Devuelve {at, source} o null si nunca. */
+function lastFilesCopy(input) {
+  var opts = input || {};
+  var candidates = [
+    { at: opts.lastSnapshotSharedAt, source: "snapshot" },
+    { at: opts.lastFilesCopyAt, source: "copy" },
+    { at: opts.lastBackupAt, source: "copy" }
+  ].filter(function (c) { return isoToDays(c.at) !== null; });
+  if (!candidates.length) return null;
+  candidates.sort(function (a, b) { return isoToDays(b.at) - isoToDays(a.at); });
+  return candidates[0];
+}
+
+/* snapshotShareWarningStatus({lastSnapshotSharedAt, lastBackupAt,
+   lastFilesCopyAt, hasData, todayIso, dismissedUntil, neverHintSeen,
+   backupWarningShowing}):
+   - sin datos: no avisa ("no-data").
+   - nunca se compartió ninguna instantánea ni copia y hay datos:
+     aviso suave UNA vez ("never"), hasta que se descarta
+     (neverHintSeen) o se comparte algo.
+   - la última salida a Archivos tiene más de 7 días: avisa
+     ("overdue"), salvo que se haya descartado hasta una fecha futura
+     (dismissedUntil, descarte temporal) o que ya se esté mostrando el
+     aviso de copia de 30 días (backupWarningShowing), para no
+     duplicar avisos de copia en Inicio. */
+function snapshotShareWarningStatus(input) {
+  var opts = input || {};
+  var last = lastFilesCopy(opts);
+  var days = last ? daysSince(last.at, opts.todayIso) : null;
+  var base = {
+    show: false, reason: "ok", daysSinceLastShared: days,
+    lastSharedAt: last ? last.at : "", source: last ? last.source : "",
+    thresholdDays: SNAPSHOT_SHARE_WARNING_DAYS
+  };
+  if (!opts.hasData) { base.reason = "no-data"; return base; }
+  if (!last) {
+    if (opts.backupWarningShowing) { base.reason = "covered-by-backup-warning"; return base; }
+    if (opts.neverHintSeen) { base.reason = "never-seen"; return base; }
+    base.show = true; base.reason = "never"; return base;
+  }
+  if (days === null || days <= SNAPSHOT_SHARE_WARNING_DAYS) return base;
+  if (opts.backupWarningShowing) { base.reason = "covered-by-backup-warning"; return base; }
+  if (opts.dismissedUntil && isoToDays(opts.dismissedUntil) !== null &&
+      isoToDays(opts.dismissedUntil) > isoToDays(opts.todayIso || todayIso())) {
+    base.reason = "dismissed"; return base;
+  }
+  base.show = true; base.reason = "overdue"; return base;
+}
+
+/* Tarjeta de Inicio del aviso de 7 días. Declara el umbral en la
+   propia tarjeta, es descartable (botón data-action que conecta
+   app.js: pospone el aviso) y lleva a Ajustes, donde están las
+   instantáneas con su botón «Guardar en Archivos». */
+function snapshotShareWarningCardHtml(status, opts) {
+  if (!status || !status.show) return "";
+  var options = opts || {};
+  var detail;
+  if (status.reason === "never") {
+    detail = "Todavía no has compartido ninguna instantánea a Archivos. Las instantáneas automáticas viven dentro de la app: si pierdes el móvil, se pierden con ella. Comparte una a Archivos cuando puedas; a partir de entonces te avisaremos si pasan más de " +
+      SNAPSHOT_SHARE_WARNING_DAYS + " días sin compartir otra.";
+  } else {
+    detail = "Han pasado " + status.daysSinceLastShared + " días desde la última " +
+      (status.source === "snapshot" ? "instantánea compartida a Archivos" : "copia guardada en Archivos") +
+      " (avisamos cuando pasan más de " + SNAPSHOT_SHARE_WARNING_DAYS + " días).";
+    if (status.lastSharedAt) {
+      var shown = typeof options.formatDate === "function"
+        ? options.formatDate(String(status.lastSharedAt).slice(0, 10))
+        : String(status.lastSharedAt).slice(0, 10);
+      detail += " Última vez: " + esc(shown) + ".";
+    }
+    detail += " Las instantáneas internas no sustituyen a la copia en Archivos.";
+  }
+  return '<section class="card expiry-alert snapshot-share-card">' +
+    '<div class="section-head"><div><h3>Guarda una instantánea en Archivos</h3><p>' + detail + '</p></div></div>' +
+    '<div class="toolbar"><button class="btn primary" data-go="settings">Ir a las instantáneas</button>' +
+    '<button class="btn secondary" data-action="dismiss-snapshot-share-warning">Ahora no</button></div>' +
+    '<small class="muted">Aviso local y descartable: «Ahora no» lo pospone una semana' +
+    (status.reason === "never" ? " y este aviso suave de primera vez no se repetirá" : "") +
+    '. Es distinto del recordatorio de copia manual de 30 días, que sigue en Ajustes.</small></section>';
+}
+
+/* Sella en los ajustes que una instantánea se ha compartido hacia
+   Archivos (hoja de compartir completada o descarga iniciada: iOS no
+   permite saber si se eligió Archivos, y la interfaz lo declara así).
+   También actualiza lastFilesCopyAt. Devuelve los valores anteriores
+   para poder revertir si el guardado falla. */
+function markSnapshotShared(settings) {
+  var previous = {
+    lastSnapshotSharedAt: (settings && settings.lastSnapshotSharedAt) || "",
+    lastFilesCopyAt: (settings && settings.lastFilesCopyAt) || ""
+  };
+  if (settings && typeof settings === "object") {
+    var now = backupConfirmedAt();
+    settings.lastSnapshotSharedAt = now;
+    settings.lastFilesCopyAt = now;
+  }
+  return previous;
+}
+
+/* Sella que una copia (manual confirmada o respaldo previo) quedó en
+   Archivos, sin tocar la fecha de instantánea compartida. */
+function markFilesCopySaved(settings) {
+  var previous = (settings && settings.lastFilesCopyAt) || "";
+  if (settings && typeof settings === "object") settings.lastFilesCopyAt = backupConfirmedAt();
+  return previous;
+}
 
 /* ---------- Cuarentena (B-07): textos para la interfaz ---------- */
 
@@ -358,6 +482,11 @@ function createAutoSnapshotScheduler(opts) {
 window.MiDiaBackup97 = Object.freeze({
   VERSION: VERSION,
   BACKUP_WARNING_DAYS: BACKUP_WARNING_DAYS,
+  SNAPSHOT_SHARE_WARNING_DAYS: SNAPSHOT_SHARE_WARNING_DAYS,
+  snapshotShareWarningStatus: snapshotShareWarningStatus,
+  snapshotShareWarningCardHtml: snapshotShareWarningCardHtml,
+  markSnapshotShared: markSnapshotShared,
+  markFilesCopySaved: markFilesCopySaved,
   backupWarningStatus: backupWarningStatus,
   hasUserData: hasUserData,
   backupWarningText: backupWarningText,
@@ -373,7 +502,7 @@ window.MiDiaBackup97 = Object.freeze({
   snapshotBytesText: snapshotBytesText,
   createAutoSnapshotScheduler: createAutoSnapshotScheduler,
   /* Expuestos solo para pruebas automatizadas (node --test / node --check). */
-  _test: { DATA_COLLECTIONS: DATA_COLLECTIONS, daysSince: daysSince, isoToDays: isoToDays }
+  _test: { DATA_COLLECTIONS: DATA_COLLECTIONS, daysSince: daysSince, isoToDays: isoToDays, lastFilesCopy: lastFilesCopy }
 });
 
 })();

@@ -12,7 +12,11 @@
 
   function storageError(error, fallback = "No se pudo completar la operación de almacenamiento.") {
     if (error?.name === "QuotaExceededError" || /quota|storage full|disk full/i.test(error?.message || "")) {
-      return new Error("El almacenamiento del iPhone o del navegador está lleno. Libera espacio o elimina archivos que ya no necesites y vuelve a intentarlo. No cierres la aplicación mientras se recupera.");
+      // B-21 (test.105): código propio para que la interfaz distinga
+      // «disco lleno» de otros fallos y no parezca que se guardó.
+      const full = new Error("El almacenamiento del iPhone o del navegador está lleno. Libera espacio o elimina archivos que ya no necesites y vuelve a intentarlo. No cierres la aplicación mientras se recupera.");
+      full.code = "STORAGE_FULL";
+      return full;
     }
     return error instanceof Error ? error : new Error(fallback);
   }
@@ -298,11 +302,11 @@
 
   // Bloqueos por intentos fallidos (B-03, test.103): el contador, el
   // instante de fin de bloqueo y el nivel de reincidencia se guardan en el
-  // store security (registro "lockout-master" o "lockout-vault") para que
+  // store security (registro "lockout-master", "lockout-vault" o "lockout-backup", B-40) para que
   // recargar la página no los anule. No contienen contraseñas, claves ni
   // datos personales: solo contadores y marcas de tiempo.
   async function getSecurityLockout(scope) {
-    if (scope !== "master" && scope !== "vault") throw new Error("Ámbito de bloqueo no válido.");
+    if (scope !== "master" && scope !== "vault" && scope !== "backup") throw new Error("Ámbito de bloqueo no válido.");
     const db = await openDatabase(), tx = db.transaction(SECURITY, "readonly");
     const record = await read(tx.objectStore(SECURITY).get("lockout-" + scope));
     if (!record) return null;
@@ -314,7 +318,7 @@
   }
 
   async function saveSecurityLockout(scope, state) {
-    if (scope !== "master" && scope !== "vault") throw new Error("Ámbito de bloqueo no válido.");
+    if (scope !== "master" && scope !== "vault" && scope !== "backup") throw new Error("Ámbito de bloqueo no válido.");
     if (!state || typeof state !== "object") throw new Error("Estado de bloqueo no válido.");
     const attempts = Number.isSafeInteger(state.attempts) && state.attempts >= 0 ? Math.min(state.attempts, 5) : 0;
     const blockedUntil = Number.isFinite(state.blockedUntil) && state.blockedUntil > 0 ? state.blockedUntil : 0;

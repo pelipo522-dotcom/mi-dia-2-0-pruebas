@@ -87,9 +87,9 @@ test("los datos y adjuntos cifrados siguen usando IndexedDB", () => {
 });
 
 test("la caché del service worker corresponde a la versión enlazada", () => {
-  assert.match(sw, /mi-dia-2-0-v174/);
-  assert.ok(html.includes("styles.css?v=58"));
-  assert.ok(html.includes("app.js?v=134"));
+  assert.match(sw, /mi-dia-2-0-v175/);
+  assert.ok(html.includes("styles.css?v=59"));
+  assert.ok(html.includes("app.js?v=135"));
 });
 
 
@@ -166,8 +166,8 @@ test("bienestar resume sueño y actividad y documenta el límite de Apple Salud 
 });
 
 test("la versión de prueba y la caché se incrementan al ampliar hábitos", () => {
-  assert.match(sw, /mi-dia-2-0-v174/);
-  assert.ok(html.includes("app.js?v=134"));
+  assert.match(sw, /mi-dia-2-0-v175/);
+  assert.ok(html.includes("app.js?v=135"));
 });
 
 
@@ -180,10 +180,10 @@ test("las copias cifradas conservan las comprobaciones diarias de las rutinas", 
 });
 
 test("el módulo Deportes integra fuentes públicas y caché en la configuración local", () => {
-  assert.match(html, /sports\.js\?v=28/);
+  assert.match(html, /sports\.js\?v=29/);
   assert.match(app, /MiDiaSports\.mount\(sportsRoot/);
   assert.match(app, /function sportsPage\(\)\{return '<div id="sportsHubRoot"><\/div>'\}/);
-  assert.match(sw, /mi-dia-2-0-v174/);
+  assert.match(sw, /mi-dia-2-0-v175/);
   assert.match(sw, /"\.\/sports\.js"/);
   assert.match(sports, /NEWS_FEEDS/);
   assert.match(sports, /proxy\.cors\.dev/);
@@ -232,7 +232,7 @@ test("la meteorología utiliza Open-Meteo y guarda la última consulta en datos 
 test("las noticias se agrupan por Málaga, Andalucía y España y guardan caché local",()=>{assert.match(app,/Málaga y provincia/);assert.match(app,/Andalucía/);assert.match(app,/España/);assert.match(app,/news.google.com\/rss\/search/);assert.match(app,/newsCache/);assert.match(app,/renderNews/);assert.match(app,/id="dailyNews"/)});
 
 test("el calendario permite importar y exportar archivos iCalendar",()=>{assert.match(html,/id="icsPicker"/);assert.match(app,/function importICSFile\(/);assert.match(app,/data-action="import-ics"/);assert.match(app,/function exportICS\(/);assert.match(app,/DTSTART;VALUE=DATE:/)});
-test("los informes pueden imprimirse o guardarse como PDF desde el navegador",()=>{assert.match(app,/data-action="print-report"/);assert.match(app,/case"print-report":window\.print\(\)/);assert.match(css,/@media print/)});
+test("los informes pueden imprimirse o guardarse como PDF desde el navegador",()=>{assert.match(app,/data-action="print-report"/);assert.match(app,/case"print-report":\{if\(!\(await confirmPlainExport\("el PDF o la impresión de esta vista"\)\)\)\{toast\("Impresión cancelada\."\);break\}window\.print\(\)/);assert.match(css,/@media print/)});
 
 test("Compras incluye despensa, caducidades y generación de lista desde recetas",()=>{assert.match(app,/pantry:\[\]/);assert.match(app,/function generateShoppingList\(/);assert.match(app,/data-action="generate-shopping-list"/);assert.match(app,/expiryDate/);assert.match(app,/recipeName/)});
 test("Clases particulares incluye evaluaciones y cálculo de evolución",()=>{assert.match(app,/evaluations:\[\]/);assert.match(app,/function classesPage\(/);assert.match(app,/Nota media normalizada/);assert.ok(app.includes('addBtn("evaluations"'))});
@@ -273,7 +273,7 @@ test("el cálculo de turnos contempla jornadas nocturnas y valida las horas",()=
 test("las copias cifradas validan contraseña, integridad, tamaños e identificadores antes de restaurar",()=>{assert.match(security,/attachments\.length > 5000/);assert.match(security,/const decodedSize = item\.data\.length \/ 4 \* 3 - padding/);assert.match(security,/contenido Base64 de un archivo adjunto no es válido/);assert.doesNotMatch(security.slice(security.indexOf("async function decryptEncryptedBackup")),/MiDiaCrypto\.fromBase64\(item\.data\)/);assert.match(security,/seen\.has\(item\.id\)/);assert.ok(security.includes("totalBytes > 40 * 1024 * 1024"))});
 test("la restauración valida los datos y todos los adjuntos antes de iniciar la transacción IndexedDB",()=>{assert.match(db,/Array\.isArray\(value\)/);assert.match(db,/let totalBytes = 0/);assert.match(db,/store\.clear\(\)/);assert.match(db,/tx\.onabort/)});
 test("la restauración genera una copia cifrada previa y pide comprobar que se guardó",()=>{assert.match(app,/currentSnapshot=JSON\.parse\(JSON\.stringify\(data\)\)/);assert.match(app,/mi-todo-respaldo-previo-/);assert.match(app,/¿Has comprobado que la copia está guardada/);assert.match(app,/const snapshot=JSON\.parse\(JSON\.stringify\(data\)\)/)});
-test("el service worker almacena en caché las rutas versionadas de seguridad para uso sin conexión",()=>{assert.match(html,/db\.js\?v=25/);assert.match(html,/security\.js\?v=13/);assert.match(sw,/\.\/crypto\.js\?v=4/);assert.match(sw,/\.\/db\.js\?v=25/);assert.match(sw,/\.\/security\.js\?v=13/);assert.match(sw,/app\.js\?v=134/)});
+test("el service worker almacena en caché las rutas versionadas de seguridad para uso sin conexión",()=>{assert.match(html,/db\.js\?v=26/);assert.match(html,/security\.js\?v=14/);assert.match(sw,/\.\/crypto\.js\?v=4/);assert.match(sw,/\.\/db\.js\?v=26/);assert.match(sw,/\.\/security\.js\?v=14/);assert.match(sw,/app\.js\?v=135/)});
 
 
 test("los metadatos de adjuntos (documento, fecha, nombre y tipo) se cifran y migran al desbloquear",()=>{assert.match(db,/documentId: normalizedDocumentId, createdAt, name, type, size/);assert.match(db,/async function migrateEncryptedAttachmentMetadata\(dataKey\)/);assert.match(db,/MiDiaCrypto\.encryptJson\(dataKey, \{ \.\.\.meta, documentId, createdAt \}/);assert.match(app,/await MiDiaStorage\.migrateEncryptedAttachmentMetadata\(dataKey\)/);assert.match(app,/MiDiaSecurity\.lock\(\);dataKey=null;data=defaults\(\);appLocked=true/)});
@@ -499,7 +499,7 @@ test("Los estados deportivos normalizan abreviaturas y evitan falsos ceros en cl
   assert.ok(sports.includes("1h|2h|ht|halftime|live|in progress|q[1-4]|[1-4]q|ot|overtime"));
   assert.match(sports,/function displayStandingValue\(value\)\{return value===null\|\|value===undefined\|\|value===""\?"—":String\(value\)\}/);
   assert.match(sports,/seenTeams\.has\(name\)/);
-  assert.match(sports,/La fuente no ha devuelto una clasificación válida/);
+  assert.match(sports,/no ha devuelto una clasificación válida/);
 });
 test("MLB muestra advertencia junto al marcador cuando la fuente ha comunicado incidencias",()=>{
   assert.match(sports,/Marcador de TheSportsDB: contrástalo con la fuente oficial/);
@@ -1387,13 +1387,13 @@ test("Inicio muestra conexión y último guardado, y el resumen semanal", () => 
   assert.match(css, /\.status-dot\.offline/);
 });
 
-test("la versión 2.0.0-test.104 y la caché v174 son coherentes", () => {
-  assert.match(app, /const APP_BUILD="2\.0\.0-test\.104"/);
-  assert.match(sw, /mi-dia-2-0-v174/);
-  assert.ok(html.includes("app.js?v=134"));
-  assert.ok(html.includes("styles.css?v=58"));
-  assert.match(sw, /"\.\/app\.js\?v=134"/);
-  assert.match(sw, /"\.\/styles\.css\?v=58"/);
+test("la versión 2.0.0-test.105 y la caché v175 son coherentes", () => {
+  assert.match(app, /const APP_BUILD="2\.0\.0-test\.105"/);
+  assert.match(sw, /mi-dia-2-0-v175/);
+  assert.ok(html.includes("app.js?v=135"));
+  assert.ok(html.includes("styles.css?v=59"));
+  assert.match(sw, /"\.\/app\.js\?v=135"/);
+  assert.match(sw, /"\.\/styles\.css\?v=59"/);
 });
 
 test("test.95: pasos de tareas (añadir, marcar, quitar) y progreso", () => {
@@ -1487,14 +1487,14 @@ test("test.95: los nueve módulos nuevos están en el menú, con página y monta
     assert.ok(app.includes(`id="${root}"`), "Falta la raíz " + root);
     assert.ok(app.includes(`window.${global}`), "Falta el montaje de " + global);
     const file = { house: "home", shiftSwaps: "swaps", storePrices: "store-prices" }[id] || id;
-    const v = { courses: 3, year: 4, gas: 4, games: 3, attendance: 3, shiftSwaps: 3 }[id] || 2;
+    const v = { courses: 3, year: 5, gas: 5, games: 4, attendance: 4, shiftSwaps: 3 }[id] || 2;
     assert.ok(html.includes(`./${file}.js?v=${v}`), "Falta el script de " + id + " en index.html");
   }
   assert.ok(html.includes("./class-receipt.js?v=2"));
   assert.match(sw, /"\.\/media\.js\?v=2"/);
   assert.match(sw, /"\.\/class-receipt\.js\?v=2"/);
   for (const f of ["finance96.js", "scheduling.js", "attendance.js", "swaps.js", "trips96.js", "diary96.js", "lottery96.js", "news96.js", "store-prices.js", "places-map.js", "whatsapp-share.js", "backup97.js", "weather7.js", "currency.js", "accent97.js", "music.js", "sudoku.js", "memory.js", "quiz.js", "games.js", "decide.js", "gas.js"]) {
-    const v = { "finance96.js": 4, "scheduling.js": 4, "sudoku.js": 4, "gas.js": 4, "attendance.js": 3, "swaps.js": 3, "places-map.js": 3, "backup97.js": 3, "quiz.js": 3, "games.js": 3 }[f] || 2;
+    const v = { "finance96.js": 4, "scheduling.js": 4, "sudoku.js": 4, "gas.js": 5, "attendance.js": 4, "swaps.js": 3, "places-map.js": 3, "backup97.js": 4, "quiz.js": 4, "games.js": 4 }[f] || 2;
     assert.ok(html.includes("./" + f + "?v=" + v), "Falta el script " + f + " en index.html");
     assert.match(sw, new RegExp('"\\./' + f.replace(".", "\\.") + '\\?v=' + v + '"'), "Falta " + f + " en el Service Worker");
   }
@@ -1611,10 +1611,10 @@ test("test.96: asistencia, intercambios y precios por tienda montan y guardan", 
 });
 
 test("test.102: se conservan el aviso de copia, el tiempo a 7 días, el conversor, el acento, la música, los juegos y «A suertes»", () => {
-  assert.match(app, /2\.0\.0-test\.104/);
-  assert.match(sw, /mi-dia-2-0-v174/);
-  assert.ok(html.includes("app.js?v=134"));
-  assert.ok(html.includes("styles.css?v=58"));
+  assert.match(app, /2\.0\.0-test\.105/);
+  assert.match(sw, /mi-dia-2-0-v175/);
+  assert.ok(html.includes("app.js?v=135"));
+  assert.ok(html.includes("styles.css?v=59"));
   /* 53 · Aviso de copia de seguridad */
   assert.ok(app.includes("MiDiaBackup97.backupWarningStatus"));
   assert.ok(app.includes("MiDiaBackup97.hasUserData"));
@@ -1655,7 +1655,7 @@ test("test.102: se conservan el aviso de copia, el tiempo a 7 días, el converso
   assert.ok(app.includes("window.MiDiaGas.mount"));
   assert.ok(app.includes("gasFavorites:[]"));
   for (const f of ["backup97.js", "weather7.js", "currency.js", "accent97.js", "music.js", "sudoku.js", "memory.js", "quiz.js", "games.js", "decide.js", "gas.js"]) {
-    const v = { "sudoku.js": 4, "gas.js": 4, "backup97.js": 3, "quiz.js": 3, "games.js": 3 }[f] || 2;
+    const v = { "sudoku.js": 4, "gas.js": 5, "backup97.js": 4, "quiz.js": 4, "games.js": 4 }[f] || 2;
     assert.ok(html.includes("./" + f + "?v=" + v), "Falta el script " + f + " en index.html");
     assert.ok(sw.includes('"./' + f + '?v=' + v + '"'), "Falta " + f + " en el Service Worker");
   }

@@ -1,9 +1,21 @@
 Mi Todo — preview-release
 Fecha: 2026-12-19
-Build: 2.0.0-test.104
+Build: 2.0.0-test.105
 Rama: mi-dia-2-0
 
-Cambios de esta versión (las 20 mejoras pedidas):
+Cambios de esta versión (lo mejor de las dos listas + Deportes estilo Mi-TV + Audiolibro):
+- Nuevo módulo Audiolibro (37 tarjetas en el directorio): botón «＋ Añadir PDF» (varios de golpe, pensado para los 72 temas), biblioteca buscable y ordenable con orden natural por número, tamaño y páginas visibles, progreso por documento, borrado con confirmación y aviso si el almacenamiento local se acerca al límite. Los PDF se guardan cifrados en el iPhone y no salen de él; lectura en voz alta en español por frases con velocidad y voz elegibles, salto de página e ir a página, posición guardada por documento aunque cierres la app, pantalla despierta mientras lee si iOS lo permite y aviso de que al bloquear o cambiar de app la lectura puede pausarse. PDF escaneado sin texto: OCR local lento y declarado, con progreso y cancelación. Límite declarado: la copia de seguridad admite hasta 40 MB de adjuntos totales; la app avisa antes de alcanzarlo.
+- Quiz de oposiciones ampliado: 288 preguntas, 4 por cada uno de los 72 temas oficiales, con explicación y tema visible. Repaso espaciado: las falladas reaparecen primero en las siguientes partidas hasta acertarlas.
+- Deportes estilo Mi-TV: clasificaciones de 20 competiciones (antes 5), sección «Hoy en TV deportes» ordenada por hora con filtro de gratis en España y «dónde verlo» por partido con datos legales conservadores (DAZN partido en abierto = comprobar, nunca confirmado para un partido concreto; sin enlaces piratas ni VPN), resultados de ayer o última jornada, añadir partido a Apple Calendar (.ics), compartir partido por WhatsApp con hora y dónde verlo, cuenta atrás de próximos favoritos y filtro de noticias del Málaga CF. Cobertura ESPN por liga sin verificar desde el entorno de pruebas: si una fuente no devuelve datos, se dice y se conserva la caché.
+- Informe completo de clases en PDF para guardar o compartir, generado en el dispositivo con sus 8 gráficos (rasterizados, como Informes).
+- Aviso en Inicio si la última copia compartida a Archivos tiene más de 7 días (umbral declarado y descartable; iOS no confirma si elegiste Archivos en la hoja de compartir).
+- Pulido de la segunda auditoría: contraste del texto atenuado sobre WCAG AA, restauración que declara las colecciones desconocidas descartadas, recordatorios vencidos agrupados en un resumen, error visible si el almacenamiento está lleno, borrador protegido al actualizar, aviso antes de exportar en claro (.ics/CSV/PDF), notificaciones sin títulos personales por defecto (opción en Ajustes) y límite de intentos de contraseña al restaurar/exportar.
+- Gasolineras: el mapa muestra todas las del radio (con agrupación declarada si hay muchas) y ruta a la más barata; precios MITERD con fecha y hora, no en tiempo real.
+- Palabra oculta diaria: misma palabra del día sin servidor, una partida diaria guardada y resultado compartible sin revelar la palabra; diccionario ampliado a 1.093 palabras.
+- Arreglo importante encontrado en la comprobación completa: guardar formularios (crear o editar tareas, alumnos, clases, gastos…) fallaba en silencio desde test.104 por un error de código; ya guarda con normalidad. Tus datos guardados no se vieron afectados.
+- Service Worker actualizado a v175 (caché renovada, con activación bajo demanda).
+
+Cambios de la versión anterior (test.104, ya incluidos):
 - Volver a la app ya no te deja fuera: al guardar una copia en Archivos o cambiar de app y volver, la pantalla de la clave maestra se ve y puedes entrar; la cortina de privacidad tiene botón «Volver a la portada».
 - Instantáneas automáticas internas: al abrir la app y tras guardar cambios se guarda una copia cifrada automática dentro de la propia app (últimas 5). En Ajustes puedes verlas, restaurarlas o guardarlas en Archivos con un toque (elige «Reemplazar» para no acumular copias). iOS no permite que una app web guarde en Archivos sin tu confirmación: por eso ninguna copia automática llega sola a Archivos.
 - Registros dañados en cuarentena: si un adjunto o una entrada de la Bóveda se daña, ya no bloquea la app ni la copia; queda apartado, declarado y puedes eliminarlo desde Inicio.

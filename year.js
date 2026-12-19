@@ -669,6 +669,12 @@ function downloadBlob(blob, name) {
 }
 async function exportPdf() {
   if (state.exporting) return;
+  // B-28: el PDF va en claro; aviso previo con diálogo propio.
+  if (api && typeof api.confirmPlainExport === "function" &&
+      !(await api.confirmPlainExport("el PDF de tu año"))) {
+    say("Exportación cancelada. No se ha generado ningún PDF.");
+    return;
+  }
   if (typeof document === "undefined" || typeof document.createElement !== "function") {
     if (typeof window !== "undefined" && typeof window.print === "function") {
       window.print();

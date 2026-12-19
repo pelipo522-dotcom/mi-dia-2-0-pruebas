@@ -415,6 +415,7 @@ test("en pantalla: palabra oculta se juega con el teclado y registra el acierto"
   const state = T.getState();
   const before = { ...state.best.palabra };
   state.palabra = T.newWordGame(null, "CASAS");
+  state.palabraMode = "libre"; /* la diaria es el modo por defecto (punto 8) */
   click(root, { "data-games-open": "palabra" });
   for (const letter of ["C", "A", "S", "A", "S"]) {
     click(root, { "data-games-action": "palabra-key", "data-value": letter });

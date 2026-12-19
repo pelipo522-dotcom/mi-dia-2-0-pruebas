@@ -426,6 +426,71 @@
     return out;
   }
 
+
+  // ---------- Plan de notificaciones (B-16 y B-38, test.105) ----------
+  // B-16: al reabrir la app, los recordatorios vencidos mientras estaba
+  // cerrada no deben disparar todos a la vez. Si hay 2 o más vencidos
+  // se agrupan en UNA sola notificación resumen (y app.js muestra
+  // además un aviso visible dentro de la app con el recuento). El
+  // resto de avisos (hábitos, «empieza pronto») se agrupan igual si
+  // son más de 3. Nada se pierde: cada elemento sigue marcado como
+  // avisado y visible en Inicio/Agenda.
+  // B-38: con hideContent, ninguna notificación lleva títulos
+  // personales (pantalla bloqueada): solo texto genérico y recuentos.
+  // El ajuste vive en settings.hideNotificationContent y por defecto
+  // está activado (ver app.js, Ajustes).
+  function planNotifications(items, opts) {
+    var hide = !!(opts && opts.hideContent);
+    var list = arr(items).filter(function (x) { return x && (x.body || x.title); });
+    var overdue = list.filter(function (x) { return x.overdue; });
+    var rest = list.filter(function (x) { return !x.overdue; });
+    var out = [];
+    function genericBody(item) {
+      if (item.kind === "habit") return "Tienes un recordatorio de hábito. Abre Mi Todo para verlo.";
+      if (item.kind === "soon") return "Algo empieza pronto. Abre Mi Todo para verlo.";
+      return "Tienes un recordatorio pendiente. Abre Mi Todo para verlo.";
+    }
+    function individual(item) {
+      return {
+        title: item.title || "Mi Todo · Recordatorio",
+        body: hide ? genericBody(item) : String(item.body || ""),
+        tag: item.tag || "midia-recordatorio",
+        grouped: false, count: 1, overdue: !!item.overdue
+      };
+    }
+    function grouped(group, isOverdue) {
+      var n = group.length;
+      var body;
+      if (hide) {
+        body = isOverdue
+          ? "Tienes " + n + " recordatorios vencidos. Abre Mi Todo para revisarlos."
+          : "Tienes " + n + " avisos pendientes. Abre Mi Todo para revisarlos.";
+      } else {
+        var names = group.slice(0, 3).map(function (x) { return String(x.body || x.title || ""); }).filter(Boolean);
+        body = (isOverdue ? "Recordatorios vencidos (" + n + "): " : "Avisos (" + n + "): ") +
+          names.join(" · ") + (n > names.length ? " · y " + (n - names.length) + " más en Mi Todo." : ".");
+      }
+      return {
+        title: isOverdue ? "Mi Todo · Recordatorios vencidos" : "Mi Todo · Avisos",
+        body: body,
+        tag: isOverdue ? "midia-vencidos" : "midia-avisos",
+        grouped: true, count: n, overdue: !!isOverdue
+      };
+    }
+    if (overdue.length >= 2) out.push(grouped(overdue, true));
+    else overdue.forEach(function (x) { out.push(individual(x)); });
+    if (rest.length > 3) out.push(grouped(rest, false));
+    else rest.forEach(function (x) { out.push(individual(x)); });
+    return out;
+  }
+
+  // ¿Está activado ocultar el contenido? Por defecto SÍ (privacidad en
+  // pantalla bloqueada); solo se muestran títulos si la persona lo
+  // desactiva expresamente en Ajustes (false guardado).
+  function hideNotificationContent(settings) {
+    return !(settings && settings.hideNotificationContent === false);
+  }
+
   // ---------- Panel de exportación (dentro de Agenda) ----------
   var mountedApi = null;
 
@@ -459,7 +524,7 @@
       : "";
     root.innerHTML =
       '<section class="card calendar-sync-panel"><h3>Llevar a Apple Calendar</h3>' +
-      '<p class="muted">Elige qué llevar a tu calendario y con qué antelación quieres el aviso. La app genera un archivo .ics en este dispositivo, sin enviar tus datos a ningún servidor.</p>' +
+      '<p class="muted">Elige qué llevar a tu calendario y con qué antelación quieres el aviso. La app genera un archivo .ics en este dispositivo, sin enviar tus datos a ningún servidor. Ojo: el archivo .ics va en claro, sin cifrar: quien lo tenga podrá leer los títulos y notas que incluya.</p>' +
       '<div class="calendar-sync-checks">' +
       check("tasks", "Tareas pendientes", "Con fecha límite, sin las completadas.") +
       check("events", "Eventos", "Con su hora y lugar, si los tienen.") +
@@ -526,6 +591,12 @@
         from: from, to: addDays(from, Number(prefs.days) || 30)
       });
       if (!items.length) { api.toast("No hay elementos en el periodo elegido con esta selección."); return; }
+      // B-28: el .ics va en claro; aviso previo con diálogo propio.
+      if (typeof api.confirmPlainExport === "function" &&
+          !(await api.confirmPlainExport("el archivo .ics de calendario"))) {
+        api.toast("Exportación cancelada. No se ha generado ningún archivo.");
+        return;
+      }
       try {
         downloadIcs(buildIcs(items, { alarmMinutes: prefs.alarmMinutes }));
         prefs.lastExportAt = new Date().toISOString();
@@ -546,12 +617,16 @@
     buildIcs: buildIcs,
     upcomingItems: upcomingItems,
     startingSoon: startingSoon,
+    planNotifications: planNotifications,
+    hideNotificationContent: hideNotificationContent,
     version: "1",
     _test: {
       collectItems: collectItems,
       buildIcs: buildIcs,
       upcomingItems: upcomingItems,
       startingSoon: startingSoon,
+      planNotifications: planNotifications,
+      hideNotificationContent: hideNotificationContent,
       foldIcsLine: foldIcsLine,
       escapeIcs: escapeIcs,
       icsDateTimeUtc: icsDateTimeUtc

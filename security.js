@@ -174,6 +174,97 @@
     return error;
   }
 
+
+  // B-40 (test.105): límite de intentos también al restaurar una copia
+  // (decryptEncryptedBackup) y al exportar (exportEncryptedBackup usa
+  // el bloqueo maestro, porque verifica la contraseña maestra).
+  // Restaurar usa un contador propio persistente ("lockout-backup" en
+  // db.js), porque la contraseña de la copia puede ser otra: 5 fallos
+  // -> 30 s, y 5 min si se reincide sin un acierto entre medias, igual
+  // que el desbloqueo. Solo cuentan los fallos de contraseña; un
+  // archivo dañado o de otra versión no cuenta. Límite honesto: esto
+  // frena los intentos dentro de la app; quien tenga el archivo podría
+  // intentarlo fuera de ella, por eso la contraseña debe ser larga.
+  let backupAttempts = 0;
+  let backupBlockedUntil = 0;
+  let backupLockoutLevel = 0;
+
+  function backupBlockMessage() {
+    const seconds = Math.ceil((backupBlockedUntil - Date.now()) / 1000);
+    if (seconds >= 60) return "Demasiados intentos de contraseña de la copia. Espera " + Math.ceil(seconds / 60) + " minutos antes de volver a intentarlo. No se ha restaurado nada.";
+    return "Demasiados intentos de contraseña de la copia. Espera " + Math.max(1, seconds) + " segundos antes de volver a intentarlo. No se ha restaurado nada.";
+  }
+
+  async function refreshBackupLockout() {
+    try {
+      if (typeof MiDiaStorage.getSecurityLockout !== "function") return;
+      const saved = await MiDiaStorage.getSecurityLockout("backup");
+      if (!saved) return;
+      backupAttempts = Number.isSafeInteger(saved.attempts) && saved.attempts >= 0 ? Math.min(saved.attempts, 5) : 0;
+      backupBlockedUntil = Number.isFinite(saved.blockedUntil) && saved.blockedUntil > 0 ? saved.blockedUntil : 0;
+      backupLockoutLevel = Number.isSafeInteger(saved.level) && saved.level >= 0 ? saved.level : 0;
+    } catch {}
+  }
+
+  async function writeBackupLockout() {
+    try {
+      if (typeof MiDiaStorage.saveSecurityLockout !== "function") return;
+      await MiDiaStorage.saveSecurityLockout("backup", { attempts: backupAttempts, blockedUntil: backupBlockedUntil, level: backupLockoutLevel });
+    } catch {}
+  }
+
+  async function assertBackupNotBlocked() {
+    await refreshBackupLockout();
+    if (Date.now() < backupBlockedUntil) {
+      const failure = new Error(backupBlockMessage());
+      failure.code = "BACKUP_PASSWORD_LOCKOUT";
+      throw failure;
+    }
+  }
+
+  async function registerBackupFailure() {
+    backupAttempts++;
+    if (backupAttempts >= 5) {
+      backupAttempts = 0;
+      backupBlockedUntil = Date.now() + (backupLockoutLevel > 0 ? 300000 : 30000);
+      backupLockoutLevel++;
+      await writeBackupLockout();
+      const failure = new Error(backupBlockMessage());
+      failure.code = "BACKUP_PASSWORD_LOCKOUT";
+      return failure;
+    }
+    await writeBackupLockout();
+    return null;
+  }
+
+  async function resetBackupLockout() {
+    if (!backupAttempts && !backupBlockedUntil && !backupLockoutLevel) return;
+    backupAttempts = 0;
+    backupBlockedUntil = 0;
+    backupLockoutLevel = 0;
+    await writeBackupLockout();
+  }
+
+  // Verificación de la contraseña maestra fuera del desbloqueo
+  // (exportar copia, borrar todo): con el mismo bloqueo persistente
+  // que el desbloqueo, para que no haya una vía sin límite (B-40).
+  async function verifyMasterPassword(password) {
+    await refreshMasterLockout();
+    if (Date.now() < masterBlockedUntil) throw new Error(masterBlockMessage());
+    const config = await MiDiaStorage.getSecurityConfig();
+    if (!config?.keyEnvelope) throw new Error("No se encuentra la configuración de seguridad.");
+    try {
+      await MiDiaCrypto.unwrapDataKey(config.keyEnvelope, password);
+    } catch (error) {
+      throw await registerMasterFailure(error);
+    }
+    masterAttempts = 0;
+    masterBlockedUntil = 0;
+    masterLockoutLevel = 0;
+    await writeMasterLockout();
+    return true;
+  }
+
   async function unlock(password, generation) {
     await refreshMasterLockout();
     assertSessionCurrent(generation);
@@ -497,9 +588,8 @@
       throw new Error("La sesión no está desbloqueada o los datos de la copia no son válidos.");
     }
     if (attachments.length > 5000) throw new Error("La copia contiene demasiados archivos adjuntos.");
-    const config = await MiDiaStorage.getSecurityConfig();
-    if (!config?.keyEnvelope) throw new Error("No se encuentra la configuración de seguridad.");
-    await MiDiaCrypto.unwrapDataKey(config.keyEnvelope, password);
+    // B-40: verificar la maestra con el bloqueo por intentos.
+    await verifyMasterPassword(password);
     const packed = [], seen = new Set();
     let totalBytes = 0;
     for (const item of attachments) {
@@ -580,15 +670,19 @@
       throw failure;
     }
     const outerVersion = inspection.formatVersion;
+    await assertBackupNotBlocked();
     let backupKey;
     try {
       backupKey = await MiDiaCrypto.unwrapDataKey(raw.crypto.keyEnvelope, password);
     } catch (error) {
       if (error?.message === "Contraseña incorrecta o clave dañada.") {
+        const lockout = await registerBackupFailure();
+        if (lockout) throw lockout;
         throw new Error("Contraseña incorrecta o clave de la copia dañada. No se ha restaurado nada y tus datos actuales no se han tocado.");
       }
       throw error;
     }
+    await resetBackupLockout();
     // Migración B-14: en copias antiguas la carga pudo cifrarse con
     // el identificador de su versión o con el actual; se prueban
     // ambos y solo vale el que el cifrado autentique.
@@ -657,5 +751,5 @@
     return payload;
   }
 
-  window.MiDiaSecurity = Object.freeze({ initialize, lock, getActiveKey, configureQuickPin, hasQuickPin, clearQuickPin, verifyQuickPin, exportEncryptedBackup, decryptEncryptedBackup, inspectEncryptedBackup, exportAutoSnapshotBackup, BACKUP_FORMAT_VERSION });
+  window.MiDiaSecurity = Object.freeze({ initialize, lock, getActiveKey, verifyMasterPassword, configureQuickPin, hasQuickPin, clearQuickPin, verifyQuickPin, exportEncryptedBackup, decryptEncryptedBackup, inspectEncryptedBackup, exportAutoSnapshotBackup, BACKUP_FORMAT_VERSION });
 })();

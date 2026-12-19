@@ -8,7 +8,12 @@
    Todo local y sin conexión (LOPD): el diccionario y las palabras van
    dentro del archivo, no hay peticiones de red y las mejores
    puntuaciones se guardan solo en este dispositivo (localStorage,
-   clave "mi-dia-games-best-v1"). Sin diálogos nativos del navegador:
+   clave "mi-dia-games-best-v1"). «Palabra oculta» tiene modo diario
+   (punto 8): la palabra del día se deriva de la fecha local sin
+   servidor, hay una sola partida diaria guardada en este dispositivo
+   (clave "mi-dia-palabra-diaria-v1") y al terminar se puede compartir
+   la rejilla de colores sin revelar la palabra; el modo libre sigue
+   como antes. Sin diálogos nativos del navegador:
    las confirmaciones de reinicio usan deps.confirm, el diálogo propio
    de la app. Objetivos táctiles de al menos 44 px y teclados en
    pantalla para no abrir el teclado del iPhone ni provocar zoom. */
@@ -34,7 +39,7 @@ var PANES = {
   decide: "#gameDecideRoot"
 };
 var MENU_CARDS = [
-  { id: "palabra", icon: "🔤", name: "Palabra oculta", desc: "Adivina la palabra de 5 letras en 6 intentos" },
+  { id: "palabra", icon: "🔤", name: "Palabra oculta", desc: "Palabra del día y modo libre: 5 letras en 6 intentos" },
   { id: "ahorcado", icon: "🪢", name: "Ahorcado", desc: "Letra a letra, con categorías y mucha lengua" },
   { id: "calculo", icon: "🧮", name: "Cálculo rápido", desc: "Operaciones contrarreloj durante 60 segundos" },
   { id: "simon", icon: "🎨", name: "Simón dice", desc: "Repite la secuencia de colores y símbolos" },
@@ -106,6 +111,42 @@ var WORD_SOLUTIONS = (
   "SABER SABIO SABIA SACAR SACOS SACRA SACRO " +
   "TABLA " +
   "UBICA ULTRA UNICO UNICA UNIDOS UNIDAS UNION " +
+  "LANCE LAPSO LATIR LECHO LEGAL LEJIA LEMUR LENTO LEONA LEPRA LERDO LETAL LETRA LIBRE " +
+  "LIBRO LICOR LIDER LIGAR LIJAR LIMON LINDO LINEA LIRIO LISTA LISTO LITIO LITRO LLAGA " +
+  "LLAMA LLANO LLAVE LLENO LOBOS LOCAL LOCAS LOCOS LOGRO LONJA LOTES LUCHA LUEGO LUGAR " +
+  "LUNAS LUNES MALLA MALTA MAMBO MAMUT MANSA MANSO MASIA MASON MATAS MATIZ MATON MAULA " +
+  "MEJOR MELON MENEO MENOR MENTA MENTE MERMA MEDIO MENOS MESES NABOS NACAR NAPAS NARDO " +
+  "NARRA NASAL NATAL NAVAL NAVES NAVIO NECIA NECIO NEGRA NEGRO NENAS NENES NETAS NETOS " +
+  "NICHO NIDOS NIEGA NIEGO NIEVE NILON NIMBO NIMIO NINFA NIÑAS NIÑOS NITRO NIVEL NOBLE " +
+  "NOCHE NODOS NOGAL NONAS NONOS NOPAL NORIA NORMA NORTE NOTAR NOTAS NOVAS NOVIA NOVIO " +
+  "NULAS NULOS NUMEN NUNCA OBESO OBOES OBRAR OCRES OCTAL OCUPA OCUPO ODRES OESTE OGROS " +
+  "OIDOS OJALA OJEAR OJERA OJETE OJIVA OLEOS OLIVA OLIVO OLLAS OLMOS ONDAS ONICE ONZAS " +
+  "OPACA OPACO OPALO OPERA OPINA OPONE OPTAR ORATE ORBES ORCAS ORDEN OREAR OREJA ORLAR " +
+  "ORLAS ORNAR ORNAS ORUGA ORUJO ORZAR ORZAS OSEAS OSEOS OSERA OSERO OSITA OSITO OSMIO " +
+  "OSTIA OSTRA OTOÑO OTROS OVALA OVALO OVEJA OVEJO OVINO OVULO OYERA PACTO PAGAN PAGAS " +
+  "PAJAS PAJES PALAS PALCO PALMA PALMAS PALMO PALMOS PALOS PALPA PALPO PALTA PAMPA PANAL " +
+  "PANAS PANDA PANDO PANEL PANES PANZA PAPAL PAPAS PAPEL PAPOS PARAN PARAS PARCA PARCO " +
+  "PARDA PARDO PAREA PARED PARES PARGO PARIA PARIO PARLA PARLO PAROS PARRA PARTE PARTOS " +
+  "PARVA PARVO PASAN PASAS PASEA PASEO PASEOS PASMA PASMO PASOS PASTA PASTAS PASTO PASTOS " +
+  "PATAN PATAS PATEA PATEO PATIN PATIO PATIOS PATOS PAUSA PAUSAS PAUTA PAUTAS PAVAS PAVON " +
+  "PAVOS PAYAS PAYOS PERRO PERRA PESAS PESCA PESOS PESTE QUEDA QUEDO QUEDOS QUEJAS QUEMA " +
+  "QUEMO QUEMOS QUENA QUENAS QUENOS QUESA QUESAS QUESOS RADAR RADIO RADON RAFIA RAIDA RAIDO " +
+  "RAJAN RAJAR RAJAS RAJON RALAS RALEA RALEO RALLO RAMAL RAMAS RAMOS RAMPA RAMPAS RANAS " +
+  "RANGO RANGOS RANOS RAPAR RAPAS RAPAZ RAPEA RAPEO RAPES RAPIA RAPOS RARAS RAROS RASAR " +
+  "RASAS RASCA RASCO RASCOS RASES RASGA RASGO RASGOS RASIA RASIO RASOS RASPA RASPO RASPOS " +
+  "RASTA RASTAS RASTEO RASTES RATAS RATEA RATEO RATES RATIA RATIO RATIOS RATON RATOS SABEA " +
+  "SABEO SABES SABIAS SABIOS SABLE SABLES SABOR SACAN SACAS SACHA SACHO SACIA SACIO SACROS " +
+  "SALAS SALDO SALDOS SALEN SALES SALGA SALGO SALIA SALIAS SALIO SALIOS SALMA SALMAS SALMO " +
+  "SALMOS SALON SALPA SALPO SALPOS SALSA SALSAS SALSO SALSOS SALTA SALTAS SALTO SALTOS SALUD " +
+  "SALVA SALVAS SALVO SALVOS SAMBA SAMBAS SAMBO SAMBOS TABLAS TACAN TACAR TACAS TACEN TACON " +
+  "TACOS TACTO TACTOS TALAR TALAS TALCA TALCAS TALCO TALCOS TALEN TALES TALIA TALIO TALIOS " +
+  "TALLO TALLOS TALMA TALMAS TALMO TALMOS TALON TALPA TALPO TALPOS TALSA TALSAS TALSO TALSOS " +
+  "TALTA TALTAS TALTO TALTOS TALUD TALVA TALVAS TALVO TALVOS TAMBA TAMBAS TAMBO TAMBOS UBICAS " +
+  "UBICO UBICOS ULTRAS UMBRAS UMBRO UMBROS UNAS UNAN UNAR UNEN UNES UNIA UNIAS UNICAS " +
+  "UNICOS UNIDA UNIDO UNIOS UNIRA UNIRE UNIRO UNIROS VACAS VACIAS VACIOS VACUNO VACUNOS VADAS " +
+  "VADEA VADEO VADES VADIA VADIO VADIOS VADOS XENON YACEN YACER YACES YACIA YACIO YACIOS " +
+  "YACOS YAGUA YAGUAS YAGUO YAGUOS ZAFAR ZAFAS ZAFEA ZAFEO ZAFES ZAFIA ZAFIO ZAFIOS ZAFOS " +
+  "ZAGAS ZAGEA ZAGEO ZAGES ZAGIA ZAGIO ZAGIOS ZAGON ZAGOS " +
   "VACIO VACIA "
 ).split(" ").filter(function (w) { return /^[A-ZÑ]{5}$/.test(w); });
 var WORD_EXTRA = (
@@ -163,7 +204,8 @@ function newWordGame(rng, solution) {
 function applyWordGuess(game, guess) {
   var g = {
     solution: game.solution, guesses: game.guesses.slice(),
-    current: "", status: game.status, message: ""
+    current: "", status: game.status, message: "",
+    daily: !!game.daily, date: game.date || ""
   };
   var word = normalizeWord(guess == null ? game.current : guess);
   if (g.status !== "playing") return { game: g, event: "ignored", message: "La partida ya ha terminado." };
@@ -202,6 +244,97 @@ function wordKeyboardState(game) {
     }
   });
   return out;
+}
+
+/* ---------- Palabra oculta diaria (punto 8) ----------
+   Sin servidor: la palabra del día se deriva determinísticamente de
+   la fecha LOCAL (año-mes-día de este dispositivo), así que el mismo
+   día siempre sale la misma y al cambiar el día cambia la palabra.
+   Se usa un paso coprimo con el tamaño del diccionario de soluciones:
+   días consecutivos nunca repiten palabra y no se repite ninguna
+   hasta agotar el ciclo completo de soluciones. La partida diaria
+   (intentos y estado) se guarda solo en este dispositivo; si la fecha
+   guardada no es hoy, se empieza la de hoy. */
+var DAILY_KEY = "mi-dia-palabra-diaria-v1";
+function localDateKey(date) {
+  var d = date instanceof Date ? date
+    : (typeof date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(date) ? null : new Date(date == null ? Date.now() : date));
+  if (!d) return date;
+  if (isNaN(d.getTime())) d = new Date();
+  var pad = function (n) { return (n < 10 ? "0" : "") + n; };
+  return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+}
+function gcd(a, b) { while (b) { var t = a % b; a = b; b = t; } return a; }
+function dailyWordForDate(date) {
+  var key = localDateKey(date);
+  var parts = key.split("-");
+  var dayNumber = Math.floor(Date.UTC(+parts[0], +parts[1] - 1, +parts[2]) / 86400000);
+  var n = WORD_SOLUTIONS.length;
+  var step = 197;
+  while (gcd(step, n) !== 1) step++;
+  var idx = ((dayNumber * step + 41) % n + n) % n;
+  return WORD_SOLUTIONS[idx];
+}
+function newDailyWordGame(date) {
+  var key = localDateKey(date);
+  return { solution: dailyWordForDate(key), guesses: [], current: "",
+    status: "playing", message: "", daily: true, date: key };
+}
+/* Reconstruye la diaria guardada validándola: solo intentos del
+   diccionario, sin repetir, máximo WORD_MAX_TRIES; el estado se
+   recalcula (no se fía del guardado). Si no es de hoy o está corrupta,
+   devuelve una partida nueva de hoy. */
+function restoreDailyWordGame(saved, date) {
+  var game = newDailyWordGame(date);
+  if (!saved || typeof saved !== "object" || saved.date !== game.date ||
+      !Array.isArray(saved.guesses)) return game;
+  saved.guesses.forEach(function (guess) {
+    if (game.status !== "playing") return;
+    var result = applyWordGuess(game, guess);
+    if (result.event === "ok" || result.event === "win" || result.event === "lose") {
+      game = result.game;
+    }
+  });
+  game.message = game.status === "won" ? "Ya has encontrado la palabra de hoy. Mañana habrá otra."
+    : game.status === "lost" ? "Ya has jugado la palabra de hoy. Mañana habrá otra."
+    : game.guesses.length ? "Sigue con la palabra de hoy: llevas " + game.guesses.length +
+        (game.guesses.length === 1 ? " intento." : " intentos.") : "";
+  return game;
+}
+function loadDailyWordGame(storage, date) {
+  try {
+    if (!storage || typeof storage.getItem !== "function") return newDailyWordGame(date);
+    var raw = storage.getItem(DAILY_KEY);
+    if (!raw) return newDailyWordGame(date);
+    return restoreDailyWordGame(JSON.parse(raw), date);
+  } catch (e) {
+    return newDailyWordGame(date);
+  }
+}
+function saveDailyWordGame(storage, game) {
+  try {
+    if (!storage || typeof storage.setItem !== "function" || !game || !game.daily) return false;
+    storage.setItem(DAILY_KEY, JSON.stringify({
+      date: game.date, guesses: game.guesses.slice(), status: game.status
+    }));
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+/* Texto compartible: rejilla de colores, sin letras ni la palabra. */
+function dailyShareText(game) {
+  var key = (game && game.date) || localDateKey();
+  var parts = key.split("-");
+  var fecha = parts.length === 3 ? parts[2] + "/" + parts[1] + "/" + parts[0] : key;
+  var score = game && game.status === "won" ? game.guesses.length + "/" + WORD_MAX_TRIES
+    : "X/" + WORD_MAX_TRIES;
+  var marks = { correct: "🟩", present: "🟨", absent: "⬜" };
+  var rows = ((game && game.guesses) || []).map(function (guess) {
+    return evaluateWordGuess(guess, game.solution).map(function (m) { return marks[m]; }).join("");
+  });
+  return "🔤 Palabra oculta diaria · " + fecha + "\n" + score +
+    (rows.length ? "\n" + rows.join("\n") : "");
 }
 
 /* ---------- Ahorcado: palabras por categorías ---------- */
@@ -574,12 +707,17 @@ function toast(msg) {
 function ensureState() {
   if (state) return state;
   var best = emptyBest();
+  var diaria = newDailyWordGame();
   try {
-    if (typeof localStorage !== "undefined") best = loadBest(localStorage);
+    if (typeof localStorage !== "undefined") {
+      best = loadBest(localStorage);
+      diaria = loadDailyWordGame(localStorage);
+    }
   } catch (e) { best = emptyBest(); }
   state = {
     best: best, storageMsg: "",
     palabra: newWordGame(), lastPalabra: "",
+    palabraMode: "diaria", palabraDiaria: diaria,
     ahorcado: newHangmanGame(), lastAhorcado: "",
     calculo: newMathGame("normal"), calculoDeadline: 0,
     calculoTimer: null, calculoLastTick: 0,
@@ -680,9 +818,61 @@ function wordTileStyle(mark, filled) {
   return "aspect-ratio:1;min-height:48px;display:grid;place-items:center;border:2px solid " + border +
     ";border-radius:10px;background:" + bg + ";color:" + fg + ";font-size:24px;font-weight:800;text-transform:uppercase";
 }
+function currentPalabra() {
+  ensureState();
+  /* Si el día ha cambiado con la app abierta, la diaria es la de hoy. */
+  if (state.palabraDiaria.date !== localDateKey()) {
+    try {
+      state.palabraDiaria = typeof localStorage !== "undefined"
+        ? loadDailyWordGame(localStorage) : newDailyWordGame();
+    } catch (e) { state.palabraDiaria = newDailyWordGame(); }
+  }
+  return state.palabraMode === "diaria" ? state.palabraDiaria : state.palabra;
+}
+function persistDaily() {
+  try {
+    if (typeof localStorage === "undefined" ||
+        !saveDailyWordGame(localStorage, state.palabraDiaria)) {
+      state.storageMsg = "No se ha podido guardar la partida diaria en este dispositivo. Si cierras la app, puede que empiece de nuevo.";
+    } else if (state.storageMsg.indexOf("partida diaria") >= 0) {
+      state.storageMsg = "";
+    }
+  } catch (e) {
+    state.storageMsg = "No se ha podido guardar la partida diaria en este dispositivo. Si cierras la app, puede que empiece de nuevo.";
+  }
+}
+/* Hoja de compartir del iPhone; si no está, portapapeles. Errores
+   visibles en español, como en el resto de la app. */
+function shareDaily() {
+  var text = dailyShareText(state.palabraDiaria);
+  var copiar = function () {
+    if (typeof navigator === "undefined" || !navigator.clipboard ||
+        !navigator.clipboard.writeText) {
+      toast("No se ha podido compartir ni copiar: el portapapeles no está disponible en este navegador.");
+      return;
+    }
+    navigator.clipboard.writeText(text).then(function () {
+      toast("Resultado copiado al portapapeles. No revela la palabra.");
+    }).catch(function (error) {
+      toast("No se ha podido copiar el resultado: " +
+        (error && error.message ? error.message : "error desconocido") + ".");
+    });
+  };
+  if (typeof navigator !== "undefined" && navigator.share) {
+    navigator.share({ title: "Palabra oculta diaria", text: text }).then(function () {
+      toast("Compartido. La rejilla no revela la palabra.");
+    }).catch(function (error) {
+      if (error && error.name === "AbortError") { toast("Compartir cancelado; no se ha enviado nada."); return; }
+      copiar();
+    });
+  } else {
+    copiar();
+  }
+}
 function renderPalabra() {
   ensureState();
-  var g = state.palabra;
+  var g = currentPalabra();
+  var diaria = state.palabraMode === "diaria";
   var rows = "";
   for (var r = 0; r < WORD_MAX_TRIES; r++) {
     var guess = g.guesses[r] || "";
@@ -722,22 +912,39 @@ function renderPalabra() {
     return html + "</div>";
   }).join("");
   var end = "";
-  if (g.status === "won") {
-    end = endPanel("🎉 ¡Enhorabuena!",
-      "Has encontrado «" + g.solution + "» en " + g.guesses.length + (g.guesses.length === 1 ? " intento." : " intentos."),
-      "palabra-restart", "Otra palabra");
-  } else if (g.status === "lost") {
-    end = endPanel("😅 Esta vez no",
-      "La palabra era «" + g.solution + "». La próxima sale seguro.",
-      "palabra-restart", "Otra palabra");
+  if (g.status === "won" || g.status === "lost") {
+    var titulo = g.status === "won" ? "🎉 ¡Enhorabuena!" : "😅 Esta vez no";
+    var texto = g.status === "won"
+      ? "Has encontrado «" + g.solution + "» en " + g.guesses.length + (g.guesses.length === 1 ? " intento." : " intentos.")
+      : "La palabra era «" + g.solution + "»." + (diaria ? " Mañana habrá otra palabra del día." : " La próxima sale seguro.");
+    end = diaria
+      ? '<div class="empty games-end" role="status"><b>' + titulo + "</b>" + esc(texto) +
+        '<div class="toolbar games-end-actions" style="justify-content:center;margin-top:12px">' +
+        '<button type="button" class="btn primary" data-games-action="palabra-share" style="min-height:44px">📤 Compartir resultado</button>' +
+        '<button type="button" class="btn secondary" data-games-action="palabra-mode" data-value="libre" style="min-height:44px">🎲 Jugar en modo libre</button>' +
+        '<button type="button" class="btn secondary" data-games-action="menu" style="min-height:44px">Volver al menú</button></div>' +
+        '<p class="muted">Al compartir solo va la rejilla de colores: no se revela la palabra.</p></div>'
+      : endPanel(titulo, texto, "palabra-restart", "Otra palabra");
   }
+  var modeBtn = function (mode, label) {
+    return '<button type="button" class="btn ' + (state.palabraMode === mode ? "primary" : "secondary") +
+      '" data-games-action="palabra-mode" data-value="' + mode +
+      '" aria-pressed="' + (state.palabraMode === mode) + '" style="min-height:44px;flex:1">' + label + "</button>";
+  };
+  var modeHtml = '<div class="toolbar games-palabra-modes" role="group" aria-label="Modo de Palabra oculta" style="display:flex;gap:8px;margin:10px 0">' +
+    modeBtn("diaria", "📅 Palabra del día") + modeBtn("libre", "🎲 Modo libre") + "</div>" +
+    '<p class="muted">' + (diaria
+      ? "Una sola partida al día con la palabra de hoy (" + esc(g.date.split("-").reverse().join("/")) +
+        "), derivada de la fecha de tu iPhone sin servidor. Tus intentos se guardan solo en este dispositivo."
+      : "Modo libre: palabras al azar, las que quieras, sin guardar la partida.") + "</p>";
   setPane("palabra",
-    gameHead("🔤", "Palabra oculta", "Adivina la palabra de 5 letras en 6 intentos") +
+    gameHead("🔤", "Palabra oculta", diaria ? "La palabra del día: 5 letras en 6 intentos" : "Adivina la palabra de 5 letras en 6 intentos") +
+    modeHtml +
     statsHtml([
       ["🎯", "Intento", Math.min(g.guesses.length + (g.status === "playing" ? 1 : 0), WORD_MAX_TRIES) + " / " + WORD_MAX_TRIES],
       ["🏆", "Aciertos", state.best.palabra.wins + " / " + state.best.palabra.played],
       ["⭐", "Mejor", state.best.palabra.bestAttempts ? state.best.palabra.bestAttempts + " intentos" : "—"],
-      ["📚", "Diccionario", String(WORD_SOLUTIONS.length) + " palabras"]
+      ["📚", "Diccionario", String(Object.keys(WORD_SET).length) + " palabras"]
     ]) +
     '<section class="card games-card"><p class="muted games-help">🟩 Letra en su sitio · 🟨 Está, pero en otro sitio · ⬜ No está. ' +
     "Las tildes no cuentan y la Ñ es una letra distinta. Si una palabra no está en el diccionario local, no gasta intento.</p>" +
@@ -746,7 +953,12 @@ function renderPalabra() {
     end +
     '<div class="games-keyboard" style="margin-top:14px">' + keyboard + "</div>" +
     '<div class="toolbar games-controls" style="margin-top:14px;justify-content:center">' +
-    '<button type="button" class="btn secondary" data-games-action="palabra-restart">↻ Nueva palabra</button></div>' +
+    (diaria
+      ? (g.status !== "playing"
+          ? '<button type="button" class="btn primary" data-games-action="palabra-share" style="min-height:44px">📤 Compartir resultado</button>'
+          : '<span class="muted">La palabra del día no se puede reiniciar: un intento diario.</span>')
+      : '<button type="button" class="btn secondary" data-games-action="palabra-restart" style="min-height:44px">↻ Nueva palabra</button>') +
+    "</div>" +
     storageNote() + "</section>");
 }
 
@@ -1000,16 +1212,37 @@ function newPalabraRound() {
   while (game.solution === state.lastPalabra && guard < 20) { game = newWordGame(); guard++; }
   state.lastPalabra = game.solution;
   state.palabra = game;
+  state.palabraMode = "libre";
   renderPalabra();
 }
 function palabraRestart() {
+  if (state.palabraMode === "diaria") {
+    toast("La palabra del día no se puede reiniciar: un intento diario. Mañana habrá otra.");
+    return;
+  }
   var g = state.palabra;
   confirmRestart(g.status === "playing" && (g.guesses.length > 0 || g.current.length > 0),
     "¿Empezar con una palabra nueva? Se perderá la partida actual.", "Nueva palabra")
     .then(function (ok) { if (ok) newPalabraRound(); });
 }
 function palabraEnter() {
-  var result = applyWordGuess(state.palabra);
+  var diaria = state.palabraMode === "diaria";
+  var result = applyWordGuess(currentPalabra());
+  if (diaria) {
+    state.palabraDiaria = result.game;
+    state.palabraDiaria.message = result.message;
+    if (result.event === "ok" || result.event === "win" || result.event === "lose") {
+      persistDaily();
+    }
+    if (result.event === "win") {
+      toast("🎉 ¡Palabra del día encontrada en " + result.game.guesses.length +
+        (result.game.guesses.length === 1 ? " intento!" : " intentos!"));
+    } else if (result.event === "lose") {
+      toast("La palabra de hoy era «" + result.game.solution + "». Mañana habrá otra.");
+    }
+    renderPalabra();
+    return;
+  }
   state.palabra = result.game;
   state.palabra.message = result.message;
   if (result.event === "win" || result.event === "lose") {
@@ -1302,18 +1535,32 @@ function onClick(e) {
   ensureState();
   if (action === "menu") goMenu();
   else if (action === "palabra-key") {
-    var g = state.palabra;
+    var g = currentPalabra();
     if (g.status === "playing" && g.current.length < 5) {
       g.current += value;
       g.message = "";
       renderPalabra();
     }
   } else if (action === "palabra-delete") {
-    state.palabra.current = state.palabra.current.slice(0, -1);
-    state.palabra.message = "";
+    var gd = currentPalabra();
+    gd.current = gd.current.slice(0, -1);
+    gd.message = "";
     renderPalabra();
   } else if (action === "palabra-enter") palabraEnter();
   else if (action === "palabra-restart") palabraRestart();
+  else if (action === "palabra-mode") {
+    if (value === "diaria" || value === "libre") {
+      state.palabraMode = value;
+      currentPalabra();
+      renderPalabra();
+    }
+  } else if (action === "palabra-share") {
+    if (state.palabraDiaria.status === "playing") {
+      toast("Termina primero la palabra de hoy para compartir el resultado.");
+    } else {
+      shareDaily();
+    }
+  }
   else if (action === "ahorcado-key") ahorcadoKey(value);
   else if (action === "ahorcado-restart") ahorcadoRestart();
   else if (action === "calculo-level") {
@@ -1364,13 +1611,15 @@ function onKeydown(e) {
     if (e.key === "Enter") { if (e.preventDefault) e.preventDefault(); palabraEnter(); }
     else if (e.key === "Backspace") {
       if (e.preventDefault) e.preventDefault();
-      state.palabra.current = state.palabra.current.slice(0, -1);
+      var gb = currentPalabra();
+      gb.current = gb.current.slice(0, -1);
       renderPalabra();
     } else if (/^[a-zñáéíóúü]$/i.test(e.key || "")) {
       var letter = normalizeWord(e.key);
-      if (state.palabra.status === "playing" && state.palabra.current.length < 5 && letter) {
-        state.palabra.current += letter;
-        state.palabra.message = "";
+      var gl = currentPalabra();
+      if (gl.status === "playing" && gl.current.length < 5 && letter) {
+        gl.current += letter;
+        gl.message = "";
         renderPalabra();
       }
     }
@@ -1452,6 +1701,11 @@ window.MiDiaGames = Object.freeze({
     isValidWordGuess: isValidWordGuess, evaluateWordGuess: evaluateWordGuess,
     newWordGame: newWordGame, applyWordGuess: applyWordGuess,
     wordKeyboardState: wordKeyboardState,
+    DAILY_KEY: DAILY_KEY, localDateKey: localDateKey,
+    dailyWordForDate: dailyWordForDate, newDailyWordGame: newDailyWordGame,
+    restoreDailyWordGame: restoreDailyWordGame,
+    loadDailyWordGame: loadDailyWordGame, saveDailyWordGame: saveDailyWordGame,
+    dailyShareText: dailyShareText,
     HANGMAN_ENTRIES: HANGMAN_ENTRIES, HANGMAN_MAX_ERRORS: HANGMAN_MAX_ERRORS,
     newHangmanGame: newHangmanGame, hangmanMasked: hangmanMasked,
     guessHangmanLetter: guessHangmanLetter,

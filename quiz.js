@@ -5,10 +5,15 @@
    Modo Oposiciones: preguntas de memoria de Lengua Castellana y
    Literatura etiquetadas con el número de tema del temario oficial
    estatal de 72 temas (Orden de 9 de septiembre de 1993, BOE núm. 226,
-   de 21 de septiembre de 1993, anexo III), con explicación breve tras
-   responder para memorizar. Las preguntas son originales, escritas
-   para esta app a partir de ese temario; no se ha copiado ningún
-   banco de terceros.
+   de 21 de septiembre de 1993, anexo III), 4 por tema (288 en total),
+   con explicación breve tras responder para memorizar. Las preguntas
+   son originales, escritas para esta app a partir de ese temario; no
+   se ha copiado ningún banco de terceros.
+   Repaso espaciado (solo oposiciones): cada pregunta fallada entra en
+   la lista de repaso y reaparece con prioridad —las primeras de la
+   partida, respetando el bloque de temas elegido— en las sesiones
+   siguientes hasta que se acierta, momento en que sale de la lista.
+   La pantalla inicial declara cuántas quedan por repasar.
    Privacidad (LOPD): todo es local. La mejor puntuación de cada modo
    se guarda, si el coordinador lo conecta, en la colección cifrada de
    la app mediante las deps onBestScore/bestScore (onBestScore recibe
@@ -16,7 +21,12 @@
    de cultura general y bestScoreOposiciones la de oposiciones); si no
    se pasa ese callback, se guarda en localStorage con las claves
    "mi-dia-quiz-best" y "mi-dia-quiz-best-oposiciones" de este
-   dispositivo. Nada se envía a ningún servidor: el módulo no hace
+   dispositivo. La lista de repaso sigue el mismo patrón: deps
+   opcionales reviewOposiciones/onReviewOposiciones para la colección
+   cifrada o, si no se pasan, localStorage con la clave
+   "mi-dia-quiz-review-oposiciones"; solo contiene ids de preguntas
+   falladas y su número de fallos, ningún dato personal. Nada se envía
+   a ningún servidor: el módulo no hace
    ninguna petición de red y funciona sin conexión. No usa diálogos
    nativos del navegador. */
 (function () {
@@ -30,6 +40,7 @@ var MODES = ["general", "oposiciones"];
 var QUESTIONS_PER_GAME = 10;
 var BEST_KEY = "mi-dia-quiz-best";
 var BEST_KEY_OPOSICIONES = "mi-dia-quiz-best-oposiciones";
+var REVIEW_KEY_OPOSICIONES = "mi-dia-quiz-review-oposiciones";
 
 /* Títulos cortos de los 72 temas del temario oficial estatal de Lengua
    Castellana y Literatura (Profesores de Enseñanza Secundaria), anexo
@@ -361,7 +372,8 @@ var GENERAL_EXTRA = {
   ["¿Qué lengua es cooficial en Cataluña junto con el castellano?", "El catalán", "El gallego", "El euskera", "El asturiano"]
 ]
 };
-/* Banco de oposiciones: 2 preguntas por cada uno de los 72 temas.
+/* Banco de oposiciones: 4 preguntas por cada uno de los 72 temas
+   (2 en OPOS_ROWS y 2 más en OPOS_ROWS_EXTRA, 288 en total).
    Filas compactas [tema, pregunta, respuesta correcta, tres
    distractores, explicación breve para memorizar]. Originales,
    escritas para Mi Todo a partir del temario oficial. */
@@ -511,6 +523,158 @@ var OPOS_ROWS = [
 [72, "«Cantares gallegos» (1863), inicio del Rexurdimento gallego, es obra de…", "Rosalía de Castro", "Eduardo Pondal", "Manuel Curros Enríquez", "Ramón Cabanillas", "Rosalía dignifica el gallego como lengua literaria y canta la emigración y la tierra."],
 [72, "¿Cuál es el primer libro impreso en euskera, publicado en 1545?", "Linguae Vasconum Primitiae, de Bernat Etxepare", "Gero, de Pedro de Axular", "El Quijote en vasco", "Cantares gallegos", "Etxepare publica en Burdeos el primer libro en lengua vasca: poemas religiosos y amorosos."]
 ];
+/* Ampliación del banco de oposiciones: 2 preguntas más por tema, para
+   llegar a 4 por cada uno de los 72 temas (288 en total). Van en un
+   array aparte y se concatenan DESPUÉS de OPOS_ROWS para que los ids
+   de las 144 preguntas originales (op<tema>-1 y op<tema>-2) no
+   cambien: el repaso espaciado guardado en el dispositivo se refiere
+   a esos ids. Mismo formato de fila compacta que OPOS_ROWS. */
+var OPOS_ROWS_EXTRA = [
+[1, "En el esquema de Jakobson, la función emotiva o expresiva se centra en…", "El emisor", "El receptor", "El canal", "El código", "La emotiva expresa la actitud del emisor: interjecciones, primera persona y entonación marcada son sus señales típicas."],
+[1, "¿Quién formuló la teoría de los actos de habla en «Cómo hacer cosas con palabras» (1962)?", "John L. Austin", "Noam Chomsky", "Ferdinand de Saussure", "Paul Grice", "Austin distingue lo locutivo (decir), lo ilocutivo (lo que se hace al decir: prometer, ordenar) y lo perlocutivo (el efecto)."],
+[2, "Para Saussure, la «lengua» frente al «habla» es…", "El sistema social y abstracto de signos compartido por la comunidad", "El acto individual de hablar en cada momento", "La escritura de una época", "El acento de cada hablante", "La lengua es el sistema que la comunidad comparte; el habla es su realización individual y concreta en cada enunciado."],
+[2, "La doble articulación del lenguaje (monemas y fonemas) es un concepto central de…", "El funcionalismo de André Martinet", "La glosemática de Hjelmslev", "El distribucionalismo de Bloomfield", "La gramática generativa de Chomsky", "Martinet: el lenguaje se articula en unidades con significado (monemas) y estas, en unidades sin significado (fonemas)."],
+[3, "Para Piaget, el lenguaje egocéntrico del niño pequeño es…", "Un reflejo de su pensamiento egocéntrico, que disminuye al socializarse", "La base del lenguaje interior adulto", "Una imitación exacta del habla de los adultos", "Un trastorno que hay que corregir cuanto antes", "Piaget lo ve como habla para sí mismo sin intención comunicativa; Vygotsky, en cambio, lo valora como origen del pensamiento verbal."],
+[3, "¿Qué concepto de Bruner complementa el innatismo chomskiano con el apoyo social del adulto?", "El sistema de apoyo a la adquisición del lenguaje (LASS)", "La zona de desarrollo próximo", "La competencia comunicativa", "La doble articulación", "Bruner: además del dispositivo innato (LAD), el niño aprende gracias a las rutinas de interacción con los adultos (LASS)."],
+[4, "La paralingüística estudia sobre todo…", "El tono, el timbre, el ritmo y el volumen de la voz", "Los gestos y la postura corporal", "Las distancias entre los interlocutores", "La escritura y la ortografía", "Lo paralingüístico acompaña a la voz sin ser palabras: un mismo «sí» puede sonar alegre, dudoso o irónico según el tono."],
+[4, "El estudio del uso del tiempo en la comunicación (puntualidad, esperas, turnos) se llama…", "Cronémica", "Proxémica", "Kinésica", "Paralingüística", "La cronémica analiza cómo cada cultura valora el tiempo: llegar tarde o hacer esperar también comunica."],
+[5, "¿Quién formuló la teoría de la «espiral del silencio» sobre la opinión pública?", "Elisabeth Noelle-Neumann", "Marshall McLuhan", "Harold Lasswell", "Umberto Eco", "Noelle-Neumann: quien se percibe en minoría calla por miedo al aislamiento, y ese silencio refuerza la opinión dominante."],
+[5, "La frase «el medio es el mensaje» es de…", "Marshall McLuhan", "Roland Barthes", "Theodor Adorno", "Roman Jakobson", "McLuhan sostiene que el medio mismo (prensa, radio, televisión) transforma la sociedad más que los contenidos que transmite."],
+[6, "En el proceso de comunicación, la retroalimentación es…", "La respuesta del receptor que permite al emisor ajustar su mensaje", "El canal físico por el que viaja el mensaje", "La interferencia que dificulta la comunicación", "El sistema de signos compartido", "Sin retroalimentación no hay diálogo: gestos, preguntas o silencios del receptor orientan al emisor sobre cómo seguir."],
+[6, "El código, en el proceso de comunicación, es…", "El sistema de signos compartido por emisor y receptor, como una lengua", "El soporte material del mensaje", "La situación en la que se produce el intercambio", "La realidad a la que se refiere el mensaje", "Si emisor y receptor no comparten código (por ejemplo, hablan lenguas distintas), el mensaje no puede decodificarse."],
+[7, "¿Qué lengua romance, hablada en el Valle de Arán, es cooficial en Cataluña?", "El occitano, en su variedad aranesa", "El aragonés", "El asturiano", "El euskera", "El aranés es la variedad occitana del Valle de Arán y es oficial en Cataluña junto al catalán y el castellano."],
+[7, "Las Glosas Emilianenses, primeras muestras escritas del romance hispánico, se escribieron en…", "El monasterio de San Millán de la Cogolla, en La Rioja", "La Escuela de Traductores de Toledo", "El monasterio de Santo Domingo de Silos, en Burgos", "La catedral de León", "En San Millán, un monje anotó en romance (y en euskera) un texto latino: son los primeros testimonios escritos del castellano."],
+[8, "Cuando la segunda lengua se aprende en detrimento de la lengua materna, el bilingüismo es…", "Sustractivo", "Aditivo", "Equilibrado", "Simultáneo", "En el bilingüismo sustractivo la lengua dominante desplaza a la materna; en el aditivo, la segunda lengua suma sin restar."],
+[8, "Cambiar de una lengua a otra dentro de una misma conversación se llama…", "Alternancia de códigos", "Diglosia", "Calco lingüístico", "Interferencia", "La alternancia de códigos es frecuente en hablantes bilingües y responde a la situación, al interlocutor o al tema."],
+[9, "El yeísmo, muy extendido en América y en España, consiste en…", "Pronunciar la «ll» igual que la «y», fundiendo ambos fonemas", "Pronunciar la «c» y la «z» como /s/", "Aspirar la «s» final de sílaba", "Usar «vos» en lugar de «tú»", "Con el yeísmo, «pollo» y «poyo» suenan igual; el seseo, en cambio, es pronunciar «caza» como «casa»."],
+[9, "En la mayor parte de Hispanoamérica, el pronombre de segunda persona del plural usado es…", "Ustedes, también en el trato informal", "Vosotros, como en España", "Vos, en todos los registros", "Ellos, para dirigirse a un grupo", "En América «vosotros» desapareció: «ustedes» sirve tanto para el trato formal como para el informal."],
+[10, "La norma lingüística es…", "El conjunto de usos considerados correctos y prestigiosos por la comunidad", "Las reglas que inventa la Academia sin atender al uso", "El habla espontánea de cada individuo", "La ortografía de las palabras extranjeras", "La norma nace del uso culto y prestigioso; las academias la describen y la codifican, no la inventan de la nada."],
+[10, "La variedad estándar de una lengua se caracteriza por ser…", "Codificada y suprarregional, propia de la enseñanza y los medios formales", "La que se habla solo en la capital", "La más antigua de todas las variedades", "Exclusiva de la literatura clásica", "El estándar no coincide con ningún dialecto concreto: es la variedad común que permite entenderse a toda la comunidad."],
+[11, "Un alófono es…", "Cada realización concreta de un fonema según el contexto", "Un fonema que solo aparece en préstamos", "La letra que representa un sonido", "Un sonido que cambia el significado de la palabra", "El fonema /b/ se realiza como [b] tras pausa y como [β] entre vocales: son alófonos del mismo fonema."],
+[11, "¿Qué rasgo distingue los fonemas /p/ y /b/?", "La sonoridad: en /b/ vibran las cuerdas vocales y en /p/ no", "El punto de articulación", "La nasalidad", "La duración de la vocal siguiente", "Ambos son oclusivos bilabiales; /p/ es sordo y /b/, sonoro. Ese rasgo basta para oponer «pata» y «bata»."],
+[12, "«Infeliz» se ha formado por…", "Prefijación: se añade el prefijo «in-» a «feliz»", "Composición de dos palabras", "Parasíntesis", "Acortamiento", "La prefijación es un tipo de derivación: «in-» aporta el significado de negación sin cambiar la categoría de la palabra."],
+[12, "«Enrojecer» es un ejemplo de parasíntesis porque…", "Añade a la vez un prefijo y un sufijo a la base «rojo»", "Une dos palabras independientes", "Acorta una palabra más larga", "Cambia solo la vocal de la raíz", "En la parasíntesis, prefijo y sufijo se añaden simultáneamente: no existen «enrojo» ni «rojecer» como pasos previos."],
+[13, "Un campo semántico es…", "Un conjunto de palabras que comparten un rasgo de significado, como los muebles", "El significado figurado de una palabra", "La relación entre una palabra y su antónimo", "El conjunto de acepciones de una palabra en el diccionario", "«Mesa, silla, armario, cama» forman el campo semántico de los muebles: comparten el rasgo «mueble»."],
+[13, "«Pasar a mejor vida» en lugar de «morir» es un…", "Eufemismo", "Hipérbole", "Calco", "Arcaísmo", "El eufemismo sustituye una expresión que suena dura o tabú por otra más suave o socialmente aceptable."],
+[14, "En «Madrid, capital de España, acoge la sede del Gobierno», «capital de España» es…", "Una aposición explicativa del sujeto", "Un complemento directo", "Un atributo", "Un complemento circunstancial", "La aposición es un sintagma nominal que se yuxtapone a otro para explicarlo o especificarlo, entre comas si es explicativa."],
+[14, "En «el libro de Ana», el sintagma «de Ana» funciona como…", "Complemento del nombre", "Complemento indirecto", "Sujeto", "Complemento agente", "El complemento del nombre depende de un sustantivo («libro») y suele ir introducido por la preposición «de»."],
+[15, "El complemento directo se puede sustituir por los pronombres…", "Lo, la, los, las", "Le, les", "Se lo, se la", "Me, te, se", "«Veo el libro» → «Lo veo»: la sustitución por lo/la/los/las es la prueba clásica para reconocer el complemento directo."],
+[15, "En «Está cansado», la palabra «cansado» funciona como…", "Atributo, con el verbo copulativo «estar»", "Complemento directo", "Complemento predicativo", "Complemento circunstancial de modo", "Ser, estar y parecer son copulativos: unen el sujeto con el atributo, que concuerda con él en género y número."],
+[16, "En «Llegaron tarde a la reunión», el sujeto es…", "Omitido o elíptico: se deduce de la desinencia verbal (ellos/ellas)", "«Tarde»", "«A la reunión»", "No hay sujeto porque es impersonal", "El español permite omitir el sujeto cuando la desinencia verbal lo identifica: «llegaron» remite a una tercera persona del plural."],
+[16, "«Se venden pisos» es una oración de pasiva refleja porque…", "El sujeto paciente («pisos») concuerda con el verbo", "No tiene sujeto de ningún tipo", "El verbo está en voz pasiva con «ser»", "«Se» es el complemento directo", "En la pasiva refleja el sujeto paciente concuerda con el verbo; en la impersonal refleja («se vive bien») no hay sujeto."],
+[17, "«El libro que leí ayer es muy bueno» contiene una subordinada…", "Adjetiva o de relativo, que modifica a «libro»", "Sustantiva de complemento directo", "Adverbial de tiempo", "Coordinada copulativa", "Las subordinadas de relativo funcionan como un adjetivo: especifican o explican a un sustantivo antecedente."],
+[17, "«Llegó, vio, venció» es una oración compuesta por…", "Yuxtaposición: las proposiciones se unen sin nexos, con comas", "Coordinación copulativa", "Subordinación causal", "Subordinación sustantiva", "En la yuxtaposición no hay conjunciones: la relación entre las proposiciones se deduce del contexto y la entonación."],
+[18, "El comparativo irregular de «bueno» es…", "Mejor", "Más bueno", "Buenísimo", "Óptimo", "Bueno, malo, grande y pequeño tienen comparativos irregulares: mejor, peor, mayor y menor."],
+[18, "«Es el más alto de la clase» expresa el grado…", "Superlativo relativo", "Comparativo de superioridad", "Superlativo absoluto", "Positivo", "El superlativo relativo destaca a uno dentro de un grupo («de la clase»); el absoluto usa «-ísimo» o «muy»."],
+[19, "«Había cantado» es el pretérito pluscuamperfecto y expresa…", "Una acción pasada anterior a otra también pasada", "Una acción que aún no ha ocurrido", "Una acción habitual en el presente", "Una orden en pasado", "El pluscuamperfecto sitúa una acción antes de otro momento pasado: «Cuando llegué, ya había cantado»."],
+[19, "«Empezar a + infinitivo» es una perífrasis verbal de tipo…", "Aspectual incoativa: marca el inicio de la acción", "Modal de obligación", "Modal de probabilidad", "Aspectual durativa", "Las perífrasis aspectuales informan de la fase de la acción: empezar a (inicio), estar + gerundio (desarrollo), dejar de (fin)."],
+[20, "La modalidad oracional enunciativa o declarativa sirve para…", "Afirmar o negar un hecho: «Hoy hace sol»", "Dar una orden al receptor", "Expresar un deseo", "Formular una pregunta", "La enunciativa es la modalidad básica de la información; frente a ella están la interrogativa, la exhortativa, la desiderativa…"],
+[20, "En «No creo que venga», el subjuntivo de «venga» se debe a que…", "La negación de un verbo de opinión convierte la creencia en duda", "Es una orden negativa", "Expresa un deseo", "Depende de una preposición", "«Creo que viene» lleva indicativo porque se afirma; al negar la creencia («no creo que…») se pasa al subjuntivo."],
+[21, "En «Si hubieras venido, te habría visto», la forma «habría visto» expresa…", "Una consecuencia hipotética que no se realizó en el pasado", "Una acción segura en el futuro", "Una costumbre pasada", "Una orden cortés", "Es la condicional irreal de pasado: la condición no se cumplió y la consecuencia tampoco ocurrió."],
+[21, "«Aunque llueva, saldremos de excursión» contiene una subordinada…", "Concesiva: expresa un obstáculo que no impide la acción principal", "Causal", "Final", "Condicional", "La concesiva presenta una dificultad («aunque llueva») que no basta para impedir lo afirmado en la principal."],
+[22, "«Estaba tan cansado que se durmió en el sofá» es una subordinada…", "Consecutiva: expresa la consecuencia de la intensidad anterior", "Causal", "Final", "Comparativa", "Las consecutivas con «tan… que» o «tanto… que» presentan el efecto de una causa llevada a un grado extremo."],
+[22, "«Ya que no vienes, iré yo solo» introduce la causa con el conector…", "Ya que", "Para que", "Por lo tanto", "Sin embargo", "«Ya que», «puesto que» y «como» (al principio) son conectores causales; «por lo tanto» introduce la consecuencia."],
+[23, "Un texto puede constar de una sola palabra, como «¡Fuego!», si…", "Cumple una intención comunicativa completa en su contexto", "Tiene al menos un verbo conjugado", "Aparece escrito en un cartel", "Contiene una oración subordinada", "Lo que define al texto no es su extensión, sino que sea una unidad comunicativa completa y adecuada a la situación."],
+[23, "La superestructura de un texto es…", "El esquema global que organiza sus partes según el tipo de texto", "El título y los subtítulos", "La suma de todas sus oraciones", "El vocabulario especializado que emplea", "Cada tipo textual tiene su superestructura: en el relato, planteamiento, nudo y desenlace; en la noticia, titular y cuerpo."],
+[24, "La macroestructura de un texto, en la teoría de Van Dijk, es…", "Su estructura semántica global: el tema o asunto general", "El número de párrafos que lo forman", "La relación entre dos oraciones seguidas", "El orden alfabético de sus ideas", "La macroestructura resume de qué trata el texto en conjunto y garantiza su coherencia global."],
+[24, "Hay progresión de tema constante cuando…", "Un mismo tema recibe información nueva en enunciados sucesivos", "Cada enunciado introduce un tema sin relación con el anterior", "El texto repite la misma frase varias veces", "El tema aparece solo al final del texto", "«María llegó. María saludó a todos. María se sentó»: el tema se mantiene y los remas van añadiendo información."],
+[25, "La catáfora es el mecanismo de cohesión que…", "Anticipa un elemento que aparecerá después: «Te diré esto: no iré»", "Repite un elemento ya mencionado", "Omite un elemento conocido", "Sustituye una palabra por un sinónimo", "Frente a la anáfora, que mira hacia atrás, la catáfora crea expectación anunciando lo que viene a continuación."],
+[25, "«En primer lugar», «a continuación» y «por último» son marcadores discursivos de tipo…", "Ordenador: estructuran el orden de la información", "Consecutivo", "Adversativo", "Reformulador", "Los marcadores ordenadores guían al receptor por las partes del texto y refuerzan su cohesión."],
+[26, "El salto hacia atrás en el tiempo del relato para contar algo anterior se llama…", "Analepsis o flashback", "Prolepsis", "Elipsis", "In medias res", "La analepsis rompe el orden cronológico; su contrario, anticipar hechos futuros, es la prolepsis o flashforward."],
+[26, "El narrador testigo se caracteriza por…", "Contar en primera persona hechos que presenció sin ser el protagonista", "Conocer los pensamientos de todos los personajes", "Ser el protagonista de la historia que cuenta", "No intervenir nunca en el relato", "El testigo narra desde dentro, pero como observador: su visión es parcial, a diferencia del narrador omnisciente."],
+[27, "La descripción de los rasgos morales y psicológicos de una persona se llama…", "Etopeya", "Prosopografía", "Topografía", "Cronografía", "La etopeya describe el carácter; la prosopografía, el físico; ambas juntas forman el retrato."],
+[27, "La descripción detallada de un lugar o paisaje se denomina…", "Topografía", "Etopeya", "Prosopografía", "Retrato", "La topografía recrea el espacio con detalle y suele crear la atmósfera en la que se mueven los personajes."],
+[28, "En la estructura inductiva de un texto expositivo se va…", "De los ejemplos o datos particulares a la conclusión general", "De la idea general a los casos concretos", "Del final al principio", "De una opinión a su refutación", "La inducción parte de lo particular para llegar a lo general; la deducción recorre el camino contrario."],
+[28, "Definir, clasificar y poner ejemplos son recursos propios del texto…", "Expositivo", "Narrativo", "Dialógico", "Argumentativo", "La exposición explica un tema con orden y claridad: define conceptos, los clasifica y los ilustra con ejemplos."],
+[29, "«Ana dijo que viniera» es un ejemplo de estilo…", "Indirecto: el narrador reproduce las palabras con cambios de persona y tiempo", "Directo", "Indirecto libre", "Monólogo interior", "En el estilo indirecto las palabras se integran en la narración: «—Ven» se convierte en «dijo que viniera»."],
+[29, "En la conversación, cada intervención de un participante se llama…", "Turno de palabra", "Acotación", "Aparte", "Parlamento teatral", "La conversación se organiza en turnos: los participantes se ceden la palabra y respetan (o no) las normas de cortesía."],
+[30, "Citar a un especialista reconocido para apoyar la tesis es un argumento…", "De autoridad", "Por analogía", "Ad hominem", "De causa-efecto", "El argumento de autoridad refuerza la tesis con la opinión de expertos o instituciones de prestigio en la materia."],
+[30, "La parte del texto argumentativo que responde a las objeciones contrarias es la…", "Refutación", "Tesis", "Introducción", "Conclusión", "Refutar los contraargumentos hace la argumentación más sólida: muestra que se han tenido en cuenta otras posturas."],
+[31, "En un debate oral formal, el moderador se encarga de…", "Dar los turnos de palabra y controlar los tiempos", "Defender siempre una de las posturas", "Escribir las conclusiones sin consultar", "Interrumpir a quien no comparta su opinión", "El moderador garantiza el orden del debate: presenta el tema, concede la palabra y vela por el respeto de las normas."],
+[31, "Una conferencia es un texto oral…", "Planificado y formal, preparado de antemano", "Espontáneo e improvisado", "Dialógico entre iguales", "Sin estructura previa", "Frente a la conversación espontánea, los textos orales planificados se preparan y siguen un guion o esquema."],
+[32, "La fase final del proceso de escritura, dedicada a corregir ortografía, puntuación y coherencia, es la…", "Revisión o edición", "Planificación", "Textualización", "Invención", "Revisar no es solo corregir faltas: también se comprueba que el texto sea claro, coherente y adecuado al receptor."],
+[32, "La instancia es un texto escrito formal que se dirige a…", "Una administración u organismo para solicitar algo", "Un amigo para contarle novedades", "Un periódico para opinar", "Los personajes de una obra", "La instancia sigue una estructura fija (datos, exposición, solicitud, firma) propia de los textos administrativos."],
+[33, "La repetición de una palabra o grupo al principio de varios versos o frases es una…", "Anáfora", "Hipérbole", "Metáfora", "Ironía", "La anáfora («Volverán las oscuras golondrinas… / Volverán las tupidas madreselvas…») crea ritmo y énfasis."],
+[33, "«Te lo he dicho un millón de veces» contiene una…", "Hipérbole: una exageración expresiva", "Comparación", "Personificación", "Antítesis", "La hipérbole exagera la realidad para intensificar el efecto: nadie ha repetido algo un millón de veces."],
+[34, "La intertextualidad, concepto de Julia Kristeva, designa…", "Las relaciones que un texto establece con otros textos anteriores", "La estructura interna de un poema", "La intención oculta del autor", "La traducción de un texto a otra lengua", "Todo texto dialoga con otros: citas, parodias, alusiones o reescrituras son formas de intertextualidad."],
+[34, "En la focalización interna, según Genette, el relato se cuenta…", "Desde la percepción y el conocimiento de un personaje", "Conociendo los pensamientos de todos los personajes", "Solo con lo que se ve desde fuera", "Sin narrador de ningún tipo", "Con focalización interna sabemos lo que sabe un personaje; con focalización cero, el narrador lo sabe todo."],
+[35, "La educación literaria actual prioriza…", "Formar lectores competentes que disfrutan e interpretan las obras", "Memorizar fechas y listas de autores", "Solo la historia de la literatura por siglos", "Evitar las obras contemporáneas en el aula", "Frente al enfoque historicista, la educación literaria busca crear el hábito lector y la capacidad de interpretación."],
+[35, "Las tertulias literarias dialógicas consisten en…", "Leer una obra y comentarla en grupo dialogando sobre ella", "Examinar de memoria el argumento de un libro", "Representar una obra de teatro en clase", "Escribir un resumen individual de cada capítulo", "En la tertulia, cada participante aporta su interpretación y el sentido de la obra se construye entre todos."],
+[36, "La tragicomedia se caracteriza por…", "Mezclar elementos trágicos y cómicos, como en «La Celestina»", "Tener siempre un final feliz", "Estar escrita solo en verso", "No tener personajes secundarios", "La tragicomedia rompe la separación clásica de géneros: personajes nobles y humildes comparten la escena."],
+[36, "La sátira es un subgénero que…", "Critica vicios y costumbres con burla e ironía", "Canta las hazañas de un héroe", "Describe la vida pastoril idealizada", "Llora la muerte de un ser querido", "Quevedo y Larra son maestros de la sátira española: la risa se convierte en instrumento de crítica social."],
+[37, "La fábula es un relato breve que…", "Suele estar protagonizado por animales y termina con una moraleja", "Cuenta hechos históricos verídicos", "No tiene desenlace", "Está escrito siempre en verso épico", "Esopo, Samaniego e Iriarte cultivaron la fábula: la moraleja final extrae la enseñanza del relato."],
+[37, "La leyenda, como género narrativo tradicional,…", "Mezcla un hecho o lugar real con elementos fantásticos", "Es un relato totalmente inventado sin base alguna", "Solo puede transmitirse por escrito", "Tiene siempre un autor conocido", "Las leyendas de Bécquer unen lugares reales de España con sucesos misteriosos de tradición popular."],
+[38, "El verso alejandrino tiene…", "Catorce sílabas, divididas en dos hemistiquios de siete", "Once sílabas", "Ocho sílabas", "Dieciséis sílabas", "El alejandrino es el verso del mester de clerecía y renace en el modernismo de Rubén Darío."],
+[38, "La rima es consonante cuando…", "Coinciden todos los sonidos desde la última vocal tónica", "Coinciden solo las vocales", "No hay ninguna coincidencia de sonidos", "Los versos terminan en la misma palabra", "En la rima consonante coinciden vocales y consonantes («canto/llanto»); en la asonante, solo las vocales."],
+[39, "En una obra teatral, la escena es la unidad marcada por…", "La entrada o salida de personajes", "El cambio de decorado completo", "El final de cada acto", "La intervención del coro", "El acto se divide en escenas según los personajes presentes; el cuadro, según el cambio de espacio o tiempo."],
+[39, "El aparte teatral es el parlamento en el que un personaje…", "Habla al público sin que los demás personajes lo oigan", "Abandona el escenario en silencio", "Lee una carta en voz alta", "Se dirige a un personaje ausente", "El aparte rompe la ficción: el personaje comparte con el público lo que oculta a los demás."],
+[40, "La crónica periodística se distingue de la noticia porque…", "Relata e interpreta los hechos con un estilo personal y literario", "Solo contiene datos sin ningún orden", "Nunca lleva firma", "Se publica únicamente en revistas", "La crónica combina información e interpretación: el cronista cuenta lo ocurrido desde su mirada."],
+[40, "El editorial de un periódico es el texto que…", "Expresa la opinión del medio y no lleva firma", "Resume las noticias del día", "Recoge las cartas de los lectores", "Anuncia los espectáculos de la semana", "El editorial representa la línea ideológica del periódico; por eso no lo firma un periodista concreto."],
+[41, "¿Qué poema épico latino de Virgilio narra la llegada de Eneas a Italia y el origen de Roma?", "La «Eneida»", "Las «Metamorfosis»", "La «Ilíada»", "Las «Geórgicas»", "Virgilio convierte a Eneas, héroe troyano, en antepasado de los romanos: la Eneida es la epopeya nacional de Roma."],
+[41, "«Edipo rey», la tragedia griega modelo para Aristóteles, es obra de…", "Sófocles", "Esquilo", "Eurípides", "Aristófanes", "Sófocles lleva a escena el destino de Edipo, que descubre haber matado a su padre y casado con su madre."],
+[42, "El Cid fue desterrado de Castilla por orden del rey…", "Alfonso VI", "Fernando I", "Sancho II", "Alfonso X", "El Cantar comienza con el destierro: Rodrigo pierde el favor de Alfonso VI y busca recuperar su honra con hazañas."],
+[42, "En el robledal de Corpes, las hijas del Cid sufren…", "El maltrato y abandono de sus maridos, los infantes de Carrión", "Un rapto por parte de los moros", "La pérdida de su herencia", "Un destierro ordenado por el rey", "La afrenta de Corpes es el clímax del Cantar: el Cid pide justicia al rey y los infantes son derrotados en duelo."],
+[43, "El «Libro de buen amor», obra cumbre del mester de clerecía, es de…", "Juan Ruiz, arcipreste de Hita", "Gonzalo de Berceo", "Don Juan Manuel", "Jorge Manrique", "El arcipreste mezcla autobiografía fingida, exempla, sátira y lírica en torno al amor, con intención ambigua y humorística."],
+[43, "Frente al mester de juglaría, el mester de clerecía se caracteriza por…", "Autores cultos, forma cuidada y temas didácticos o religiosos", "Improvisación oral ante el público", "Versos irregulares sin rima fija", "Temas exclusivamente guerreros", "Los clérigos escriben para ser leídos o recitados con forma regular: la cuaderna vía de versos alejandrinos."],
+[44, "En «El conde Lucanor», Patronio es…", "El consejero que cuenta un exemplo al conde para resolver su duda", "El protagonista de todas las historias", "Un rey moro de Granada", "El autor de la obra", "Cada exemplo sigue el mismo esquema: el conde plantea un problema y Patronio responde con un cuento y su moraleja."],
+[44, "«Calila e Dimna», colección de cuentos de origen oriental, se tradujo en…", "La Escuela de Traductores de Toledo, en tiempos de Alfonso X", "La corte de los Reyes Católicos", "La Universidad de Salamanca en el siglo XVI", "El monasterio de San Millán", "Los cuentos de animales de Calila e Dimna, de raíz india, influyeron en la narrativa didáctica medieval europea."],
+[45, "¿Qué poeta del siglo XV escribió el «Laberinto de Fortuna»?", "Juan de Mena", "Jorge Manrique", "El marqués de Santillana", "Fernando de Rojas", "Juan de Mena, poeta culto de la corte de Juan II, compone un poema alegórico en coplas de arte mayor."],
+[45, "Las «Serranillas», poemas sobre encuentros con pastoras en la sierra, son de…", "Íñigo López de Mendoza, marqués de Santillana", "Juan de Mena", "Jorge Manrique", "Garcilaso de la Vega", "El marqués de Santillana cultiva la serranilla y ensaya también el soneto a la manera italiana."],
+[46, "¿Cómo muere Calisto en «La Celestina»?", "Cae de una escalera al bajar del huerto de Melibea", "Lo mata Sempronio en una pelea", "Se suicida con una espada", "Lo envenena Celestina", "La muerte accidental de Calisto precipita el final: Melibea, desesperada, se arroja desde la torre de su casa."],
+[46, "La versión definitiva de «La Celestina» (Tragicomedia) consta de…", "21 actos", "3 actos", "5 actos", "12 actos", "La obra creció de 16 a 21 actos; su extensión y su forma dialogada hacen dudar entre teatro para leer y novela dialogada."],
+[47, "Salicio y Nemoroso, pastores que lamentan sus amores, protagonizan las églogas de…", "Garcilaso de la Vega", "Fray Luis de León", "Jorge Manrique", "Lope de Vega", "En las églogas garcilasianas, el paisaje idealizado (locus amoenus) acoge el lamento amoroso de los pastores."],
+[47, "¿Con qué poeta amigo introdujo Garcilaso las formas italianas en España?", "Juan Boscán", "Diego Hurtado de Mendoza", "Fernando de Herrera", "Gutierre de Cetina", "Boscán y Garcilaso renuevan la lírica castellana con el soneto, la octava real y el endecasílabo."],
+[48, "«Las moradas» o «Castillo interior», obra cumbre de la mística en prosa, es de…", "Santa Teresa de Jesús", "San Juan de la Cruz", "Fray Luis de León", "Sor Juana Inés de la Cruz", "Santa Teresa describe el camino del alma hacia Dios como el recorrido por las moradas de un castillo interior."],
+[48, "Fray Luis de León estuvo encarcelado por la Inquisición, entre otros motivos, por…", "Traducir el «Cantar de los cantares» al castellano", "Escribir comedias para el corral", "Defender a los moriscos", "Publicar sin licencia el Quijote", "Traducir la Biblia a lengua vulgar estaba prohibido; Fray Luis pasó casi cinco años preso antes de ser absuelto."],
+[49, "El primer amo al que sirve Lázaro de Tormes es…", "Un ciego, del que aprende a sobrevivir con astucia", "Un clérigo de Maqueda", "Un escudero arruinado", "Un fraile de la Merced", "El ciego es el primer «maestro» de Lázaro: el golpe contra el toro de piedra despierta su ingenio."],
+[49, "La novela que consolida el género picaresco a finales del siglo XVI es «Guzmán de Alfarache», de…", "Mateo Alemán", "Vicente Espinel", "Francisco de Quevedo", "Miguel de Cervantes", "El Guzmán (1599) retoma el modelo del Lazarillo y lo carga de digresiones morales: es el gran éxito editorial de su época."],
+[50, "Sancho Panza llega a ser gobernador de…", "La ínsula Barataria, en una burla de los duques", "La Mancha entera", "La ciudad de Toledo", "Una isla del Mediterráneo", "Los duques fingen darle un gobierno a Sancho, que sorprende a todos con su buen juicio antes de renunciar."],
+[50, "En el capítulo VIII de la primera parte, don Quijote ataca…", "Unos molinos de viento que toma por gigantes", "Un rebaño de ovejas que cree un ejército", "Una venta que confunde con un castillo", "Unos cueros de vino que cree enemigos", "«Son gigantes» frente a «son molinos»: el choque entre la imaginación de don Quijote y la realidad de Sancho define la novela."],
+[51, "«Fábula de Polifemo y Galatea», poema mitológico en octavas reales, es de…", "Luis de Góngora", "Francisco de Quevedo", "Lope de Vega", "Calderón de la Barca", "Góngora recrea el mito ovidiano con su estilo culterano: metáforas audaces, hipérbaton y sensorialidad."],
+[51, "El soneto de Quevedo que termina «polvo serán, mas polvo enamorado» trata de…", "El amor que perdura más allá de la muerte", "La vanidad de la riqueza", "La decadencia de España", "La burla de un rival literario", "«Cerrar podrá mis ojos la postrera» es el gran soneto del amor constante más allá de la muerte, tema barroco del desengaño."],
+[52, "En «Fuenteovejuna», de Lope de Vega, el pueblo se rebela contra…", "El comendador, que abusa de su poder y de las mujeres del lugar", "El rey Fernando el Católico", "Un capitán moro invasor", "El alcalde del pueblo", "Todo el pueblo asume la muerte del comendador: «Fuenteovejuna lo hizo», respuesta colectiva que impide castigar a nadie."],
+[52, "El gracioso de la comedia nueva de Lope es…", "El personaje cómico, confidente y contrapunto del galán", "El protagonista noble de la obra", "El autor de los versos cómicos", "Un músico que toca entre actos", "El gracioso aporta humor y sentido común frente al idealismo del galán, y suele enamorarse de la criada."],
+[53, "«El alcalde de Zalamea», de Calderón, defiende el honor de…", "Pedro Crespo, un villano rico cuya hija es deshonrada por un capitán", "Un noble arruinado", "El propio rey Felipe II", "Un soldado veterano de Flandes", "Calderón plantea que el honor no depende del linaje: el villano Pedro Crespo hace justicia contra el capitán."],
+[53, "«Don Gil de las calzas verdes», comedia de enredo con una mujer disfrazada de hombre, es de…", "Tirso de Molina", "Calderón de la Barca", "Lope de Vega", "Juan Ruiz de Alarcón", "Doña Juana se disfraza de don Gil para recuperar a su prometido: el enredo y el disfraz son marcas de Tirso."],
+[54, "Hamlet, príncipe de Dinamarca, duda entre vengar o no la muerte de su padre en la tragedia de…", "William Shakespeare", "Christopher Marlowe", "Ben Jonson", "John Webster", "La duda de Hamlet («ser o no ser») convierte la tragedia de venganza en una reflexión sobre la conciencia."],
+[54, "«Fedra», tragedia clásica francesa sobre una pasión prohibida, es obra de…", "Jean Racine", "Molière", "Pierre Corneille", "Voltaire", "Racine lleva la tragedia clásica a su perfección: unidad, contención y análisis psicológico de la pasión."],
+[55, "Las fábulas morales en verso de «La zorra y las uvas» son de…", "Félix María de Samaniego", "Tomás de Iriarte", "Leandro Fernández de Moratín", "Gaspar Melchor de Jovellanos", "Samaniego e Iriarte cultivan la fábula ilustrada: relatos breves de animales con enseñanza moral."],
+[55, "El «Informe sobre la ley agraria», texto clave del pensamiento ilustrado español, es de…", "Gaspar Melchor de Jovellanos", "Benito Jerónimo Feijoo", "José Cadalso", "Leandro Fernández de Moratín", "Jovellanos propone reformas económicas y educativas: es la gran figura de la Ilustración española."],
+[56, "«Del sentimiento trágico de la vida», ensayo sobre la fe y la razón, es de…", "Miguel de Unamuno", "José Ortega y Gasset", "Azorín", "Pío Baroja", "Unamuno convierte el ensayo en lucha personal: el deseo de inmortalidad frente a la razón que lo niega."],
+[56, "«La rebelión de las masas» (1930), ensayo de enorme difusión europea, es de…", "José Ortega y Gasset", "Miguel de Unamuno", "Eugenio d'Ors", "Gregorio Marañón", "Ortega analiza al «hombre-masa» y defiende la cultura y la minoría selecta frente a la vulgaridad dominante."],
+[57, "«El estudiante de Salamanca», poema narrativo romántico de ambiente nocturno y sobrenatural, es de…", "José de Espronceda", "Gustavo Adolfo Bécquer", "José Zorrilla", "Rosalía de Castro", "Don Félix de Montemar, seductor y descreído, persigue a una dama misteriosa que resulta ser la muerte."],
+[57, "«En las orillas del Sar», poemario en castellano de tono intimista y dolorido, es de…", "Rosalía de Castro", "Carolina Coronado", "Gertrudis Gómez de Avellaneda", "Emilia Pardo Bazán", "Rosalía canta en gallego y en castellano la tierra, la emigración y el dolor: es la gran voz poética del siglo XIX."],
+[58, "«La Regenta» es obra de Leopoldo Alas, que firmaba con el seudónimo de…", "Clarín", "Fígaro", "Azorín", "El Solitario", "Clarín, crítico temido y novelista, retrata en Vetusta la hipocresía de la sociedad provinciana."],
+[58, "El naturalismo francés, que explica la conducta por la herencia y el medio, tiene su máximo representante en…", "Émile Zola", "Gustave Flaubert", "Honoré de Balzac", "Stendhal", "Zola aplica a la novela el método experimental: sus personajes están determinados por la herencia y el ambiente."],
+[59, "Benina, la criada mendiga de «Misericordia», es una creación de…", "Benito Pérez Galdós", "Leopoldo Alas, Clarín", "Emilia Pardo Bazán", "Juan Valera", "En «Misericordia» Galdós retrata la pobreza madrileña y la caridad verdadera de Benina frente a la falsa piedad."],
+[59, "En «Doña Perfecta», Galdós enfrenta en la ciudad de Orbajosa…", "El liberalismo de Pepe Rey con el tradicionalismo intolerante", "Dos familias por una herencia", "La ciudad con el campo", "España con Francia", "La novela, de tesis, denuncia el fanatismo y la intolerancia que ahogan al joven ingeniero Pepe Rey."],
+[60, "El cisne es el símbolo más característico de la poesía…", "Modernista, como en los versos de Rubén Darío", "Romántica", "Barroca", "De la generación del 27", "El cisne modernista representa la belleza, la pureza y el exotismo que Darío opone a la vulgaridad burguesa."],
+[60, "¿Qué escritor dio nombre a la «generación del 98» en unos artículos de 1913?", "Azorín", "Miguel de Unamuno", "Pío Baroja", "Ramón María del Valle-Inclán", "Azorín (José Martínez Ruiz) bautiza al grupo que reacciona ante la crisis de España tras perder Cuba y Filipinas."],
+[61, "«Soledades» (1903), primer libro de Antonio Machado, es de tono…", "Modernista e intimista, centrado en el paso del tiempo", "Épico y patriótico", "Satírico y burlesco", "Religioso y místico", "El Machado joven canta la melancolía, los sueños y el tiempo; después vendrá la mirada a Castilla de «Campos de Castilla»."],
+[61, "El «Diario de un poeta recién casado», de Juan Ramón Jiménez, destaca por…", "Introducir el verso libre y una poesía depurada en España", "Usar solo sonetos clásicos", "Ser una novela histórica", "Estar escrito en gallego", "El Diario (1917) abre la poesía española a la modernidad: verso libre, imagen y desnudez expresiva."],
+[62, "El futurismo, que exalta la velocidad, la máquina y la ciudad moderna, fue fundado por…", "Filippo Tommaso Marinetti, con su manifiesto de 1909", "André Breton", "Tristan Tzara", "Guillaume Apollinaire", "Marinetti publica el manifiesto futurista en París: la belleza nueva es la del automóvil y la industria."],
+[62, "El dadaísmo, movimiento de protesta contra la lógica y la guerra, se caracteriza por…", "El azar, el absurdo y la negación del arte tradicional", "La exaltación de la máquina", "El regreso a las formas clásicas", "La poesía pura y desnuda", "Tristan Tzara y los dadaístas responden al horror de la Primera Guerra Mundial con el sinsentido y la provocación."],
+[63, "¿Qué poeta del grupo del 27 recibió el Premio Nobel de Literatura en 1977?", "Vicente Aleixandre", "Rafael Alberti", "Jorge Guillén", "Pedro Salinas", "Aleixandre, maestro de las generaciones de posguerra, recibe el Nobel como reconocimiento a la poesía española."],
+[63, "«La realidad y el deseo» es el título que agrupa la obra poética de…", "Luis Cernuda", "Federico García Lorca", "Rafael Alberti", "Gerardo Diego", "Cernuda resume en ese título su conflicto central: el deseo del poeta frente a una realidad que lo frustra."],
+[64, "«Tirano Banderas», novela sobre un dictador hispanoamericano, es de…", "Ramón María del Valle-Inclán", "Miguel de Unamuno", "Pío Baroja", "Azorín", "Valle-Inclán crea en Santos Banderas el modelo del tirano y ensaya una lengua literaria de raíz americana."],
+[64, "La greguería, creada por Ramón Gómez de la Serna, se define como…", "Humor más metáfora: una imagen breve e ingeniosa de la realidad", "Un poema extenso en verso libre", "Una novela corta de aventuras", "Un artículo de opinión política", "«El arco iris es la bufanda del cielo»: la greguería condensa en una frase la mirada vanguardista de Ramón."],
+[65, "«Bodas de sangre», tragedia rural de amor y muerte, es obra de…", "Federico García Lorca", "Jacinto Benavente", "Ramón María del Valle-Inclán", "Alejandro Casona", "Lorca lleva a escena la pasión prohibida en la Andalucía rural: la Novia huye con Leonardo el día de su boda."],
+[65, "«Los intereses creados», comedia de Jacinto Benavente, se inspira en…", "La comedia del arte italiana y sus personajes tipo", "El teatro griego clásico", "La novela picaresca", "El drama romántico", "Crispín y Leandro, pícaros a la manera de la commedia dell'arte, triunfan creando intereses a su alrededor."],
+[66, "«Cinco horas con Mario», monólogo de Carmen ante el cadáver de su marido, es de…", "Miguel Delibes", "Camilo José Cela", "Carmen Laforet", "Ana María Matute", "Delibes retrata a través del monólogo de Carmen la España de posguerra, sus prejuicios y su incomunicación."],
+[66, "«Primera memoria», novela sobre la adolescencia en Mallorca durante la Guerra Civil, es de…", "Ana María Matute", "Carmen Laforet", "Elena Quiroga", "Dolores Medio", "Matute cuenta el paso de la infancia a la edad adulta marcado por la violencia y la pérdida de la inocencia."],
+[67, "«Pedro Páramo», novela en la que Juan Preciado busca a su padre en un pueblo de muertos, es de…", "Juan Rulfo", "Gabriel García Márquez", "Julio Cortázar", "Carlos Fuentes", "Comala, el pueblo de Rulfo, está habitado por voces de muertos: es una cima de la narrativa hispanoamericana."],
+[67, "Los laberintos, espejos y bibliotecas infinitas son motivos centrales de los cuentos de…", "Jorge Luis Borges", "Juan Rulfo", "Alejo Carpentier", "Miguel Ángel Asturias", "En «Ficciones» Borges convierte la literatura en un juego de ideas sobre el tiempo, el infinito y la identidad."],
+[68, "La poesía de la experiencia, de tono conversacional y autobiográfico, tiene en Jaime Gil de Biedma…", "A uno de sus máximos representantes, de la generación de los 50", "A un poeta modernista", "A un miembro del grupo del 27", "A un poeta social de los años 40", "Gil de Biedma y los poetas de los 50 abandonan el tono épico por una poesía íntima, irónica y de experiencia."],
+[68, "«Cuaderno de Nueva York» (1998), poemario tardío y muy celebrado, es de…", "José Hierro", "Blas de Otero", "Gabriel Celaya", "Dámaso Alonso", "Hierro, poeta de la posguerra, cierra su obra con la mirada asombrada sobre Nueva York y la memoria."],
+[69, "«Residencia en la tierra», poemario de tono oscuro y cercano al surrealismo, es de…", "Pablo Neruda", "César Vallejo", "Gabriela Mistral", "Nicolás Guillén", "Antes del Neruda amoroso y político, el de «Residencia en la tierra» escribe una poesía densa y visionaria."],
+[69, "¿Qué poeta mexicano, autor de «Piedra de sol», recibió el Nobel de Literatura en 1990?", "Octavio Paz", "José Emilio Pacheco", "Jaime Sabines", "Alfonso Reyes", "Paz une poesía y ensayo: reflexiona sobre México, el amor y el lenguaje en una obra de alcance universal."],
+[70, "«El tragaluz», de Antonio Buero Vallejo, usa el «efecto de inmersión» para…", "Hacer que el público comparta la percepción de un personaje", "Representar la obra sin decorado", "Mezclar actores con marionetas", "Romper la cuarta pared con canciones", "Buero hace que veamos y oigamos como el personaje: el espectador se sumerge en su experiencia."],
+[70, "«La camisa», de Lauro Olmo, retrata en el teatro de posguerra…", "La emigración y la pobreza de una familia obrera", "La vida de la aristocracia madrileña", "Un crimen en un pueblo andaluz", "La corte de Felipe II", "Juan necesita una camisa blanca para buscar trabajo: Olmo denuncia la miseria y la emigración de los años 60."],
+[71, "Un refrán es…", "Un enunciado breve y sentencioso de tradición oral que encierra una enseñanza", "Un poema narrativo extenso", "Una adivinanza en verso", "Un cuento de autor conocido", "«A quien madruga, Dios le ayuda»: el refranero guarda la sabiduría popular en frases hechas que se transmiten oralmente."],
+[71, "El romancero nuevo, de los siglos XVI y XVII, se diferencia del viejo en que…", "Sus autores son cultos y conocidos, como Lope o Góngora, que imitan la tradición", "Se transmite solo de forma oral", "Está escrito en latín", "No usa la rima asonante", "Los poetas cultos recrean el romance tradicional con autor conocido; el romancero viejo es anónimo y oral."],
+[72, "Ramon Llull, autor de «Blanquerna», es una figura fundamental de la literatura…", "Catalana medieval", "Gallega del Rexurdimento", "Vasca del siglo XX", "Castellana del Siglo de Oro", "Llull escribe en catalán filosofía y novela en el siglo XIII: es uno de los creadores de la prosa literaria catalana."],
+[72, "«La plaça del Diamant», novela sobre una mujer en la Barcelona de la Guerra Civil y la posguerra, es de…", "Mercè Rodoreda", "Montserrat Roig", "Carme Riera", "Maria Aurèlia Capmany", "La Colometa de Rodoreda es un símbolo de la resistencia silenciosa; la novela es un clásico de la literatura catalana."]
+];
 /* Convierte una fila compacta en pregunta: la respuesta correcta se
    inserta en la posición `pos` (0-3) y los distractores ocupan el
    resto en su orden. */
@@ -536,7 +700,7 @@ function rowToQuestion(id, category, row, pos, extra) {
 })();
 
 var oposCountByTopic = {};
-var OPOS_QUESTIONS = OPOS_ROWS.map(function (row, i) {
+var OPOS_QUESTIONS = OPOS_ROWS.concat(OPOS_ROWS_EXTRA).map(function (row, i) {
   var tema = row[0];
   oposCountByTopic[tema] = (oposCountByTopic[tema] || 0) + 1;
   return rowToQuestion("op" + tema + "-" + oposCountByTopic[tema], "Oposiciones",
@@ -572,8 +736,14 @@ function pickQuestions(n, category, rng) {
 
 /* Igual que pickQuestions, pero del banco de oposiciones. `block` es
    el id de uno de BLOCKS; con "todos" o sin bloque salen preguntas de
-   los 72 temas. Un bloque desconocido devuelve lista vacía. */
-function pickOposiciones(n, block, rng) {
+   los 72 temas. Un bloque desconocido devuelve lista vacía.
+   `review` (opcional) es la lista de repaso espaciado: las preguntas
+   falladas que caen dentro del bloque elegido salen primero, en el
+   orden en que entraron en la lista (las más antiguas antes), y el
+   resto de la partida se completa al azar sin repetir. Las falladas
+   de otros bloques no se fuerzan: quedan pendientes para cuando se
+   juegue su bloque o "todos". */
+function pickOposiciones(n, block, rng, review) {
   var count = Number(n);
   if (!Number.isFinite(count) || count < 1) count = QUESTIONS_PER_GAME;
   var pool = OPOS_QUESTIONS;
@@ -583,7 +753,15 @@ function pickOposiciones(n, block, rng) {
     if (!found) return [];
     pool = OPOS_QUESTIONS.filter(function (q) { return q.topic >= found.from && q.topic <= found.to; });
   }
-  return shuffleCopy(pool, rng).slice(0, Math.min(count, pool.length));
+  var priority = [];
+  var priorityIds = {};
+  normalizeReview(review).forEach(function (entry) {
+    var q = null;
+    pool.forEach(function (candidate) { if (candidate.id === entry.id) q = candidate; });
+    if (q && !priorityIds[q.id]) { priorityIds[q.id] = true; priority.push(q); }
+  });
+  var rest = shuffleCopy(pool.filter(function (q) { return !priorityIds[q.id]; }), rng);
+  return priority.concat(rest).slice(0, Math.min(count, pool.length));
 }
 
 /* Mezcla el orden de las opciones de una pregunta y recalcula cuál es
@@ -675,6 +853,80 @@ function saveBestScore(storage, score, mode) {
   }
 }
 
+/* ---------- Repaso espaciado de oposiciones ----------
+   La lista de repaso es un array de { id, fails } en orden de entrada
+   (la fallada hace más tiempo, primero). Solo guarda ids de preguntas
+   del banco y cuántas veces se han fallado: ningún dato personal. */
+
+var OPOS_IDS = {};
+OPOS_QUESTIONS.forEach(function (q) { OPOS_IDS[q.id] = true; });
+
+/* Deja la lista en forma válida: descarta entradas sin id conocido,
+   duplicados y valores imposibles, y la acota al tamaño del banco.
+   Acepta también ids sueltos (cadenas) por tolerancia con datos
+   guardados por versiones futuras o pasados por la app. */
+function normalizeReview(review) {
+  var out = [];
+  var seen = {};
+  if (!Array.isArray(review)) return out;
+  review.forEach(function (entry) {
+    var id = typeof entry === "string" ? entry : (entry && entry.id);
+    if (typeof id !== "string" || !OPOS_IDS[id] || seen[id]) return;
+    var fails = entry && Number.isFinite(entry.fails) ? Math.floor(entry.fails) : 1;
+    if (fails < 1) fails = 1;
+    seen[id] = true;
+    out.push({ id: id, fails: fails });
+  });
+  return out.slice(0, OPOS_QUESTIONS.length);
+}
+
+/* Actualiza la lista tras responder una pregunta de oposiciones:
+   si se falla, entra (o suma un fallo conservando su sitio, para que
+   las más antiguas sigan saliendo antes); si se acierta, sale de la
+   lista. Devuelve una lista nueva; la recibida no se modifica. */
+function updateReview(review, questionId, correct) {
+  var list = normalizeReview(review);
+  if (typeof questionId !== "string" || !OPOS_IDS[questionId]) return list;
+  if (correct) {
+    return list.filter(function (entry) { return entry.id !== questionId; });
+  }
+  var found = false;
+  list.forEach(function (entry) {
+    if (entry.id === questionId) { entry.fails += 1; found = true; }
+  });
+  if (!found) list.push({ id: questionId, fails: 1 });
+  return list;
+}
+
+/* Lee la lista de repaso del almacenamiento local. Devuelve [] si aún
+   no hay nada guardado y null si lo guardado está corrupto o el
+   almacenamiento no responde, para poder avisar en pantalla en vez
+   de perder el repaso en silencio. */
+function loadReview(storage) {
+  try {
+    if (!storage || typeof storage.getItem !== "function") return null;
+    var raw = storage.getItem(REVIEW_KEY_OPOSICIONES);
+    if (!raw) return [];
+    var parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return null;
+    return normalizeReview(parsed);
+  } catch (e) {
+    return null;
+  }
+}
+
+/* Guarda la lista de repaso (ya normalizada). Devuelve true si se
+   guardó y false si el almacenamiento falló, para avisar en español. */
+function saveReview(storage, review) {
+  try {
+    if (!storage || typeof storage.setItem !== "function") return false;
+    storage.setItem(REVIEW_KEY_OPOSICIONES, JSON.stringify(normalizeReview(review)));
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
 function todayIso() {
   var d = new Date();
   var m = String(d.getMonth() + 1).padStart(2, "0");
@@ -699,7 +951,10 @@ var state = {
   chosen: -1,
   finished: false,
   best: null,
-  bestOposiciones: null
+  bestOposiciones: null,
+  reviewOposiciones: [],
+  reviewNote: "",
+  reviewWarning: ""
 };
 
 function currentBest() {
@@ -731,9 +986,38 @@ function persistBest(score) {
   } catch (e) { /* sin almacenamiento local, la puntuación solo vive en la sesión */ }
 }
 
+/* Guarda la lista de repaso como se guardan los récords: en la
+   colección cifrada si la app pasa onReviewOposiciones y, si no, en
+   localStorage. Si no se puede guardar, se avisa en español y la
+   lista sigue viva en esta sesión. */
+function persistReview() {
+  if (api.onReviewOposiciones) {
+    try {
+      var r = api.onReviewOposiciones(state.reviewOposiciones.map(function (entry) {
+        return { id: entry.id, fails: entry.fails };
+      }));
+      if (r && typeof r.catch === "function") {
+        r.catch(function () {
+          toast("No se pudo guardar tu repaso de oposiciones; seguirá activo en esta sesión.");
+        });
+      }
+    } catch (e) {
+      toast("No se pudo guardar tu repaso de oposiciones; seguirá activo en esta sesión.");
+    }
+    return;
+  }
+  var saved = false;
+  try {
+    if (typeof localStorage !== "undefined") saved = saveReview(localStorage, state.reviewOposiciones);
+  } catch (e) { saved = false; }
+  if (!saved) {
+    toast("No se pudo guardar tu repaso de oposiciones en este dispositivo; seguirá activo en esta sesión.");
+  }
+}
+
 function startGame() {
   var picked = state.mode === "oposiciones"
-    ? pickOposiciones(QUESTIONS_PER_GAME, state.block)
+    ? pickOposiciones(QUESTIONS_PER_GAME, state.block, null, state.reviewOposiciones)
     : pickQuestions(QUESTIONS_PER_GAME, state.category);
   state.questions = picked.map(function (q) { return shuffleOptions(q); });
   state.index = 0;
@@ -744,12 +1028,31 @@ function startGame() {
   state.answered = false;
   state.chosen = -1;
   state.finished = false;
+  state.reviewNote = "";
 }
 
 function bestText() {
   var best = currentBest();
   if (!best) return "Sin partidas todavía";
   return best.points + " puntos · " + best.correct + " aciertos";
+}
+
+/* Línea de repaso espaciado de la pantalla inicial de oposiciones:
+   declara cuántas preguntas falladas quedan por repasar. */
+function reviewText() {
+  var pending = state.reviewOposiciones.length;
+  var html = "";
+  if (state.reviewWarning) {
+    html += "<p class=\"muted quiz-review-warning\">⚠️ " + esc(state.reviewWarning) + "</p>";
+  }
+  if (pending > 0) {
+    html += "<p class=\"muted quiz-review-pending\">🔁 Repaso espaciado: te quedan <b>" + pending +
+      (pending === 1 ? " pregunta fallada" : " preguntas falladas") +
+      " por repasar</b>. Saldrán primero en tus próximas partidas de oposiciones (según el bloque elegido) hasta que las aciertes.</p>";
+  } else {
+    html += "<p class=\"muted quiz-review-pending\">🔁 Repaso espaciado: no tienes preguntas pendientes. Las que falles volverán en próximas partidas hasta que las aciertes.</p>";
+  }
+  return html;
 }
 
 function categoryOptions(selected) {
@@ -809,17 +1112,18 @@ function render() {
     }
     html += "<section class=\"card\"><h3>🎲 Nueva partida</h3>" +
       "<p class=\"muted\">10 preguntas con 4 opciones cada una. Acertar vale 10 puntos, y cada acierto seguido suma 2 puntos extra de racha (hasta +10)." +
-      (opos ? " Banco de oposiciones: " + OPOS_QUESTIONS.length + " preguntas, 2 por cada uno de los 72 temas, con explicación para memorizar."
+      (opos ? " Banco de oposiciones: " + OPOS_QUESTIONS.length + " preguntas, 4 por cada uno de los 72 temas, con explicación para memorizar."
             : " Banco de cultura general: " + QUESTIONS.length + " preguntas en " + CATEGORIES.length + " categorías.") + "</p>" +
       (opos
         ? "<div class=\"form-grid\"><div class=\"field\"><label for=\"quizBlock\">Bloque de temas</label>" +
           "<select id=\"quizBlock\" class=\"quiz-select\" style=\"font-size:16px;min-height:44px\">" + blockOptions(state.block) + "</select></div></div>"
         : "<div class=\"form-grid\"><div class=\"field\"><label for=\"quizCategory\">Categoría</label>" +
           "<select id=\"quizCategory\" class=\"quiz-select\" style=\"font-size:16px;min-height:44px\">" + categoryOptions(state.category) + "</select></div></div>") +
+      (opos ? reviewText() : "") +
       "<div class=\"toolbar\"><button type=\"button\" class=\"btn primary quiz-start-btn\" data-quiz-action=\"start\" style=\"min-height:44px\">Empezar partida</button></div>" +
       "</section>";
     html += "<section class=\"card\"><h3>Privacidad</h3>" +
-      "<p class=\"muted\">El juego es solo tuyo y no sale de este dispositivo: la mejor puntuación de cada modo se guarda cifrada con el resto de tus datos (o en este dispositivo si la app aún no la conecta). Nada se envía a ningún servidor.</p></section>";
+      "<p class=\"muted\">El juego es solo tuyo y no sale de este dispositivo: la mejor puntuación de cada modo y tu lista de repaso de oposiciones (solo los identificadores de las preguntas falladas) se guardan cifrados con el resto de tus datos (o en este dispositivo si la app aún no los conecta). Nada se envía a ningún servidor.</p></section>";
     rootEl.innerHTML = html;
     return;
   }
@@ -855,7 +1159,9 @@ function render() {
     if (q.topic) {
       html += "<div class=\"quiz-explanation\" style=\"margin-top:10px;padding:12px 14px;border-radius:12px\">" +
         "<p style=\"margin:0\"><b>Tema " + q.topic + " · " + esc(q.topicTitle) + "</b></p>" +
-        "<p class=\"muted\" style=\"margin:6px 0 0\">" + esc(q.explanation || "") + "</p></div>";
+        "<p class=\"muted\" style=\"margin:6px 0 0\">" + esc(q.explanation || "") + "</p>" +
+        (state.reviewNote ? "<p class=\"muted quiz-review-note\" style=\"margin:6px 0 0\">" + esc(state.reviewNote) + "</p>" : "") +
+        "</div>";
     }
     html += "<div class=\"toolbar\" style=\"margin-top:12px\"><button type=\"button\" class=\"btn primary quiz-next-btn\" data-quiz-action=\"" + (last ? "finish" : "next") + "\" style=\"min-height:44px\">" +
       (last ? "Ver resultado" : "Siguiente pregunta") + "</button></div>";
@@ -878,6 +1184,19 @@ function answer(chosen) {
     state.correct++;
     if (result.streak > state.bestStreak) state.bestStreak = result.streak;
   }
+  state.reviewNote = "";
+  if (state.mode === "oposiciones" && q.topic) {
+    var wasPending = state.reviewOposiciones.some(function (entry) { return entry.id === q.id; });
+    state.reviewOposiciones = updateReview(state.reviewOposiciones, q.id, result.correct);
+    persistReview();
+    if (!result.correct) {
+      state.reviewNote = "🔁 Esta pregunta queda en tu repaso: volverá en próximas partidas hasta que la aciertes. Te quedan " +
+        state.reviewOposiciones.length + " por repasar.";
+    } else if (wasPending) {
+      state.reviewNote = "🔁 ¡La has sacado de tu repaso! Te quedan " +
+        state.reviewOposiciones.length + " por repasar.";
+    }
+  }
   render();
 }
 
@@ -886,6 +1205,7 @@ function next() {
   state.index++;
   state.answered = false;
   state.chosen = -1;
+  state.reviewNote = "";
   render();
 }
 
@@ -957,6 +1277,9 @@ function mount(root, deps) {
   state.finished = false;
   state.best = null;
   state.bestOposiciones = null;
+  state.reviewOposiciones = [];
+  state.reviewNote = "";
+  state.reviewWarning = "";
   if (api.bestScore && Number.isFinite(api.bestScore.points) && Number.isFinite(api.bestScore.correct)) {
     state.best = { points: api.bestScore.points, correct: api.bestScore.correct, date: api.bestScore.date || "" };
   } else {
@@ -970,6 +1293,25 @@ function mount(root, deps) {
     try {
       if (typeof localStorage !== "undefined") state.bestOposiciones = loadBestScore(localStorage, "oposiciones");
     } catch (e) { state.bestOposiciones = null; }
+  }
+  if (Array.isArray(api.reviewOposiciones)) {
+    state.reviewOposiciones = normalizeReview(api.reviewOposiciones);
+  } else {
+    var loadedReview = null;
+    try {
+      if (typeof localStorage !== "undefined") loadedReview = loadReview(localStorage);
+    } catch (e) { loadedReview = null; }
+    if (loadedReview === null) {
+      /* Sin almacenamiento o con datos corruptos: se empieza de cero,
+         pero avisando en pantalla, no en silencio. En entornos sin
+         localStorage (pruebas) no se muestra el aviso. */
+      if (typeof localStorage !== "undefined") {
+        state.reviewWarning = "No se pudo leer tu repaso guardado en este dispositivo; empezará de cero.";
+      }
+      state.reviewOposiciones = [];
+    } else {
+      state.reviewOposiciones = loadedReview;
+    }
   }
   if (!rootEl._quizBound) {
     rootEl.addEventListener("click", onClick);
@@ -990,10 +1332,15 @@ window.MiDiaQuiz = Object.freeze({
   isBetterQuizScore: isBetterQuizScore,
   loadBestScore: loadBestScore,
   saveBestScore: saveBestScore,
+  normalizeReview: normalizeReview,
+  updateReview: updateReview,
+  loadReview: loadReview,
+  saveReview: saveReview,
   /* Expuestos solo para pruebas automatizadas (node --test / node --check). */
   _test: { CATEGORIES: CATEGORIES, QUESTIONS: QUESTIONS, OPOS_QUESTIONS: OPOS_QUESTIONS,
     TOPICS: TOPICS, BLOCKS: BLOCKS, MODES: MODES,
-    QUESTIONS_PER_GAME: QUESTIONS_PER_GAME, BEST_KEY: BEST_KEY, BEST_KEY_OPOSICIONES: BEST_KEY_OPOSICIONES }
+    QUESTIONS_PER_GAME: QUESTIONS_PER_GAME, BEST_KEY: BEST_KEY, BEST_KEY_OPOSICIONES: BEST_KEY_OPOSICIONES,
+    REVIEW_KEY_OPOSICIONES: REVIEW_KEY_OPOSICIONES }
 });
 
 })();

@@ -1,5 +1,5 @@
 /* Pruebas de la línea D2 (nombres, directorio y UI) de test.103.
-   Hallazgos: B-13 (botón «Nueva comida»), B-26 (36 tarjetas en el
+   Hallazgos: B-13 (botón «Nueva comida»), B-26 (37 tarjetas en el
    directorio), B-27 (nombres de descarga mi-todo-*), B-29 (barra
    inferior móvil ≥ 44 px), B-30 (ventana de 7 días por calendario
    local en shoppingPage) y B-36 (error de gasolineras en español).
@@ -38,12 +38,12 @@ test("B-13 el Plan de comidas tiene su botón «Nueva comida» en la cabecera", 
   );
 });
 
-/* ---------- B-26 · el directorio cuenta las 36 tarjetas ---------- */
-test("B-26 el directorio dice 36: 34 módulos de los grupos + Bóveda y Ajustes", () => {
+/* ---------- B-26 · el directorio cuenta las 37 tarjetas ---------- */
+test("B-26 el directorio dice 37: 35 módulos de los grupos + Bóveda y Ajustes", () => {
   const groups = [...app.matchAll(/\{id:"\w+",name:"[^"]*",emoji:"[^"]*",className:"[^"]*",modules:\[([^\]]*)\]\}/g)];
   assert.equal(groups.length, 5, "Deben seguir existiendo 5 grupos");
   const assigned = groups.flatMap((g) => g[1].split(",").map((s) => s.trim()).filter(Boolean));
-  assert.equal(assigned.length, 34, "Los grupos asignan 34 módulos");
+  assert.equal(assigned.length, 35, "Los grupos asignan 35 módulos");
   assert.match(app, /const totalCards=MODULE_GROUPS\.reduce\(\(n,g\)=>n\+g\.modules\.length,0\)\+2;/);
   assert.match(app, /<span class="pill">'\+totalCards\+' módulos disponibles<\/span>/);
   assert.doesNotMatch(app, /\(modules\.length-1\)\+' módulos disponibles/);

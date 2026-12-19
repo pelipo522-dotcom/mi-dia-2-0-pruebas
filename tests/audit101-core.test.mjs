@@ -117,8 +117,10 @@ test("A-12 wipeAllData limpia las claves propias de localStorage", () => {
 
 test("A-13 wipeAllData pide la contraseña maestra y la verifica antes de borrar", () => {
   assert.ok(app.includes('requestBackupPassword("Borrar todos los datos"'), "falta pedir la contraseña maestra");
-  assert.ok(app.includes("MiDiaCrypto.unwrapDataKey(config.keyEnvelope,password)"), "la contraseña no se verifica con el keyEnvelope");
-  assert.ok(app.includes('toast("La contraseña maestra no es correcta. No se ha borrado nada.")'), "falta el aviso de contraseña incorrecta");
+  // B-40 (test.105): la verificación pasa por verifyMasterPassword,
+  // con el bloqueo por intentos del desbloqueo.
+  assert.ok(app.includes("MiDiaSecurity.verifyMasterPassword(password)"), "la contraseña no se verifica con bloqueo por intentos");
+  assert.ok(app.includes('"La contraseña maestra no es correcta. No se ha borrado nada."'), "falta el aviso de contraseña incorrecta");
 });
 
 test("A-14 el borrado borra el registro de seguridad y el bloqueo avisa de cerrar pestañas", () => {
