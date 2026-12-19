@@ -233,6 +233,80 @@ function groupByCompetition(rows){
  for(const row of rows||[]){const key=row.competition||"Competición sin indicar";if(!groups.has(key))groups.set(key,[]);groups.get(key).push(row)}
  return [...groups.entries()].map(([competition,items])=>({competition,items}));
 }
+/* ---------- Grupos plegables de partidos (polish107) ----------
+   Petición de Josemi: en la lista larga de partidos seguidos, una
+   división que se esconde pulsando y se despliega pulsando de nuevo.
+   Se aplica en «Hoy en TV deportes» y en los resultados de ayer
+   (agrupados por competición, como ya estaba ayer) y en «Eventos y
+   partidos» (agrupados por día, porque es una agenda de 30 días y
+   agrupar por competición rompería el orden cronológico). Los grupos
+   de un solo partido también son plegables, para que el gesto sea
+   siempre el mismo. El estado vive SOLO en memoria de la sesión (un
+   Set en este módulo): no se guarda en la configuración ni en disco,
+   así que al cerrar y reabrir la app todo vuelve desplegado; dentro
+   de la sesión, al refrescar datos o repintar la lista, un grupo
+   plegado sigue plegado si el grupo sigue existiendo (la clave es
+   ámbito + competición o día, no la posición). Plegar/desplegar se
+   hace en el sitio (hidden + aria-expanded) sin repintar la sección,
+   para no perder el desplazamiento ni el foco. */
+const collapsedSportsGroups=new Set();
+const sportsGroupKey=(scope,id)=>String(scope)+"|"+String(id);
+function isSportsGroupCollapsed(scope,id){return collapsedSportsGroups.has(sportsGroupKey(scope,id))}
+function setSportsGroupCollapsed(scope,id,collapsed){
+ const key=sportsGroupKey(scope,id);
+ if(collapsed)collapsedSportsGroups.add(key);else collapsedSportsGroups.delete(key);
+ return collapsedSportsGroups.has(key);
+}
+function toggleSportsGroup(scope,id){return setSportsGroupCollapsed(scope,id,!isSportsGroupCollapsed(scope,id))}
+function sportsGroupDomId(scope,id){
+ const raw=sportsGroupKey(scope,id);
+ let hash=5381;for(let i=0;i<raw.length;i++)hash=((hash<<5)+hash+raw.charCodeAt(i))>>>0;
+ const slug=raw.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,48);
+ return "sportsGroup-"+(slug||"grupo")+"-"+hash.toString(36);
+}
+function groupByDay(rows,now=new Date()){
+ const groups=new Map();
+ for(const row of rows||[]){
+  const day=eventDayKey(row),key=day||"sin-fecha";
+  if(!groups.has(key))groups.set(key,[]);
+  groups.get(key).push(row);
+ }
+ const today=dayISO(now),tomorrow=dayISO(new Date(now.getFullYear(),now.getMonth(),now.getDate()+1,12)),yesterday=dayISO(new Date(now.getFullYear(),now.getMonth(),now.getDate()-1,12));
+ return [...groups.entries()].map(([day,items])=>{
+  if(day==="sin-fecha")return {id:"dia:sin-fecha",label:"Sin fecha confirmada",items};
+  const text=new Date(day+"T12:00:00").toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"});
+  const prefix=day===today?"Hoy · ":day===tomorrow?"Mañana · ":day===yesterday?"Ayer · ":"";
+  return {id:"dia:"+day,label:prefix+text.charAt(0).toUpperCase()+text.slice(1),items};
+ });
+}
+function collapsibleGroupsHTML(scope,groups,settings,options={}){
+ const list=(groups||[]).filter(g=>g&&g.items?.length);
+ if(!list.length)return "";
+ const heading=/^h[3-6]$/.test(options.heading||"")?options.heading:"h4";
+ const [singular,plural]=options.noun||["partido","partidos"];
+ const allCollapsed=list.every(g=>isSportsGroupCollapsed(scope,g.id));
+ const toolbar=list.length>1?'<div class="sports-groups-toolbar"><button type="button" class="sports-groups-all" data-sports-groups-all="'+safe(scope)+'">'+(allCollapsed?"Desplegar todo":"Plegar todo")+'</button></div>':"";
+ return toolbar+list.map(group=>{
+  const collapsed=isSportsGroupCollapsed(scope,group.id),bodyId=sportsGroupDomId(scope,group.id),count=group.items.length;
+  return '<section class="sports-group"><'+heading+' class="sports-group-head-wrap"><button type="button" class="sports-group-head'+(collapsed?" is-collapsed":"")+'" data-sports-group-toggle="'+safe(sportsGroupKey(scope,group.id))+'" data-sports-group-scope="'+safe(scope)+'" data-sports-group-id="'+safe(group.id)+'" aria-expanded="'+String(!collapsed)+'" aria-controls="'+bodyId+'"><span class="sports-group-chevron" aria-hidden="true">'+(collapsed?"▸":"▾")+'</span><span class="sports-group-label">'+safe(group.label)+'</span><span class="sports-group-count">'+count+" "+(count===1?singular:plural)+'</span></button></'+heading+'><div class="sports-group-body" id="'+bodyId+'"'+(collapsed?" hidden":"")+'>'+group.items.map(e=>eventCard(e,settings)).join("")+'</div></section>';
+ }).join("");
+}
+function competitionGroupsHTML(scope,rows,settings,heading){
+ return collapsibleGroupsHTML(scope,groupByCompetition(rows).map(g=>({id:"comp:"+g.competition,label:g.competition,items:g.items})),settings,{heading:heading||"h4",noun:["partido","partidos"]});
+}
+function agendaGroupsHTML(rows,settings){
+ return collapsibleGroupsHTML("agenda",groupByDay(rows),settings,{heading:"h4",noun:["evento","eventos"]});
+}
+function applySportsGroupState(root,button,collapsed){
+ if(!button)return;
+ if(typeof button.setAttribute==="function")button.setAttribute("aria-expanded",String(!collapsed));
+ button.classList?.toggle?.("is-collapsed",collapsed);
+ const chevron=typeof button.querySelector==="function"?button.querySelector(".sports-group-chevron"):null;
+ if(chevron)chevron.textContent=collapsed?"▸":"▾";
+ const bodyId=typeof button.getAttribute==="function"?button.getAttribute("aria-controls"):null;
+ const body=bodyId&&root&&typeof root.querySelector==="function"?root.querySelector("#"+bodyId):null;
+ if(body)body.hidden=collapsed;
+}
 function countdownText(date,now=new Date()){
  const t=new Date(date||"").getTime();if(!Number.isFinite(t))return "Fecha por confirmar";
  const diff=t-now.getTime();
@@ -304,9 +378,9 @@ function todayPanel(settings,manual){
  +(countdown.length?'<div class="sports-countdown"><b>⏳ Cuenta atrás de tus favoritos</b>'+countdown.map(e=>'<div class="sports-countdown-row"><span><b>'+safe(e.title)+'</b><small>'+safe([formatDate(e.date),e.competition].filter(Boolean).join(" · "))+'</small></span><span class="pill">'+safe(countdownText(e.date,now))+'</span></div>').join("")+'</div>':'<p class="muted sports-today-note">Marca equipos o competiciones con ♡ en cualquier partido y aquí verás la cuenta atrás de sus próximos partidos.</p>')
  +'<div class="sports-status-filters">'+filters.map(([id,label])=>'<button class="sports-status-filter '+(current.todayFilter===id?"active":"")+'" data-today-filter="'+id+'">'+label+'</button>').join("")+'<span class="pill">'+rows.length+' de '+allToday.length+' hoy</span></div>'
  +'<div id="sportsTodayStatus" class="sports-live-status">'+(cache?.fetchedAt?"Datos de hoy y ayer actualizados: "+safe(new Date(cache.fetchedAt).toLocaleString("es-ES"))+(cache.errors?.length?". No respondieron: "+safe(cache.errors.join(", "))+". Se muestra lo demás y la caché anterior.":""):"Mostrando la caché de Deportes. Pulsa «↻ Actualizar hoy y ayer» para traer también los resultados de ayer.")+'</div>'
- +'<div id="sportsTodayList">'+(rows.length?rows.map(e=>eventCard(e,settings)).join(""):emptyToday)+'</div>'
+ +'<div id="sportsTodayList">'+(rows.length?competitionGroupsHTML("hoy",rows,settings):emptyToday)+'</div>'
  +'<h4 class="sports-today-comp">'+(yesterday.isYesterday?"Resultados de ayer":"Última jornada con resultados ("+safe(new Date(yesterday.day+"T12:00:00").toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"}))+")")+'</h4>'
- +(yesterday.rows.length?groupByCompetition(yesterday.rows).map(g=>'<h5 class="sports-yesterday-comp">'+safe(g.competition)+'</h5>'+g.items.map(e=>eventCard(e,settings)).join("")).join(""):'<div class="empty"><b>Sin resultados de ayer guardados</b>Pulsa «↻ Actualizar hoy y ayer». Si ayer no hubo partidos de las competiciones destacadas, se dirá aquí sin inventar resultados.</div>')
+ +(yesterday.rows.length?competitionGroupsHTML("ayer:"+yesterday.day,yesterday.rows,settings,"h5"):'<div class="empty"><b>Sin resultados de ayer guardados</b>Pulsa «↻ Actualizar hoy y ayer». Si ayer no hubo partidos de las competiciones destacadas, se dirá aquí sin inventar resultados.</div>')
  +'<p class="muted sports-today-note">Cobertura: LaLiga, Premier League, Serie A, Bundesliga, Ligue 1, Champions, Europa y Conference (ESPN, fuente no oficial). Otras competiciones siguen en «Eventos y partidos» cambiando la competición. Teledeporte está en la Cartelera TV. Una PWA no puede escribir directamente en Apple Calendar: el botón .ics genera el archivo para que lo añadas tú.</p></section>';
 }
 let todayGeneration=0;
@@ -409,6 +483,26 @@ const STANDINGS_CACHE_MS=6*3600000;
 function standingsCacheFor(settings,selected){
  return settings?.standingsCache?.[selected.id]||(selected.tsdb?settings?.standingsCache?.[selected.tsdb]:null)||null;
 }
+/* La pill junto al selector refleja siempre el estado real de la liga
+   visible: «Sin descargar» solo si no hay ninguna fila guardada para
+   ella; con tabla, temporada y fecha/hora de la última descarga. Se
+   repinta en el render inicial, tras descargar, tras un fallo que
+   conserva la tabla anterior y al cambiar de liga. */
+function standingsHasRows(entry){
+ const tables=[entry?.table,...(Array.isArray(entry?.groups)?entry.groups:[]).map(g=>g?.table)];
+ return tables.some(t=>Array.isArray(t)&&t.some(r=>r&&typeof r==="object"&&String(r.strTeam||"").trim()));
+}
+function standingsPillText(entry){
+ if(!standingsHasRows(entry))return "Sin descargar";
+ const season=String(entry.season??"").trim();
+ const label=!season?"Temporada actual":/^temporada\b/i.test(season)?season:"Temporada "+season;
+ const fetchedAt=entry.fetchedAt?new Date(entry.fetchedAt):null;
+ return fetchedAt&&Number.isFinite(fetchedAt.getTime())?label+" · actualizado "+fetchedAt.toLocaleString("es-ES",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):label;
+}
+function updateStandingsPill(root,entry){
+ const pill=root?.querySelector("#sportsStandingsPill");
+ if(pill)pill.textContent=standingsPillText(entry);
+}
 function parseEspnStandings(json){
  const groups=[];
  const statValue=(entry,names)=>{const stat=(entry.stats||[]).find(x=>names.includes(x.name)||names.includes(x.abbreviation));return stat?(stat.displayValue??stat.value??""):""};
@@ -441,15 +535,18 @@ function standingsGroupHTML(rows){
  return '<div class="sports-table-wrap"><table class="sports-table"><thead><tr><th>#</th><th>Equipo</th><th>PJ</th><th>G</th><th>E</th><th>P</th><th>DG</th><th>Pts</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+safe(displayStandingValue(r.intRank))+'</td><td><span class="sports-table-team">'+(isHttpUrl(r.strBadge)?'<img src="'+safe(r.strBadge)+'" alt="" loading="lazy">':"")+'<b>'+safe(r.strTeam||"—")+'</b></span></td><td>'+safe(displayStandingValue(r.intPlayed))+'</td><td>'+safe(displayStandingValue(r.intWin))+'</td><td>'+safe(displayStandingValue(r.intDraw))+'</td><td>'+safe(displayStandingValue(r.intLoss))+'</td><td>'+safe(displayStandingValue(r.intGoalDifference))+'</td><td><b>'+safe(displayStandingValue(r.intPoints))+'</b></td></tr>').join("")+'</tbody></table></div>';
 }
 function standingsPanel(settings){
- const selected=STANDING_LEAGUES.find(x=>x.id===current.standingsLeague)||STANDING_LEAGUES[0],cache=standingsCacheFor(settings,selected);
+ const selected=STANDING_LEAGUES.find(x=>x.id===current.standingsLeague)||STANDING_LEAGUES[0],cache=standingsCacheFor(settings,selected),hasRows=standingsHasRows(cache);
  const age=cache?.fetchedAt?Date.now()-new Date(cache.fetchedAt).getTime():Infinity;
- return '<section class="card sports-standings"><div class="sports-results-head"><div><h3>Clasificación</h3><p class="muted">20 competiciones · ESPN (no oficial), con TheSportsDB de respaldo en las 5 ligas originales · caché de 6 horas</p></div><button class="btn secondary" data-standings-refresh>↻ Consultar clasificación</button></div><div class="sports-standings-controls"><label for="sportsStandingsLeague">Liga</label><select id="sportsStandingsLeague">'+STANDING_LEAGUES.map(x=>'<option value="'+x.id+'" '+(selected.id===x.id?"selected":"")+'>'+safe(x.name)+'</option>').join("")+'</select><span class="pill">'+(cache?"Temporada "+safe(cache.season||"actual"):"Sin descargar")+'</span></div><div id="sportsStandingsStatus" class="sports-live-status">'+(cache?(age>STANDINGS_CACHE_MS?"La tabla guardada tiene más de 6 horas y puede estar desactualizada.":"Mostrando la última clasificación guardada."):"La clasificación se consulta solo cuando la solicitas; si la fuente no publica tabla para una competición, se dirá sin inventar datos.")+'</div><div id="sportsStandingsContent">'+standingsTableHTML(cache)+'</div></section>';
+ return '<section class="card sports-standings"><div class="sports-results-head"><div><h3>Clasificación</h3><p class="muted">20 competiciones · ESPN (no oficial), con TheSportsDB de respaldo en las 5 ligas originales · caché de 6 horas</p></div><button class="btn secondary" data-standings-refresh>↻ Consultar clasificación</button></div><div class="sports-standings-controls"><label for="sportsStandingsLeague">Liga</label><select id="sportsStandingsLeague">'+STANDING_LEAGUES.map(x=>'<option value="'+x.id+'" '+(selected.id===x.id?"selected":"")+'>'+safe(x.name)+'</option>').join("")+'</select><span class="pill" id="sportsStandingsPill">'+safe(standingsPillText(cache))+'</span></div><div id="sportsStandingsStatus" class="sports-live-status">'+(hasRows?(age>STANDINGS_CACHE_MS?"La tabla guardada tiene más de 6 horas y puede estar desactualizada.":"Mostrando la última clasificación guardada."):"La clasificación se consulta solo cuando la solicitas; si la fuente no publica tabla para una competición, se dirá sin inventar datos.")+'</div><div id="sportsStandingsContent">'+standingsTableHTML(cache)+'</div></section>';
 }
 async function refreshStandings(force){
  const root=mountedRoot;if(!root)return;
  const selected=STANDING_LEAGUES.find(x=>x.id===current.standingsLeague)||STANDING_LEAGUES[0],status=root.querySelector("#sportsStandingsStatus"),content=root.querySelector("#sportsStandingsContent"),existing=standingsCacheFor(mountedSettings,selected);
- const hasRows=existing&&(existing.table?.length||existing.groups?.some(g=>g.table?.length));
- if(hasRows&&!force&&Date.now()-new Date(existing.fetchedAt).getTime()<STANDINGS_CACHE_MS){if(status)status.textContent="Mostrando la última clasificación guardada.";return}
+ const hasRows=standingsHasRows(existing);
+ /* Si se cambia de liga mientras se descarga, el resultado se guarda en
+    su caché pero no se pinta sobre la liga que se está viendo. */
+ const stillSelected=()=>current.standingsLeague===selected.id;
+ if(hasRows&&!force&&Date.now()-new Date(existing.fetchedAt).getTime()<STANDINGS_CACHE_MS){updateStandingsPill(root,existing);if(status)status.textContent="Mostrando la última clasificación guardada.";return}
  if(status)status.textContent="Consultando la clasificación de "+selected.name+" en ESPN…";
  let entry=null,espnError=null;
  try{
@@ -462,23 +559,28 @@ async function refreshStandings(force){
   const today=dayISO(localDate()),quota=mountedSettings.standingsQuota||{date:today,count:0},used=quota.date===today?(Number(quota.count)||0):0;
   if(used<5){
    mountedSettings={...mountedSettings,standingsQuota:{date:today,count:used+1}};
-   try{await saveSettings()}catch(error){if(status)status.textContent="No se pudo guardar el contador del respaldo de TheSportsDB: "+((error&&error.message)||"error desconocido")+". Se sigue probando el respaldo."}
-   if(status)status.textContent="ESPN no ha respondido. Probando el respaldo de TheSportsDB…";
+   try{await saveSettings()}catch(error){if(status&&stillSelected())status.textContent="No se pudo guardar el contador del respaldo de TheSportsDB: "+((error&&error.message)||"error desconocido")+". Se sigue probando el respaldo."}
+   if(status&&stillSelected())status.textContent="ESPN no ha respondido. Probando el respaldo de TheSportsDB…";
    try{
     const json=await fetchJSON("https://www.thesportsdb.com/api/v1/json/123/lookuptable.php?l="+selected.tsdb,16000),rawTable=Array.isArray(json?.table)?json.table:[];
     const seenTeams=new Set(),table=rawTable.filter(row=>{if(!row||typeof row!=="object"||!String(row.strTeam||"").trim())return false;const name=String(row.strTeam).trim().toLowerCase();if(seenTeams.has(name))return false;seenTeams.add(name);return true}).sort((a,b)=>(Number(a.intRank)||999)-(Number(b.intRank)||999));
     if(!table.length)throw new Error("TheSportsDB tampoco ha devuelto una clasificación válida.");
     entry={fetchedAt:new Date().toISOString(),season:table[0].strSeason||"Temporada comunicada por la fuente",table:table.slice(0,30),source:"TheSportsDB (respaldo)"};
    }catch(error){espnError=error}
-  }else if(status)status.textContent="ESPN no ha respondido y hoy ya se usó el límite prudente de 5 consultas al respaldo gratuito de TheSportsDB.";
+  }else if(status&&stillSelected())status.textContent="ESPN no ha respondido y hoy ya se usó el límite prudente de 5 consultas al respaldo gratuito de TheSportsDB.";
  }
  if(entry){
   mountedSettings={...mountedSettings,standingsCache:{...(mountedSettings.standingsCache||{}),[selected.id]:entry}};
   let saved=true;try{await saveSettings()}catch(error){saved=false}
-  if(content)content.innerHTML=standingsTableHTML(entry);
-  if(status)status.textContent=saved?"Clasificación actualizada correctamente ("+entry.source+").":"Clasificación consultada ("+entry.source+"), pero no se pudo guardar en este dispositivo; puede no estar al reabrir Deportes.";
- }else if(status){
-  status.textContent=(hasRows?"No se pudo actualizar. Se conserva la última tabla guardada. ":"No se pudo consultar esta clasificación. ")+"Comprueba tu conexión y pulsa «↻ Consultar clasificación» para reintentarlo. No se han inventado datos.";
+  if(stillSelected()){
+   updateStandingsPill(root,entry);
+   if(content)content.innerHTML=standingsTableHTML(entry);
+   if(status)status.textContent=saved?"Clasificación actualizada correctamente ("+entry.source+").":"Clasificación consultada ("+entry.source+"), pero no se pudo guardar en este dispositivo; puede no estar al reabrir Deportes.";
+  }
+ }else if(stillSelected()){
+  updateStandingsPill(root,existing);
+  if(hasRows&&content)content.innerHTML=standingsTableHTML(existing);
+  if(status)status.textContent=(hasRows?"No se pudo actualizar. Se conserva la última tabla guardada. ":"No se pudo consultar esta clasificación. ")+"Comprueba tu conexión y pulsa «↻ Consultar clasificación» para reintentarlo. No se han inventado datos.";
  }
 }
 /* ---------- Goleadores, asistencias y porterías a cero (punto 20) ----------
@@ -523,6 +625,48 @@ function leaderTableKey(category){
  if(/\bgoals?\b|goles|top ?scorers?|scorers?|goleadores/.test(label))return "goals";
  return null;
 }
+/* ESPN suele dar el displayValue compuesto en inglés («Matches: 16,
+   Goals: 22»). Se traducen solo las etiquetas que van antes de los dos
+   puntos, sin tocar las cifras (decimales con punto, miles con coma,
+   porcentajes). Se aplica al parsear y también al pintar, para que una
+   caché ya guardada con el texto en inglés se vea en español sin tener
+   que esperar a que caduque; es idempotente sobre texto ya traducido. */
+const LEADER_DISPLAY_ES_ENTRIES=[
+ ["Matches","Partidos"],["Match","Partido"],["Games Played","Partidos jugados"],["Games","Partidos"],
+ ["Appearances","Participaciones"],["Apps","Participaciones"],["Starts","Titularidades"],
+ ["Minutes Played","Minutos jugados"],["Minutes","Minutos"],["Mins","Minutos"],
+ ["Goals","Goles"],["Goal","Gol"],["Assists","Asistencias"],["Assist","Asistencia"],
+ ["Clean Sheets","Porterías a cero"],["Clean Sheet","Portería a cero"],["Shutouts","Porterías a cero"],["Shutout","Portería a cero"],
+ ["Saves","Paradas"],["Save Percentage","% de paradas"],["Save %","% de paradas"],
+ ["Shots on Target","Tiros a puerta"],["Shots On Goal","Tiros a puerta"],["Total Shots","Tiros totales"],
+ ["Blocked Shots","Tiros bloqueados"],["Shot Attempts","Tiros intentados"],["Goal Attempts","Tiros"],["Shots","Tiros"],["Shot","Tiro"],
+ ["Yellow Cards","Tarjetas amarillas"],["Red Cards","Tarjetas rojas"],
+ ["Fouls Committed","Faltas cometidas"],["Fouls Suffered","Faltas recibidas"],["Fouls Drawn","Faltas recibidas"],["Fouls Won","Faltas recibidas"],["Fouls","Faltas"],
+ ["Offsides","Fueras de juego"],["Offside","Fuera de juego"],["Corner Kicks","Saques de esquina"],["Corners","Córneres"],
+ ["Penalties Scored","Penaltis marcados"],["Penalties Saved","Penaltis parados"],["Penalties Missed","Penaltis fallados"],
+ ["Penalty Kick Goals","Goles de penalti"],["Penalty Goals","Goles de penalti"],["Penalties","Penaltis"],
+ ["Free Kick Goals","Goles de falta"],["Headed Goals","Goles de cabeza"],
+ ["Own Goals","Goles en propia puerta"],["Own Goal","Gol en propia puerta"],
+ ["Goals Against","Goles encajados"],["Goals Conceded","Goles encajados"],["Goals Allowed","Goles encajados"],["Conceded","Goles encajados"],
+ ["Wins","Victorias"],["Draws","Empates"],["Ties","Empates"],["Losses","Derrotas"],["Points","Puntos"],
+ ["Accurate Passes","Pases acertados"],["Key Passes","Pases clave"],["Pass Accuracy","Precisión de pase"],["Passes","Pases"],["Crosses","Centros"],
+ ["Tackles","Entradas"],["Interceptions","Intercepciones"],["Clearances","Despejes"],["Blocks","Bloqueos"],["Recoveries","Recuperaciones"],
+ ["Aerial Duels Won","Duelos aéreos ganados"],["Aerials Won","Duelos aéreos ganados"],["Ground Duels Won","Duelos por el suelo ganados"],["Duels Won","Duelos ganados"],
+ ["Successful Dribbles","Regates completados"],["Dribbles","Regates"],["Chances Created","Ocasiones creadas"],
+ ["Expected Goals","Goles esperados"],["Expected Assists","Asistencias esperadas"],
+ ["Goals + Assists","Goles + asistencias"],["Goal Contributions","Participaciones en goles"],
+ ["Goals Per Game","Goles por partido"],["Assists Per Game","Asistencias por partido"],
+ ["Goals Per 90 Minutes","Goles por 90 minutos"],["Assists Per 90 Minutes","Asistencias por 90 minutos"],
+ ["Touches","Toques"],["Possession Lost","Balones perdidos"],["Possession","Posesión"],["Rating","Valoración"],
+ ["Substitutions","Sustituciones"],["Subbed In","Entró como suplente"],["Subbed Out","Sustituido"],["Handballs","Manos"],
+ ["GP","Partidos jugados"],["GS","Titularidades"],["MIN","Minutos"],["CS","Porterías a cero"],["SOT","Tiros a puerta"],["YC","Tarjetas amarillas"],["RC","Tarjetas rojas"]
+];
+const LEADER_DISPLAY_ES=Object.fromEntries(LEADER_DISPLAY_ES_ENTRIES.map(([key,value])=>[key.toLowerCase(),value]));
+const LEADER_DISPLAY_RE=new RegExp("\\b("+LEADER_DISPLAY_ES_ENTRIES.map(([key])=>key).sort((a,b)=>b.length-a.length).map(key=>key.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")(\\s*:)","gi");
+function translateLeaderDisplay(value){
+ if(value===null||value===undefined)return "";
+ return String(value).replace(LEADER_DISPLAY_RE,(match,key,colon)=>LEADER_DISPLAY_ES[key.toLowerCase()]+colon);
+}
 function leaderRow(entry){
  if(!entry||typeof entry!=="object")return null;
  const athlete=entry.athlete||entry.player||{};
@@ -530,9 +674,16 @@ function leaderRow(entry){
  const teamObj=entry.team||athlete.team||{};
  const team=String(teamObj.displayName||teamObj.name||teamObj.shortDisplayName||teamObj.abbreviation||teamObj.location||entry.teamName||"").trim();
  const rawValue=entry.value!==null&&entry.value!==undefined?entry.value:entry.displayValue;
- const value=typeof rawValue==="number"?rawValue:parseFloat(String(rawValue??"").replace(",","."));
+ let value=typeof rawValue==="number"?rawValue:parseFloat(String(rawValue??"").replace(",","."));
+ if(!Number.isFinite(value)&&typeof rawValue==="string"){
+  /* Sin value numérico, la cifra principal del compuesto («Matches: 16,
+     Goals: 22») es la de goles/asistencias/porterías a cero; si no viene
+     ninguna de esas etiquetas, la última cifra del texto. */
+  const main=rawValue.match(/(?:goals?|assists?|clean sheets?|shutouts?)\s*:\s*(-?\d+(?:\.\d+)?)/i),numbers=rawValue.match(/-?\d+(?:\.\d+)?/g),picked=main?main[1]:(numbers?numbers[numbers.length-1]:null);
+  if(picked!==null)value=parseFloat(picked);
+ }
  if(!player||!Number.isFinite(value))return null;
- const display=String(entry.displayValue??value).trim()||String(value);
+ const display=translateLeaderDisplay(String(entry.displayValue??value).trim()||String(value));
  return {player,team,value,display};
 }
 function parseLeaders(json){
@@ -578,7 +729,7 @@ function isLeadersCacheFresh(entry,now=Date.now()){
 }
 function leadersTableHTML(table,rows){
  if(!rows?.length)return '<div class="sports-leaders-table-card"><h4>'+safe(table.title)+'</h4><p class="sports-leaders-missing">'+safe(table.missing)+'</p></div>';
- return '<div class="sports-leaders-table-card"><h4>'+safe(table.title)+'</h4><div class="sports-leaders-table-wrap"><table class="sports-leaders-table"><thead><tr><th>#</th><th>Jugador</th><th>Equipo</th><th>'+safe(table.unit)+'</th></tr></thead><tbody>'+rows.map((row,index)=>'<tr><td>'+(index+1)+'</td><td><b>'+safe(row.player)+'</b></td><td>'+safe(row.team||"—")+'</td><td><b>'+safe(row.display)+'</b></td></tr>').join("")+'</tbody></table></div></div>';
+ return '<div class="sports-leaders-table-card"><h4>'+safe(table.title)+'</h4><div class="sports-leaders-table-wrap"><table class="sports-leaders-table"><thead><tr><th>#</th><th>Jugador</th><th>Equipo</th><th>'+safe(table.unit)+'</th></tr></thead><tbody>'+rows.map((row,index)=>'<tr><td>'+(index+1)+'</td><td><b>'+safe(row.player)+'</b></td><td>'+safe(row.team||"—")+'</td><td><b>'+safe(translateLeaderDisplay(row.display||(row.value??"")))+'</b></td></tr>').join("")+'</tbody></table></div></div>';
 }
 function leadersContentHTML(entry){
  if(!entry)return '<div class="empty"><b>Todavía no hay tablas guardadas</b>Pulsa «↻ Actualizar» para consultar goleadores, asistencias y porterías a cero de esta competición.</div>';
@@ -627,7 +778,7 @@ function renderFilteredEvents(){
  const root=mountedRoot;if(!root)return;
  const key=cacheKey(current.sport,current.league,current.dateOffset,current.otherSport),cache=cacheFor(mountedSettings,key),list=root.querySelector("#sportsEventList"),count=root.querySelector("#sportsCount");
  if(!list)return;const rows=filterEvents(cache?.events||[]);
- list.innerHTML=rows.length?rows.map(e=>eventCard(e,mountedSettings)).join(""):'<div class="empty">No hay eventos para este filtro.</div>';
+ list.innerHTML=rows.length?agendaGroupsHTML(rows,mountedSettings):'<div class="empty">No hay eventos para este filtro.</div>';
  if(count)count.textContent=rows.length+" eventos";
  root.querySelectorAll("[data-status-filter]").forEach(b=>b.classList.toggle("active",b.dataset.statusFilter===current.statusFilter));
 }
@@ -759,7 +910,7 @@ function render(settings,manual){
  '<div class="sports-tabs">'+tabs+'</div><section class="card sports-toolbar"><div class="sports-toolbar-top"><div><b>'+sport.emoji+' '+safe(sport.label)+'</b><small>Fechas en horario local del dispositivo</small></div><span class="pill">'+(cache?.fetchedAt?"Última consulta: "+safe(new Date(cache.fetchedAt).toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"})):"Aún sin consultar")+'</span></div><div class="sports-filters">'+selected+other+'<div class="field sports-filter"><label for="sportsDate">Día de inicio</label><input id="sportsDate" type="date" value="'+dayISO(localDate(current.dateOffset))+'"></div><div class="field sports-filter"><label for="sportsSearch">Buscar equipo o evento</label><input id="sportsSearch" type="search" placeholder="Ej. Real Madrid" value="'+safe(current.query)+'"></div></div>' +(sport.kind==="tsdb"?'<p class="sports-coverage-note">Cobertura parcial: la modalidad gratuita de TheSportsDB limita los eventos devueltos por consulta diaria. Puede faltar actividad; comprueba también la fuente oficial de cada competición. Aviso MLB: hay incidencias comunicadas en estados y marcadores; los estados «CANC» se muestran como «Estado por verificar», no como cancelación confirmada.</p>':"")+'<div class="sports-toolbar-bottom"><button class="btn secondary" data-sports-day="-1">‹ Día anterior</button><button class="btn secondary" data-sports-day="0">Hoy</button><button class="btn secondary" data-sports-day="1">Día siguiente ›</button><span class="muted">Consulta manual de una ventana de 30 días; no hay actualización en segundo plano.</span></div></section>'+
  (favs.length?'<section class="card sports-favorites"><h3>Mis favoritos</h3><div class="sports-favorite-list">'+favs.map(x=>'<span class="pill">'+safe(x)+'</span>').join("")+'</div></section>':"")+
  (current.sport==="football"?todayPanel(settings,manual):"")+newsPanel(settings)+pressCalendarsPanel(current.sport)+(current.sport==="football"?standingsPanel(settings)+leadersPanel(settings):"")+
- '<section class="card sports-results"><div class="sports-results-head"><div><h3>Eventos y partidos</h3><p class="muted">Todos los eventos disponibles durante los próximos 30 días</p></div><span class="pill" id="sportsCount">'+(cache?.events?.length||0)+' eventos guardados</span></div>'+statusFilterHTML()+'<div id="sportsLiveStatus" class="sports-live-status">'+(cache?"Mostrando los últimos datos guardados.":"Pulsa Actualizar para consultar las fuentes públicas.")+'</div><div id="sportsEventList">'+(cache?.events?.length?cache.events.filter(e=>!current.query||JSON.stringify(e).toLowerCase().includes(current.query.toLowerCase())).map(e=>eventCard(e,settings)).join(""):'<div class="empty"><b>Aún no hay datos descargados</b>Conéctate a Internet y pulsa Actualizar. Los calendarios manuales siguen disponibles.</div>')+'</div></section>'+
+ '<section class="card sports-results"><div class="sports-results-head"><div><h3>Eventos y partidos</h3><p class="muted">Todos los eventos disponibles durante los próximos 30 días</p></div><span class="pill" id="sportsCount">'+(cache?.events?.length||0)+' eventos guardados</span></div>'+statusFilterHTML()+'<div id="sportsLiveStatus" class="sports-live-status">'+(cache?"Mostrando los últimos datos guardados.":"Pulsa Actualizar para consultar las fuentes públicas.")+'</div><div id="sportsEventList">'+(cache?.events?.length?agendaGroupsHTML(cache.events.filter(e=>!current.query||JSON.stringify(e).toLowerCase().includes(current.query.toLowerCase())),settings):'<div class="empty"><b>Aún no hay datos descargados</b>Conéctate a Internet y pulsa Actualizar. Los calendarios manuales siguen disponibles.</div>')+'</div></section>'+
  '<section class="card sports-manual"><div class="sports-results-head"><div><h3>Mis eventos guardados</h3><p class="muted">Registros manuales de esta instalación</p></div><button class="btn secondary" data-new="sports">Añadir evento</button></div>'+'<div id="sportsManualStatus" class="sports-live-status" role="status" aria-live="polite"></div>'+(manualRows.length?manualRows.map(e=>'<article class="sports-event sports-event--link" data-match-detail="manual-'+safe(e.id)+'" title="Toca para ver el detalle del partido"><div class="sports-event-date">'+safe(e.date||"")+'</div><div class="sports-event-main"><b>'+safe(e.title||"Evento")+'</b><small>'+safe([e.sport,e.competition,e.homeTeam,e.awayTeam,e.time].filter(Boolean).join(" · "))+'</small>'+(e.date?'<div class="sports-match-actions"><button type="button" class="btn secondary" data-match-ics="manual-'+safe(e.id)+'">📅 Apple Calendar (.ics)</button><button type="button" class="btn secondary" data-match-whatsapp="manual-'+safe(e.id)+'">Compartir por WhatsApp</button></div>':'<small>Sin fecha: no se puede crear el archivo .ics hasta que le pongas fecha.</small><div class="sports-match-actions"><button type="button" class="btn secondary" data-match-whatsapp="manual-'+safe(e.id)+'">Compartir por WhatsApp</button></div>')+'</div><span class="pill">'+safe(e.status||"Guardado")+'</span><button type="button" class="item-action" data-delete="sports:'+safe(e.id)+'" aria-label="Eliminar '+safe(e.title||"Evento")+'">×</button></article>').join(""):'<p class="muted">Todavía no tienes eventos manuales.</p>')+'</section>'+
  '<p class="sports-disclaimer">Las fuentes externas son independientes y pueden ofrecer coberturas distintas. ESPN es una interfaz pública no oficial; TheSportsDB tiene límites en su modalidad gratuita; las clasificaciones se consultan bajo demanda en ESPN (sin límite diario propio en la app; se guardan en caché 6 horas) y solo si ESPN no responde se prueba el respaldo gratuito de TheSportsDB en las 5 ligas originales, con un límite prudente de 5 consultas diarias a ese respaldo; las tablas de goleadores, asistencias y porterías a cero se consultan en ESPN al abrir Deportes o cambiar de competición si la caché local tiene más de 45 minutos, y si la fuente no publica alguna tabla para una competición se dice expresamente sin inventar datos. Las noticias se leen del archivo que actualiza cada hora el robot de GitHub; si el archivo no está disponible, los RSS se leen a través de proxies públicos (proxy.cors.dev, con AllOrigins como respaldo) porque los medios no permiten la lectura directa desde Safari; si un medio no responde en ninguno, aparece en Fuentes sin respuesta y se puede abrir desde Fuentes. OpenF1 ofrece datos históricos desde 2023 y reserva el directo para planes de pago. La aplicación no garantiza marcadores en directo ni actualizaciones en segundo plano. «Dónde verlo en España» es una guía legal y conservadora verificada el 2026-12-19: el partido en abierto de DAZN en LaLiga se marca «por comprobar» y nunca como confirmado para un partido concreto; sin enlaces piratas ni VPN.</p>';
 }
@@ -861,6 +1012,26 @@ function bind(root){
     no burbujea, pero sí se captura). */
  root.addEventListener("error",e=>{const img=e.target;if(img&&img.tagName==="IMG"&&img.classList.contains("sports-news-img"))img.style.display="none"},true);
  root.addEventListener("click",async e=>{
+  const groupHead=e.target.closest("[data-sports-group-toggle]");
+  if(groupHead){
+   const scope=groupHead.dataset.sportsGroupScope,collapsed=toggleSportsGroup(scope,groupHead.dataset.sportsGroupId);
+   applySportsGroupState(root,groupHead,collapsed);
+   /* La etiqueta de «plegar/desplegar todo» sigue al estado real aunque
+      se pliegue grupo a grupo. */
+   const heads=[...(root.querySelectorAll('[data-sports-group-scope="'+scope+'"]')||[])];
+   const allButton=heads.length>1?root.querySelector('[data-sports-groups-all="'+scope+'"]'):null;
+   if(allButton)allButton.textContent=heads.every(h=>typeof h.getAttribute==="function"&&h.getAttribute("aria-expanded")==="false")?"Desplegar todo":"Plegar todo";
+   return;
+  }
+  const groupsAll=e.target.closest("[data-sports-groups-all]");
+  if(groupsAll){
+   const scope=groupsAll.dataset.sportsGroupsAll;
+   const heads=[...(root.querySelectorAll('[data-sports-group-scope="'+scope+'"]')||[])];
+   const collapse=heads.some(h=>typeof h.getAttribute==="function"&&h.getAttribute("aria-expanded")==="true");
+   for(const head of heads){setSportsGroupCollapsed(scope,head.dataset.sportsGroupId,collapse);applySportsGroupState(root,head,collapse)}
+   groupsAll.textContent=collapse?"Desplegar todo":"Plegar todo";
+   return;
+  }
   const tab=e.target.closest("[data-sport]");if(tab){current.sport=tab.dataset.sport;current.league=(current.sport==="football"||current.sport==="basketball")?"featured":(sportFor(current.sport).leagues?.[0]?.[0]||"featured");current.dateOffset=0;redraw();guardSportsAction(refresh(true),"#sportsLiveStatus","No se pudo actualizar Deportes.");return}
   if(e.target.closest("[data-sports-refresh]")){guardSportsAction(refresh(true),"#sportsLiveStatus","No se pudo actualizar Deportes.");return}
   if(e.target.closest("[data-news-refresh]")){guardSportsAction(refreshNews(true),"#sportsNewsStatus","No se pudieron actualizar las noticias deportivas.");return}
@@ -878,7 +1049,7 @@ function bind(root){
  });
  root.addEventListener("change",e=>{
   if(e.target.id==="sportsLeague"){current.league=e.target.value;guardSportsAction(refresh(true),"#sportsLiveStatus","No se pudo actualizar Deportes.")}
-  if(e.target.id==="sportsStandingsLeague"){current.standingsLeague=e.target.value;const chosen=standingsCacheFor(mountedSettings,STANDING_LEAGUES.find(x=>x.id===current.standingsLeague)||STANDING_LEAGUES[0]),content=root.querySelector("#sportsStandingsContent"),status=root.querySelector("#sportsStandingsStatus");if(content)content.innerHTML=standingsTableHTML(chosen);if(status)status.textContent=chosen?"Mostrando la última clasificación guardada.":"Pulsa «Consultar clasificación» para descargarla."}
+  if(e.target.id==="sportsStandingsLeague"){current.standingsLeague=e.target.value;const chosen=standingsCacheFor(mountedSettings,STANDING_LEAGUES.find(x=>x.id===current.standingsLeague)||STANDING_LEAGUES[0]),content=root.querySelector("#sportsStandingsContent"),status=root.querySelector("#sportsStandingsStatus"),chosenAge=chosen?.fetchedAt?Date.now()-new Date(chosen.fetchedAt).getTime():Infinity;updateStandingsPill(root,chosen);if(content)content.innerHTML=standingsTableHTML(chosen);if(status)status.textContent=standingsHasRows(chosen)?(chosenAge>STANDINGS_CACHE_MS?"La tabla guardada tiene más de 6 horas y puede estar desactualizada.":"Mostrando la última clasificación guardada."):"Pulsa «Consultar clasificación» para descargarla."}
   if(e.target.id==="sportsLeadersLeague"){current.leadersLeague=e.target.value;const chosen=mountedSettings.leadersCache?.[current.leadersLeague],content=root.querySelector("#sportsLeadersContent"),status=root.querySelector("#sportsLeadersStatus"),pill=root.querySelector(".sports-leaders-controls .pill");if(content)content.innerHTML=leadersContentHTML(chosen);if(pill)pill.textContent=chosen?.fetchedAt?"Actualizado "+new Date(chosen.fetchedAt).toLocaleString("es-ES",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"Sin descargar";if(status)status.textContent=chosen&&isLeadersCacheFresh(chosen)?"Mostrando las últimas tablas guardadas (menos de 45 minutos).":"Consultando las tablas de esta competición…";if(!chosen||!isLeadersCacheFresh(chosen))guardSportsAction(refreshLeaders(false),"#sportsLeadersStatus","No se pudieron consultar goleadores, asistencias y porterías a cero.")}
   if(e.target.id==="sportsNewsFilter"){current.newsFilter=e.target.value;current.newsShown=NEWS_SHOWN_FIRST;const list=root.querySelector("#sportsNewsList"),items=mountedSettings.newsCache?.items||[];if(list)list.innerHTML=newsListHTML(newsFiltered(items),'<div class="empty">No hay noticias para este filtro.</div>')}
   if(e.target.id==="sportsDate"){const picked=new Date(e.target.value+"T12:00:00"),base=new Date();base.setHours(12,0,0,0);current.dateOffset=Math.round((picked-base)/DAY_MS);guardSportsAction(refresh(true),"#sportsLiveStatus","No se pudo actualizar Deportes.")}
@@ -902,5 +1073,5 @@ async function mount(root,settings,onSave,manual,deps){
  if(current.sport==="football"&&!isLeadersCacheFresh(mountedSettings.leadersCache?.[current.leadersLeague]))guardSportsAction(refreshLeaders(false),"#sportsLeadersStatus","No se pudieron consultar goleadores, asistencias y porterías a cero.");
  if(current.sport==="football")guardSportsAction(refreshToday(false),"#sportsTodayStatus","No se pudo actualizar hoy y ayer.");
 }
-window.MiDiaSports={render, mount, refreshNewsCache:fetchSportsNews, version:"1.0.0",pure:{render,manualAsEvent,watchInfo,todayMatches,yesterdayResults,groupByCompetition,countdownText,nextFavoriteMatches,buildMatchIcs,matchWhatsAppText,todayPanel,parseEspnStandings,standingsTableHTML,standingsPanel,STANDING_LEAGUES,WATCH_RULES,WATCH_VERIFIED,isMalagaNews,newsFiltered,allKnownEvents,parseLeaders,leadersContentHTML,leadersPanel,leadersUrls,fetchLeaders,isLeadersCacheFresh,LEADERS_CACHE_MS,LEADER_TABLES,FOOTBALL}};
+window.MiDiaSports={render, mount, refreshNewsCache:fetchSportsNews, version:"1.0.0",pure:{render,manualAsEvent,watchInfo,todayMatches,yesterdayResults,groupByCompetition,groupByDay,collapsibleGroupsHTML,competitionGroupsHTML,agendaGroupsHTML,isSportsGroupCollapsed,setSportsGroupCollapsed,toggleSportsGroup,collapsedSportsGroups,countdownText,nextFavoriteMatches,buildMatchIcs,matchWhatsAppText,todayPanel,parseEspnStandings,standingsTableHTML,standingsPanel,standingsPillText,standingsHasRows,STANDING_LEAGUES,WATCH_RULES,WATCH_VERIFIED,isMalagaNews,newsFiltered,allKnownEvents,parseLeaders,translateLeaderDisplay,leadersTableHTML,leadersContentHTML,leadersPanel,leadersUrls,fetchLeaders,isLeadersCacheFresh,LEADERS_CACHE_MS,LEADER_TABLES,FOOTBALL}};
 })();

@@ -681,7 +681,7 @@
       seen.add(item.id);
       totalBytes += item.blob.size;
       if (totalBytes > 40 * 1024 * 1024) {
-        throw new Error("La copia supera el límite prudente de 40 MB de adjuntos para evitar picos de memoria en iPhone. Reduce los archivos antes de crearla.");
+        throw new Error("La copia supera el límite prudente de 40 MB de adjuntos para evitar picos de memoria en el dispositivo. Reduce los archivos antes de crearla.");
       }
       const name = String(item.name || "archivo"), type = String(item.type || "application/octet-stream");
       if (name.length > 255 || type.length > 128) throw new Error("Los metadatos de un archivo superan el tamaño permitido.");

@@ -17,6 +17,10 @@
    - Juegos sin día fijo de sorteo (Quiniela, Quinigol y Quíntuple
      Plus, ligados a la jornada deportiva) NO se calculan: se omiten
      y solo aparecen si la fuente da su próximo sorteo.
+   - Décimos guardados de Navidad (slug navidad) y El Niño (slug nino):
+     manda la fecha exacta guardada con el décimo (drawDate), con su
+     detalle de compartido/dinero/lugar si lo tiene; un décimo de un
+     sorteo ya celebrado no genera aviso de «sorteo a la vista».
    Privacidad (LOPD): todo se calcula en este dispositivo a partir de
    los números ya guardados y cifrados; no se envía nada a ningún
    servidor ni se guarda nada nuevo. Sin avisos con la app cerrada:
@@ -41,6 +45,8 @@ var DRAW_WEEKDAYS = Object.freeze({
 });
 var GAME_NAMES = Object.freeze({
   nacional: "Lotería Nacional",
+  navidad: "Lotería de Navidad",
+  nino: "Lotería del Niño",
   primitiva: "La Primitiva",
   bonoloto: "Bonoloto",
   euromillones: "Euromillones",
@@ -50,7 +56,9 @@ var GAME_NAMES = Object.freeze({
 });
 /* Sorteos especiales de fecha fija: [mes, día]. */
 var SPECIAL_DRAWS = Object.freeze({
-  nacional: Object.freeze([[12, 22], [1, 6]])
+  nacional: Object.freeze([[12, 22], [1, 6]]),
+  navidad: Object.freeze([[12, 22]]),
+  nino: Object.freeze([[1, 6]])
 });
 var MONTHS_ES = ["enero", "febrero", "marzo", "abril", "mayo", "junio",
   "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
@@ -68,8 +76,21 @@ function dayToIso(day){
   var d = new Date(day);
   return d.getUTCFullYear() + "-" + String(d.getUTCMonth() + 1).padStart(2, "0") + "-" + String(d.getUTCDate()).padStart(2, "0");
 }
+/* Texto seguro: un objeto de una fuente externa nunca se pinta como
+   [object Object]; de él solo sale su número o su literal, si lo tiene. */
+function scalarText(v){
+  if (typeof v === "string" || typeof v === "number" || typeof v === "boolean") return String(v);
+  if (v && typeof v === "object" && !Array.isArray(v)) {
+    var keys = ["decimo", "number", "numero", "value", "es", "name", "text"];
+    for (var i = 0; i < keys.length; i++) {
+      var inner = scalarText(v[keys[i]]);
+      if (inner) return inner;
+    }
+  }
+  return "";
+}
 function esc(s){
-  return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+  return scalarText(s).replace(/[&<>"']/g, function(c){
     return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
   });
 }
@@ -82,6 +103,24 @@ function whenLabel(daysUntil){
   if (daysUntil === 0) return "Hoy";
   if (daysUntil === 1) return "Mañana";
   return "En " + daysUntil + " días";
+}
+
+function moneyText(euros){
+  var n = Number(euros);
+  if (!Number.isFinite(n)) return "";
+  return n.toLocaleString("es-ES", { style: "currency", currency: "EUR" });
+}
+function ticketDetail(entry){
+  var parts = [];
+  if (entry.shared === true) {
+    var people = Number(entry.sharedWith);
+    parts.push(Number.isFinite(people) && people > 1 ? "compartido entre " + people : "compartido");
+  }
+  var mine = Number(entry.myAmount);
+  if (Number.isFinite(mine) && mine > 0) parts.push("juegas " + moneyText(mine));
+  var place = scalarText(entry.place).trim() || scalarText(entry.placeType).trim();
+  if (place) parts.push(place);
+  return parts.join(" · ");
 }
 
 /* ---------- Fecha del próximo sorteo de un juego ---------- */
@@ -141,24 +180,42 @@ function upcomingDraws(savedChecks, todayIso, nextDrawByGame, daysAhead){
   var list = Array.isArray(savedChecks) ? savedChecks : [];
   var byGame = {};
   for (var i = 0; i < list.length; i++) {
-    var entry = list[i] || {};
+    var entry = list[i] && typeof list[i] === "object" ? list[i] : {};
     var slug = entry.game;
     if (typeof slug !== "string" || !slug) continue;
-    var numbersText = String(entry.numbersText || "").trim();
+    var numbersText = scalarText(entry.numbersText).trim();
     if (!numbersText) continue;
-    if (!byGame[slug]) {
-      byGame[slug] = { slug: slug, gameName: String(entry.gameName || GAME_NAMES[slug] || slug), numbers: [], seen: {} };
+    var isSpecial = slug === "navidad" || slug === "nino";
+    var exactDate = isSpecial && parseDay(scalarText(entry.drawDate).slice(0, 10)) !== null
+      ? scalarText(entry.drawDate).slice(0, 10) : "";
+    var groupKey = isSpecial ? slug + "|" + exactDate : slug;
+    if (!byGame[groupKey]) {
+      byGame[groupKey] = { slug: slug, exactDate: exactDate,
+        gameName: scalarText(entry.gameName).trim() || GAME_NAMES[slug] || slug, numbers: [], seen: {} };
     }
-    if (!byGame[slug].seen[numbersText]) {
-      byGame[slug].seen[numbersText] = true;
-      byGame[slug].numbers.push(numbersText);
+    var label = numbersText;
+    if (isSpecial) {
+      var detail = ticketDetail(entry);
+      if (detail) label += " · " + detail;
+    }
+    if (!byGame[groupKey].seen[label]) {
+      byGame[groupKey].seen[label] = true;
+      byGame[groupKey].numbers.push(label);
     }
   }
+  var windowDays = Number(daysAhead);
+  if (!Number.isFinite(windowDays) || windowDays < 0 || windowDays > 7) windowDays = WINDOW_DAYS;
   var out = [];
   var slugs = Object.keys(byGame);
   for (var g = 0; g < slugs.length; g++) {
     var group = byGame[slugs[g]];
-    var drawDate = nextDrawDate(group.slug, todayIso, nextDrawByGame, daysAhead);
+    var drawDate;
+    if (group.exactDate) {
+      var exactDay = parseDay(group.exactDate);
+      drawDate = exactDay >= ref && exactDay <= ref + windowDays * DAY_MS ? group.exactDate : null;
+    } else {
+      drawDate = nextDrawDate(group.slug, todayIso, nextDrawByGame, daysAhead);
+    }
     if (!drawDate) continue;
     var drawDay = parseDay(drawDate);
     out.push({
@@ -185,8 +242,9 @@ function upcomingDraws(savedChecks, todayIso, nextDrawByGame, daysAhead){
 function lotteryDrawReminderCardHtml(draws){
   if (!Array.isArray(draws) || !draws.length) return "";
   var rows = draws.map(function(d){
-    var shown = (d.numbers || []).slice(0, MAX_NUMBERS_IN_CARD);
-    var extra = (d.numbers || []).length - shown.length;
+    d = d && typeof d === "object" ? d : {};
+    var shown = (Array.isArray(d.numbers) ? d.numbers : []).slice(0, MAX_NUMBERS_IN_CARD);
+    var extra = (Array.isArray(d.numbers) ? d.numbers.length : 0) - shown.length;
     var numbersLine = shown.map(esc).join("; ") + (extra > 0 ? " y " + extra + " más" : "");
     return "<p><b>" + esc(d.gameName) + "</b> · " + esc(whenLabel(d.daysUntil)) + ", " + esc(fmtDateEs(d.drawDate)) +
       "<br><small class=\"muted\">" + d.count + (d.count === 1 ? " número guardado" : " números guardados") +

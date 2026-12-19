@@ -478,8 +478,19 @@
       var linkAttr = "";
       if (r.kind === "sport" && r.id) linkAttr = ' data-match-detail="' + escHtml(r.id) + '"';
       else if (r.kind === "event" && r.id) linkAttr = ' data-event-detail="' + escHtml(r.id) + '"';
+      var goTarget = { task: "calendar", shift: "shifts", lesson: "classes" }[r.kind] || "";
+      /* El enlace va en el texto, no en toda la fila: así el botón
+         «Finalizar» de las tareas es hermano del enlace y al pulsarlo
+         no se dispara también la navegación (data-go). */
+      var textAttr = goTarget
+        ? ' class="reminder-text home-link" data-go="' + goTarget + '" title="Toca para verlo en su apartado"'
+        : ' class="reminder-text"';
+      var finishBtn = r.kind === "task" && r.id
+        ? '<button type="button" class="btn secondary reminder-finish" data-finish-task="' + escHtml(r.id) +
+          '" aria-label="Finalizar tarea ' + escHtml(r.title) + '">✓ Finalizar</button>'
+        : "";
       return '<div class="reminder-row' + (linkAttr ? " reminder-row--link" : "") + '"' + linkAttr + '><span class="reminder-time">' + escHtml(r.time || "Todo el día") + '</span>' +
-        '<div><b>' + escHtml(r.title) + '</b><small>' + escHtml([kindLabel(r.kind), r.detail].filter(Boolean).join(" · ")) + '</small></div></div>';
+        '<div' + textAttr + '><b>' + escHtml(r.title) + '</b><small>' + escHtml([kindLabel(r.kind), r.detail].filter(Boolean).join(" · ")) + '</small></div>' + finishBtn + '</div>';
     }
     var html = '<section class="card reminders-card"><div class="section-head"><div><h3>Hoy y próximos avisos</h3>' +
       '<p>Lo que tienes por delante, sin abrir cada módulo</p></div>' +
@@ -497,7 +508,7 @@
         day.items.slice(0, 4).map(rowHtml).join("") + '</div>';
     });
     var more = up.overdue.length + up.today.length + up.next.reduce(function (s, d) { return s + d.items.length; }, 0);
-    if (more > 10) html += '<small class="muted">Y ' + (more - 10) + ' más en tu agenda.</small>';
+    if (more > 10) html += '<small class="muted home-link" data-go="calendar" title="Toca para verlos en la Agenda">Y ' + (more - 10) + ' más en tu agenda ›</small>';
     html += '<small class="muted">Los avisos con la app cerrada llegan por Apple Calendar, una vez importado el archivo .ics. Dentro de Mi Todo, los recordatorios con fecha y hora suenan mientras la app está abierta.</small></section>';
     return html;
   }

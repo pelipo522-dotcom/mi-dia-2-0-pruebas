@@ -33,7 +33,7 @@ test("expone window.MiDiaGas con VERSION 1 y la API oficial del MITERD sin clave
   assert.equal(typeof G, "object");
   assert.equal(G.VERSION, 1);
   assert.equal(typeof G.mount, "function");
-  assert.match(G.API_URL, /sedeaplicaciones\.minetur\.gob\.es\/ServiciosRESTCarburantes\/PreciosCarburantes\/EstacionesTerrestres\//);
+  assert.match(G.API_URL, /energia\.serviciosmin\.gob\.es\/ServiciosRESTCarburantes\/PreciosCarburantes\/EstacionesTerrestres\//);
   assert.deepEqual(G.FUELS.map((f) => f.id), ["gas95", "gas98", "diesel", "dieselPremium", "gas95Premium", "gasoleoB"]);
   assert.equal(G.FUELS[0].label, "Gasolina 95");
   assert.deepEqual(G.RADII, [5, 10, 25, 50]);
@@ -189,6 +189,7 @@ test("mount lista las gasolineras por precio con distancia, fecha y ruta", async
 });
 
 test("mount muestra un error claro y ningún precio si la fuente falla", async () => {
+  G._test.clearSessionCache(); /* test.107: la tabla de sesión se conserva a propósito */
   const root = fakeRoot();
   G.mount(root, { coords: MALAGA, fetch: async () => { throw new Error("sin red"); } });
   await tick();

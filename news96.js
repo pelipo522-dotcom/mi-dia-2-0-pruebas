@@ -91,7 +91,7 @@ function headlinesIntro(savedAt, nowMs){
   }
   if (saved - now > CLOCK_SKEW_TOLERANCE_MS) {
     return "Estos son los titulares guardados. Su fecha de descarga (" + formatSavedAt(saved) +
-      ") es posterior a la hora actual del dispositivo, así que el reloj del dispositivo puede estar atrasado. Comprueba la fecha y la hora en los ajustes del iPhone.";
+      ") es posterior a la hora actual del dispositivo, así que el reloj del dispositivo puede estar atrasado. Comprueba la fecha y la hora en los ajustes del dispositivo.";
   }
   if (sameLocalDay(saved, now)) {
     return "Estos son los titulares de hoy, descargados el " + formatSavedAt(saved) + ".";
@@ -123,7 +123,7 @@ function robotNewsStatus(doc, nowMs, maxAgeMs){
   if (age < -CLOCK_SKEW_TOLERANCE_MS) {
     return { usable: false, reason: "clock-behind",
       message: "Las noticias del robot vienen fechadas en el futuro (" + formatSavedAt(generatedAt) +
-        ") respecto a este dispositivo. La causa probable es que el reloj del dispositivo está atrasado: comprueba la fecha y la hora en los ajustes del iPhone. Mientras tanto se intentará con las fuentes directas y se conservarán los titulares guardados con su fecha." };
+        ") respecto a este dispositivo. La causa probable es que el reloj del dispositivo está atrasado: comprueba la fecha y la hora en los ajustes del dispositivo. Mientras tanto se intentará con las fuentes directas y se conservarán los titulares guardados con su fecha." };
   }
   if (age >= maxAge) {
     return { usable: false, reason: "stale",
@@ -156,7 +156,7 @@ function newsCacheStatus(savedAt, nowMs, refreshAfterMs){
   if (age < -CLOCK_SKEW_TOLERANCE_MS) {
     return { ageMs: age, refreshDue: true, clockSuspect: true,
       message: "Los titulares guardados están fechados en el futuro (" + formatSavedAt(saved) +
-        "). La causa probable es que el reloj del dispositivo está atrasado; comprueba la fecha y la hora en los ajustes del iPhone." };
+        "). La causa probable es que el reloj del dispositivo está atrasado; comprueba la fecha y la hora en los ajustes del dispositivo." };
   }
   return { ageMs: age, refreshDue: age >= refreshAfter, clockSuspect: false, message: "" };
 }

@@ -14,7 +14,11 @@
    etiquetas sin solapar y colores según el tema claro/oscuro; además del
    gráfico de líneas y de barras hay gráfico redondo y de anillas con
    leyenda de valores y porcentajes (reparto por categoría, notas y sueño
-   por franjas, cumplimiento de hábitos). Todo ello también en el PDF. */
+   por franjas, cumplimiento de hábitos). Todo ello también en el PDF.
+   Cada subapartado es tocable (cifra, título, gráfico entero y leyenda:
+   el canvas no se toca por zonas) y abre dentro de Informes la lista
+   filtrada de registros que lo componen, con volver atrás conservando
+   el periodo; tocar un registro abre su ficha si existe formulario. */
 (function () {
   "use strict";
 
@@ -669,10 +673,31 @@
       ".rep-root .rep-check{display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px}",
       ".rep-root .rep-check input{width:22px;height:22px}",
       ".rep-root canvas.rep-chart{width:100%;display:block}",
-      ".rep-root .rep-legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--muted,#6b7280);margin:6px 0 2px}",
+      ".rep-root .rep-legend{display:flex;flex-wrap:wrap;gap:6px;font-size:14px;color:var(--muted,#6b7280);margin:6px 0 2px}",
       ".rep-root .rep-legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}",
+      ".rep-root .rep-legend-btn{min-height:44px;padding:10px 12px;border:1px solid var(--line,#d8dee6);border-radius:999px;background:var(--surface,#fff);color:var(--text,#1f2937);font-size:14px;cursor:pointer}",
+      ".rep-root .rep-title-btn{min-height:44px;padding:6px 2px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}",
+      ".rep-root canvas[data-rep-detail]{cursor:pointer}",
+      ".rep-root .rep-bar-legend{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}",
+      ".rep-root .rep-bar-legend-btn{min-height:44px;padding:10px 12px;border:1px solid var(--line,#d8dee6);border-radius:999px;background:var(--surface,#fff);color:var(--text,#1f2937);font-size:14px;cursor:pointer}",
+      ".rep-root .rep-bar-legend-btn i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}",
+      ".rep-root .rep-cell-btn{min-height:44px;width:100%;padding:6px 2px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}",
+      ".rep-root .rep-detail-back{min-height:44px;padding:10px 14px;border:1px solid var(--line,#d8dee6);border-radius:999px;background:var(--surface,#fff);color:var(--text,#1f2937);font-size:16px;cursor:pointer;margin-bottom:10px}",
+      ".rep-root .rep-detail-total{font-size:16px}",
+      ".rep-root .rep-detail-list{display:grid;gap:8px;margin-top:10px}",
+      ".rep-root .rep-detail-row{display:flex;align-items:center;gap:10px;min-height:44px;width:100%;padding:10px 12px;border:1px solid var(--line,#e5e7eb);border-radius:12px;background:var(--surface,#fff);color:var(--text,#1f2937);font-size:15px;text-align:left;box-sizing:border-box}",
+      "button.rep-detail-row{cursor:pointer}",
+      ".rep-root .rep-detail-main{flex:1;min-width:0}",
+      ".rep-root .rep-detail-main b{display:block;overflow-wrap:anywhere}",
+      ".rep-root .rep-detail-main small{display:block;color:var(--muted,#6b7280);font-size:13px}",
+      ".rep-root .rep-detail-value{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}",
+      ".rep-root .rep-detail-edit{min-height:44px;padding:10px 12px;border:1px solid var(--line,#d8dee6);border-radius:999px;background:var(--surface2,#f3f4f6);color:var(--text,#1f2937);font-size:14px;cursor:pointer;white-space:nowrap}",
+      ".rep-root .rep-empty{font-size:16px;padding:8px 0}",
       ".rep-root .rep-summary{display:grid;grid-template-columns:1fr 1fr;gap:10px}",
-      ".rep-root .rep-stat{background:var(--surface2,#f3f4f6);border-radius:12px;padding:12px}",
+      ".rep-root .rep-stat{background:var(--surface2,#f3f4f6);border-radius:12px;padding:0;overflow:hidden}",
+      ".rep-root .rep-stat-btn{display:block;width:100%;min-height:64px;padding:12px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}",
+      ".rep-root .rep-stat-sub{display:block;width:100%;min-height:44px;padding:8px 12px;border:0;border-top:1px solid var(--line,#e5e7eb);background:none;color:var(--muted,#6b7280);font-size:13px;text-align:left;cursor:pointer}",
+      ".rep-root .rep-stat-plain{padding:12px}",
       ".rep-root .rep-stat b{display:block;font-size:20px}",
       ".rep-root .rep-stat span{font-size:14px;color:var(--muted,#6b7280)}",
       ".rep-root .rep-stat small{display:block;font-size:13px;color:var(--muted,#6b7280)}",
@@ -684,7 +709,8 @@
       ".rep-root .rep-actions .btn{min-height:44px;font-size:16px}",
       ".rep-root canvas.rep-pie{max-width:340px;margin:0 auto}",
       ".rep-root .rep-pie-legend{list-style:none;margin:10px 0 2px;padding:0;display:grid;gap:2px}",
-      ".rep-root .rep-pie-legend li{display:flex;align-items:center;gap:9px;min-height:32px;font-size:15px}",
+      ".rep-root .rep-pie-legend li{display:flex;align-items:center;gap:9px;min-height:44px;font-size:15px}",
+      ".rep-root .rep-pie-legend-btn{display:flex;align-items:center;gap:9px;width:100%;min-height:44px;padding:8px 6px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}",
       ".rep-root .rep-pie-legend i{width:14px;height:14px;border-radius:4px;flex:0 0 auto}",
       ".rep-root .rep-pie-label{flex:1;min-width:0;overflow-wrap:anywhere}",
       ".rep-root .rep-pie-legend b{font-variant-numeric:tabular-nums;white-space:nowrap}",
@@ -712,29 +738,30 @@
       var prevBuckets = bucketize(prevItems, pr.start, pr.end, amountOf);
       prev = { range: pr, total: sumValues(prevItems, amountOf), buckets: prevBuckets };
     }
-    var lineSeries = [{ label: "Este periodo", color: PALETTE[0], values: bucketTotals(buckets) }];
-    if (prev) lineSeries.push({ label: "Periodo anterior", color: COLOR_PREV, dashed: true, values: bucketTotals(prev.buckets) });
+    var lineSeries = [{ label: "Este periodo", color: PALETTE[0], values: bucketTotals(buckets), detail: "expenses:total" }];
+    if (prev) lineSeries.push({ label: "Periodo anterior", color: COLOR_PREV, dashed: true, values: bucketTotals(prev.buckets), detail: "expenses:prevlist" });
     var cmp = compare ? compareValues(total, prev.total) : null;
     var summary = [
-      { k: "Gasto total", v: money(total), sub: items.length + " gastos · " + money(total / Math.max(1, days)) + " al día" },
-      { k: "Ingresos", v: money(totalInc), sub: incItems.length + " ingresos en el periodo" },
-      { k: "Categoría principal", v: byCat.length ? byCat[0].label : "—", sub: byCat.length ? money(byCat[0].value) + " · " + fmtPct(total ? byCat[0].value / total * 100 : 0) + " del total" : "Sin gastos" }
+      { k: "Gasto total", v: money(total), sub: items.length + " gastos · " + money(total / Math.max(1, days)) + " al día", detail: "expenses:total" },
+      { k: "Ingresos", v: money(totalInc), sub: incItems.length + " ingresos en el periodo", detail: "expenses:income" },
+      { k: "Categoría principal", v: byCat.length ? byCat[0].label : "—", sub: byCat.length ? money(byCat[0].value) + " · " + fmtPct(total ? byCat[0].value / total * 100 : 0) + " del total" : "Sin gastos", detail: byCat.length ? "expenses:cat:" + encodeURIComponent(byCat[0].label) : "expenses:total" }
     ];
-    if (cmp) summary.push({ k: "Frente al periodo anterior", v: fmtPct(cmp.pct), sub: money(cmp.prev) + " → " + money(cmp.cur) + (cmp.delta >= 0 ? " · gastas más" : " · gastas menos") });
+    if (cmp) summary.push({ k: "Frente al periodo anterior", v: fmtPct(cmp.pct), sub: money(cmp.prev) + " → " + money(cmp.cur) + (cmp.delta >= 0 ? " · gastas más" : " · gastas menos"), detail: "expenses:prev" });
     return {
       title: "Gastos", empty: !items.length,
       emptyHint: "No hay gastos registrados en este periodo. Añade gastos en la sección Gastos y vuelve aquí para verlos.",
       summary: summary,
-      line: { labels: bucketLabels(buckets), series: lineSeries, unit: "eur", minZero: true },
-      bar: { items: byCat.slice(0, 8).map(function (c, i) { return { label: c.label, value: Math.round(c.value * 100) / 100, color: PALETTE[i % PALETTE.length] }; }), unit: "eur" },
+      line: { labels: bucketLabels(buckets), series: lineSeries, unit: "eur", minZero: true, detail: "expenses:total" },
+      bar: { detail: "expenses:total", items: byCat.slice(0, 8).map(function (c, i) { return { label: c.label, value: Math.round(c.value * 100) / 100, color: PALETTE[i % PALETTE.length], detail: "expenses:cat:" + encodeURIComponent(c.label) }; }), unit: "eur" },
       pie: {
-        title: "Reparto por categoría", donut: true, fmtValue: money,
+        title: "Reparto por categoría", donut: true, fmtValue: money, detail: "expenses:total", othersDetail: "expenses:others",
         centerLabel: "Gasto total", centerValue: money(total),
-        items: byCat.map(function (c, i) { return { label: c.label, value: Math.round(c.value * 100) / 100, color: PALETTE[i % PALETTE.length] }; })
+        items: byCat.map(function (c, i) { return { label: c.label, value: Math.round(c.value * 100) / 100, color: PALETTE[i % PALETTE.length], detail: "expenses:cat:" + encodeURIComponent(c.label) }; })
       },
       table: {
-        headers: ["Categoría", "Importe", "%"],
-        rows: byCat.map(function (c) { return [c.label, money(c.value), fmtPct(total ? c.value / total * 100 : 0)]; })
+        headers: ["Categoría", "Importe", "%"], detail: "expenses:total",
+        rows: byCat.map(function (c) { return [c.label, money(c.value), fmtPct(total ? c.value / total * 100 : 0)]; }),
+        rowDetails: byCat.map(function (c) { return "expenses:cat:" + encodeURIComponent(c.label); })
       }
     };
   }
@@ -749,22 +776,24 @@
       .map(function (e) { var n = items.filter(function (x) { return (x.student || "Sin alumno") === e.label; }).length; return { label: e.label, value: Math.round(e.value / Math.max(1, n) * 10) / 10, count: n }; });
     var bySubject = sortedEntries(sumBy(items, function (x) { return x.subject || "Sin asignatura"; }, function (x) { return grade10(x) || 0; }))
       .map(function (e) { var n = items.filter(function (x) { return (x.subject || "Sin asignatura") === e.label; }).length; return { label: e.label, value: Math.round(e.value / Math.max(1, n) * 10) / 10, count: n }; });
-    var lineSeries = [{ label: "Nota media", color: PALETTE[1], values: bucketAvgs(buckets) }];
+    var lineSeries = [{ label: "Nota media", color: PALETTE[1], values: bucketAvgs(buckets), detail: "grades:all" }];
     var prev = null;
     if (compare) {
       var pr = previousRange(range);
       var prevItems = filterRange(api.evaluations || [], pr.start, pr.end);
       prev = { range: pr, avg: avgValues(prevItems, grade10) };
-      lineSeries.push({ label: "Periodo anterior", color: COLOR_PREV, dashed: true, values: bucketAvgs(bucketize(prevItems, pr.start, pr.end, function (x) { return grade10(x) || 0; })) });
+      lineSeries.push({ label: "Periodo anterior", color: COLOR_PREV, dashed: true, detail: "grades:prevlist", values: bucketAvgs(bucketize(prevItems, pr.start, pr.end, function (x) { return grade10(x) || 0; })) });
     }
     var summary = [
-      { k: "Nota media", v: avg === null ? "—" : fmtNum(avg, 2) + " / 10", sub: items.length + " evaluaciones en el periodo" },
-      { k: "Nota más alta", v: mm.max === null ? "—" : fmtNum(mm.max, 2) + " / 10", sub: "Nota más baja: " + (mm.min === null ? "—" : fmtNum(mm.min, 2) + " / 10") },
-      { k: "Alumnos", v: String(new Set(items.map(function (x) { return x.student || ""; })).size), sub: "Asignaturas: " + new Set(items.map(function (x) { return x.subject || ""; })).size }
+      { k: "Nota media", v: avg === null ? "—" : fmtNum(avg, 2) + " / 10", sub: items.length + " evaluaciones en el periodo", detail: "grades:all" },
+      { k: "Nota más alta", v: mm.max === null ? "—" : fmtNum(mm.max, 2) + " / 10", sub: "Nota más baja: " + (mm.min === null ? "—" : fmtNum(mm.min, 2) + " / 10"), detail: "grades:max", subDetail: "grades:min" },
+      { k: "Alumnos", v: String(new Set(items.map(function (x) { return x.student || ""; })).size), sub: "Asignaturas: " + new Set(items.map(function (x) { return x.subject || ""; })).size, detail: "grades:students", subDetail: "grades:subjects" }
     ];
-    if (prev) summary.push({ k: "Frente al periodo anterior", v: prev.avg === null || avg === null ? "—" : fmtNum(avg - prev.avg, 2) + " puntos", sub: "Media anterior: " + (prev.avg === null ? "—" : fmtNum(prev.avg, 2) + " / 10") });
-    var barItems = (state && state.gradeStudent ? bySubject : byStudent).slice(0, 8).map(function (e, i) {
-      return { label: e.label, value: e.value, color: PALETTE[i % PALETTE.length] };
+    if (prev) summary.push({ k: "Frente al periodo anterior", v: prev.avg === null || avg === null ? "—" : fmtNum(avg - prev.avg, 2) + " puntos", sub: "Media anterior: " + (prev.avg === null ? "—" : fmtNum(prev.avg, 2) + " / 10"), detail: "grades:prev" });
+    var barBySubject = !!(state && state.gradeStudent);
+    var barItems = (barBySubject ? bySubject : byStudent).slice(0, 8).map(function (e, i) {
+      return { label: e.label, value: e.value, color: PALETTE[i % PALETTE.length],
+        detail: "grades:" + (barBySubject ? "subject:" : "student:") + encodeURIComponent(e.label) };
     });
     var bands = [
       { label: "Suspenso (menos de 5)", value: 0, color: "#d96c5f" },
@@ -782,18 +811,21 @@
       title: "Notas", empty: !items.length,
       emptyHint: "No hay evaluaciones en este periodo. Añade notas en Clases particulares y vuelve aquí para verlas.",
       summary: summary,
-      line: { labels: bucketLabels(buckets), series: lineSeries, minZero: false },
-      bar: { items: barItems },
+      line: { labels: bucketLabels(buckets), series: lineSeries, minZero: false, detail: "grades:all" },
+      bar: { items: barItems, detail: "grades:all" },
       pie: {
-        title: "Notas por franja", donut: true,
+        title: "Notas por franja", donut: true, detail: "grades:all",
         fmtValue: function (v) { return fmtNum(v, 0); },
         centerLabel: "Evaluaciones", centerValue: String(items.length),
-        items: bands
+        items: bands.map(function (b, i) { return { label: b.label, value: b.value, color: b.color, detail: "grades:band:" + i }; })
       },
       table: {
-        headers: ["Fecha", "Alumno", "Nota"],
+        headers: ["Fecha", "Alumno", "Nota"], detail: "grades:all",
         rows: items.slice().sort(function (a, b) { return (b.date || "").localeCompare(a.date || ""); }).slice(0, 15).map(function (x) {
           return [x.date || "", (x.student || "") + (x.subject ? " · " + x.subject : ""), (grade10(x) === null ? "—" : fmtNum(grade10(x), 2) + " / 10")];
+        }),
+        rowDetails: items.slice().sort(function (a, b) { return (b.date || "").localeCompare(a.date || ""); }).slice(0, 15).map(function (x) {
+          return "grades:one:" + encodeURIComponent(x.id || "");
         })
       }
     };
@@ -813,41 +845,44 @@
       var prevItems = filterRange((api.healthMetrics || []).filter(function (x) { return x.type === type; }), pr.start, pr.end);
       prev = { range: pr, avg: avgValues(prevItems, valFn) };
     }
-    var lineSeries = [{ label: title, color: type === "sleep" ? PALETTE[5] : PALETTE[3], values: bucketAvgs(buckets) }];
+    var lineSeries = [{ label: title, color: type === "sleep" ? PALETTE[5] : PALETTE[3], values: bucketAvgs(buckets), detail: type + ":all" }];
     if (prev) {
       var prevBuckets = bucketize(filterRange((api.healthMetrics || []).filter(function (x) { return x.type === type; }), prev.range.start, prev.range.end), prev.range.start, prev.range.end, function (x) { return valFn(x) || 0; });
-      lineSeries.push({ label: "Periodo anterior", color: COLOR_PREV, dashed: true, values: bucketAvgs(prevBuckets) });
+      lineSeries.push({ label: "Periodo anterior", color: COLOR_PREV, dashed: true, detail: type + ":prevlist", values: bucketAvgs(prevBuckets) });
     }
     var summary = [
-      { k: "Media", v: avg === null ? "—" : fmtNum(avg, 1) + " " + unitLabel, sub: items.length + " registros en el periodo" },
-      { k: "Mínimo", v: mm.min === null ? "—" : fmtNum(mm.min, 1) + " " + unitLabel, sub: "Máximo: " + (mm.max === null ? "—" : fmtNum(mm.max, 1) + " " + unitLabel) },
-      { k: "Evolución", v: (first === null || last === null) ? "—" : fmtNum(last - first, 1) + " " + unitLabel, sub: "De " + (first === null ? "—" : fmtNum(first, 1)) + " a " + (last === null ? "—" : fmtNum(last, 1)) + " " + unitLabel }
+      { k: "Media", v: avg === null ? "—" : fmtNum(avg, 1) + " " + unitLabel, sub: items.length + " registros en el periodo", detail: type + ":all" },
+      { k: "Mínimo", v: mm.min === null ? "—" : fmtNum(mm.min, 1) + " " + unitLabel, sub: "Máximo: " + (mm.max === null ? "—" : fmtNum(mm.max, 1) + " " + unitLabel), detail: type + ":min", subDetail: type + ":max" },
+      { k: "Evolución", v: (first === null || last === null) ? "—" : fmtNum(last - first, 1) + " " + unitLabel, sub: "De " + (first === null ? "—" : fmtNum(first, 1)) + " a " + (last === null ? "—" : fmtNum(last, 1)) + " " + unitLabel, detail: type + ":evolution" }
     ];
     if (type === "sleep") {
       var shortNights = vals.filter(function (v) { return v < 7; }).length;
-      summary.push({ k: "Noches de menos de 7 h", v: String(shortNights), sub: "De " + vals.length + " noches registradas" });
+      summary.push({ k: "Noches de menos de 7 h", v: String(shortNights), sub: "De " + vals.length + " noches registradas", detail: "sleep:short" });
     }
-    if (prev) summary.push({ k: "Frente al periodo anterior", v: prev.avg === null || avg === null ? "—" : fmtNum(avg - prev.avg, 1) + " " + unitLabel, sub: "Media anterior: " + (prev.avg === null ? "—" : fmtNum(prev.avg, 1) + " " + unitLabel) });
+    if (prev) summary.push({ k: "Frente al periodo anterior", v: prev.avg === null || avg === null ? "—" : fmtNum(avg - prev.avg, 1) + " " + unitLabel, sub: "Media anterior: " + (prev.avg === null ? "—" : fmtNum(prev.avg, 1) + " " + unitLabel), detail: type + ":prev" });
     return {
       title: title, empty: !items.length,
       emptyHint: "No hay registros de " + title.toLowerCase() + " en este periodo. Añade mediciones en Mi espacio (salud) y vuelve aquí para verlas.",
       summary: summary,
-      line: { labels: bucketLabels(buckets), series: lineSeries, unit: unitLabel, minZero: false },
+      line: { labels: bucketLabels(buckets), series: lineSeries, unit: unitLabel, minZero: false, detail: type + ":all" },
       bar: { items: [] },
       pie: type === "sleep" ? {
-        title: "Noches por duración", donut: false,
+        title: "Noches por duración", donut: false, detail: "sleep:all",
         fmtValue: function (v) { return fmtNum(v, 0); },
         items: [
-          { label: "Menos de 6 h", value: vals.filter(function (v) { return v < 6; }).length, color: "#d96c5f" },
-          { label: "De 6 a 7 h", value: vals.filter(function (v) { return v >= 6 && v < 7; }).length, color: "#d9a441" },
-          { label: "De 7 a 8 h", value: vals.filter(function (v) { return v >= 7 && v < 8; }).length, color: "#7d9b76" },
-          { label: "8 h o más", value: vals.filter(function (v) { return v >= 8; }).length, color: "#5b8a9e" }
+          { label: "Menos de 6 h", value: vals.filter(function (v) { return v < 6; }).length, color: "#d96c5f", detail: "sleep:band:0" },
+          { label: "De 6 a 7 h", value: vals.filter(function (v) { return v >= 6 && v < 7; }).length, color: "#d9a441", detail: "sleep:band:1" },
+          { label: "De 7 a 8 h", value: vals.filter(function (v) { return v >= 7 && v < 8; }).length, color: "#7d9b76", detail: "sleep:band:2" },
+          { label: "8 h o más", value: vals.filter(function (v) { return v >= 8; }).length, color: "#5b8a9e", detail: "sleep:band:3" }
         ]
       } : null,
       table: {
-        headers: ["Fecha", title],
+        headers: ["Fecha", title], detail: type + ":all",
         rows: items.slice().sort(function (a, b) { return (b.date || "").localeCompare(a.date || ""); }).slice(0, 15).map(function (x) {
           return [x.date || "", (valFn(x) === null ? "—" : fmtNum(valFn(x), 1) + " " + unitLabel)];
+        }),
+        rowDetails: items.slice().sort(function (a, b) { return (b.date || "").localeCompare(a.date || ""); }).slice(0, 15).map(function (x) {
+          return type + ":one:" + encodeURIComponent(x.id || "");
         })
       }
     };
@@ -863,7 +898,7 @@
         var d = addDaysISO(range.start, i);
         if (hc[d]) done++;
       }
-      return { label: h.title || "Hábito", done: done, days: days, pct: days ? Math.round(done / days * 100) : 0 };
+      return { id: h.id || "", label: h.title || "Hábito", done: done, days: days, pct: days ? Math.round(done / days * 100) : 0 };
     });
     var totalDone = perHabit.reduce(function (a, x) { return a + x.done; }, 0);
     var dailyItems = [];
@@ -886,30 +921,31 @@
     var avgPct = perHabit.length ? Math.round(perHabit.reduce(function (a, x) { return a + x.pct; }, 0) / perHabit.length) : 0;
     var best = perHabit.slice().sort(function (a, b) { return b.pct - a.pct; })[0];
     var summary = [
-      { k: "Cumplimiento medio", v: perHabit.length ? avgPct + " %" : "—", sub: totalDone + " días completados en el periodo" },
-      { k: "Mejor hábito", v: best ? best.label : "—", sub: best ? best.done + " de " + best.days + " días (" + best.pct + " %)" : "Sin hábitos" },
-      { k: "Hábitos seguidos", v: String(habits.length), sub: days + " días en el periodo" }
+      { k: "Cumplimiento medio", v: perHabit.length ? avgPct + " %" : "—", sub: totalDone + " días completados en el periodo", detail: "habits:completed" },
+      { k: "Mejor hábito", v: best ? best.label : "—", sub: best ? best.done + " de " + best.days + " días (" + best.pct + " %)" : "Sin hábitos", detail: best ? "habits:habit:" + encodeURIComponent(best.id) : "habits:list" },
+      { k: "Hábitos seguidos", v: String(habits.length), sub: days + " días en el periodo", detail: "habits:list" }
     ];
-    if (prev) summary.push({ k: "Frente al periodo anterior", v: fmtPct(totalDone && prev.done ? (totalDone - prev.done) / Math.max(1, prev.done) * 100 : (totalDone ? 100 : 0)), sub: prev.done + " días completados en el periodo anterior" });
+    if (prev) summary.push({ k: "Frente al periodo anterior", v: fmtPct(totalDone && prev.done ? (totalDone - prev.done) / Math.max(1, prev.done) * 100 : (totalDone ? 100 : 0)), sub: prev.done + " días completados en el periodo anterior", detail: "habits:prev" });
     return {
       title: "Hábitos", empty: !habits.length,
       emptyHint: "No tienes hábitos creados. Crea hábitos en la sección Hábitos y vuelve aquí para ver su cumplimiento.",
       summary: summary,
-      line: { labels: bucketLabels(buckets), series: [{ label: "Hábitos completados", color: PALETTE[1], values: bucketTotals(buckets) }], minZero: true },
-      bar: { items: perHabit.slice(0, 8).map(function (x, i) { return { label: x.label, value: x.pct, color: PALETTE[i % PALETTE.length] }; }), unit: "pct" },
+      line: { labels: bucketLabels(buckets), series: [{ label: "Hábitos completados", color: PALETTE[1], values: bucketTotals(buckets), detail: "habits:completed" }], minZero: true, detail: "habits:completed" },
+      bar: { detail: "habits:list", items: perHabit.slice(0, 8).map(function (x, i) { return { label: x.label, value: x.pct, color: PALETTE[i % PALETTE.length], detail: "habits:habit:" + encodeURIComponent(x.id) }; }), unit: "pct" },
       pie: {
-        title: "Cumplimiento global", donut: true,
+        title: "Cumplimiento global", donut: true, detail: "habits:completed",
         fmtValue: function (v) { return fmtNum(v, 0) + " días"; },
         centerLabel: "Cumplimiento",
         centerValue: (habits.length && days ? Math.round(totalDone / (habits.length * days) * 100) : 0) + " %",
         items: [
-          { label: "Completados", value: totalDone, color: "#7d9b76" },
-          { label: "Pendientes", value: Math.max(0, habits.length * days - totalDone), color: "#d8cfc2" }
+          { label: "Completados", value: totalDone, color: "#7d9b76", detail: "habits:completed" },
+          { label: "Pendientes", value: Math.max(0, habits.length * days - totalDone), color: "#d8cfc2", detail: "habits:pending" }
         ]
       },
       table: {
-        headers: ["Hábito", "Días", "%"],
-        rows: perHabit.map(function (x) { return [x.label, x.done + " de " + x.days, x.pct + " %"]; })
+        headers: ["Hábito", "Días", "%"], detail: "habits:list",
+        rows: perHabit.map(function (x) { return [x.label, x.done + " de " + x.days, x.pct + " %"]; }),
+        rowDetails: perHabit.map(function (x) { return "habits:habit:" + encodeURIComponent(x.id); })
       }
     };
   }
@@ -924,6 +960,439 @@
     return { range: range, vm: buildExpensesModel(api, range, state.compare, money) };
   }
 
+
+  /* ---------- Detalle enlazado: la lista que compone cada cifra ----------
+     Cada subapartado de Informes (cifra, título, gráfico entero y
+     leyenda) lleva una clave «conjunto:tipo:parámetro» y buildDetail
+     devuelve exactamente los registros que componen esa cifra, con la
+     misma definición y el mismo periodo que usa el cálculo: si la
+     cifra dice N o suma X, la lista tiene N registros o suma X, y las
+     medias/porcentajes declaran su base en la nota. Función pura
+     (probable en node --test); la vista solo la pinta. */
+  function sortDescDate(records) {
+    return records.sort(function (a, b) {
+      return String(b.date || "").localeCompare(String(a.date || "")) ||
+        String(a.title || "").localeCompare(String(b.title || ""));
+    });
+  }
+  function buildDetail(api, state, key, money) {
+    api = api || {}; state = state || {};
+    money = typeof money === "function" ? money : fmtMoneyFallback;
+    var range = resolveRange(state.preset, state.customStart, state.customEnd);
+    var prevR = previousRange(range);
+    var parts = String(key || "").split(":");
+    var ds = parts[0] || "", kind = parts[1] || "", param = parts.slice(2).join(":");
+    try { param = decodeURIComponent(param); } catch (e) { /* parámetro tal cual */ }
+    var out = {
+      key: String(key || ""), dataset: ds, range: range, prevRange: prevR,
+      title: "Detalle", note: "", records: [], sums: { count: 0, total: null },
+      totalText: "", emptyText: "Sin registros en este periodo."
+    };
+    function finish(totalText) {
+      out.sums.count = out.records.length;
+      out.totalText = totalText || (out.records.length + (out.records.length === 1 ? " registro" : " registros"));
+      return out;
+    }
+    function plural(n, one, many) { return n + " " + (n === 1 ? one : many); }
+
+    if (ds === "expenses") {
+      var tx = api.transactions || [];
+      var gastos = filterRange(tx.filter(function (x) { return x.type === "Gasto"; }), range.start, range.end);
+      var ingresos = filterRange(tx.filter(function (x) { return x.type === "Ingreso"; }), range.start, range.end);
+      var gastosPrev = filterRange(tx.filter(function (x) { return x.type === "Gasto"; }), prevR.start, prevR.end);
+      var txRec = function (x, tag) {
+        return {
+          id: x.id || "", date: String(x.date || "").slice(0, 10),
+          title: x.title || x.category || x.type || "Movimiento",
+          meta: [String(x.date || "").slice(0, 10), x.category || "Otros", x.type, tag].filter(Boolean).join(" · "),
+          valueText: money(amountOf(x)), amount: amountOf(x),
+          edit: x.id ? "transactions:" + x.id : ""
+        };
+      };
+      var txList = function (items, tag) { return sortDescDate(items.map(function (x) { return txRec(x, tag); })); };
+      var txTotal = function (items) { return sumValues(items, amountOf); };
+      if (kind === "income") {
+        out.title = "Ingresos del periodo";
+        out.note = "Solo movimientos de tipo Ingreso con fecha en el periodo, los mismos que suma la cifra «Ingresos».";
+        out.records = txList(ingresos);
+        out.sums.total = txTotal(ingresos);
+        return finish(plural(out.records.length, "ingreso", "ingresos") + " · Suma: " + money(out.sums.total));
+      }
+      if (kind === "cat") {
+        var enCat = gastos.filter(function (x) { return (x.category || "Otros") === param; });
+        out.title = "Gastos · " + param;
+        out.note = "Solo gastos de la categoría «" + param + "» en el periodo, los mismos que suman su barra, su porción y su fila de la tabla.";
+        out.records = txList(enCat);
+        out.sums.total = txTotal(enCat);
+        return finish(plural(out.records.length, "gasto", "gastos") + " · Suma: " + money(out.sums.total));
+      }
+      if (kind === "others") {
+        /* Misma agrupación que pieSlices: categorías con suma positiva,
+           las 7 mayores con nombre y el resto en «Otros». */
+        var positivas = sortedEntries(sumBy(gastos, function (x) { return x.category || "Otros"; }, amountOf))
+          .filter(function (c) { return c.value > 0; });
+        var cola = positivas.slice(7).map(function (c) { return c.label; });
+        var enCola = gastos.filter(function (x) { return cola.indexOf(x.category || "Otros") >= 0; });
+        out.title = "Gastos · Otras categorías";
+        out.note = cola.length
+          ? "Categorías agrupadas en «Otros» en el gráfico redondo (" + cola.join(", ") + "): sus gastos del periodo suman la porción «Otros»."
+          : "No hay categorías agrupadas en «Otros» en este periodo.";
+        out.records = txList(enCola);
+        out.sums.total = txTotal(enCola);
+        out.sums.categorias = cola;
+        return finish(plural(out.records.length, "gasto", "gastos") + " · Suma: " + money(out.sums.total));
+      }
+      if (kind === "prev" || kind === "prevlist") {
+        var totalCur = txTotal(gastos), totalPrev = txTotal(gastosPrev);
+        out.sums.cur = totalCur; out.sums.prev = totalPrev;
+        out.sums.curCount = gastos.length; out.sums.prevCount = gastosPrev.length;
+        if (kind === "prevlist") {
+          out.title = "Gastos del periodo anterior";
+          out.note = "Solo gastos del periodo anterior (" + prevR.start + " – " + prevR.end + "), la línea discontinua de la evolución.";
+          out.records = txList(gastosPrev);
+          out.sums.total = totalPrev;
+          return finish(plural(out.records.length, "gasto", "gastos") + " · Suma: " + money(totalPrev));
+        }
+        out.title = "Comparativa de gastos";
+        out.note = "Base del porcentaje: gastos de este periodo y del anterior (" + prevR.start + " – " + prevR.end + "), cada uno con su etiqueta.";
+        out.records = sortDescDate(txList(gastos, "Este periodo").concat(txList(gastosPrev, "Periodo anterior")));
+        out.sums.total = totalCur;
+        return finish("Este periodo: " + money(totalCur) + " (" + plural(gastos.length, "gasto", "gastos") +
+          ") · Periodo anterior: " + money(totalPrev) + " (" + plural(gastosPrev.length, "gasto", "gastos") + ")");
+      }
+      out.title = "Gastos del periodo";
+      out.note = "Solo movimientos de tipo Gasto con fecha en el periodo, los mismos que suma la cifra «Gasto total» y dibujan la evolución.";
+      out.records = txList(gastos);
+      out.sums.total = txTotal(gastos);
+      return finish(plural(out.records.length, "gasto", "gastos") + " · Suma: " + money(out.sums.total));
+    }
+
+    if (ds === "grades") {
+      var todas = filterRange(api.evaluations || [], range.start, range.end);
+      var items = todas;
+      if (state.gradeStudent) items = items.filter(function (x) { return (x.student || "") === state.gradeStudent; });
+      if (state.gradeSubject) items = items.filter(function (x) { return (x.subject || "") === state.gradeSubject; });
+      var prevItems = filterRange(api.evaluations || [], prevR.start, prevR.end);
+      var filtroTxt = (state.gradeStudent || state.gradeSubject)
+        ? " Con el filtro activo (" + [state.gradeStudent, state.gradeSubject].filter(Boolean).join(" · ") + ")." : "";
+      var evRec = function (x, tag) {
+        var g = grade10(x);
+        return {
+          id: x.id || "", date: String(x.date || "").slice(0, 10),
+          title: x.student || "Sin alumno",
+          meta: [String(x.date || "").slice(0, 10), x.subject || "Sin asignatura",
+            (x.score !== undefined && x.score !== "" ? x.score + "/" + (x.maxScore || 10) : ""), tag].filter(Boolean).join(" · "),
+          valueText: g === null ? "—" : fmtNum(g, 2) + " / 10",
+          edit: x.id ? "evaluations:" + x.id : ""
+        };
+      };
+      var evList = function (list, tag) { return sortDescDate(list.map(function (x) { return evRec(x, tag); })); };
+      var evFinish = function (list, nota) {
+        var avg = avgValues(list, grade10);
+        var sinNota = list.filter(function (x) { return grade10(x) === null; }).length;
+        out.note = nota + (sinNota ? " " + plural(sinNota, "evaluación sin nota válida no cuenta", "evaluaciones sin nota válida no cuentan") + " en la media." : "");
+        out.sums.total = avg;
+        out.sums.sinNota = sinNota;
+        return finish(plural(list.length, "evaluación", "evaluaciones") +
+          (avg === null ? "" : " · Media: " + fmtNum(avg, 2) + " / 10"));
+      };
+      if (kind === "one") {
+        var una = (api.evaluations || []).filter(function (x) { return String(x.id || "") === param; });
+        out.title = "Evaluación";
+        out.records = evList(una);
+        return evFinish(una, "La evaluación de la fila tocada en la tabla de detalle.");
+      }
+      if (kind === "max" || kind === "min") {
+        var mm = minMax(items, grade10);
+        var extremo = kind === "max" ? mm.max : mm.min;
+        var enExtremo = extremo === null ? [] : items.filter(function (x) {
+          var g = grade10(x); return g !== null && Math.abs(g - extremo) < 1e-9;
+        });
+        out.title = kind === "max" ? "Nota más alta" : "Nota más baja";
+        out.records = evList(enExtremo);
+        out.sums.total = extremo;
+        out.note = "Evaluaciones del periodo que alcanzan la nota " + (kind === "max" ? "más alta" : "más baja") +
+          (extremo === null ? "" : " (" + fmtNum(extremo, 2) + " / 10)") + "." + filtroTxt;
+        return finish(plural(out.records.length, "evaluación", "evaluaciones") +
+          (extremo === null ? "" : " · " + fmtNum(extremo, 2) + " / 10"));
+      }
+      if (kind === "students" || kind === "subjects") {
+        var porAlumno = kind === "students";
+        var grupos = {};
+        items.forEach(function (x) {
+          var nombre = porAlumno ? (x.student || "Sin alumno") : (x.subject || "Sin asignatura");
+          (grupos[nombre] = grupos[nombre] || []).push(x);
+        });
+        out.title = porAlumno ? "Alumnos del periodo" : "Asignaturas del periodo";
+        out.note = (porAlumno ? "Alumnos" : "Asignaturas") + " con evaluaciones en el periodo; toca uno para ver solo sus evaluaciones." + filtroTxt;
+        out.records = Object.keys(grupos).sort().map(function (nombre) {
+          var list = grupos[nombre], avg = avgValues(list, grade10);
+          return {
+            id: "", date: "", title: nombre,
+            meta: plural(list.length, "evaluación", "evaluaciones"),
+            valueText: avg === null ? "—" : "Media " + fmtNum(avg, 2) + " / 10",
+            detail: "grades:" + (porAlumno ? "student:" : "subject:") + encodeURIComponent(nombre)
+          };
+        });
+        out.sums.total = items.length;
+        return finish(plural(out.records.length, porAlumno ? "alumno" : "asignatura", porAlumno ? "alumnos" : "asignaturas") +
+          " · " + plural(items.length, "evaluación", "evaluaciones"));
+      }
+      if (kind === "student" || kind === "subject") {
+        var deUno = items.filter(function (x) {
+          return kind === "student" ? (x.student || "Sin alumno") === param : (x.subject || "Sin asignatura") === param;
+        });
+        out.title = (kind === "student" ? "Notas · " : "Asignatura · ") + param;
+        out.records = evList(deUno);
+        return evFinish(deUno, "Solo evaluaciones de «" + param + "» en el periodo, las mismas de su barra en el desglose." + filtroTxt);
+      }
+      if (kind === "band") {
+        var bandas = [
+          { label: "Suspenso (menos de 5)", test: function (g) { return g < 5; } },
+          { label: "Aprobado (5 a 6,9)", test: function (g) { return g >= 5 && g < 7; } },
+          { label: "Notable (7 a 8,9)", test: function (g) { return g >= 7 && g < 9; } },
+          { label: "Sobresaliente (9 a 10)", test: function (g) { return g >= 9; } }
+        ];
+        var banda = bandas[Number(param)] || bandas[0];
+        var enBanda = items.filter(function (x) { var g = grade10(x); return g !== null && banda.test(g); });
+        out.title = "Notas · " + banda.label;
+        out.records = evList(enBanda);
+        return evFinish(enBanda, "Evaluaciones del periodo en la franja «" + banda.label + "», las mismas que cuenta su porción del gráfico." + filtroTxt);
+      }
+      if (kind === "prev" || kind === "prevlist") {
+        var avgCur = avgValues(items, grade10), avgPrev = avgValues(prevItems, grade10);
+        out.sums.cur = avgCur; out.sums.prev = avgPrev;
+        out.sums.curCount = items.length; out.sums.prevCount = prevItems.length;
+        if (kind === "prevlist") {
+          out.title = "Notas del periodo anterior";
+          out.records = evList(prevItems);
+          return evFinish(prevItems, "Evaluaciones del periodo anterior (" + prevR.start + " – " + prevR.end +
+            "), la línea discontinua. Como en la cifra, el periodo anterior no aplica el filtro de alumno/asignatura.");
+        }
+        out.title = "Comparativa de notas";
+        out.records = sortDescDate(evList(items, "Este periodo").concat(evList(prevItems, "Periodo anterior")));
+        out.sums.total = avgCur;
+        out.note = "Base de la comparativa: evaluaciones de este periodo y del anterior (" + prevR.start + " – " + prevR.end +
+          "), cada una con su etiqueta. Como en la cifra, el periodo anterior no aplica el filtro de alumno/asignatura." + filtroTxt;
+        return finish("Este periodo: " + (avgCur === null ? "—" : fmtNum(avgCur, 2) + " / 10") +
+          " (" + plural(items.length, "evaluación", "evaluaciones") + ") · Periodo anterior: " +
+          (avgPrev === null ? "—" : fmtNum(avgPrev, 2) + " / 10") +
+          " (" + plural(prevItems.length, "evaluación", "evaluaciones") + ")");
+      }
+      out.title = "Notas del periodo";
+      out.records = evList(items);
+      return evFinish(items, "Evaluaciones del periodo, la base de la nota media y de la evolución." + filtroTxt);
+    }
+
+    if (ds === "weight" || ds === "sleep") {
+      var type = ds, title = ds === "sleep" ? "Sueño" : "Peso", unit = ds === "sleep" ? "h" : "kg";
+      var valFn = ds === "sleep" ? sleepHours : weightKg;
+      var metricas = filterRange((api.healthMetrics || []).filter(function (x) { return x.type === type; }), range.start, range.end)
+        .slice().sort(function (a, b) { return String(a.date || "").localeCompare(String(b.date || "")); });
+      var metricasPrev = filterRange((api.healthMetrics || []).filter(function (x) { return x.type === type; }), prevR.start, prevR.end);
+      var mRec = function (x, tag) {
+        var v = valFn(x);
+        return {
+          id: x.id || "", date: String(x.date || "").slice(0, 10), title: title,
+          meta: [String(x.date || "").slice(0, 10), tag].filter(Boolean).join(" · "),
+          valueText: v === null || !isFinite(v) ? "—" : fmtNum(v, 1) + " " + unit
+        };
+      };
+      var mList = function (list, tag) { return sortDescDate(list.map(function (x) { return mRec(x, tag); })); };
+      var mFinish = function (list, nota) {
+        var avg = avgValues(list, valFn);
+        var sinValor = list.filter(function (x) { var v = valFn(x); return v === null || !isFinite(v); }).length;
+        out.note = nota + (sinValor ? " " + plural(sinValor, "registro sin valor válido no cuenta", "registros sin valor válido no cuentan") + " en la media." : "");
+        out.sums.total = avg;
+        out.sums.sinValor = sinValor;
+        return finish(plural(list.length, "registro", "registros") +
+          (avg === null ? "" : " · Media: " + fmtNum(avg, 1) + " " + unit));
+      };
+      if (kind === "one") {
+        var uno = (api.healthMetrics || []).filter(function (x) { return String(x.id || "") === param; });
+        out.title = "Registro de " + title.toLowerCase();
+        out.records = mList(uno);
+        return mFinish(uno, "El registro de la fila tocada en la tabla de detalle.");
+      }
+      if (kind === "min" || kind === "max") {
+        var mm2 = minMax(metricas, valFn);
+        var extremo2 = kind === "max" ? mm2.max : mm2.min;
+        var enExtremo2 = extremo2 === null ? [] : metricas.filter(function (x) {
+          var v = valFn(x); return v !== null && isFinite(v) && Math.abs(v - extremo2) < 1e-9;
+        });
+        out.title = title + " · " + (kind === "max" ? "Máximo" : "Mínimo");
+        out.records = mList(enExtremo2);
+        out.sums.total = extremo2;
+        out.note = "Registros del periodo que alcanzan el " + (kind === "max" ? "máximo" : "mínimo") +
+          (extremo2 === null ? "" : " (" + fmtNum(extremo2, 1) + " " + unit + ")") + ".";
+        return finish(plural(out.records.length, "registro", "registros") +
+          (extremo2 === null ? "" : " · " + fmtNum(extremo2, 1) + " " + unit));
+      }
+      if (kind === "evolution") {
+        var validas = metricas.filter(function (x) { var v = valFn(x); return v !== null && isFinite(v); });
+        var primero = validas[0], ultimo = validas[validas.length - 1];
+        out.title = title + " · Evolución";
+        if (!validas.length) {
+          out.records = [];
+          out.note = "Sin registros válidos en el periodo: no hay evolución que mostrar.";
+          return finish("0 registros");
+        }
+        out.records = primero === ultimo
+          ? [mRec(primero, "Único registro válido")]
+          : sortDescDate([mRec(primero, "Primero del periodo"), mRec(ultimo, "Último del periodo")]);
+        out.sums.total = valFn(ultimo) - valFn(primero);
+        out.note = "Primer y último registro válido del periodo: la evolución es el último menos el primero (" +
+          fmtNum(valFn(primero), 1) + " → " + fmtNum(valFn(ultimo), 1) + " " + unit + ").";
+        return finish("Evolución: " + fmtNum(out.sums.total, 1) + " " + unit);
+      }
+      if (kind === "short" || kind === "band") {
+        var bandasSueno = [
+          { label: "Menos de 6 h", test: function (v) { return v < 6; } },
+          { label: "De 6 a 7 h", test: function (v) { return v >= 6 && v < 7; } },
+          { label: "De 7 a 8 h", test: function (v) { return v >= 7 && v < 8; } },
+          { label: "8 h o más", test: function (v) { return v >= 8; } }
+        ];
+        var bandaS = kind === "short"
+          ? { label: "Menos de 7 h", test: function (v) { return v < 7; } }
+          : (bandasSueno[Number(param)] || bandasSueno[0]);
+        var enBandaS = metricas.filter(function (x) { var v = valFn(x); return v !== null && isFinite(v) && bandaS.test(v); });
+        out.title = "Sueño · " + bandaS.label;
+        out.records = mList(enBandaS);
+        return mFinish(enBandaS, "Noches del periodo en «" + bandaS.label + "», las mismas que cuenta " +
+          (kind === "short" ? "la cifra «Noches de menos de 7 h»." : "su porción del gráfico."));
+      }
+      if (kind === "prev" || kind === "prevlist") {
+        var avgCur2 = avgValues(metricas, valFn), avgPrev2 = avgValues(metricasPrev, valFn);
+        out.sums.cur = avgCur2; out.sums.prev = avgPrev2;
+        out.sums.curCount = metricas.length; out.sums.prevCount = metricasPrev.length;
+        if (kind === "prevlist") {
+          out.title = title + " del periodo anterior";
+          out.records = mList(metricasPrev);
+          return mFinish(metricasPrev, "Registros del periodo anterior (" + prevR.start + " – " + prevR.end + "), la línea discontinua.");
+        }
+        out.title = "Comparativa de " + title.toLowerCase();
+        out.records = sortDescDate(mList(metricas, "Este periodo").concat(mList(metricasPrev, "Periodo anterior")));
+        out.sums.total = avgCur2;
+        out.note = "Base de la comparativa: registros de este periodo y del anterior (" + prevR.start + " – " + prevR.end + "), cada uno con su etiqueta.";
+        return finish("Este periodo: " + (avgCur2 === null ? "—" : fmtNum(avgCur2, 1) + " " + unit) +
+          " (" + plural(metricas.length, "registro", "registros") + ") · Periodo anterior: " +
+          (avgPrev2 === null ? "—" : fmtNum(avgPrev2, 1) + " " + unit) +
+          " (" + plural(metricasPrev.length, "registro", "registros") + ")");
+      }
+      out.title = "Registros de " + title.toLowerCase() + " del periodo";
+      out.records = mList(metricas);
+      return mFinish(metricas, "Registros del periodo, la base de la media y de la evolución.");
+    }
+
+    if (ds === "habits") {
+      var habits = api.habits || [], checks = api.habitChecks || {};
+      var diasDe = function (r) {
+        var list = [], n = diffDays(r.start, r.end) + 1;
+        for (var i = 0; i < n; i++) list.push(addDaysISO(r.start, i));
+        return list;
+      };
+      var dias = diasDe(range), diasPrev = diasDe(prevR);
+      var diaRec = function (h, d, hecho, tag) {
+        return {
+          id: h.id || "", date: d, title: h.title || "Hábito",
+          meta: [d, hecho ? "Completado" : "Pendiente", tag].filter(Boolean).join(" · "),
+          valueText: hecho ? "✔" : "—",
+          edit: h.id ? "habits:" + h.id : ""
+        };
+      };
+      var diasLista = function (r, hecho, tag, soloHabito) {
+        var list = [];
+        habits.forEach(function (h) {
+          if (soloHabito && String(h.id || "") !== soloHabito) return;
+          diasDe(r).forEach(function (d) {
+            if (!!(checks[h.id] || {})[d] === hecho) list.push(diaRec(h, d, hecho, tag));
+          });
+        });
+        return sortDescDate(list);
+      };
+      var porHabito = habits.map(function (h) {
+        var done = dias.filter(function (d) { return (checks[h.id] || {})[d]; }).length;
+        return { id: h.id || "", label: h.title || "Hábito", done: done, days: dias.length,
+          pct: dias.length ? Math.round(done / dias.length * 100) : 0 };
+      });
+      var totalDone = porHabito.reduce(function (a, x) { return a + x.done; }, 0);
+      if (kind === "pending") {
+        out.title = "Días pendientes";
+        out.note = "Días del periodo sin completar de cada hábito: hábitos × días menos completados, como la porción «Pendientes».";
+        out.records = diasLista(range, false);
+        out.sums.total = out.records.length;
+        return finish(plural(out.records.length, "día pendiente", "días pendientes"));
+      }
+      if (kind === "list") {
+        out.title = "Hábitos seguidos";
+        out.note = "Hábitos seguidos en el periodo; toca uno para ver sus días completados.";
+        out.records = porHabito.map(function (x) {
+          return {
+            id: x.id, date: "", title: x.label,
+            meta: x.done + " de " + x.days + " días",
+            valueText: x.pct + " %",
+            detail: "habits:habit:" + encodeURIComponent(x.id)
+          };
+        });
+        out.sums.total = totalDone;
+        return finish(plural(out.records.length, "hábito", "hábitos") + " · " +
+          plural(totalDone, "día completado", "días completados"));
+      }
+      if (kind === "habit" || kind === "best") {
+        var elegido = kind === "best"
+          ? porHabito.slice().sort(function (a, b) { return b.pct - a.pct; })[0]
+          : porHabito.filter(function (x) { return String(x.id) === param; })[0];
+        if (!elegido) {
+          out.title = "Hábito";
+          out.note = "Ese hábito ya no existe o no hay hábitos en este periodo.";
+          out.records = [];
+          return finish("0 registros");
+        }
+        out.title = "Hábito · " + elegido.label;
+        out.note = "Días completados de «" + elegido.label + "» en el periodo: " + elegido.done + " de " +
+          elegido.days + " días (" + elegido.pct + " %); los " + (elegido.days - elegido.done) +
+          " pendientes no se listan aquí.";
+        out.records = diasLista(range, true, "", String(elegido.id));
+        out.sums.total = elegido.done;
+        out.sums.pct = elegido.pct;
+        return finish(plural(out.records.length, "día completado", "días completados") +
+          " de " + elegido.days + " (" + elegido.pct + " %)");
+      }
+      if (kind === "prev" || kind === "prevlist") {
+        var prevDone = diasLista(prevR, true).length;
+        out.sums.cur = totalDone; out.sums.prev = prevDone;
+        out.sums.curCount = totalDone; out.sums.prevCount = prevDone;
+        if (kind === "prevlist") {
+          out.title = "Hábitos completados en el periodo anterior";
+          out.note = "Días completados del periodo anterior (" + prevR.start + " – " + prevR.end + ").";
+          out.records = diasLista(prevR, true);
+          out.sums.total = prevDone;
+          return finish(plural(out.records.length, "día completado", "días completados"));
+        }
+        out.title = "Comparativa de hábitos";
+        out.note = "Base de la comparativa: días completados de este periodo y del anterior (" +
+          prevR.start + " – " + prevR.end + "), cada uno con su etiqueta.";
+        out.records = sortDescDate(diasLista(range, true, "Este periodo").concat(diasLista(prevR, true, "Periodo anterior")));
+        out.sums.total = totalDone;
+        return finish("Este periodo: " + plural(totalDone, "día completado", "días completados") +
+          " · Periodo anterior: " + plural(prevDone, "día completado", "días completados"));
+      }
+      var avgPct = porHabito.length
+        ? Math.round(porHabito.reduce(function (a, x) { return a + x.pct; }, 0) / porHabito.length) : 0;
+      out.title = "Días completados del periodo";
+      out.note = "Días completados de todos los hábitos en el periodo. El cumplimiento medio (" + avgPct +
+        " %) es la media del porcentaje de cada hábito sobre los " + dias.length + " días del periodo.";
+      out.records = diasLista(range, true);
+      out.sums.total = totalDone;
+      out.sums.avgPct = avgPct;
+      return finish(plural(out.records.length, "día completado", "días completados") +
+        " · Cumplimiento medio: " + avgPct + " %");
+    }
+
+    out.note = "Este apartado no tiene lista de registros asociada.";
+    return finish("0 registros");
+  }
+
   /* ---------- Interfaz ---------- */
   var rootEl = null, api = null;
   var state = { dataset: "expenses", preset: "30d", customStart: "", customEnd: "", compare: true, gradeStudent: "", gradeSubject: "" };
@@ -935,6 +1404,41 @@
   function say(msg) { if (api && typeof api.toast === "function") api.toast(msg); }
 
   function rangeLabel(range) { return dateFmt(range.start) + " – " + dateFmt(range.end); }
+
+  /* Pila de detalle: tocar una cifra/gráfico/leyenda abre su lista;
+     «Volver» desapila y el estado (conjunto, periodo, filtros) no se
+     toca, así que se regresa a Informes con el mismo periodo. */
+  var detailStack = [];
+
+  function titleBtn(text, detail) {
+    if (!detail) return "<h2>" + esc(text) + "</h2>";
+    return '<h2><button type="button" class="rep-title-btn" data-rep-detail="' + esc(detail) +
+      '" aria-label="' + esc(text) + ': ver la lista de registros">' + esc(text) + " ›</button></h2>";
+  }
+  function detailSectionHtml(range) {
+    var detail = buildDetail(api, state, detailStack[detailStack.length - 1], moneyFmt);
+    var rows = detail.records.map(function (r) {
+      var main = '<span class="rep-detail-main"><b>' + esc(r.title) + "</b>" +
+        (r.meta ? "<small>" + esc(r.meta) + "</small>" : "") + "</span>" +
+        (r.valueText ? '<span class="rep-detail-value">' + esc(r.valueText) + "</span>" : "");
+      if (r.detail) {
+        return '<button type="button" class="rep-detail-row" data-rep-detail="' + esc(r.detail) + '">' + main + "<span>›</span></button>";
+      }
+      return '<div class="rep-detail-row">' + main +
+        (r.edit ? '<button type="button" class="rep-detail-edit" data-edit="' + esc(r.edit) + '">Editar ›</button>' : "") + "</div>";
+    }).join("");
+    return '<section class="card">' +
+      '<button type="button" class="rep-detail-back" data-rep-back>' +
+      (detailStack.length > 1 ? "‹ Volver" : "‹ Volver a Informes") + "</button>" +
+      "<h2>" + esc(detail.title) + "</h2>" +
+      '<p class="rep-note">Periodo: <b>' + esc(rangeLabel(range)) + "</b></p>" +
+      (detail.note ? '<p class="rep-note">' + esc(detail.note) + "</p>" : "") +
+      '<p class="rep-detail-total"><b>Total de la lista: ' + esc(detail.totalText) + "</b></p>" +
+      (detail.records.length
+        ? '<div class="rep-detail-list">' + rows + "</div>"
+        : '<p class="rep-empty">' + esc(detail.emptyText) + "</p>") +
+      "</section>";
+  }
 
   function render() {
     if (!rootEl) return;
@@ -957,41 +1461,10 @@
         '<div class="rep-field"><label for="repSubject">Asignatura</label><select id="repSubject" data-grade-subject><option value="">Todas</option>' +
         subjects.map(function (s) { return '<option value="' + esc(s) + '"' + (state.gradeSubject === s ? " selected" : "") + ">" + esc(s) + "</option>"; }).join("") + "</select></div></div>";
     }
-    var summary = vm.summary.map(function (s) {
-      return '<div class="rep-stat"><b>' + esc(s.v) + "</b><span>" + esc(s.k) + "</span><small>" + esc(s.sub || "") + "</small></div>";
-    }).join("");
-    var legend = "";
-    if (vm.line && vm.line.series.length > 1) {
-      legend = '<div class="rep-legend">' + vm.line.series.map(function (s) {
-        return '<span><i style="background:' + (s.color || PALETTE[0]) + '"></i>' + esc(s.label) + "</span>";
-      }).join("") + "</div>";
-    }
-    var pieSection = "";
-    if (vm.pie && vm.pie.items && vm.pie.items.length) {
-      var pieData = pieSlices(vm.pie.items, { maxSlices: vm.pie.maxSlices });
-      if (pieData.slices.length) {
-        var fmtV = typeof vm.pie.fmtValue === "function" ? vm.pie.fmtValue : fmtNum;
-        var pieAria = vm.pie.title + ": " + pieData.slices.map(function (s) {
-          return s.label + " " + fmtV(s.value) + " (" + fmtPctSlice(s.pct) + ")";
-        }).join(", ");
-        pieSection = '<section class="card"><h2>' + esc(vm.pie.title) + "</h2>" +
-          '<canvas class="rep-chart rep-pie" data-chart="pie" role="img" aria-label="' + esc(pieAria) + '"></canvas>' +
-          '<ul class="rep-pie-legend">' + pieData.slices.map(function (s) {
-            return '<li><i style="background:' + s.color + '"></i><span class="rep-pie-label">' + esc(s.label) +
-              "</span><b>" + esc(fmtV(s.value)) + '</b><span class="rep-pie-pct">' + esc(fmtPctSlice(s.pct)) + "</span></li>";
-          }).join("") + "</ul></section>";
-      }
-    }
-    var table = "";
-    if (vm.table && vm.table.rows.length) {
-      table = '<section class="card"><h2>Detalle</h2><div style="overflow-x:auto"><table class="rep-table"><thead><tr>' +
-        vm.table.headers.map(function (h) { return "<th>" + esc(h) + "</th>"; }).join("") + "</tr></thead><tbody>" +
-        vm.table.rows.map(function (r) { return "<tr>" + r.map(function (c) { return "<td>" + esc(c) + "</td>"; }).join("") + "</tr>"; }).join("") +
-        "</tbody></table></div></section>";
-    }
-    rootEl.innerHTML =
+    var header =
       '<section class="card"><h2>📊 Informes y gráficos</h2>' +
       '<p class="rep-note">Tus datos se representan y se exportan en este dispositivo. Nada se envía a ningún servidor.</p>' +
+      '<p class="rep-note">Toca una cifra, un título, un gráfico o una leyenda para ver la lista de registros que lo componen.</p>' +
       '<div class="rep-chips">' + ds + "</div>" +
       '<div class="rep-chips">' + presets + "</div>" +
       (state.preset === "custom" ?
@@ -1001,16 +1474,101 @@
       gradeFilters +
       '<p class="rep-note">Periodo: <b>' + esc(rangeLabel(range)) + "</b></p>" +
       '<div class="rep-actions"><button type="button" class="btn primary" data-action="pdf">⬇ Descargar PDF</button></div>' +
-      "</section>" +
-      (vm.empty ? '<section class="card"><h2>' + esc(vm.title) + "</h2><p>" + esc(vm.emptyHint) + "</p></section>" :
-        '<section class="card"><h2>' + esc(vm.title) + " · " + esc(rangeLabel(range)) + '</h2><div class="rep-summary">' + summary + "</div></section>" +
-        '<section class="card"><h2>Evolución</h2>' + legend + '<canvas class="rep-chart" data-chart="line" role="img" aria-label="Gráfico de evolución de ' + esc(vm.title) + ' con los valores en el eje vertical"></canvas></section>' +
-        (vm.bar.items.length ? '<section class="card"><h2>Desglose</h2><canvas class="rep-chart" data-chart="bar" role="img" aria-label="Gráfico de barras de ' + esc(vm.title) + ' con los valores en el eje vertical"></canvas></section>' : "") +
-        pieSection +
-        table);
+      "</section>";
+    if (detailStack.length) {
+      rootEl.innerHTML = header + detailSectionHtml(range);
+      return;
+    }
+    var summary = vm.summary.map(function (s) {
+      var main = "<b>" + esc(s.v) + "</b><span>" + esc(s.k) + " ›</span>";
+      var sub = s.subDetail
+        ? '<button type="button" class="rep-stat-sub" data-rep-detail="' + esc(s.subDetail) + '">' + esc(s.sub || "") + " ›</button>"
+        : "<small>" + esc(s.sub || "") + "</small>";
+      if (!s.detail) return '<div class="rep-stat"><div class="rep-stat-plain">' + main + sub + "</div></div>";
+      return '<div class="rep-stat"><button type="button" class="rep-stat-btn" data-rep-detail="' + esc(s.detail) +
+        '" aria-label="' + esc(s.k) + ": " + esc(s.v) + '. Ver la lista de registros">' + main +
+        (s.subDetail ? "" : sub) + "</button>" + (s.subDetail ? sub : "") + "</div>";
+    }).join("");
+    var legend = "";
+    if (vm.line && vm.line.series.length > 1) {
+      legend = '<div class="rep-legend">' + vm.line.series.map(function (s) {
+        var inner = '<i style="background:' + (s.color || PALETTE[0]) + '"></i>' + esc(s.label);
+        return s.detail
+          ? '<button type="button" class="rep-legend-btn" data-rep-detail="' + esc(s.detail) + '">' + inner + " ›</button>"
+          : "<span>" + inner + "</span>";
+      }).join("") + "</div>";
+    }
+    var barLegend = "";
+    if (vm.bar && vm.bar.items.length) {
+      var fmtBar = vm.bar.unit === "eur" ? moneyFmt
+        : vm.bar.unit === "pct" ? function (v) { return fmtNum(v, 0) + " %"; }
+        : function (v) { return fmtNum(v, 1); };
+      barLegend = '<div class="rep-bar-legend">' + vm.bar.items.map(function (item) {
+        var inner = '<i style="background:' + (item.color || PALETTE[0]) + '"></i>' + esc(item.label) +
+          " · " + esc(fmtBar(item.value));
+        return item.detail
+          ? '<button type="button" class="rep-bar-legend-btn" data-rep-detail="' + esc(item.detail) + '">' + inner + " ›</button>"
+          : '<span class="rep-bar-legend-btn">' + inner + "</span>";
+      }).join("") + "</div>";
+    }
+    var pieSection = "";
+    if (vm.pie && vm.pie.items && vm.pie.items.length) {
+      var pieData = pieSlices(vm.pie.items, { maxSlices: vm.pie.maxSlices });
+      if (pieData.slices.length) {
+        var fmtV = typeof vm.pie.fmtValue === "function" ? vm.pie.fmtValue : fmtNum;
+        var pieAria = vm.pie.title + ": " + pieData.slices.map(function (s) {
+          return s.label + " " + fmtV(s.value) + " (" + fmtPctSlice(s.pct) + ")";
+        }).join(", ") + ". Toca el gráfico o una leyenda para ver la lista de registros.";
+        var pieKeyByLabel = {};
+        vm.pie.items.forEach(function (item) { if (item.detail) pieKeyByLabel[item.label] = item.detail; });
+        pieSection = '<section class="card">' + titleBtn(vm.pie.title, vm.pie.detail) +
+          '<canvas class="rep-chart rep-pie" data-chart="pie" role="img"' +
+          (vm.pie.detail ? ' data-rep-detail="' + esc(vm.pie.detail) + '"' : "") +
+          ' aria-label="' + esc(pieAria) + '"></canvas>' +
+          '<ul class="rep-pie-legend">' + pieData.slices.map(function (s) {
+            var inner = '<i style="background:' + s.color + '"></i><span class="rep-pie-label">' + esc(s.label) +
+              "</span><b>" + esc(fmtV(s.value)) + '</b><span class="rep-pie-pct">' + esc(fmtPctSlice(s.pct)) + "</span>";
+            var key = s.others ? vm.pie.othersDetail : pieKeyByLabel[s.label];
+            return key
+              ? '<li><button type="button" class="rep-pie-legend-btn" data-rep-detail="' + esc(key) + '">' + inner + "<span>›</span></button></li>"
+              : "<li>" + inner + "</li>";
+          }).join("") + "</ul></section>";
+      }
+    }
+    var table = "";
+    if (vm.table && vm.table.rows.length) {
+      table = '<section class="card">' + titleBtn("Detalle", vm.table.detail) +
+        '<div style="overflow-x:auto"><table class="rep-table"><thead><tr>' +
+        vm.table.headers.map(function (h) { return "<th>" + esc(h) + "</th>"; }).join("") + "</tr></thead><tbody>" +
+        vm.table.rows.map(function (r, i) {
+          var rowDetail = vm.table.rowDetails && vm.table.rowDetails[i];
+          return "<tr>" + r.map(function (c, j) {
+            return "<td>" + (j === 0 && rowDetail
+              ? '<button type="button" class="rep-cell-btn" data-rep-detail="' + esc(rowDetail) + '">' + esc(c) + " ›</button>"
+              : esc(c)) + "</td>";
+          }).join("") + "</tr>";
+        }).join("") +
+        "</tbody></table></div></section>";
+    }
+    rootEl.innerHTML = header +
+      '<section class="card"><h2>' + esc(vm.title) + " · " + esc(rangeLabel(range)) + '</h2><div class="rep-summary">' + summary + "</div></section>" +
+      (vm.empty
+        ? '<section class="card"><p>' + esc(vm.emptyHint) + "</p></section>"
+        : '<section class="card">' + titleBtn("Evolución", vm.line && vm.line.detail) + legend +
+          '<canvas class="rep-chart" data-chart="line" role="img"' +
+          (vm.line && vm.line.detail ? ' data-rep-detail="' + esc(vm.line.detail) + '"' : "") +
+          ' aria-label="Gráfico de evolución de ' + esc(vm.title) + ' con los valores en el eje vertical. Toca el gráfico para ver la lista de registros."></canvas></section>' +
+          (vm.bar.items.length
+            ? '<section class="card">' + titleBtn("Desglose", vm.bar.detail) +
+              '<canvas class="rep-chart" data-chart="bar" role="img"' +
+              (vm.bar.detail ? ' data-rep-detail="' + esc(vm.bar.detail) + '"' : "") +
+              ' aria-label="Gráfico de barras de ' + esc(vm.title) + ' con los valores en el eje vertical. Toca el gráfico o una leyenda para ver la lista de registros."></canvas>' +
+              barLegend + "</section>"
+            : "") +
+          pieSection +
+          table);
     requestAnimationFrame(drawCharts);
   }
-
   function drawCharts() {
     if (!rootEl || !currentModel) return;
     try { drawChartsInner(); } catch (error) {
@@ -1184,10 +1742,14 @@
 
   /* ---------- Montaje ---------- */
   function onClick(event) {
+    var backBtn = event.target.closest("[data-rep-back]");
+    if (backBtn) { detailStack.pop(); render(); return; }
+    var detailBtn = event.target.closest("[data-rep-detail]");
+    if (detailBtn) { detailStack.push(detailBtn.dataset.repDetail); render(); return; }
     var dsBtn = event.target.closest("[data-dataset]");
-    if (dsBtn) { state.dataset = dsBtn.dataset.dataset; state.gradeStudent = ""; state.gradeSubject = ""; render(); return; }
+    if (dsBtn) { detailStack = []; state.dataset = dsBtn.dataset.dataset; state.gradeStudent = ""; state.gradeSubject = ""; render(); return; }
     var prBtn = event.target.closest("[data-preset]");
-    if (prBtn) { state.preset = prBtn.dataset.preset; render(); return; }
+    if (prBtn) { detailStack = []; state.preset = prBtn.dataset.preset; render(); return; }
     var actionBtn = event.target.closest("[data-action]");
     if (actionBtn && actionBtn.dataset.action === "pdf") {
       exportPdf().catch(function (error) {
@@ -1197,6 +1759,7 @@
   }
   function onChange(event) {
     var t = event.target;
+    detailStack = [];
     if (t.matches("[data-compare]")) { state.compare = t.checked; render(); return; }
     if (t.matches("[data-custom-start]")) { state.customStart = t.value; render(); return; }
     if (t.matches("[data-custom-end]")) { state.customEnd = t.value; render(); return; }
@@ -1230,6 +1793,7 @@
       themeObserver.observe(document.body, { attributes: true, attributeFilter: ["class"] });
       rootEl._repThemeBound = true;
     }
+    detailStack = [];
     state.customStart = addDaysISO(todayISO(), -29);
     state.customEnd = todayISO();
     render();
@@ -1267,6 +1831,7 @@
         bucketTotals: bucketTotals, sumBy: sumBy, sortedEntries: sortedEntries,
         compareValues: compareValues, grade10: grade10, sleepHours: sleepHours,
         weightKg: weightKg, diffDays: diffDays, addDaysISO: addDaysISO,
+        buildDetail: buildDetail, buildModel: buildModel,
         buildExpensesModel: buildExpensesModel, buildGradesModel: buildGradesModel,
         buildMetricModel: buildMetricModel, buildHabitsModel: buildHabitsModel,
         niceStep: niceStep, decimalsForStep: decimalsForStep, axisTicks: axisTicks,

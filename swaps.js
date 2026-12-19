@@ -4,7 +4,12 @@
    punto 13), con quién, tu turno y el turno de la otra persona,
    más notas.
    Almacenamiento: colección propia `shiftSwaps` con
-   {id, date, myDate, theirDate, withWhom, myShift, theirShift, notes}.
+   {id, date, myDate, theirDate, withWhom, myShift, theirShift,
+   proposedBy, notes}. `proposedBy` dice quién propuso el cambio:
+   "me" (yo), "them" (mi compañero/a) o "" (sin especificar). Los
+   registros anteriores a este campo no lo traen: se interpretan
+   como "" y en la lista no se muestra línea de proponente (no se
+   inventa quién lo propuso); al editarlos se puede completar.
    `myDate` = fecha de mi turno nuevo; `theirDate` = fecha del turno
    de mi compañero/a. `date` se conserva como alias de `myDate` para
    no romper lo que ya lo leía (contador del mes en Módulos).
@@ -69,6 +74,29 @@ function parseDay(iso){
   return day;
 }
 
+/* cleanProposedBy(value): solo valen "me" (lo propuse yo) y "them"
+   (lo propuso mi compañero/a); cualquier otro valor —incluido que el
+   campo no exista en registros antiguos— es "" (sin especificar).
+   Nunca se inventa un proponente. */
+function cleanProposedBy(value){
+  return value === "me" || value === "them" ? value : "";
+}
+
+/* proposerText(item): línea de proponente para la lista, o "" si no
+   se especificó (entonces no se pinta nada). Si lo propuso la otra
+   persona se usa su nombre actual (withWhom), así que al cambiar el
+   nombre el texto sigue al nombre nuevo. */
+function proposerText(item){
+  var it = item || {};
+  var who = cleanProposedBy(it.proposedBy);
+  if (who === "me") return "Propuesto por mí";
+  if (who === "them"){
+    var name = String(it.withWhom || "").trim();
+    return name ? "Propuesto por " + name : "Propuesto por mi compañero/a";
+  }
+  return "";
+}
+
 /* normalizeSwap(item): migración suave de un registro guardado.
    - Registro nuevo: trae myDate y theirDate; `date` se sincroniza
      como alias de myDate.
@@ -89,6 +117,8 @@ function normalizeSwap(item){
   if (!theirDate) theirDate = legacy || myDate;
   out.myDate = myDate;
   out.theirDate = theirDate;
+  /* Registro antiguo sin proposedBy: queda "" (sin especificar). */
+  out.proposedBy = cleanProposedBy(src.proposedBy);
   /* Alias de compatibilidad: la fecha «principal» es la de mi turno. */
   out.date = myDate || legacy || String(src.date || "").slice(0, 10);
   return out;
@@ -117,9 +147,13 @@ function sortSwaps(items){
 
 /* validateSwap(input): valida los datos del formulario. Devuelve
    {error} con el mensaje en español, o los datos limpios
-   {date, myDate, theirDate, withWhom, myShift, theirShift, notes}.
+   {date, myDate, theirDate, withWhom, myShift, theirShift,
+   proposedBy, notes}.
    Las DOS fechas, la persona y los dos turnos son obligatorios; las
-   notas son opcionales. Si la entrada es antigua (solo `date`, sin
+   notas y quién propuso el cambio (proposedBy: "me"/"them"/"") son
+   opcionales. Si la entrada no trae proposedBy (llamadas antiguas)
+   el resultado tampoco lo trae, para no cambiar su forma; el
+   formulario siempre lo envía, aunque sea "" (sin especificar). Si la entrada es antigua (solo `date`, sin
    myDate/theirDate) se acepta y esa fecha vale para los dos turnos;
    pero si el formulario envía los dos campos, cada uno debe venir
    relleno: vaciar uno es un error visible, no un silencio. */
@@ -141,7 +175,9 @@ function validateSwap(input){
   if (notes.length > MAX_NOTES_LENGTH){
     return { error: "Las notas no pueden superar los " + MAX_NOTES_LENGTH + " caracteres." };
   }
-  return { date: myDate, myDate: myDate, theirDate: theirDate, withWhom: withWhom, myShift: myShift, theirShift: theirShift, notes: notes };
+  var clean = { date: myDate, myDate: myDate, theirDate: theirDate, withWhom: withWhom, myShift: myShift, theirShift: theirShift, notes: notes };
+  if (Object.prototype.hasOwnProperty.call(v, "proposedBy")) clean.proposedBy = cleanProposedBy(v.proposedBy);
+  return clean;
 }
 
 /* upsertSwap(items, swap): crea el intercambio o sustituye el
@@ -161,6 +197,7 @@ function upsertSwap(items, swap){
     withWhom: String(n.withWhom || "").trim().slice(0, MAX_TEXT_LENGTH),
     myShift: String(n.myShift || "").trim().slice(0, MAX_TEXT_LENGTH),
     theirShift: String(n.theirShift || "").trim().slice(0, MAX_TEXT_LENGTH),
+    proposedBy: cleanProposedBy(n.proposedBy),
     notes: String(n.notes || "").trim().slice(0, MAX_NOTES_LENGTH)
   };
   if (!clean.id || !parseDay(clean.myDate) || !parseDay(clean.theirDate) || !clean.withWhom || !clean.myShift || !clean.theirShift) return list;
@@ -188,8 +225,9 @@ function readForm(){
   var withEl = document.getElementById("swWith");
   var myEl = document.getElementById("swMine");
   var theirEl = document.getElementById("swTheirs");
+  var proposedEl = document.getElementById("swProposedBy");
   var notesEl = document.getElementById("swNotes");
-  if (!myDateEl || !theirDateEl || !withEl || !myEl || !theirEl || !notesEl){
+  if (!myDateEl || !theirDateEl || !withEl || !myEl || !theirEl || !proposedEl || !notesEl){
     return { error: "No se ha podido leer el formulario. Cierra y vuelve a abrir el módulo." };
   }
   return validateSwap({
@@ -198,6 +236,7 @@ function readForm(){
     withWhom: withEl.value,
     myShift: myEl.value,
     theirShift: theirEl.value,
+    proposedBy: proposedEl.value,
     notes: notesEl.value
   });
 }
@@ -212,11 +251,22 @@ function formHtml(){
   /* Un registro antiguo se edita ya con las dos fechas rellenas
      (ambas con su fecha de siempre) para que se puedan separar. */
   var v = editing ? normalizeSwap(editing)
-    : { myDate: todayIso(), theirDate: todayIso(), withWhom: "", myShift: "", theirShift: "", notes: "" };
+    : { myDate: todayIso(), theirDate: todayIso(), withWhom: "", myShift: "", theirShift: "", proposedBy: "", notes: "" };
+  var proposedBy = cleanProposedBy(v.proposedBy);
+  var partnerName = String(v.withWhom || "").trim();
+  /* La opción de la otra persona lleva su nombre si ya se conoce
+     («Lo propuso <nombre>»); al escribir/cambiar el nombre en «Con
+     quién» la etiqueta se actualiza (ver onInput). */
+  var themLabel = partnerName ? "Lo propuso " + partnerName : "Mi compañero/a";
   return "<section class=\"card\"><h3>" + (editing ? "Editar intercambio" : "Registrar intercambio") + "</h3>" +
     "<p class=\"muted\">Un cambio de turno tiene dos fechas: el día de tu turno nuevo y el día del turno de tu compañero/a. Pueden ser el mismo día o días distintos.</p>" +
     "<div class=\"form-grid\">" +
     "<div class=\"field\"><label for=\"swWith\">Con quién</label><input id=\"swWith\" type=\"text\" maxlength=\"" + MAX_TEXT_LENGTH + "\" autocomplete=\"off\" placeholder=\"Nombre del compañero/a\" value=\"" + esc(v.withWhom || "") + "\"></div>" +
+    "<div class=\"field\"><label for=\"swProposedBy\">¿Quién propuso el cambio?</label><select id=\"swProposedBy\">" +
+    "<option value=\"\"" + (proposedBy === "" ? " selected" : "") + ">Sin especificar</option>" +
+    "<option value=\"me\"" + (proposedBy === "me" ? " selected" : "") + ">Yo</option>" +
+    "<option id=\"swProposedByThem\" value=\"them\"" + (proposedBy === "them" ? " selected" : "") + ">" + esc(themLabel) + "</option>" +
+    "</select></div>" +
     "<div class=\"field\"><label for=\"swMyDate\">Fecha de mi turno nuevo</label><input id=\"swMyDate\" type=\"date\" required value=\"" + esc(v.myDate || "") + "\"></div>" +
     "<div class=\"field\"><label for=\"swMine\">Mi turno nuevo</label><input id=\"swMine\" type=\"text\" maxlength=\"" + MAX_TEXT_LENGTH + "\" autocomplete=\"off\" placeholder=\"Ejemplo: Noche 22:00–08:00\" value=\"" + esc(v.myShift || "") + "\"></div>" +
     "<div class=\"field\"><label for=\"swTheirDate\">Fecha del turno de mi compañero/a</label><input id=\"swTheirDate\" type=\"date\" required value=\"" + esc(v.theirDate || "") + "\"></div>" +
@@ -234,6 +284,8 @@ function listHtml(){
     return "<div class=\"item\"><div class=\"item-main\"><b>Con " + esc(item.withWhom) + "</b>" +
       "<small>Mi turno nuevo: " + esc(fmtDate(item.myDate)) + " · " + esc(item.myShift) + "</small>" +
       "<small>Turno de " + esc(item.withWhom) + ": " + esc(fmtDate(item.theirDate)) + " · " + esc(item.theirShift) + "</small>" +
+      /* Sin especificar (o registro antiguo): no se pinta línea. */
+      (proposerText(item) ? "<small>" + esc(proposerText(item)) + "</small>" : "") +
       (item.notes ? "<p class=\"item-detail\">" + esc(item.notes) + "</p>" : "") +
       "</div><div class=\"item-controls\"><button type=\"button\" class=\"btn secondary\" data-sw-edit=\"" + esc(item.id) + "\">Editar</button> <button type=\"button\" class=\"btn secondary\" data-sw-delete=\"" + esc(item.id) + "\" aria-label=\"Eliminar este intercambio\">Eliminar</button></div></div>";
   }).join("");
@@ -276,7 +328,8 @@ async function onSave(){
     id: editing ? state.editingId : newId(),
     date: parsed.myDate, myDate: parsed.myDate, theirDate: parsed.theirDate,
     withWhom: parsed.withWhom,
-    myShift: parsed.myShift, theirShift: parsed.theirShift, notes: parsed.notes
+    myShift: parsed.myShift, theirShift: parsed.theirShift,
+    proposedBy: cleanProposedBy(parsed.proposedBy), notes: parsed.notes
   };
   try {
     var saved = saveItems(upsertSwap(state.items, item));
@@ -362,6 +415,18 @@ async function onClearAll(){
   }
 }
 
+/* Al escribir o cambiar el nombre en «Con quién», la opción «Lo
+   propuso <nombre>» del desplegable sigue al nombre nuevo; sin
+   nombre vuelve a «Mi compañero/a». */
+function onInput(e){
+  var t = e && e.target;
+  if (!t || t.id !== "swWith") return;
+  var opt = document.getElementById("swProposedByThem");
+  if (!opt) return;
+  var name = String(t.value || "").trim();
+  opt.textContent = name ? "Lo propuso " + name : "Mi compañero/a";
+}
+
 function onClick(e){
   var t = e.target && e.target.closest
     ? e.target.closest("[data-sw-save],[data-sw-cancel],[data-sw-edit],[data-sw-delete],[data-sw-clear]")
@@ -380,7 +445,7 @@ function injectStyles(){
   if (document.getElementById && document.getElementById("swapsStyles")) return;
   var st = document.createElement("style");
   st.id = "swapsStyles";
-  st.textContent = ".swaps-root input,.swaps-root textarea{font-size:16px;min-height:44px}" +
+  st.textContent = ".swaps-root input,.swaps-root textarea,.swaps-root select{font-size:16px;min-height:44px}" +
     ".swaps-root .btn{min-height:44px}";
   document.head.appendChild(st);
 }
@@ -397,6 +462,7 @@ function mount(root, opts){
   state.editingId = null;
   if (!rootEl._swBound){
     rootEl.addEventListener("click", onClick);
+    rootEl.addEventListener("input", onInput);
     rootEl._swBound = true;
   }
   try { render(); }
@@ -414,6 +480,7 @@ window.MiDiaShiftSwaps = Object.freeze({
   sortSwaps: sortSwaps,
   normalizeSwap: normalizeSwap,
   validateSwap: validateSwap,
+  proposerText: proposerText,
   upsertSwap: upsertSwap,
   removeSwap: removeSwap
 });

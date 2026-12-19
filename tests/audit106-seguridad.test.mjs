@@ -323,7 +323,7 @@ test("el barrido de fetch/URLs no encuentra destinos fuera de la declaración", 
   const declared = new Set([
     "api.open-meteo.com", "geocoding-api.open-meteo.com", "nominatim.openstreetmap.org",
     "site.api.espn.com", "www.thesportsdb.com", "api.openf1.org",
-    "sedeaplicaciones.minetur.gob.es", "api.allorigins.win", "proxy.cors.dev",
+    "sedeaplicaciones.minetur.gob.es", "energia.serviciosmin.gob.es", "preciosgasolina.es", "api.allorigins.win", "proxy.cors.dev",
     "raw.githubusercontent.com", "api.loteriasapi.com", "loteriasapi.com",
     "www.loteriasyapuestas.es", "api.exchangerate-api.com", "api.frankfurter.app",
     "open.er-api.com", "epgshare01.online", "wa.me", "www.google.com", "maps.apple.com",

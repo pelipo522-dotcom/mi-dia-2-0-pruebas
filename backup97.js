@@ -555,7 +555,7 @@ function partialBackupWarningText(plan) {
     " de adjuntos. La copia se creará igualmente con todos tus datos y " +
     plan.included.length + " adjunto(s) (" + snapshotBytesText(plan.includedBytes) +
     "); quedarán fuera " + parts.join(" y ") +
-    ", declarado dentro de la propia copia. Si restauras esta copia en este iPhone, los archivos que ya estén aquí se conservan; en un iPhone nuevo faltarían los excluidos y tendrías que volver a añadirlos.";
+    ", declarado dentro de la propia copia. Si restauras esta copia en este dispositivo, los archivos que ya estén aquí se conservan; en un dispositivo nuevo faltarían los excluidos y tendrías que volver a añadirlos.";
 }
 
 /* Texto exacto tras restaurar una copia parcial, según lo que la
@@ -612,8 +612,8 @@ function quarantineCardHtml(entries) {
    deja escribir en silencio en Archivos, así que la copia automática
    es interna y no sustituye a la copia manual. */
 function autoSnapshotLimitText() {
-  return "Mi Todo guarda las últimas 5 instantáneas cifradas automáticas dentro de la propia app en este iPhone (al abrirla y tras guardar cambios). " +
-    "No duplican tus archivos: guardan tus datos y referencias a los adjuntos, así que siguen siendo 5 aunque tu biblioteca de Audiolibro sea grande; a cambio, restaurar una instantánea recupera los datos y los archivos que sigan en este iPhone, pero no resucita un PDF que hayas borrado después. " +
+  return "Mi Todo guarda las últimas 5 instantáneas cifradas automáticas dentro de la propia app en este dispositivo (al abrirla y tras guardar cambios). " +
+    "No duplican tus archivos: guardan tus datos y referencias a los adjuntos, así que siguen siendo 5 aunque tu biblioteca de Audiolibro sea grande; a cambio, restaurar una instantánea recupera los datos y los archivos que sigan en este dispositivo, pero no resucita un PDF que hayas borrado después. " +
     "iOS no permite que una app web guarde archivos en Archivos sin que tú lo confirmes, así que ninguna copia automática llega sola a Archivos: para eso, comparte una instantánea o crea la copia cifrada manual. " +
     "Si borras la app o pierdes el móvil, las instantáneas internas se pierden con ella.";
 }
@@ -628,7 +628,7 @@ function snapshotRestoreResultText(result) {
   var changed = Array.isArray(result.changedAttachments) ? result.changedAttachments.length : 0;
   var kept = Number.isSafeInteger(result.keptAttachmentCount) ? result.keptAttachmentCount : 0;
   if (missing) {
-    parts.push(missing + " archivo(s) de la instantánea ya no estaban en este iPhone y no se han podido recuperar desde ella (las instantáneas no duplican los archivos): vuelve a añadirlos si los necesitas");
+    parts.push(missing + " archivo(s) de la instantánea ya no estaban en este dispositivo y no se han podido recuperar desde ella (las instantáneas no duplican los archivos): vuelve a añadirlos si los necesitas");
   }
   if (changed) {
     parts.push(changed + " archivo(s) habían cambiado desde la instantánea y se ha conservado su versión actual");

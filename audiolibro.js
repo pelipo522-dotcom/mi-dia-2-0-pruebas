@@ -141,6 +141,35 @@ function pageTextFromItems(items) {
     .trim();
 }
 
+/* Frases (chunks) por página y en todo el documento. Sirve para
+   declarar en el reproductor que la cita es solo la frase actual
+   de la página, no el documento entero. */
+function chunkStats(pagesText) {
+  var before = [], total = 0;
+  (Array.isArray(pagesText) ? pagesText : []).forEach(function (page) {
+    before.push(total);
+    total += chunkText(page).length;
+  });
+  return { total: total, before: before };
+}
+
+function progressFromStats(stats, page, chunk, finished) {
+  if (finished) return 100;
+  if (!stats || !stats.total) return 0;
+  var done = (stats.before[Math.max(0, Math.floor(Number(page) || 0))] || 0) +
+    Math.max(0, Math.floor(Number(chunk) || 0));
+  return Math.max(0, Math.min(100, Math.round((Math.min(done, stats.total) / stats.total) * 100)));
+}
+
+/* Progreso de lectura por frases ya leídas (polish107): antes el
+   reproductor calculaba el % por página, así que un PDF de una
+   sola página marcaba 100 % antes de escuchar nada y parecía que
+   el texto mostrado era todo el documento ya leído. La frase
+   actual aún no cuenta como leída; al terminar, 100 %. */
+function readingProgress(pagesText, page, chunk, finished) {
+  return progressFromStats(chunkStats(pagesText), page, chunk, finished);
+}
+
 function hasReadableText(pagesText) {
   var letters = 0;
   (Array.isArray(pagesText) ? pagesText : []).forEach(function (t) {
@@ -296,6 +325,7 @@ var state = {
   ocrController: null
 };
 var textCache = {}; /* id -> pagesText (solo memoria, no se guarda) */
+var chunkStatsCache = { pagesText: null, stats: null }; /* frases del documento abierto */
 var generation = 0; /* invalida callbacks de utterances canceladas */
 var wakeLock = null;
 var globalBound = false;
@@ -309,6 +339,13 @@ function esc(v) {
 function toast(msg) { if (api && typeof api.toast === "function") api.toast(msg); }
 function selectedBook() { return state.items.find(function (b) { return b.id === state.selectedId; }) || null; }
 function chunksOf(page) { return state.pagesText ? chunkText(state.pagesText[page]) : []; }
+/* Sin recalcular las frases de todo el documento en cada frase. */
+function currentChunkStats() {
+  if (chunkStatsCache.pagesText !== state.pagesText) {
+    chunkStatsCache = { pagesText: state.pagesText, stats: chunkStats(state.pagesText) };
+  }
+  return chunkStatsCache.stats;
+}
 
 async function persist() {
   if (!api || typeof api.onItems !== "function") return false;
@@ -535,7 +572,7 @@ async function addFiles(files) {
       });
       var readable = hasReadableText(pagesText);
       var id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : "audiobook-" + Date.now() + "-" + i;
-      state.progress = { label: "Guardando cifrado «" + title + "» en tu iPhone…", pct: 100 };
+      state.progress = { label: "Guardando cifrado «" + title + "» en tu dispositivo…", pct: 100 };
       updateProgressNode();
       var meta = await api.saveAttachment(file, id);
       /* Indexado incremental (índice ligero de metadatos): así el
@@ -571,7 +608,7 @@ async function addFiles(files) {
     }
   }
   state.busy = ""; state.progress = null;
-  state.status = added ? ("✅ " + added + " PDF(s) añadido(s) a tu biblioteca, cifrados en este iPhone.") : "";
+  state.status = added ? ("✅ " + added + " PDF(s) añadido(s) a tu biblioteca, cifrados en este dispositivo.") : "";
   state.error = problems.join(" ");
   await refreshStorage();
   render();
@@ -591,7 +628,7 @@ async function openBook(id) {
     state.pagesText = null;
   } else {
     state.busy = "extract"; state.cancelRequested = false;
-    state.progress = { label: "Extrayendo el texto de «" + book.title + "» en tu iPhone…", pct: 0 };
+    state.progress = { label: "Extrayendo el texto de «" + book.title + "» en tu dispositivo…", pct: 0 };
     render();
     try {
       var attachment = await api.getAttachment(book.attachmentId);
@@ -633,7 +670,7 @@ async function deleteBook(id) {
   var book = state.items.find(function (b) { return b.id === id; });
   if (!book) return;
   var ok = await api.confirm(
-    "¿Borrar «" + book.title + "» (" + formatBytes(book.size) + ") de tu biblioteca? Se eliminará el PDF cifrado de este iPhone y su posición de lectura. No se puede deshacer.",
+    "¿Borrar «" + book.title + "» (" + formatBytes(book.size) + ") de tu biblioteca? Se eliminará el PDF cifrado de este dispositivo y su posición de lectura. No se puede deshacer.",
     "Borrar documento", "Borrar");
   if (!ok) return;
   if (state.selectedId === id) { stopSpeech(); state.selectedId = null; state.pagesText = null; }
@@ -650,7 +687,7 @@ async function deleteBook(id) {
     state.error = "«" + book.title + "» se ha quitado de la biblioteca, pero no se ha podido eliminar su archivo cifrado. Se borrará con el borrado total de datos.";
     render(); return;
   }
-  state.status = "🗑️ «" + book.title + "» borrado de este iPhone.";
+  state.status = "🗑️ «" + book.title + "» borrado de este dispositivo.";
   await refreshStorage();
   render();
   toast("Documento borrado.");
@@ -668,7 +705,7 @@ async function runOcr() {
     renderPlayer(); return;
   }
   var ok = await api.confirm(
-    "«" + book.title + "» parece escaneado. El reconocimiento de texto (OCR) se hace en tu iPhone, sin enviar el PDF a ningún servidor, pero es lento: puede tardar varios minutos según las páginas. Puedes cancelarlo. ¿Empezar?",
+    "«" + book.title + "» parece escaneado. El reconocimiento de texto (OCR) se hace en tu dispositivo, sin enviar el PDF a ningún servidor, pero es lento: puede tardar varios minutos según las páginas. Puedes cancelarlo. ¿Empezar?",
     "Reconocer texto (OCR local)", "Empezar OCR");
   if (!ok) return;
   state.busy = "ocr"; state.error = "";
@@ -683,7 +720,7 @@ async function runOcr() {
       signal: state.ocrController ? state.ocrController.signal : undefined,
       onProgress: function (info) {
         state.progress = {
-          label: String((info && info.status) || "Reconociendo texto en tu iPhone…"),
+          label: String((info && info.status) || "Reconociendo texto en tu dispositivo…"),
           pct: Math.round(Math.max(0, Math.min(1, Number(info && info.progress) || 0)) * 100)
         };
         updateProgressNode();
@@ -703,7 +740,7 @@ async function runOcr() {
         state.pagesText = pages;
         var pos = restorePosition(book, pages);
         state.page = pos.page; state.chunk = pos.chunk;
-        state.status = "✅ Texto reconocido en tu iPhone. Ya puedes escucharlo; se guarda cifrado para no repetir el OCR.";
+        state.status = "✅ Texto reconocido en tu dispositivo. Ya puedes escucharlo; se guarda cifrado para no repetir el OCR.";
       }
     }
   } catch (error) {
@@ -756,20 +793,23 @@ function playerHtml() {
     return '<section class="card audiobook-player" data-audiobook-player>' + head +
       (state.busy ? progressHtml() :
         '<p>Este PDF no trae texto seleccionable (parece escaneado), así que no se puede leer tal cual.</p>' +
-        '<p class="muted">Puedes reconocer el texto con el OCR local de tu iPhone (hasta ' + MAX_OCR_PAGES +
-        ' páginas por documento). Es lento y puede tardar varios minutos, pero el PDF no sale de tu iPhone.</p>' +
+        '<p class="muted">Puedes reconocer el texto con el OCR local de tu dispositivo (hasta ' + MAX_OCR_PAGES +
+        ' páginas por documento). Es lento y puede tardar varios minutos, pero el PDF no sale de tu dispositivo.</p>' +
         '<button type="button" class="btn primary" data-audiobook-ocr>🔎 Reconocer texto (OCR local, lento)</button>') +
       messagesHtml() + "</section>";
   }
   var chunks = chunksOf(state.page);
   var currentText = chunks[state.chunk] || "";
-  var pct = book.pages ? Math.round(((state.page + 1) / book.pages) * 100) : 0;
+  var stats = currentChunkStats();
+  var pct = progressFromStats(stats, state.page, state.chunk, state.finished);
   return '<section class="card audiobook-player" data-audiobook-player>' + head +
     '<p class="audiobook-position" aria-live="polite">Página <b>' + (state.page + 1) + "</b> de " + book.pages +
-    (chunks.length ? " · frase " + (state.chunk + 1) + " de " + chunks.length : " · página sin texto") +
-    " · " + pct + " %</p>" +
+    (chunks.length ? " · frase " + (state.chunk + 1) + " de " + chunks.length + " en esta página" : " · página sin texto") +
+    " · " + stats.total + (stats.total === 1 ? " frase" : " frases") + " en el documento" +
+    " · " + pct + " % leído</p>" +
     '<div class="audiobook-progress-track" aria-hidden="true"><div class="audiobook-progress-bar" style="width:' + pct + '%"></div></div>' +
-    (currentText ? '<blockquote class="audiobook-current">' + esc(currentText) + "</blockquote>" : "") +
+    (currentText ? '<p class="muted">Frase actual (extracto de la página; se lee frase a frase):</p>' +
+      '<blockquote class="audiobook-current">' + esc(currentText) + "</blockquote>" : "") +
     '<div class="audiobook-controls">' +
       '<button type="button" class="btn secondary" data-audiobook-prev aria-label="Página anterior">⏮ Página</button>' +
       (state.playing
@@ -790,7 +830,7 @@ function playerHtml() {
         (allVoices.length && !voices.length
           ? '<small class="audiobook-error">⚠️ No hay ninguna voz en español instalada en este dispositivo.</small>'
           : voices.length <= 1
-            ? '<small class="muted">Tu iPhone ofrece ' + voices.length + " voz en español; si instalas más en Ajustes de iOS aparecerán aquí.</small>"
+            ? '<small class="muted">Tu dispositivo ofrece ' + voices.length + " voz en español; si instalas más en los ajustes del sistema aparecerán aquí.</small>"
             : "") +
       "</div>" +
       '<div class="field"><label for="audiobookGoPage">Ir a la página</label><div class="audiobook-gopage">' +
@@ -798,7 +838,8 @@ function playerHtml() {
         '<button type="button" class="btn secondary" data-audiobook-gopage>Ir</button></div></div>' +
     "</div>" +
     (state.wakeStatus ? '<p class="muted audiobook-wake">' + esc(state.wakeStatus) + "</p>" : "") +
-    '<p class="muted">Al pausar y reanudar se repite la frase actual. Si bloqueas la pantalla o cambias de app, iOS puede pausar la voz: guardamos tu posición para seguir donde ibas.</p>' +
+    '<p class="muted">Al pausar y reanudar se repite la frase actual. Si bloqueas la pantalla o cambias de app, iOS puede pausar la voz: guardamos tu posición para seguir donde ibas. ' +
+    'Solo se lee el texto dentro del área visible de cada página: si un PDF trae texto que se sale de la página, ese texto no se ve en el PDF y tampoco se leerá aquí.</p>' +
     messagesHtml() + "</section>";
 }
 
@@ -810,7 +851,7 @@ function messagesHtml() {
 function libraryListHtml() {
   var visible = sortBooks(filterBooks(state.items, state.query), state.sort);
   if (!state.items.length) {
-    return '<div class="empty"><b>Tu biblioteca está vacía</b>Pulsa «Añadir PDF» y elige uno o varios documentos (por ejemplo, los temas de las oposiciones). Se guardarán cifrados en este iPhone.</div>';
+    return '<div class="empty"><b>Tu biblioteca está vacía</b>Pulsa «Añadir PDF» y elige uno o varios documentos (por ejemplo, los temas de las oposiciones). Se guardarán cifrados en este dispositivo.</div>';
   }
   if (!visible.length) return '<div class="empty"><b>Sin coincidencias</b>Ningún documento coincide con «' + esc(state.query) + "».</div>";
   return '<div class="list audiobook-list">' + visible.map(function (book) {
@@ -834,11 +875,11 @@ function render() {
   var totalBytes = state.items.reduce(function (sum, b) { return sum + (Number(b.size) || 0); }, 0);
   rootEl.innerHTML =
     '<div class="section-head"><div><h2>Audiolibro</h2>' +
-    "<p>Sube un PDF y Mi Todo te lo lee en voz alta en español, sin que salga de tu iPhone.</p></div>" +
+    "<p>Sube un PDF y Mi Todo te lo lee en voz alta en español, sin que salga de tu dispositivo.</p></div>" +
     '<label class="btn primary audiobook-add" for="audiobookPicker">＋ Añadir PDF</label></div>' +
     '<input id="audiobookPicker" type="file" accept="application/pdf,.pdf" multiple hidden>' +
     '<section class="card audiobook-privacy"><h3>🔒 Privado y local</h3>' +
-    "<p>El PDF no sale de tu iPhone: se guarda cifrado en este dispositivo, el texto se extrae aquí y la voz es la del sistema (iOS). " +
+    "<p>El PDF no sale de tu dispositivo: se guarda cifrado en este dispositivo, el texto se extrae aquí y la voz es la del sistema. " +
     "Puedes añadir varios PDF de golpe (por ejemplo, tema-01…tema-72): la biblioteca se ordena por número.</p>" +
     '<p data-audiobook-storage class="audiobook-storage' + (state.storage ? " level-" + state.storage.level : "") + '">' +
       esc(state.storage ? state.storage.text : "Comprobando el espacio local…") + "</p>" +
@@ -1027,6 +1068,8 @@ window.MiDiaAudiolibro = Object.freeze({
   formatBytes: formatBytes,
   storageWarning: storageWarning,
   pageTextFromItems: pageTextFromItems,
+  chunkStats: chunkStats,
+  readingProgress: readingProgress,
   hasReadableText: hasReadableText,
   parseOcrPages: parseOcrPages,
   spanishVoices: spanishVoices,

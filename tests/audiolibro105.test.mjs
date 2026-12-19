@@ -132,11 +132,11 @@ test("tarjeta en el directorio Ocio y contador 37", () => {
   assert.match(app, /audiobooks:\[\]/);
   assert.match(app, /MiDiaAudiolibro\.mount/);
   assert.match(app, /saveEncryptedAttachment\(dataKey,docId,file\)/);
-  assert.match(index, /audiolibro\.js\?v=2/);
+  assert.match(index, /audiolibro\.js\?v=3/);
 });
 
 test("privacidad y límites declarados en la UI, sin confirm/prompt nativos ni red", () => {
-  assert.match(src, /El PDF no sale de tu iPhone/);
+  assert.match(src, /El PDF no sale de tu dispositivo/);
   assert.match(src, /la voz es la del sistema/);
   assert.match(src, /iOS puede pausar la voz/);
   assert.match(src, /Wake Lock/);

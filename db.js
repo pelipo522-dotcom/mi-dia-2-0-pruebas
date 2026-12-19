@@ -14,7 +14,7 @@
     if (error?.name === "QuotaExceededError" || /quota|storage full|disk full/i.test(error?.message || "")) {
       // B-21 (test.105): código propio para que la interfaz distinga
       // «disco lleno» de otros fallos y no parezca que se guardó.
-      const full = new Error("El almacenamiento del iPhone o del navegador está lleno. Libera espacio o elimina archivos que ya no necesites y vuelve a intentarlo. No cierres la aplicación mientras se recupera.");
+      const full = new Error("El almacenamiento del dispositivo o del navegador está lleno. Libera espacio o elimina archivos que ya no necesites y vuelve a intentarlo. No cierres la aplicación mientras se recupera.");
       full.code = "STORAGE_FULL";
       return full;
     }
@@ -1478,7 +1478,7 @@
           if (!(retryError?.name === "QuotaExceededError" || /almacenamiento .* está lleno|quota/i.test(retryError?.message || ""))) throw retryError;
         }
       }
-      const failure = new Error("No se ha podido crear la instantánea automática porque el almacenamiento del iPhone o del navegador está lleno. Libera espacio o elimina archivos que ya no necesites. Tus datos actuales no se han modificado, pero no hay una instantánea nueva de este momento.");
+      const failure = new Error("No se ha podido crear la instantánea automática porque el almacenamiento del dispositivo o del navegador está lleno. Libera espacio o elimina archivos que ya no necesites. Tus datos actuales no se han modificado, pero no hay una instantánea nueva de este momento.");
       failure.code = "AUTO_SNAPSHOT_QUOTA";
       throw failure;
     }

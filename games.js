@@ -800,7 +800,7 @@ function renderMenu() {
   }).join("");
   setPane("menu",
     '<div class="section-head games-head"><div><h2>🎮 Juegos</h2>' +
-    "<p>Nueve minijuegos para ratos cortos. Todo funciona sin conexión y las puntuaciones se quedan en tu iPhone.</p></div></div>" +
+    "<p>Nueve minijuegos para ratos cortos. Todo funciona sin conexión y las puntuaciones se quedan en tu dispositivo.</p></div></div>" +
     '<div class="games-menu-grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">' + cards + "</div>" +
     storageNote() +
     '<section class="card games-privacy" style="margin-top:14px"><h3>Privacidad</h3>' +
@@ -935,7 +935,7 @@ function renderPalabra() {
     modeBtn("diaria", "📅 Palabra del día") + modeBtn("libre", "🎲 Modo libre") + "</div>" +
     '<p class="muted">' + (diaria
       ? "Una sola partida al día con la palabra de hoy (" + esc(g.date.split("-").reverse().join("/")) +
-        "), derivada de la fecha de tu iPhone sin servidor. Tus intentos se guardan solo en este dispositivo."
+        "), derivada de la fecha de tu dispositivo sin servidor. Tus intentos se guardan solo en este dispositivo."
       : "Modo libre: palabras al azar, las que quieras, sin guardar la partida.") + "</p>";
   setPane("palabra",
     gameHead("🔤", "Palabra oculta", diaria ? "La palabra del día: 5 letras en 6 intentos" : "Adivina la palabra de 5 letras en 6 intentos") +

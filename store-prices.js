@@ -14,6 +14,72 @@ var VERSION = 1;
 var MAX_ITEMS = 1000;
 var MAX_TEXT = 80;
 var MAX_UNIT = 20;
+var MAX_NOTE = 160;
+
+/* Desplegables amplios (test.107, petición de Josemi): alimentos y
+   productos habituales de la compra semanal en España y supermercados
+   y tiendas donde se compra. Son solo sugerencias: el formulario añade
+   los valores ya usados por Josemi y siempre «✏️ Otro… (escribir)»
+   para escribir libre (mismo patrón combinado de test.104). */
+var PRODUCT_PRESETS = Object.freeze([
+  /* Lácteos y huevos */
+  "Leche entera", "Leche semidesnatada", "Leche desnatada", "Leche sin lactosa",
+  "Bebida de avena", "Bebida de soja", "Yogur natural", "Yogur griego", "Kéfir",
+  "Queso curado", "Queso semicurado", "Queso fresco", "Queso en lonchas",
+  "Queso rallado", "Mantequilla", "Nata para cocinar",
+  "Huevos (docena)", "Huevos camperos (docena)",
+  /* Pan y desayuno */
+  "Pan de barra", "Pan integral", "Pan de molde", "Croissants", "Galletas María",
+  "Cereales de desayuno", "Avena", "Mermelada", "Miel", "Café molido",
+  "Café en cápsulas", "Café soluble", "Té", "Cacao soluble", "Zumo de naranja",
+  /* Carne y pescado */
+  "Pollo entero", "Pechuga de pollo", "Muslos de pollo", "Ternera para guisar",
+  "Filetes de ternera", "Carne picada", "Cerdo (lomo)", "Chuletas de cerdo",
+  "Jamón cocido", "Jamón serrano", "Chorizo", "Salchichas",
+  "Merluza", "Salmón", "Atún en lata", "Sardinas en lata", "Gambas", "Mejillones",
+  /* Fruta y verdura */
+  "Manzanas", "Plátanos", "Naranjas", "Limones", "Peras", "Fresas", "Uvas",
+  "Melón", "Sandía", "Tomates", "Patatas", "Cebollas", "Ajos", "Zanahorias",
+  "Pimientos", "Calabacín", "Lechuga", "Espinacas", "Brócoli", "Champiñones", "Aguacate",
+  /* Despensa */
+  "Aceite de oliva virgen extra", "Aceite de oliva", "Aceite de girasol",
+  "Arroz", "Pasta (macarrones)", "Pasta (espaguetis)", "Lentejas", "Garbanzos",
+  "Alubias", "Harina", "Azúcar", "Sal", "Vinagre", "Tomate frito",
+  "Caldo de pollo", "Mayonesa", "Kétchup", "Chocolate", "Frutos secos", "Aceitunas",
+  /* Congelados y bebidas */
+  "Pizza congelada", "Verdura congelada", "Helado", "Agua mineral",
+  "Refresco de cola", "Cerveza", "Vino tinto", "Vino blanco",
+  /* Hogar, higiene y mascotas */
+  "Papel higiénico", "Papel de cocina", "Detergente para la ropa", "Suavizante",
+  "Lavavajillas", "Lejía", "Limpiador multiusos", "Bolsas de basura",
+  "Champú", "Gel de ducha", "Pasta de dientes", "Desodorante",
+  "Compresas", "Pañales", "Comida para perro", "Comida para gato"
+]);
+
+var STORE_PRESETS = Object.freeze([
+  "Mercadona", "Carrefour", "Carrefour Express", "Carrefour Market",
+  "Lidl", "Aldi", "Dia", "Eroski", "Alcampo", "Hipercor", "El Corte Inglés",
+  "Supercor", "Consum", "Supermercados MAS", "Covirán", "Spar",
+  "BM Supermercados", "Ahorramas", "Bonpreu", "Caprabo", "Froiz", "Gadis",
+  "E.Leclerc", "Costco", "Makro", "Family Cash", "Cash Fresh", "Supeco",
+  "Primaprix", "Amazon Fresh", "Amazon", "Glovo",
+  "Mercado municipal", "Tienda de barrio", "Panadería", "Carnicería",
+  "Pescadería", "Frutería", "Herbolario", "Farmacia", "Parafarmacia",
+  "Droguería", "Bazar"
+]);
+
+/* Sugerencias rápidas de observación (tocables en el formulario y
+   también en su desplegable): ofertas y condiciones habituales. */
+var NOTE_SUGGESTIONS = Object.freeze([
+  "Oferta sábado por la mañana", "Oferta sábado por la tarde",
+  "Oferta domingo por la mañana", "Oferta fin de semana",
+  "Oferta entre semana", "2x1", "Segunda unidad al 50 %",
+  "Segunda unidad gratis", "3x2", "Marca blanca", "Precio con tarjeta",
+  "Precio con cupón", "Hasta fin de existencias", "Últimas unidades",
+  "Solo hoy", "Solo esta semana", "Envase familiar", "Formato ahorro",
+  "Producto a punto de caducar (descuento)", "Solo en tienda física",
+  "Solo online"
+]);
 
 /* ---------- Estado y dependencias ---------- */
 var deps = {};
@@ -69,13 +135,16 @@ function parseDecimal(str){
 /* validatePrice(raw) valida un precio sin guardarlo. Devuelve el
    registro normalizado { product, store, price, date, unit } o
    { error: "motivo" }. El precio debe ser mayor que 0 y como
-   máximo 100000 €; la fecha debe ser válida y no futura. */
+   máximo 100000 €; la fecha debe ser válida y no futura.
+   Observación opcional (test.107): raw.note (o raw.notes) se recorta
+   a MAX_NOTE y solo se incluye en el registro si no está vacía, para
+   que los registros antiguos sin observación sigan siendo idénticos. */
 function validatePrice(raw){
   var r = raw || {};
   var product = String(r.product || "").trim().slice(0, MAX_TEXT);
-  if (!product) return { error: "Escribe el nombre del producto (por ejemplo, Leche entera 1 l)." };
+  if (!product) return { error: "Elige un producto de la lista o escribe su nombre (por ejemplo, Leche entera 1 l)." };
   var store = String(r.store || "").trim().slice(0, MAX_TEXT);
-  if (!store) return { error: "Escribe el nombre de la tienda." };
+  if (!store) return { error: "Elige una tienda de la lista o escribe su nombre." };
   var price = parseDecimal(r.price);
   if (!Number.isFinite(price) || price <= 0 || price > 100000){
     return { error: "El precio debe ser mayor que 0 € y como máximo 100000 €." };
@@ -85,7 +154,37 @@ function validatePrice(raw){
   if (!parseDay(date)) return { error: "Elige una fecha válida para el precio." };
   if (date > todayIso()) return { error: "La fecha no puede ser futura." };
   var unit = String(r.unit || "").trim().slice(0, MAX_UNIT);
-  return { product: product, store: store, price: price, date: date, unit: unit };
+  var note = String(r.note != null ? r.note : (r.notes || "")).trim().slice(0, MAX_NOTE);
+  var out = { product: product, store: store, price: price, date: date, unit: unit };
+  if (note) out.note = note;
+  return out;
+}
+
+/* noteOf(item): observación de un registro ("" si no tiene, como los
+   registros antiguos anteriores a test.107). No modifica los datos. */
+function noteOf(item){
+  if (!item) return "";
+  return String(item.note != null ? item.note : (item.notes || "")).trim();
+}
+
+/* comboOptions(presets, usedValues, current): opciones del desplegable
+   combinado, mismo patrón que app.js (test.104): primero las opciones
+   habituales, después los valores ya usados por Josemi y el valor
+   actual al editar, sin duplicados sin distinguir tildes/mayúsculas.
+   La opción «✏️ Otro… (escribir)» la añade el formulario al final. */
+function comboOptions(presets, usedValues, current){
+  var seen = {};
+  var out = [];
+  function push(v){
+    var t = String(v == null ? "" : v).trim();
+    if (!t || seen[normalizeKey(t)]) return;
+    seen[normalizeKey(t)] = true;
+    out.push(t);
+  }
+  (Array.isArray(presets) ? presets : []).forEach(push);
+  (Array.isArray(usedValues) ? usedValues : []).forEach(push);
+  push(current);
+  return out;
 }
 
 /* cheapestStore(items, product): el registro más barato de ese
@@ -208,6 +307,32 @@ function datalistHtml(id, values){
   return "<datalist id=\"" + id + "\">" + opts.join("") + "</datalist>";
 }
 
+/* Desplegable combinado: opciones habituales + ya usadas + «Otro…».
+   Al elegir «Otro…» el select se sustituye por un campo de texto con
+   el mismo id (ver onChange), igual que en los formularios de app.js. */
+function comboFieldHtml(id, label, presets, usedValues, current){
+  var options = comboOptions(presets, usedValues, current);
+  var cur = String(current || "").trim();
+  var opts = options.map(function(v){
+    return "<option value=\"" + esc(v) + "\"" + (normalizeKey(v) === normalizeKey(cur) && cur ? " selected" : "") + ">" + esc(v) + "</option>";
+  }).join("");
+  return "<div class=\"field\"><label for=\"" + id + "\">" + esc(label) + "</label>" +
+    "<select id=\"" + id + "\" data-sp-combo=\"" + id + "\"><option value=\"\">— Elige —</option>" +
+    opts + "<option value=\"__otro__\">✏️ Otro… (escribir)</option></select></div>";
+}
+
+function noteFieldHtml(current){
+  var chips = NOTE_SUGGESTIONS.map(function(s){
+    return "<button type=\"button\" class=\"item-action\" data-sp-note-suggestion=\"" + esc(s) + "\">" + esc(s) + "</button>";
+  }).join("");
+  return "<div class=\"field full\"><label for=\"spNote\">Observaciones (opcional)</label>" +
+    "<input id=\"spNote\" type=\"text\" list=\"spNoteList\" maxlength=\"" + MAX_NOTE + "\" autocomplete=\"off\" " +
+    "placeholder=\"Ejemplo: Oferta sábado por la mañana\" value=\"" + esc(current || "") + "\">" +
+    datalistHtml("spNoteList", NOTE_SUGGESTIONS) +
+    "<small class=\"muted\">Toca una sugerencia para añadirla, o escribe la tuya:</small>" +
+    "<div class=\"assistant-suggestions\">" + chips + "</div></div>";
+}
+
 function formHtml(){
   var editing = null;
   if (state.editingId){
@@ -219,11 +344,12 @@ function formHtml(){
   var stores = state.items.map(function(x){ return x.store; });
   return "<section class=\"card\"><h3>" + (editing ? "Editar precio" : "Registrar un precio") + "</h3>" +
     "<div class=\"form-grid\">" +
-    "<div class=\"field\"><label for=\"spProduct\">Producto</label><input id=\"spProduct\" type=\"text\" list=\"spProductList\" maxlength=\"" + MAX_TEXT + "\" autocomplete=\"off\" placeholder=\"Ejemplo: Leche entera 1 l\" value=\"" + esc(editing ? editing.product : "") + "\">" + datalistHtml("spProductList", products) + "</div>" +
-    "<div class=\"field\"><label for=\"spStore\">Tienda</label><input id=\"spStore\" type=\"text\" list=\"spStoreList\" maxlength=\"" + MAX_TEXT + "\" autocomplete=\"off\" placeholder=\"Ejemplo: Mercadona\" value=\"" + esc(editing ? editing.store : "") + "\">" + datalistHtml("spStoreList", stores) + "</div>" +
+    comboFieldHtml("spProduct", "Producto", PRODUCT_PRESETS, products, editing ? editing.product : "") +
+    comboFieldHtml("spStore", "Tienda / supermercado", STORE_PRESETS, stores, editing ? editing.store : "") +
     "<div class=\"field\"><label for=\"spPrice\">Precio (€)</label><input id=\"spPrice\" type=\"text\" inputmode=\"decimal\" autocomplete=\"off\" placeholder=\"Ejemplo: 1,23\" value=\"" + esc(editing ? String(editing.price).replace(".", ",") : "") + "\"></div>" +
     "<div class=\"field\"><label for=\"spUnit\">Unidad (opcional)</label><input id=\"spUnit\" type=\"text\" maxlength=\"" + MAX_UNIT + "\" autocomplete=\"off\" placeholder=\"Ejemplo: kg, litro, unidad\" value=\"" + esc(editing ? (editing.unit || "") : "") + "\"></div>" +
     "<div class=\"field\"><label for=\"spDate\">Fecha del precio</label><input id=\"spDate\" type=\"date\" value=\"" + esc(editing ? editing.date : todayIso()) + "\"></div>" +
+    noteFieldHtml(editing ? noteOf(editing) : "") +
     "</div>" +
     "<div class=\"toolbar\"><button type=\"button\" class=\"btn primary\" data-sp-save>" + (editing ? "Guardar cambios" : "Guardar precio") + "</button>" +
     (editing ? "<button type=\"button\" class=\"btn secondary\" data-sp-cancel-edit>Cancelar edición</button>" : "") + "</div>" +
@@ -234,7 +360,8 @@ function historyHtml(group){
   var rows = group.entries.map(function(item){
     var isCheapest = group.cheapest && item.id === group.cheapest.id;
     return "<div class=\"item\"><div class=\"item-main\"><b>" + esc(fmtMoney(item.price)) + (item.unit ? " / " + esc(item.unit) : "") + (isCheapest ? " <span class=\"pill\">★ Más barato</span>" : "") + "</b>" +
-      "<small>" + esc(item.store) + " · " + esc(fmtDate(item.date)) + "</small></div>" +
+      "<small>" + esc(item.store) + " · " + esc(fmtDate(item.date)) + "</small>" +
+      (noteOf(item) ? "<small>📝 " + esc(noteOf(item)) + "</small>" : "") + "</div>" +
       "<div class=\"item-controls\"><button type=\"button\" class=\"item-action\" data-sp-edit=\"" + esc(item.id) + "\">Editar</button><button type=\"button\" class=\"item-action\" data-sp-delete=\"" + esc(item.id) + "\" aria-label=\"Eliminar este precio\">×</button></div></div>";
   }).join("");
   var range = group.minPrice === group.maxPrice
@@ -253,7 +380,8 @@ function listHtml(groups){
     return "<section class=\"card\"><div class=\"section-head\"><div><h3>" + esc(group.product) + "</h3>" +
       "<p>" + group.storeCount + (group.storeCount === 1 ? " tienda" : " tiendas") + " · " + group.priceCount + (group.priceCount === 1 ? " precio registrado" : " precios registrados") + "</p></div></div>" +
       (cheapest
-        ? "<p><span class=\"pill\">★ Más barato: " + esc(cheapest.store) + " · " + esc(fmtMoney(cheapest.price)) + (cheapest.unit ? " / " + esc(cheapest.unit) : "") + "</span> <small class=\"muted\">(" + esc(fmtDate(cheapest.date)) + ")</small></p>"
+        ? "<p><span class=\"pill\">★ Más barato: " + esc(cheapest.store) + " · " + esc(fmtMoney(cheapest.price)) + (cheapest.unit ? " / " + esc(cheapest.unit) : "") + "</span> <small class=\"muted\">(" + esc(fmtDate(cheapest.date)) + ")</small></p>" +
+          (noteOf(cheapest) ? "<p class=\"muted\">📝 " + esc(noteOf(cheapest)) + "</p>" : "")
         : "") +
       "<div class=\"toolbar\"><button type=\"button\" class=\"btn secondary\" data-sp-history=\"" + esc(group.key) + "\">" + (open ? "Ocultar historial" : "Ver historial") + "</button></div>" +
       (open ? historyHtml(group) : "") + "</section>";
@@ -296,15 +424,17 @@ function readForm(){
   var priceEl = document.getElementById("spPrice");
   var unitEl = document.getElementById("spUnit");
   var dateEl = document.getElementById("spDate");
+  var noteEl = document.getElementById("spNote");
   if (!productEl || !storeEl || !priceEl || !unitEl || !dateEl){
     return { error: "No se ha podido leer el formulario. Cierra y vuelve a abrir el módulo." };
   }
   return validatePrice({
-    product: productEl.value,
-    store: storeEl.value,
+    product: productEl.value === "__otro__" ? "" : productEl.value,
+    store: storeEl.value === "__otro__" ? "" : storeEl.value,
     price: priceEl.value,
     unit: unitEl.value,
-    date: dateEl.value
+    date: dateEl.value,
+    note: noteEl ? noteEl.value : ""
   });
 }
 
@@ -329,12 +459,16 @@ async function onSave(){
       next = state.items.map(function(x){
         if (x.id !== state.editingId) return x;
         found = true;
-        return { id: x.id, product: parsed.product, store: parsed.store, price: parsed.price, date: parsed.date, unit: parsed.unit };
+        var rec = { id: x.id, product: parsed.product, store: parsed.store, price: parsed.price, date: parsed.date, unit: parsed.unit };
+        if (parsed.note) rec.note = parsed.note;
+        return rec;
       });
       if (!found){ toast("Ese precio ya no está en la lista."); state.editingId = null; render(); return; }
       state.editingId = null;
     } else {
-      next = [{ id: newId(), product: parsed.product, store: parsed.store, price: parsed.price, date: parsed.date, unit: parsed.unit }].concat(state.items);
+      var nuevo = { id: newId(), product: parsed.product, store: parsed.store, price: parsed.price, date: parsed.date, unit: parsed.unit };
+      if (parsed.note) nuevo.note = parsed.note;
+      next = [nuevo].concat(state.items);
     }
     var saved = saveItems(next);
     if (saved && typeof saved.then === "function") await saved;
@@ -410,11 +544,40 @@ async function onClearAll(){
   }
 }
 
+/* «Otro…»: el desplegable se convierte en campo de texto libre con el
+   mismo id, para poder escribir cualquier producto o tienda. */
+function onChange(e){
+  var sel = e.target && e.target.closest ? e.target.closest("[data-sp-combo]") : null;
+  if (!sel || sel.value !== "__otro__") return;
+  var input = document.createElement("input");
+  input.id = sel.id;
+  input.type = "text";
+  input.maxLength = MAX_TEXT;
+  input.autocomplete = "off";
+  input.placeholder = sel.id === "spStore" ? "Escribe la tienda…" : "Escribe el producto…";
+  input.setAttribute("aria-label", sel.id === "spStore" ? "Tienda" : "Producto");
+  sel.replaceWith(input);
+  input.focus();
+}
+
 function onClick(e){
   var t = e.target && e.target.closest
-    ? e.target.closest("[data-sp-save],[data-sp-edit],[data-sp-delete],[data-sp-clear],[data-sp-cancel-edit],[data-sp-history]")
+    ? e.target.closest("[data-sp-save],[data-sp-edit],[data-sp-delete],[data-sp-clear],[data-sp-cancel-edit],[data-sp-history],[data-sp-note-suggestion]")
     : null;
   if (!t) return;
+  if (t.hasAttribute("data-sp-note-suggestion")){
+    var suggestion = t.getAttribute("data-sp-note-suggestion") || "";
+    var noteEl = document.getElementById("spNote");
+    if (noteEl && suggestion){
+      var current = String(noteEl.value || "").trim();
+      if (!current) noteEl.value = suggestion;
+      else if (normalizeKey(current).indexOf(normalizeKey(suggestion)) === -1){
+        noteEl.value = (current + " · " + suggestion).slice(0, MAX_NOTE);
+      }
+      /* Sin focus(): en el iPhone abriría el teclado con cada chip. */
+    }
+    return;
+  }
   if (t.hasAttribute("data-sp-save")){ onSave(); return; }
   if (t.hasAttribute("data-sp-cancel-edit")){ state.editingId = null; render(); return; }
   if (t.hasAttribute("data-sp-clear")){ onClearAll(); return; }
@@ -436,6 +599,7 @@ function mount(root, opts){
   state.openHistory = "";
   if (!rootEl._spBound){
     rootEl.addEventListener("click", onClick);
+    rootEl.addEventListener("change", onChange);
     rootEl._spBound = true;
   }
   try { render(); }
@@ -454,7 +618,12 @@ window.MiDiaStorePrices = Object.freeze({
   validatePrice: validatePrice,
   cheapestStore: cheapestStore,
   groupByProduct: groupByProduct,
-  priceHistory: priceHistory
+  priceHistory: priceHistory,
+  comboOptions: comboOptions,
+  noteOf: noteOf,
+  PRODUCT_PRESETS: PRODUCT_PRESETS,
+  STORE_PRESETS: STORE_PRESETS,
+  NOTE_SUGGESTIONS: NOTE_SUGGESTIONS
 });
 
 })();

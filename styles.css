@@ -928,6 +928,19 @@ html[data-text-size="large"] .mobile-nav .nav-link small{font-size:10px;line-hei
 .item.is-highlighted{outline:2px solid var(--accent);outline-offset:2px;border-radius:12px}
 .match-row[data-match-detail],.sports-event[data-match-detail],.reminder-row--link{cursor:pointer}
 .shift-dot-match{background:#c0507a}
+/* Enlaces de Inicio y finalizar tarea · polish107: objetivos táctiles ≥44px */
+.home-link{cursor:pointer;min-height:44px;display:flex;align-items:center}
+.home-link:hover{text-decoration:underline}
+small.home-link{display:flex}
+.reminder-text{flex:1;min-width:0}
+.reminder-row--link,.weekly-summary-row--link{cursor:pointer;min-height:44px}
+.weekly-summary-row--link{align-items:center}
+.reminder-finish,.item-finish{min-height:44px;flex-shrink:0}
+button.stat-card--link{width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer;min-height:44px}
+button.stat-card--link:active{outline:2px solid var(--accent);outline-offset:-2px}
+.item-title-link{display:flex;align-items:center;min-height:44px}
+.home-news-link{color:inherit;text-decoration:none;display:flex;align-items:center;min-height:44px}
+.home-news-link:hover{text-decoration:underline}
 .detail-rows{display:grid;gap:10px;margin:0 0 16px}
 .detail-rows>div{display:grid;gap:2px}
 .detail-rows dt{font-size:10px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted)}
@@ -1233,3 +1246,78 @@ input[type="month"]{min-height:44px;font-size:16px}
 }
 .brand{min-height:44px}
 .sports-event-side a{display:inline-flex;align-items:center;min-height:44px;padding:0 6px}
+
+/* Vista previa de PDF en la tarjeta del viaje (fuera del viaje en sí) */
+.trip-pdf-previews{margin:10px 0}
+.trip-pdf-previews:empty{margin:0}
+.trip-pdf-head{font-size:11px;font-weight:700;color:var(--muted);margin-bottom:7px}
+.trip-pdf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,180px));gap:10px}
+.trip-pdf-preview{display:grid;gap:6px;min-height:44px;padding:8px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--text);text-align:left;min-width:0}
+.trip-pdf-preview:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.trip-pdf-thumb{display:grid;place-items:center;min-height:96px;border-radius:9px;background:var(--surface2);overflow:hidden}
+.trip-pdf-thumb img{display:block;width:100%;max-height:220px;object-fit:contain;background:#fff}
+.trip-pdf-status{display:block;padding:12px 10px;font-size:11px;line-height:1.45;color:var(--muted);text-align:center;overflow-wrap:anywhere}
+.trip-pdf-status-error{color:var(--danger,#b3261e)}
+.trip-pdf-preview.is-error .trip-pdf-thumb{background:#fae9e7}
+.dark .trip-pdf-preview.is-error .trip-pdf-thumb{background:#3d2a28}
+.trip-pdf-name{display:block;font-size:11px;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+.trip-pdf-meta{display:block;font-size:10px;line-height:1.35;color:var(--muted)}
+.trip-pdf-more{margin-top:8px;font-size:11px}
+.trip-pdf-error-note{font-size:11px;line-height:1.5}
+@media(max-width:520px){
+ .trip-pdf-grid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
+ .trip-pdf-thumb img{max-height:190px}
+}
+
+/* Botón «← Volver» (polish107): barra en la cabecera de secciones y
+   módulos, en el flujo normal (no tapa contenido), objetivo táctil
+   de al menos 44x44 px y mismo aspecto que el resto de botones. */
+.back-bar{display:flex;align-items:center;margin:0 0 4px}
+.back-bar+.section-head{margin-top:10px}
+.back-btn{min-width:44px;min-height:44px;padding:10px 16px}
+.back-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media print{.back-bar{display:none!important}}
+
+/* Ingredientes de una dieta a la compra (polish107): diálogo con
+   progreso, vista previa editable (casilla + nombre + cantidad) y
+   alta manual. Objetivos táctiles de al menos 44 px. */
+.diet-shop-panel{width:min(100%,720px);max-height:min(92dvh,900px);height:auto}
+.diet-shop-content{overflow:auto;padding:14px 16px;display:grid;gap:12px;align-content:start}
+.diet-shop-progressbar{height:8px}
+.diet-shop-notes{line-height:1.55}
+.diet-shop-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.diet-shop-row{display:flex;align-items:center;gap:8px}
+.diet-shop-check{display:grid;place-items:center;min-width:44px;min-height:44px}
+.diet-shop-title,.diet-shop-qty,.diet-shop-manual-row input{border:1px solid var(--line);background:#fbfcf9;border-radius:11px;padding:12px;color:var(--text);outline:none;font-size:13px;min-height:44px;min-width:0}
+.dark .diet-shop-title,.dark .diet-shop-qty,.dark .diet-shop-manual-row input{background:#26332b;color:var(--text)}
+.diet-shop-title{flex:1 1 auto}
+.diet-shop-qty{flex:0 1 130px}
+.diet-shop-title:focus,.diet-shop-qty:focus,.diet-shop-manual-row input:focus{border-color:var(--accent)}
+.diet-shop-manual{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:12px}
+.diet-shop-manual-row{display:flex;gap:8px;flex-wrap:wrap}
+.diet-shop-manual-row input:first-child{flex:1 1 160px}
+.diet-shop-manual-row input:nth-child(2){flex:0 1 120px}
+.diet-shop-manual .btn,.diet-shop-panel footer .btn{min-height:44px}
+.diet-shop-panel footer{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.diet-shop-notice{border-left:5px solid var(--accent,#2f6b4f);margin-bottom:16px}
+@media(max-width:520px){
+ .diet-shop-panel footer .btn{flex:1 1 100%}
+ .diet-shop-qty{flex-basis:104px}
+ .diet-shop-manual-row .btn{flex:1 1 100%}
+}
+
+/* Deportes: grupos plegables de partidos (polish107). Cabecera-botón
+   de ancho completo y al menos 44 px de alto (48 px para tocarla sin
+   dudar), con indicador ▸/▾, contador siempre visible y foco visible.
+   El cuerpo plegado lleva el atributo hidden: no ocupa sitio ni se
+   anuncia a lectores de pantalla. */
+.sports-groups-toolbar{display:flex;justify-content:flex-end;margin:8px 0 2px}
+.sports-groups-all{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:8px 13px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--muted);font:inherit;font-size:11px;font-weight:700;cursor:pointer}
+.sports-groups-all:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sports-group-head-wrap{margin:10px 0 0}
+.sports-group-head{display:flex;align-items:center;gap:9px;width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface2);color:var(--text);font:inherit;font-size:12px;font-weight:800;line-height:1.35;text-align:left;cursor:pointer}
+.sports-group-head:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sports-group-chevron{flex:0 0 16px;width:16px;text-align:center;font-size:14px;color:var(--accent-dark)}
+.sports-group-label{flex:1;min-width:0;overflow-wrap:anywhere}
+.sports-group-count{flex:0 0 auto;padding:4px 8px;border-radius:999px;background:var(--surface);color:var(--muted);font-size:10px;font-weight:700;white-space:nowrap}
+.sports-group-body[hidden]{display:none}
