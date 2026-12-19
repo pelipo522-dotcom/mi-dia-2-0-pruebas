@@ -244,9 +244,26 @@ function formatApiDate(date) {
   if (!date) return "fecha desconocida";
   return date.toLocaleString("es-ES", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
 }
+/* Tolerancia de reloj: una marca unos minutos en el futuro es un
+   desfase normal; más allá, la edad negativa NO es frescura — es un
+   posible reloj atrasado y toca refrescar/avisar, no creérsela
+   (auditoría 4, E-6). */
+var CLOCK_SKEW_MS = 5 * 60 * 1000;
+function isFutureMs(ts, now) {
+  var t = Number(ts);
+  return Number.isFinite(t) && t > 0 && t - (now || Date.now()) > CLOCK_SKEW_MS;
+}
+function isFreshMs(ts, maxAgeMs, now) {
+  var t = Number(ts);
+  if (!Number.isFinite(t) || t <= 0) return false;
+  var age = (now || Date.now()) - t;
+  return age >= -CLOCK_SKEW_MS && age < maxAgeMs;
+}
 function isStale(date, now) {
   if (!date) return true;
-  return (now || Date.now()) - date.getTime() > 24 * 3600 * 1000;
+  var ref = now || Date.now();
+  if (isFutureMs(date.getTime(), ref)) return true;
+  return ref - date.getTime() > 24 * 3600 * 1000;
 }
 function mapsUrl(lat, lon) {
   return "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(lat + "," + lon);
@@ -384,11 +401,17 @@ function planMapPoints(list, centerLat, centerLon, radiusKm, zoom, panX, panY) {
    (con éxito o no: así un fallo no se reintenta en bucle). */
 function shouldRefresh(lastAttemptAt, now) {
   if (!lastAttemptAt) return false;
-  return (now || Date.now()) - lastAttemptAt >= REFRESH_MS;
+  var ref = now || Date.now();
+  /* Marca futura más allá de la tolerancia: edad negativa no es
+     frescura; toca refrescar (posible reloj atrasado). */
+  if (isFutureMs(lastAttemptAt, ref)) return true;
+  return ref - lastAttemptAt >= REFRESH_MS;
 }
 function nextRefreshInMs(lastAttemptAt, now) {
   if (!lastAttemptAt) return REFRESH_MS;
-  return Math.max(0, REFRESH_MS - ((now || Date.now()) - lastAttemptAt));
+  var ref = now || Date.now();
+  if (isFutureMs(lastAttemptAt, ref)) return 0;
+  return Math.max(0, Math.min(REFRESH_MS, REFRESH_MS - (ref - lastAttemptAt)));
 }
 /* Solo se refresca con el módulo visible: en segundo plano no se hace
    ningún trabajo; al volver, si ya tocaba, se refresca entonces. */
@@ -737,6 +760,8 @@ function statusHtml() {
   }
   if (!state.data) return html0;
   var stale = isStale(state.data.date);
+  var clockSuspect = isFutureMs(state.dataAt) ||
+    (state.data.date && isFutureMs(state.data.date.getTime()));
   var fuel = fuelById(state.fuel);
   var html = html0;
   if (state.locating) html += '<p class="muted">📍 Buscando tu ubicación…</p>';
@@ -754,7 +779,9 @@ function statusHtml() {
       "porque la fuente oficial no respondió; esa fuente se actualiza dos veces al día y no son en tiempo real. Último dato: "
     : "Precios oficiales MITERD; no son en tiempo real. Último dato: ") +
     esc(formatApiDate(state.data.date)) +
-    (stale ? ' · <strong>Precios de hace más de un día: pueden haber cambiado.</strong>' : "") + "</p>" +
+    (clockSuspect
+      ? ' · <strong>La fecha de estos precios es posterior a la hora de tu dispositivo: el reloj puede estar atrasado. Comprueba la fecha y la hora en los ajustes del dispositivo; se intentará refrescar.</strong>'
+      : stale ? ' · <strong>Precios de hace más de un día: pueden haber cambiado.</strong>' : "") + "</p>" +
     (isAlt && state.fuel === "gas95Premium"
       ? '<p class="muted"><strong>La fuente alternativa no publica la gasolina 95 Premium</strong>, ' +
         "así que con ella no hay precios para este carburante; elige otro o reintenta cuando responda la oficial.</p>"
@@ -804,12 +831,19 @@ function mapHtml(list) {
       '<text x="' + (cx + 4) + '" y="' + (cy - r + 12).toFixed(1) + '" font-size="10" fill="var(--muted)">' + esc(label) + "</text>";
   };
   /* Insignia con el puesto para las tres más baratas: se ven de un
-     vistazo además de por el color verde->rojo y el tamaño. */
+     vistazo además de por el color verde->rojo y el tamaño.
+     Objetivo táctil (auditoría 4, accesibilidad P1): el lienzo es
+     360×300 y en un iPhone de 360 px la tarjeta mide ~308 px
+     (escala 0,86), así que 44 px reales piden ≥51,4 unidades: el
+     círculo transparente de toque es r=27 (54 unidades ≈ 46 px
+     reales a 360 y ≈50 a 390) y el precio va a 13 unidades
+     (≈11,1 px reales a 360). La insignia crece a r=11 con el número
+     a 12 para distinguirse sin depender solo del color. */
   var rankBadge = function (node, halfW, halfH) {
     if (!node.top) return "";
     var bx = node.x + halfW, by = node.y - halfH;
-    return '<circle cx="' + bx.toFixed(1) + '" cy="' + by.toFixed(1) + '" r="9" fill="var(--accent)" stroke="#fff" stroke-width="2"/>' +
-      '<text x="' + bx.toFixed(1) + '" y="' + (by + 4).toFixed(1) + '" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">' +
+    return '<circle cx="' + bx.toFixed(1) + '" cy="' + by.toFixed(1) + '" r="11" fill="var(--accent)" stroke="#fff" stroke-width="2"/>' +
+      '<text x="' + bx.toFixed(1) + '" y="' + (by + 4.5).toFixed(1) + '" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">' +
       node.rank + "</text>";
   };
   var rankPhrase = function (node) {
@@ -832,24 +866,24 @@ function mapHtml(list) {
         " gasolineras; la más barata del grupo cuesta " + esc(formatPrice(node.price)) +
         (node.top ? " y es " + rankPhrase(node).toLowerCase() : "") +
         '. Tocar para ampliar el mapa en esa zona">' +
-        '<circle cx="' + node.x.toFixed(1) + '" cy="' + node.y.toFixed(1) + '" r="24" fill="transparent"/>' +
-        '<rect x="' + (node.x - 34).toFixed(1) + '" y="' + (node.y - 13).toFixed(1) + '" width="68" height="26" rx="13" fill="' + color + '"' +
+        '<circle cx="' + node.x.toFixed(1) + '" cy="' + node.y.toFixed(1) + '" r="27" fill="transparent"/>' +
+        '<rect x="' + (node.x - 38).toFixed(1) + '" y="' + (node.y - 14).toFixed(1) + '" width="76" height="28" rx="14" fill="' + color + '"' +
         (selected ? ' stroke="var(--text)" stroke-width="3"'
           : node.top ? ' stroke="var(--accent)" stroke-width="3"' : ' stroke="#fff" stroke-width="1.5"') + "/>" +
-        '<text x="' + node.x.toFixed(1) + '" y="' + (node.y + 4.5).toFixed(1) + '" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">' +
-        esc(label + " ·" + node.count) + "</text>" + rankBadge(node, 34, 13) + "</g>";
+        '<text x="' + node.x.toFixed(1) + '" y="' + (node.y + 4.5).toFixed(1) + '" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">' +
+        esc(label + " ·" + node.count) + "</text>" + rankBadge(node, 38, 14) + "</g>";
     }
     /* Escala: la más barata, pastilla mayor; la 2ª y la 3ª, algo
        mayores que el resto. */
-    var halfW = node.cheapest ? 32 : node.top ? 30 : 27;
-    var halfH = node.cheapest ? 15 : node.top ? 14 : 13;
+    var halfW = node.cheapest ? 34 : node.top ? 32 : 29;
+    var halfH = node.cheapest ? 16 : node.top ? 15 : 14;
     return '<g class="gas-map-point' + (node.cheapest ? " gas-map-cheapest" : node.top ? " gas-map-top" : "") +
       '" data-gas-action="map-point" data-station="' + esc(st.id) + '" data-count="1"' +
       (node.cheapest ? ' data-cheapest="1"' : "") +
       (node.top ? ' data-top="' + node.rank + '"' : "") +
       ' role="button" tabindex="0" aria-label="' + (node.top ? rankPhrase(node) + ", a " : "Gasolinera a ") +
       esc(formatDistance(it.distanceKm)) + ", " + esc(formatPrice(it.price)) + '. Tocar para ver la ficha">' +
-      '<circle cx="' + node.x.toFixed(1) + '" cy="' + node.y.toFixed(1) + '" r="22" fill="transparent"/>' +
+      '<circle cx="' + node.x.toFixed(1) + '" cy="' + node.y.toFixed(1) + '" r="27" fill="transparent"/>' +
       (node.cheapest
         ? '<circle cx="' + node.x.toFixed(1) + '" cy="' + node.y.toFixed(1) + '" r="34" fill="none" stroke="var(--accent)" stroke-width="3" stroke-dasharray="5 4"/>' +
           '<text x="' + node.x.toFixed(1) + '" y="' + (node.y - 38).toFixed(1) + '" text-anchor="middle" font-size="15">⭐</text>'
@@ -860,7 +894,7 @@ function mapHtml(list) {
         : node.cheapest ? ' stroke="var(--accent)" stroke-width="3"'
         : node.top ? ' stroke="var(--accent)" stroke-width="2.5"' : ' stroke="#fff" stroke-width="1.5"') + "/>" +
       '<text x="' + node.x.toFixed(1) + '" y="' + (node.y + 4.5).toFixed(1) + '" text-anchor="middle" font-size="' +
-      (node.cheapest ? "13" : "12") + '" font-weight="700" fill="#fff">' +
+      (node.cheapest ? "14" : "13") + '" font-weight="700" fill="#fff">' +
       esc(label) + "</text>" + rankBadge(node, halfW, halfH) + "</g>";
   }).join("");
   var zoomBtn = function (action, text, aria) {
@@ -1065,7 +1099,7 @@ async function loadData(force) {
     render();
     return;
   }
-  if (!force && state.data && (Date.now() - state.dataAt) < CACHE_MINUTES * 60 * 1000) { render(); return; }
+  if (!force && state.data && isFreshMs(state.dataAt, CACHE_MINUTES * 60 * 1000)) { render(); return; }
   state.loading = true; state.error = ""; state.lastAttemptAt = Date.now(); render();
   try {
     var fetchFn = api.fetch || (typeof fetch !== "undefined" ? fetch : null);
@@ -1443,6 +1477,9 @@ window.MiDiaGas = Object.freeze({
   formatDistance: formatDistance,
   formatApiDate: formatApiDate,
   isStale: isStale,
+  isFutureMs: isFutureMs,
+  isFreshMs: isFreshMs,
+  CLOCK_SKEW_MS: CLOCK_SKEW_MS,
   mapsUrl: mapsUrl,
   fetchFuelData: fetchFuelData,
   fuelRoutes: fuelRoutes,

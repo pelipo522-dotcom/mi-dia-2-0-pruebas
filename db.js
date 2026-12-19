@@ -457,6 +457,36 @@
   const ATTACHMENT_INDEX_PREFIX = "attachment-meta-index:";
   let attachmentIndexEnsuring = null;
 
+  /* Progreso de la primera indexación heredada (auditoría 4, E-9):
+     ensureAttachmentMetaIndex / migrateEncryptedAttachmentMetadata
+     aceptan un callback de progreso (hechos, total) o un objeto
+     {onProgress, yieldEvery}. Se llama al empezar (0,total), cada
+     yieldEvery archivos y al terminar (total,total); entre tandas
+     se cede el hilo (setTimeout 0) para que la cortina de arranque
+     pueda pintar el progreso en vez de quedarse congelada. Un
+     callback que lance no bloquea la indexación: se registra. */
+  function indexProgressOptions(options) {
+    if (typeof options === "function") return { onProgress: options, yieldEvery: 5 };
+    const opts = options && typeof options === "object" ? options : {};
+    return {
+      onProgress: typeof opts.onProgress === "function" ? opts.onProgress : null,
+      yieldEvery: Number.isSafeInteger(opts.yieldEvery) && opts.yieldEvery > 0
+        ? opts.yieldEvery : 5
+    };
+  }
+  function reportIndexProgress(callbacks, done, total) {
+    for (const callback of callbacks) {
+      try { callback(done, total); }
+      catch (error) { console.error("Progreso de indexación de adjuntos:", error); }
+    }
+  }
+  function yieldToUi() {
+    return new Promise(resolve => {
+      if (typeof setTimeout === "function") setTimeout(resolve, 0);
+      else resolve();
+    });
+  }
+
   function attachmentIndexId(attachmentId) {
     return ATTACHMENT_INDEX_PREFIX + attachmentId;
   }
@@ -480,7 +510,7 @@
       Number.isSafeInteger(row.envelopeBytes) && row.envelopeBytes >= 0);
   }
 
-  async function performEnsureAttachmentMetaIndex(dataKey) {
+  async function performEnsureAttachmentMetaIndex(dataKey, progress) {
     const [attachmentIds, indexRecords] = await Promise.all([
       readKeys(SECURE_ATTACHMENTS),
       readAttachmentIndexRecords()
@@ -494,11 +524,24 @@
     }
     const indexWrites = [], attachmentWrites = [], failures = [], healed = [];
     let migrated = 0;
+    const callbacks = progress?.callbacks || new Set();
+    const yieldEvery = progress?.yieldEvery || 5;
+    let done = 0;
+    if (progress) progress.last = { done: 0, total: missing.length };
+    reportIndexProgress(callbacks, 0, missing.length);
     // De uno en uno: indexar la biblioteca entera tras actualizar no
     // debe cargar los 72 sobres a la vez, solo el que se indexa.
     for (const id of missing) {
       const record = await readRecord(SECURE_ATTACHMENTS, id);
-      if (!record) continue;
+      if (!record) {
+        done++;
+        if (progress) progress.last = { done, total: missing.length };
+        if (done % yieldEvery === 0 || done === missing.length) {
+          reportIndexProgress(callbacks, done, missing.length);
+          if (done < missing.length) await yieldToUi();
+        }
+        continue;
+      }
       try {
         const meta = await MiDiaCrypto.decryptJson(dataKey, record.metadata, "attachment-meta", id);
         const documentId = meta.documentId || record.documentId;
@@ -525,6 +568,12 @@
         indexWrites.push(indexRecord);
         indexById.set(id, indexRecord);
       }
+      done++;
+      if (progress) progress.last = { done, total: missing.length };
+      if (done % yieldEvery === 0 || done === missing.length) {
+        reportIndexProgress(callbacks, done, missing.length);
+        if (done < missing.length) await yieldToUi();
+      }
     }
     await writeStores([SECURE_DATA, SECURE_ATTACHMENTS], tx => {
       const dataStore = tx.objectStore(SECURE_DATA);
@@ -548,22 +597,109 @@
     };
   }
 
-  function ensureAttachmentMetaIndex(dataKey) {
+  function ensureAttachmentMetaIndex(dataKey, options) {
     if (!window.MiDiaCrypto || !dataKey) return Promise.reject(new Error("El sistema criptográfico no está disponible."));
-    if (attachmentIndexEnsuring && attachmentIndexEnsuring.key === dataKey) return attachmentIndexEnsuring.promise;
-    const promise = performEnsureAttachmentMetaIndex(dataKey)
+    const { onProgress, yieldEvery } = indexProgressOptions(options);
+    if (attachmentIndexEnsuring && attachmentIndexEnsuring.key === dataKey) {
+      // Ya hay una indexación en curso: el nuevo oyente recibe el
+      // último progreso conocido y los siguientes, sin duplicar trabajo.
+      if (onProgress) {
+        attachmentIndexEnsuring.callbacks.add(onProgress);
+        if (attachmentIndexEnsuring.last) {
+          reportIndexProgress([onProgress],
+            attachmentIndexEnsuring.last.done, attachmentIndexEnsuring.last.total);
+        }
+      }
+      return attachmentIndexEnsuring.promise;
+    }
+    const progress = {
+      callbacks: new Set(onProgress ? [onProgress] : []),
+      yieldEvery,
+      last: null
+    };
+    const promise = performEnsureAttachmentMetaIndex(dataKey, progress)
       .finally(() => { if (attachmentIndexEnsuring?.promise === promise) attachmentIndexEnsuring = null; });
-    attachmentIndexEnsuring = { key: dataKey, promise };
+    attachmentIndexEnsuring = { key: dataKey, promise, callbacks: progress.callbacks,
+      get last() { return progress.last; } };
     return promise;
   }
 
-  /* Indexa un adjunto concreto (p. ej. justo después de añadir un PDF
-     a Audiolibro, para que el primer listado tras un lote de 72 no
-     tenga que indexarlos todos de golpe). Lee ese adjunto una vez. */
+  /* Indexa SOLO un adjunto concreto (p. ej. justo después de añadir
+     un PDF a Audiolibro, para que el primer listado tras un lote de
+     72 no tenga que indexarlos todos de golpe). Auditoría 4 (E-9):
+     antes indexaba todos los que faltaran; ahora lee únicamente ese
+     adjunto (una vez) y no toca los demás ni los huérfanos. Si ya
+     hay una indexación completa en curso con la misma clave, espera
+     a que termine en vez de competir con ella. Devuelve true si el
+     adjunto existe y queda indexado, false si ya no existe. */
   async function indexEncryptedAttachment(dataKey, id) {
+    if (!window.MiDiaCrypto || !dataKey) throw new Error("El sistema criptográfico no está disponible.");
     if (typeof id !== "string" || !id) throw new Error("Identificador de archivo no válido.");
-    const { indexById } = await ensureAttachmentMetaIndex(dataKey);
-    return indexById.has(id);
+    if (attachmentIndexEnsuring && attachmentIndexEnsuring.key === dataKey) {
+      const { indexById } = await attachmentIndexEnsuring.promise;
+      return indexById.has(id);
+    }
+    const existing = await readRecord(SECURE_DATA, attachmentIndexId(id)).catch(() => null);
+    if (existing && existing.attachmentId === id && existing.metadata) return true;
+    const record = await readRecord(SECURE_ATTACHMENTS, id);
+    if (!record) return false;
+    let metadata = record.metadata, attachmentWrite = null, failure = null;
+    try {
+      const meta = await MiDiaCrypto.decryptJson(dataKey, record.metadata, "attachment-meta", id);
+      const documentId = meta.documentId || record.documentId;
+      const createdAt = meta.createdAt || record.createdAt || new Date().toISOString();
+      if (!documentId) throw new Error("Un archivo cifrado no tiene documento asociado; no se ha modificado.");
+      if (record.documentId || record.createdAt || !meta.documentId || !meta.createdAt) {
+        metadata = await MiDiaCrypto.encryptJson(dataKey, { ...meta, documentId, createdAt }, "attachment-meta", id);
+        attachmentWrite = { id, envelope: record.envelope, metadata };
+      }
+    } catch (error) {
+      // Dañado: se indexa con su sobre tal cual y va a cuarentena,
+      // igual que en la indexación completa; el listado lo declara.
+      failure = { kind: "attachment", id, reason: quarantineReason(error) };
+    }
+    const indexRecord = await makeAttachmentIndexRecord(id, metadata, record.envelope);
+    await writeStores([SECURE_DATA, SECURE_ATTACHMENTS], tx => {
+      tx.objectStore(SECURE_DATA).put(indexRecord);
+      if (attachmentWrite) tx.objectStore(SECURE_ATTACHMENTS).put(attachmentWrite);
+      return id;
+    });
+    if (failure) await recordQuarantine([failure]);
+    else await clearQuarantine("attachment", [id]);
+    return true;
+  }
+
+  /* Metadatos de UN adjunto desde el índice ligero, sin leer ni
+     descifrar su contenido (auditoría 4, E-8): para favorito,
+     etiquetas y nota de la Biblioteca, que antes leían el PDF/vídeo
+     entero solo para conocer el valor actual. Si aún no está
+     indexado, indexa solo ese adjunto. Devuelve null si no existe;
+     si está dañado, lo aparta en cuarentena y lanza el error
+     declarado, igual que al abrirlo. */
+  async function getAttachmentMetadata(dataKey, id) {
+    if (!window.MiDiaCrypto || !dataKey) throw new Error("El sistema criptográfico no está disponible.");
+    if (typeof id !== "string" || !id) throw new Error("Identificador de archivo no válido.");
+    let indexRecord = await readRecord(SECURE_DATA, attachmentIndexId(id)).catch(() => null);
+    if (!indexRecord || indexRecord.attachmentId !== id || !indexRecord.metadata) {
+      const indexed = await indexEncryptedAttachment(dataKey, id);
+      if (!indexed) return null;
+      indexRecord = await readRecord(SECURE_DATA, attachmentIndexId(id)).catch(() => null);
+      if (!indexRecord?.metadata) return null;
+    }
+    if (indexRecord.damaged) {
+      const reason = indexRecord.damagedReason ||
+        "El contenido cifrado está dañado o no corresponde a tu clave.";
+      await recordQuarantine([{ kind: "attachment", id, reason }]);
+      throw quarantinedError("attachment", new Error(reason));
+    }
+    try {
+      const meta = await MiDiaCrypto.decryptJson(dataKey, indexRecord.metadata, "attachment-meta", id);
+      await clearQuarantine("attachment", [id]);
+      return { id, ...meta };
+    } catch (error) {
+      await recordQuarantine([{ kind: "attachment", id, reason: quarantineReason(error) }]);
+      throw quarantinedError("attachment", error);
+    }
   }
 
   // Marca/desmarca en el índice un adjunto cuyo contenido no se pudo
@@ -708,29 +844,36 @@
     if (Object.hasOwn(patch, "ocrUpdatedAt") && (typeof patch.ocrUpdatedAt !== "string" || patch.ocrUpdatedAt.length > 64)) {
       throw new Error("La fecha OCR no es válida.");
     }
-    const [record, indexRecord] = await Promise.all([
-      readRecord(SECURE_ATTACHMENTS, id),
-      readRecord(SECURE_DATA, attachmentIndexId(id)).catch(() => null)
-    ]);
-    if (!record) throw new Error("No se encuentra el archivo adjunto.");
+    /* Desde el índice ligero, sin leer el sobre de contenido
+       (auditoría 4, E-8): favorito/etiquetas/nota de un PDF de
+       40 MB ya no lo leen entero. El índice es la fuente autoritativa
+       de metadatos en listados, apertura, copia e instantáneas; la
+       copia de metadatos dentro del registro del adjunto puede
+       quedar antigua, como ya ocurría al restaurar una instantánea
+       por referencia. Si aún no hay índice, se indexa solo este
+       adjunto (una lectura) y después se actualiza el índice. */
+    let indexRecord = await readRecord(SECURE_DATA, attachmentIndexId(id)).catch(() => null);
+    if (!indexRecord || indexRecord.attachmentId !== id || !indexRecord.metadata) {
+      const indexed = await indexEncryptedAttachment(dataKey, id);
+      if (!indexed) throw new Error("No se encuentra el archivo adjunto.");
+      indexRecord = await readRecord(SECURE_DATA, attachmentIndexId(id)).catch(() => null);
+      if (!indexRecord?.metadata) throw new Error("No se encuentra el archivo adjunto.");
+    }
     let current;
     try {
-      const metadataEnvelope = indexRecord?.attachmentId === id && indexRecord.metadata
-        ? indexRecord.metadata
-        : record.metadata;
-      current = await MiDiaCrypto.decryptJson(dataKey, metadataEnvelope, "attachment-meta", id);
+      current = await MiDiaCrypto.decryptJson(dataKey, indexRecord.metadata, "attachment-meta", id);
     } catch (error) {
       await recordQuarantine([{ kind: "attachment", id, reason: quarantineReason(error) }]);
       throw quarantinedError("attachment", error);
     }
     const updated = { ...current, ...patch };
     const metadata = await MiDiaCrypto.encryptJson(dataKey, updated, "attachment-meta", id);
-    const indexWrite = await makeAttachmentIndexRecord(id, metadata, record.envelope);
-    await writeStores([SECURE_ATTACHMENTS, SECURE_DATA], tx => {
-      tx.objectStore(SECURE_ATTACHMENTS).put({ id, envelope: record.envelope, metadata });
-      tx.objectStore(SECURE_DATA).put(indexWrite);
-      return id;
-    });
+    const indexWrite = {
+      ...indexRecord,
+      metadata,
+      updatedAt: new Date().toISOString()
+    };
+    await write(SECURE_DATA, store => store.put(indexWrite));
     return updated;
   }
 
@@ -839,12 +982,18 @@
      {items, quarantined, missingIds}: nada se excluye en silencio. */
   async function getEncryptedAttachmentsByIds(dataKey, ids) {
     if (!window.MiDiaCrypto || !dataKey) throw new Error("El sistema criptográfico no está disponible.");
-    if (!Array.isArray(ids) || ids.length > 5000 || ids.some(id => typeof id !== "string" || !id)) {
+    if (!Array.isArray(ids) || ids.some(id => typeof id !== "string" || !id)) {
       throw new Error("La lista de archivos para la copia no es válida.");
     }
+    /* Auditoría 4 (E-7): pedir más de 5.000 ya no lanza ni impide
+       la copia de datos; se leen los primeros 5.000 (el plan de
+       backup97 ya prioriza) y el resto se devuelve en
+       overflowIds para declararlo como parcial. */
+    const uniqueIds = [...new Set(ids)];
+    const overflowIds = uniqueIds.slice(5000);
     const { indexById } = await ensureAttachmentMetaIndex(dataKey);
     const items = [], failures = [], healed = [], missingIds = [];
-    for (const id of [...new Set(ids)]) {
+    for (const id of uniqueIds.slice(0, 5000)) {
       const record = await readRecord(SECURE_ATTACHMENTS, id);
       if (!record) { missingIds.push(id); continue; }
       try {
@@ -863,7 +1012,7 @@
     await clearQuarantine("attachment", healed);
     for (const failure of failures) await setAttachmentIndexDamaged(failure.id, true, failure.reason);
     for (const id of healed) await setAttachmentIndexDamaged(id, false);
-    return { items, quarantined: failures, missingIds };
+    return { items, quarantined: failures, missingIds, overflowIds };
   }
 
   // Igual que getAllEncryptedAttachments, pero devuelve también la
@@ -880,9 +1029,9 @@
   // desbloqueo: indexa solo los que falten en el índice ligero (una
   // vez, de uno en uno; incluye la migración de metadatos antiguos)
   // y valida los metadatos desde el índice.
-  async function migrateEncryptedAttachmentMetadata(dataKey) {
+  async function migrateEncryptedAttachmentMetadata(dataKey, options) {
     if (!window.MiDiaCrypto || !dataKey) throw new Error("El sistema criptográfico no está disponible.");
-    const { migrated } = await ensureAttachmentMetaIndex(dataKey);
+    const { migrated } = await ensureAttachmentMetaIndex(dataKey, options);
     const { failures, healed } = await collectAttachmentMetadata(dataKey);
     await recordQuarantine(failures);
     await clearQuarantine("attachment", healed);
@@ -1499,23 +1648,67 @@
   // "excludedAttachments" y "quarantine", nunca en silencio. La
   // exportación a Archivos debe aplicar además el plan de copia
   // parcial declarada si el total supera 40 MB (backup97).
+  /* Ids de PDF de Audiolibro según los datos DE LA INSTANTÁNEA (no
+     los actuales): el plan parcial al exportarla debe clasificar
+     con lo que la instantánea contiene (auditoría 4, seguridad E-1). */
+  function snapshotAudiobookIds(data) {
+    return (Array.isArray(data?.audiobooks) ? data.audiobooks : [])
+      .map(book => book && book.attachmentId)
+      .filter(id => typeof id === "string" && id);
+  }
+
   /* Metadatos de los adjuntos de una instantánea (referencias +
      incrustados) sin leer ningún contenido: sirve para planificar
-     la copia parcial declarada antes de compartirla a Archivos. */
+     la copia parcial declarada antes de compartirla a Archivos.
+     Devuelve también audiobookAttachmentIds (de la instantánea) y
+     missingAttachments (referenciados que ya no están en el
+     dispositivo, detectados solo con las claves) para poder
+     declararlos antes de generar el archivo. */
   async function getAutoSnapshotAttachmentMetadata(dataKey, id) {
     if (!window.MiDiaCrypto || !dataKey) throw new Error("El sistema criptográfico no está disponible.");
     await ensureSnapshotIndex(dataKey);
     const record = await readAutoSnapshotRecord(id);
-    const items = [], failures = [];
-    for (const item of [...snapshotEmbedded(record), ...snapshotRefs(record)]) {
+    let data;
+    try {
+      data = await MiDiaCrypto.decryptJson(dataKey, record.dataEnvelope, "main-data", "root");
+    } catch (error) {
+      throw new Error("La instantánea no se puede descifrar: " + quarantineReason(error) + " No se ha modificado nada.");
+    }
+    const audiobookAttachmentIds = snapshotAudiobookIds(data);
+    const audiobookSet = new Set(audiobookAttachmentIds);
+    const liveIds = new Set(await readKeys(SECURE_ATTACHMENTS));
+    const items = [], failures = [], missingAttachments = [];
+    for (const item of snapshotEmbedded(record)) {
       try {
         const meta = await MiDiaCrypto.decryptJson(dataKey, item.metadata, "attachment-meta", item.id);
-        items.push({ id: item.id, ...meta });
+        items.push({ id: item.id, ...meta, isAudiobook: audiobookSet.has(item.id), missing: false });
       } catch (error) {
         failures.push({ kind: "attachment", id: item.id, reason: quarantineReason(error) });
       }
     }
-    return { items, quarantined: failures, snapshot: snapshotSummary(record) };
+    for (const ref of snapshotRefs(record)) {
+      const missing = !liveIds.has(ref.id);
+      try {
+        const meta = await MiDiaCrypto.decryptJson(dataKey, ref.metadata, "attachment-meta", ref.id);
+        const entry = { id: ref.id, ...meta, isAudiobook: audiobookSet.has(ref.id), missing };
+        items.push(entry);
+        if (missing) missingAttachments.push({
+          id: ref.id, documentId: meta.documentId || "", name: meta.name || "archivo",
+          size: Number.isSafeInteger(meta.size) && meta.size >= 0 ? meta.size : 0,
+          isAudiobook: audiobookSet.has(ref.id),
+          reason: "ya no está en este dispositivo (la instantánea no duplica los archivos)"
+        });
+      } catch (error) {
+        failures.push({ kind: "attachment", id: ref.id, reason: quarantineReason(error) });
+        if (missing) missingAttachments.push({
+          id: ref.id, documentId: "", name: "archivo", size: 0,
+          isAudiobook: audiobookSet.has(ref.id),
+          reason: "ya no está en este dispositivo (la instantánea no duplica los archivos)"
+        });
+      }
+    }
+    return { items, quarantined: failures, missingAttachments,
+      audiobookAttachmentIds, snapshot: snapshotSummary(record) };
   }
 
   async function getAutoSnapshotPayload(dataKey, id, options = {}) {
@@ -1529,14 +1722,36 @@
       throw new Error("La instantánea no se puede descifrar: " + quarantineReason(error) + " No se ha modificado nada.");
     }
     if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("La instantánea no contiene datos válidos. No se ha modificado nada.");
+    const audiobookAttachmentIds = snapshotAudiobookIds(data);
+    const audiobookSet = new Set(audiobookAttachmentIds);
     const attachments = [], quarantined = [...(record.quarantined || [])], excludedAttachments = [];
     /* Copia parcial declarada al compartir: si quien llama planificó
        con getAutoSnapshotAttachmentMetadata + planPartialBackup,
-       solo se leen/descifran los incluidos; el resto se declara. */
+       solo se leen/descifran los incluidos; el resto se declara con
+       nombre/tamaño/documento para que la declaración dentro del
+       archivo exportado sea completa. Sin plan, se acota igualmente
+       a 5.000 adjuntos declarando el exceso (E-7). */
     const includedIds = Array.isArray(options?.includedAttachmentIds)
       ? new Set(options.includedAttachmentIds)
       : null;
+    const maxAttachments = Number.isSafeInteger(options?.maxAttachments) &&
+      options.maxAttachments > 0 ? options.maxAttachments : 5000;
     const plannedOut = itemId => includedIds && !includedIds.has(itemId);
+    const overCount = () => attachments.length >= maxAttachments;
+    const describeExcluded = async (itemId, metadataEnvelope, reason) => {
+      let meta = null;
+      try {
+        meta = await MiDiaCrypto.decryptJson(dataKey, metadataEnvelope, "attachment-meta", itemId);
+      } catch {}
+      return {
+        id: itemId,
+        documentId: meta?.documentId || "",
+        name: meta?.name || "archivo",
+        size: Number.isSafeInteger(meta?.size) && meta.size >= 0 ? meta.size : 0,
+        isAudiobook: audiobookSet.has(itemId),
+        reason
+      };
+    };
     const pushDecrypted = async (itemId, envelope, metadataEnvelope) => {
       const [bytes, meta] = await Promise.all([
         MiDiaCrypto.decryptBytes(dataKey, envelope, "attachment-bytes", itemId),
@@ -1553,35 +1768,37 @@
       });
     };
     for (const item of snapshotEmbedded(record)) {
-      if (plannedOut(item.id)) {
-        excludedAttachments.push({ id: item.id, reason: "fuera de la copia parcial declarada" });
+      if (plannedOut(item.id) || overCount()) {
+        excludedAttachments.push(await describeExcluded(item.id, item.metadata,
+          plannedOut(item.id) ? "fuera de la copia parcial declarada"
+            : "adjunto fuera del límite de " + maxAttachments + " archivos por copia"));
         continue;
       }
       try {
         await pushDecrypted(item.id, item.envelope, item.metadata);
       } catch (error) {
         quarantined.push({ kind: "attachment", id: item.id, reason: quarantineReason(error) });
-        excludedAttachments.push({ id: item.id, reason: "dañado" });
+        excludedAttachments.push(await describeExcluded(item.id, item.metadata, "dañado"));
       }
     }
     for (const ref of snapshotRefs(record)) {
-      if (plannedOut(ref.id)) {
-        excludedAttachments.push({ id: ref.id, reason: "fuera de la copia parcial declarada" });
+      if (plannedOut(ref.id) || overCount()) {
+        excludedAttachments.push(await describeExcluded(ref.id, ref.metadata,
+          plannedOut(ref.id) ? "fuera de la copia parcial declarada"
+            : "adjunto fuera del límite de " + maxAttachments + " archivos por copia"));
         continue;
       }
       const live = await readRecord(SECURE_ATTACHMENTS, ref.id);
       if (!live) {
-        excludedAttachments.push({
-          id: ref.id,
-          reason: "ya no está en este dispositivo (la instantánea no duplica los archivos)"
-        });
+        excludedAttachments.push(await describeExcluded(ref.id, ref.metadata,
+          "ya no está en este dispositivo (la instantánea no duplica los archivos)"));
         continue;
       }
       try {
         await pushDecrypted(ref.id, live.envelope, ref.metadata);
       } catch (error) {
         quarantined.push({ kind: "attachment", id: ref.id, reason: quarantineReason(error) });
-        excludedAttachments.push({ id: ref.id, reason: "dañado" });
+        excludedAttachments.push(await describeExcluded(ref.id, ref.metadata, "dañado"));
         await setAttachmentIndexDamaged(ref.id, true, quarantineReason(error));
       }
     }
@@ -1594,6 +1811,7 @@
       attachments,
       quarantine: quarantined,
       excludedAttachments,
+      audiobookAttachmentIds,
       partial: excludedAttachments.length > 0
     };
   }
@@ -1714,7 +1932,7 @@
     getStorageStatus, requestStoragePersistence,
     saveEncryptedData, getEncryptedData, getDataMeta, saveSecurityConfig, getSecurityConfig, getSecurityLockout, saveSecurityLockout,
     saveEncryptedAttachment, getEncryptedAttachment, listEncryptedAttachments,
-    getAllEncryptedAttachments, getAllEncryptedAttachmentsWithReport, getEncryptedAttachmentsByIds, listAllEncryptedAttachments, updateEncryptedAttachmentMetadata, deleteEncryptedAttachment, deleteEncryptedDocumentAttachments, clearEncryptedAttachments, migrateEncryptedAttachmentMetadata, replaceEncryptedSnapshot, indexEncryptedAttachment,
+    getAllEncryptedAttachments, getAllEncryptedAttachmentsWithReport, getEncryptedAttachmentsByIds, listAllEncryptedAttachments, updateEncryptedAttachmentMetadata, getAttachmentMetadata, ensureAttachmentMetaIndex, deleteEncryptedAttachment, deleteEncryptedDocumentAttachments, clearEncryptedAttachments, migrateEncryptedAttachmentMetadata, replaceEncryptedSnapshot, indexEncryptedAttachment,
     getPrivateVaultConfig, savePrivateVaultConfig, listPrivateVaultEntries, savePrivateVaultEntry, deletePrivateVaultEntry, getPrivateVaultSnapshot, replacePrivateVaultSnapshot,
     getQuarantine,
     createAutoSnapshot, listAutoSnapshots, deleteAutoSnapshot, getAutoSnapshotPayload, getAutoSnapshotAttachmentMetadata, restoreAutoSnapshot, clearSnapshotAndIndexRecordsForWipe,

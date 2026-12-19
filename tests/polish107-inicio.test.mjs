@@ -153,7 +153,7 @@ test("el manejador finaliza, guarda de verdad y confirma con toast", () => {
   assert.match(handler, /id:"rec-"\+x\.id\+"-"\+nextDate/);
   // Mismo guardado cifrado que completar en Agenda.
   assert.match(handler, /if\(!await save\(\)\)/);
-  assert.match(handler, /toast\("✓ Tarea finalizada: «"\+x\.title\+"»\. Ya no aparecerá en Inicio\."\)/);
+  assert.match(handler, /toast\("✓ Tarea finalizada: «"\+x\.title\+"»\."\+\(created\?" La siguiente repetición ya está en tu agenda\.":" Ya no aparecerá en Inicio\."\)\)/);
   assert.match(handler, /render\(\)/);
 });
 

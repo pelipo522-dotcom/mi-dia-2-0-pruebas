@@ -246,6 +246,54 @@ function requestCurrentPosition(options){
    la fuente se declara en la propia interfaz. Sin clave ni cuenta. */
 var NOMINATIM_ENDPOINT = "https://nominatim.openstreetmap.org/search";
 var NOMINATIM_SOURCE_LABEL = "OpenStreetMap Nominatim";
+/* Timeout propio (auditoría 4, E-4): sin él, una red colgada —no
+   caída, colgada— dejaba «Buscando…» en pantalla hasta que Safari
+   resolviera. A los 10 s se aborta y se declara en español con
+   reintento; nunca un «consultando…» indefinido. */
+var NOMINATIM_TIMEOUT_MS = 10000;
+
+/* fetch con AbortController y carrera de timeout: aunque la
+   implementación de fetch ignore la señal, la promesa rechaza a
+   tiempo con un error marcado `code: "timeout"` para traducirlo.
+   `timeoutMs` es inyectable para las pruebas. */
+function fetchNominatim(fetchImpl, url, options){
+  var opts = options || {};
+  var timeoutMs = Number(opts.timeoutMs) > 0 ? Number(opts.timeoutMs) : NOMINATIM_TIMEOUT_MS;
+  var controller = null;
+  var init = { headers: { "Accept": "application/json" } };
+  if (typeof AbortController !== "undefined"){
+    controller = new AbortController();
+    init.signal = controller.signal;
+  }
+  var timer = null;
+  var timeout = new Promise(function(resolve, reject){
+    timer = setTimeout(function(){
+      if (controller){ try { controller.abort(); } catch (e) { /* ya abortada */ } }
+      var err = new Error("timeout");
+      err.code = "timeout";
+      err.timeoutMs = timeoutMs;
+      reject(err);
+    }, timeoutMs);
+    if (timer && typeof timer.unref === "function") timer.unref();
+  });
+  return Promise.race([
+    Promise.resolve().then(function(){ return fetchImpl(url, init); }),
+    timeout
+  ]).then(function(response){
+    if (timer) clearTimeout(timer);
+    return response;
+  }, function(err){
+    if (timer) clearTimeout(timer);
+    throw err;
+  });
+}
+function isTimeoutError(err){
+  return !!(err && (err.code === "timeout" || err.name === "AbortError"));
+}
+function timeoutSecondsText(err){
+  var ms = err && Number(err.timeoutMs) > 0 ? Number(err.timeoutMs) : NOMINATIM_TIMEOUT_MS;
+  return Math.max(1, Math.round(ms / 1000)) + " segundos";
+}
 
 function buildNominatimUrl(query){
   var q = String(query || "").trim();
@@ -289,12 +337,7 @@ function geocodePlace(query, options){
   if (!fetchImpl){
     return Promise.resolve({ error: "Este navegador no puede consultar " + NOMINATIM_SOURCE_LABEL + ". Escribe las coordenadas a mano o usa tu ubicación." });
   }
-  return Promise.resolve()
-    .then(function(){
-      return fetchImpl(buildNominatimUrl(q), {
-        headers: { "Accept": "application/json" }
-      });
-    })
+  return fetchNominatim(fetchImpl, buildNominatimUrl(q), opts)
     .then(function(response){
       if (!response || !response.ok){
         var status = response && response.status ? " (error " + response.status + ")" : "";
@@ -310,6 +353,10 @@ function geocodePlace(query, options){
       return { results: results };
     })
     .catch(function(err){
+      if (isTimeoutError(err)){
+        return { error: NOMINATIM_SOURCE_LABEL + " ha tardado más de " + timeoutSecondsText(err) +
+          " en responder y la búsqueda se ha cancelado. Comprueba la conexión y pulsa «Buscar coordenadas por nombre» para reintentarlo, o escribe las coordenadas a mano." };
+      }
       if (err && /^http/.test(String(err.message || ""))){
         return { error: NOMINATIM_SOURCE_LABEL + " no ha respondido bien" + String(err.message).slice(4) + ". Inténtalo dentro de un momento o escribe las coordenadas a mano." };
       }
@@ -383,12 +430,7 @@ function reverseGeocodePlace(latitude, longitude, options){
   if (!fetchImpl){
     return Promise.resolve({ error: "Este navegador no puede consultar " + NOMINATIM_SOURCE_LABEL + " para obtener el nombre. Escribe el nombre a mano." });
   }
-  return Promise.resolve()
-    .then(function(){
-      return fetchImpl(buildNominatimReverseUrl(lat, lon), {
-        headers: { "Accept": "application/json" }
-      });
-    })
+  return fetchNominatim(fetchImpl, buildNominatimReverseUrl(lat, lon), opts)
     .then(function(response){
       if (!response || !response.ok){
         var status = response && response.status ? " (error " + response.status + ")" : "";
@@ -404,6 +446,10 @@ function reverseGeocodePlace(latitude, longitude, options){
       return { result: result };
     })
     .catch(function(err){
+      if (isTimeoutError(err)){
+        return { error: NOMINATIM_SOURCE_LABEL + " ha tardado más de " + timeoutSecondsText(err) +
+          " en responder al buscar el nombre y la consulta se ha cancelado. Escribe el nombre a mano o pulsa «Usar mi ubicación» para reintentarlo; las coordenadas ya están rellenadas." };
+      }
       if (err && /^http/.test(String(err.message || ""))){
         return { error: NOMINATIM_SOURCE_LABEL + " no ha respondido bien" + String(err.message).slice(4) + " al buscar el nombre. Escribe el nombre a mano o inténtalo otra vez con «Usar mi ubicación»." };
       }
@@ -576,7 +622,7 @@ function attachCoordHelpers(form, options){
           : coords;
         setStatus("Ubicación encontrada. Buscando el nombre en " + NOMINATIM_SOURCE_LABEL + "…", false);
         return reverseGeocodePlace(effective.latitude, effective.longitude,
-          { fetchImpl: opts.fetchImpl })
+          { fetchImpl: opts.fetchImpl, timeoutMs: opts.timeoutMs })
           .then(function(outcome){
             if (!stillCurrent(myRun)) return;
             if (outcome.error){
@@ -639,7 +685,7 @@ function attachCoordHelpers(form, options){
     }
     setBusy(true);
     setStatus("Buscando «" + query + "» en " + NOMINATIM_SOURCE_LABEL + "…", false);
-    return geocodePlace(query, { fetchImpl: opts.fetchImpl })
+    return geocodePlace(query, { fetchImpl: opts.fetchImpl, timeoutMs: opts.timeoutMs })
       .then(function(outcome){
         if (!stillCurrent(myRun)) return;
         if (outcome.error){
@@ -732,7 +778,8 @@ window.MiDiaPlacesMap = Object.freeze({
   reverseGeocodePlace: reverseGeocodePlace,
   coordToolsHtml: coordToolsHtml,
   attachCoordHelpers: attachCoordHelpers,
-  NOMINATIM_SOURCE_LABEL: NOMINATIM_SOURCE_LABEL
+  NOMINATIM_SOURCE_LABEL: NOMINATIM_SOURCE_LABEL,
+  NOMINATIM_TIMEOUT_MS: NOMINATIM_TIMEOUT_MS
 });
 
 })();

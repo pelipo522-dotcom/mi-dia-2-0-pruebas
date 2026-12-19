@@ -705,9 +705,29 @@
     const quarantine = sanitizeQuarantineDeclaration(options.quarantine);
     if (quarantine.length) payload.quarantine = quarantine;
     // Copia parcial declarada (test.106): qué adjuntos quedan fuera
-    // viaja dentro de la propia copia cifrada, saneado.
-    const partialBackup = globalThis.MiDiaBackup97 && globalThis.MiDiaBackup97.sanitizePartialBackupDeclaration
-      ? globalThis.MiDiaBackup97.sanitizePartialBackupDeclaration(options.partialBackup) : null;
+    // viaja dentro de la propia copia cifrada, saneado. Auditoría 4
+    // (seguridad E-1): también los excluidos por ausencia/daño
+    // (options.excludedAttachments, p. ej. de una instantánea
+    // exportada) se fusionan en esa declaración dentro del archivo,
+    // para que al restaurar en otro iPhone se declare qué falta.
+    const backup97 = globalThis.MiDiaBackup97;
+    let partialBackup = null;
+    if (backup97 && typeof backup97.mergePartialBackupDeclaration === "function") {
+      partialBackup = backup97.mergePartialBackupDeclaration(
+        options.partialBackup, options.excludedAttachments,
+        { includedCount: packed.length, includedBytes: totalBytes });
+    } else if (backup97 && backup97.sanitizePartialBackupDeclaration) {
+      partialBackup = backup97.sanitizePartialBackupDeclaration(options.partialBackup);
+      if (!partialBackup && Array.isArray(options.excludedAttachments) &&
+          options.excludedAttachments.length) {
+        // Sin la fusión de backup97 no se exporta una copia parcial
+        // sin declarar: mejor un error visible que un archivo mudo.
+        throw new Error("No se ha podido declarar dentro de la copia qué archivos quedan fuera; no se ha creado el archivo. Cierra y vuelve a abrir la app e inténtalo de nuevo.");
+      }
+    } else if (Array.isArray(options.excludedAttachments) &&
+        options.excludedAttachments.length) {
+      throw new Error("No se ha podido declarar dentro de la copia qué archivos quedan fuera; no se ha creado el archivo. Cierra y vuelve a abrir la app e inténtalo de nuevo.");
+    }
     if (partialBackup) payload.partialBackup = partialBackup;
     const encryptedPayload = await MiDiaCrypto.encryptJson(backupKey, payload, "backup-payload", "mi-dia-backup-v" + BACKUP_FORMAT_VERSION);
     return {
@@ -738,7 +758,16 @@
         blob: new Blob([MiDiaCrypto.fromBase64(item.data)], { type: item.type || "application/octet-stream" })
       };
     });
-    return exportEncryptedBackup(password, snapshotPayload.data, attachments, { quarantine: snapshotPayload.quarantine, partialBackup: options && options.partialBackup });
+    /* Los adjuntos de la instantánea que ya no están en el
+       dispositivo o están dañados (snapshotPayload.excludedAttachments)
+       viajan declarados dentro del archivo, fusionados con la
+       parcialidad por tamaño/conteo del plan: al restaurar en otro
+       iPhone la copia se declara parcial por ese motivo también. */
+    return exportEncryptedBackup(password, snapshotPayload.data, attachments, {
+      quarantine: snapshotPayload.quarantine,
+      partialBackup: options && options.partialBackup,
+      excludedAttachments: snapshotPayload.excludedAttachments
+    });
   }
 
   async function decryptEncryptedBackup(raw, password) {
@@ -811,6 +840,11 @@
       : null;
     payload.formatVersion = BACKUP_FORMAT_VERSION;
     payload.quarantine = sanitizeQuarantineDeclaration(payload.quarantine);
+    payload.partialBackup = globalThis.MiDiaBackup97 &&
+      typeof globalThis.MiDiaBackup97.sanitizePartialBackupDeclaration === "function"
+      ? globalThis.MiDiaBackup97.sanitizePartialBackupDeclaration(payload.partialBackup)
+      : (payload.partialBackup && typeof payload.partialBackup === "object" &&
+          !Array.isArray(payload.partialBackup) ? payload.partialBackup : null);
     const seen = new Set();
     let totalBytes = 0;
     for (const item of payload.attachments) {

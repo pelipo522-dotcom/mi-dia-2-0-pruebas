@@ -39,6 +39,22 @@
     return keyDate(d);
   }
   function isDateKey(v) { return /^\d{4}-\d{2}-\d{2}$/.test(String(v || "")); }
+  // Fecha real del calendario (rechaza «2026-02-30»): un .ics con una
+  // fecha imposible lo rechaza Apple Calendar entero, sin decir cuál.
+  function isRealDateKey(v) {
+    if (!isDateKey(v)) return false;
+    var p = String(v).split("-").map(Number);
+    var d = new Date(Date.UTC(p[0], p[1] - 1, p[2]));
+    return d.getUTCFullYear() === p[0] && d.getUTCMonth() === p[1] - 1 && d.getUTCDate() === p[2];
+  }
+  // Hora «HH:MM» válida o "" (acepta «9:05» y segundos, que se recortan).
+  function normTime(v) {
+    var m = /^(\d{1,2}):(\d{2})(?::\d{2})?$/.exec(String(v || "").trim());
+    if (!m) return "";
+    var hh = Number(m[1]), mm = Number(m[2]);
+    if (hh > 23 || mm > 59) return "";
+    return pad(hh) + ":" + pad(mm);
+  }
   function fmtDay(key) {
     var d = new Date(key + "T12:00:00");
     if (Number.isNaN(d.getTime())) return String(key || "");
@@ -62,10 +78,21 @@
     var out = [];
     var seen = {};
     function push(item) {
-      if (!item || !isDateKey(item.date)) return;
-      if (item.date < from || item.date > to) return;
+      if (!item || !isRealDateKey(item.date)) return;
+      if (item.date > to) return;
+      if (item.date < from) {
+        // Un elemento que se repite y empezó antes del periodo sigue
+        // teniendo ocurrencias dentro: se exporta con su RRULE (o con
+        // ocurrencias acotadas) en vez de desaparecer de Apple
+        // Calendar. Solo se excluye si su repetición ya terminó.
+        var repeating = Boolean(repeatKindOf(item)) ||
+          (item.repeat && String(item.repeat) !== "No se repite");
+        if (!repeating) return;
+        if (isRealDateKey(item.repeatUntil) && item.repeatUntil < from) return;
+      }
       if (seen[item.uid]) return;
       seen[item.uid] = true;
+      item.exportFrom = from;
       out.push(item);
     }
     function base(kind, x, title) {
@@ -80,16 +107,46 @@
         place: x.place || x.venue || "",
         notes: x.notes || "",
         reminderAt: x.reminderAt || "",
+        // Repetición (tasks/events): viaja al .ics como RRULE; ver
+        // recurrenceLines. repeatUntil no existe hoy en el formulario,
+        // pero si un dato importado lo trae, se respeta como UNTIL.
+        repeat: x.repeat || "",
+        repeatUntil: x.repeatUntil || x.repeatEnd || "",
+        repeatAnchorDay: x.repeatAnchorDay || "",
         utcStart: "",
         durationMinutes: 0
       };
     }
 
     if (o.tasks !== false) {
+      var taskItems = [];
       arr(data && data.tasks).forEach(function (x) {
         if (!x || x.done || !isDateKey(x.date)) return;
         var item = base("task", x);
         item.notes = [x.category ? "Categoría: " + x.category : "", x.priority ? "Prioridad: " + x.priority : "", x.notes || ""].filter(Boolean).join(" · ");
+        taskItems.push(item);
+      });
+      // Una tarea repetida puede existir dos veces: la origen (vencida,
+      // sin completar) y la ocurrencia vigente que genera scheduling.js
+      // (id «rec-<origen>-<fecha>»). Exportar ambas con RRULE duplicaría
+      // la serie en Apple Calendar: se queda la ocurrencia vigente (la
+      // de fecha más tardía de cada origen) y la origen se omite.
+      var originOf = function (item) {
+        var m = /^task-rec-(.+)-\d{4}-\d{2}-\d{2}@mi-dia$/.exec(item.uid);
+        return m ? "task-" + m[1] + "@mi-dia" : "";
+      };
+      var latestRecByOrigin = {};
+      taskItems.forEach(function (item) {
+        var origin = originOf(item);
+        if (!origin) return;
+        if (!latestRecByOrigin[origin] || item.date > latestRecByOrigin[origin].date) {
+          latestRecByOrigin[origin] = item;
+        }
+      });
+      taskItems.forEach(function (item) {
+        var origin = originOf(item);
+        if (origin && latestRecByOrigin[origin] !== item) return;
+        if (!origin && latestRecByOrigin[item.uid]) return;
         push(item);
       });
     }
@@ -211,6 +268,155 @@
     return { task: "Tarea", event: "Evento", shift: "Turno", lesson: "Clase particular", sport: "Deporte" }[kind] || "Mi Todo";
   }
 
+  // ---------- Repetición en el .ics (RRULE) ----------
+  // Modelo existente (scheduling.js / formulario): repeat es
+  // «No se repite» | «Diaria» | «Semanal» | «Mensual», sin fecha de
+  // fin; la mensual conserva el día ancla recortando en meses cortos
+  // (31 ene -> 28 feb -> 31 mar). Se acepta además «Anual» y un
+  // repeatUntil importado, aunque el formulario no los ofrezca hoy.
+  var REPEAT_FREQ = { "Diaria": "DAILY", "Semanal": "WEEKLY", "Mensual": "MONTHLY", "Anual": "YEARLY",
+    "daily": "DAILY", "weekly": "WEEKLY", "monthly": "MONTHLY", "yearly": "YEARLY" };
+  var REPEAT_LABEL = { DAILY: "cada día", WEEKLY: "cada semana", MONTHLY: "cada mes", YEARLY: "cada año" };
+  function repeatKindOf(item) {
+    return REPEAT_FREQ[String((item && item.repeat) || "").trim()] || "";
+  }
+  function monthlyAnchorOf(item) {
+    var n = Number(item && item.repeatAnchorDay) || Number(String((item && item.date) || "").slice(8, 10));
+    return Number.isInteger(n) && n >= 1 && n <= 31 ? n : 0;
+  }
+  // Desfase de Europe/Madrid (ms) en un instante, para expresar el
+  // UNTIL en UTC como exige RFC 5545 cuando DTSTART lleva TZID.
+  function madridOffsetMs(utcMs) {
+    try {
+      var parts = new Intl.DateTimeFormat("en-GB", {
+        timeZone: TZID, year: "numeric", month: "2-digit", day: "2-digit",
+        hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
+      }).formatToParts(new Date(utcMs));
+      var get = function (type) {
+        var p = parts.filter(function (x) { return x.type === type; })[0];
+        return Number(p && p.value);
+      };
+      var asUtc = Date.UTC(get("year"), get("month") - 1, get("day"),
+        get("hour") % 24, get("minute"), get("second"));
+      return asUtc - Math.floor(utcMs / 1000) * 1000;
+    } catch (e) { return 3600000; }
+  }
+  // UNTIL inclusivo del día repeatUntil: para todo el día, la fecha;
+  // con hora, el fin de ese día en Madrid expresado en UTC.
+  function untilValue(item, allDay) {
+    if (!isRealDateKey(item.repeatUntil)) return "";
+    if (allDay) return item.repeatUntil.replace(/-/g, "");
+    var p = item.repeatUntil.split("-").map(Number);
+    var guess = Date.UTC(p[0], p[1] - 1, p[2], 23, 59, 59);
+    return icsDateTimeUtc(new Date(guess - madridOffsetMs(guess)));
+  }
+  // Ocurrencias mensuales con recorte al último día (semántica de la
+  // app) desde `fromKey` (o la fecha del elemento) durante un año o
+  // hasta repeatUntil. Solo para anclas 29/30, que RRULE no puede
+  // expresar: BYMONTHDAY=30 se saltaría febrero en Apple Calendar y
+  // BYMONTHDAY=-1 daría el 31 en meses largos; ninguna coincide con
+  // «30 ene -> 28 feb -> 30 mar». Con ancla 31 sí hay equivalencia
+  // exacta: BYMONTHDAY=-1 (último día) es justo lo que hace la app.
+  function boundedMonthlyDates(item) {
+    var anchor = monthlyAnchorOf(item);
+    var startKey = item.date;
+    var fromKey = isRealDateKey(item.exportFrom) && item.exportFrom > startKey
+      ? item.exportFrom : startKey;
+    var limitKey = addDays(fromKey, 366);
+    if (isRealDateKey(item.repeatUntil) && item.repeatUntil < limitKey) {
+      limitKey = item.repeatUntil;
+    }
+    var y = Number(startKey.slice(0, 4)), m = Number(startKey.slice(5, 7));
+    var dates = [];
+    for (var i = 0; i < 240 && dates.length < 14; i++) {
+      var occ = monthlyOccurrenceKey(anchor, y, m);
+      if (occ > limitKey) break;
+      if (occ >= fromKey && occ >= startKey) dates.push(occ);
+      m++; if (m > 12) { m = 1; y++; }
+    }
+    return dates;
+  }
+  // Líneas de repetición + nota para DESCRIPTION (nada silencioso:
+  // lo que no se puede expresar se declara en el propio evento).
+  // Devuelve {lines, note, firstDate} — firstDate solo cambia en el
+  // caso acotado, donde DTSTART es la primera ocurrencia exportada.
+  function recurrenceLines(item, allDay) {
+    var raw = String(item.repeat || "").trim();
+    if (!raw || raw === "No se repite") return { lines: [], note: "", firstDate: item.date };
+    if (isRealDateKey(item.repeatUntil) && item.repeatUntil < item.date) {
+      return { lines: [], firstDate: item.date,
+        note: "La repetición guardada terminaba el " + fmtDay(item.repeatUntil) +
+          ", antes de esta fecha: se ha exportado solo esta ocurrencia." };
+    }
+    var freq = repeatKindOf(item);
+    if (!freq) {
+      return { lines: [], firstDate: item.date,
+        note: "Repetición «" + raw + "» no exportable a Apple Calendar: se ha exportado solo esta ocurrencia. La repetición sigue activa dentro de Mi Todo." };
+    }
+    var until = untilValue(item, allDay);
+    var untilNote = until ? " hasta el " + fmtDay(item.repeatUntil) : "";
+    if (freq === "MONTHLY") {
+      var anchor = monthlyAnchorOf(item);
+      if (anchor === 29 || anchor === 30) {
+        var dates = boundedMonthlyDates(item);
+        if (dates.length) {
+          var value = function (key) {
+            return allDay ? key.replace(/-/g, "")
+              : icsDateTimeLocal(key, normTime(item.startTime) || "00:00");
+          };
+          var param = allDay ? ";VALUE=DATE" : ";TZID=" + TZID;
+          return {
+            lines: ["RDATE" + param + ":" + dates.slice(1).map(value).join(",")].filter(function (l) {
+              return dates.length > 1;
+            }),
+            firstDate: dates[0],
+            note: "Se repite cada mes el día " + anchor + " (en meses cortos, el último día). " +
+              "Apple Calendar no puede expresar ese recorte con una regla, así que se han exportado las ocurrencias hasta el " +
+              fmtDay(dates[dates.length - 1]) + "; vuelve a exportar desde Mi Todo para extenderlas."
+          };
+        }
+      }
+      var byDay = anchor === 31 ? ";BYMONTHDAY=-1" : (anchor ? ";BYMONTHDAY=" + anchor : "");
+      return {
+        lines: ["RRULE:FREQ=MONTHLY" + byDay + (until ? ";UNTIL=" + until : "")],
+        firstDate: item.date,
+        note: "Se repite cada mes" + (anchor === 31 ? " el último día" : anchor ? " el día " + anchor : "") + untilNote + "."
+      };
+    }
+    return {
+      lines: ["RRULE:FREQ=" + freq + (until ? ";UNTIL=" + until : "")],
+      firstDate: item.date,
+      note: "Se repite " + REPEAT_LABEL[freq] + untilNote + "."
+    };
+  }
+
+  // Fin defensivo de un elemento con hora: DTEND siempre posterior a
+  // DTSTART. Una endDate anterior a la fecha (el formulario la
+  // precargaba con hoy al crear un evento futuro) se ignora; si la
+  // hora de fin no supera la de inicio el mismo día, termina de
+  // madrugada del día siguiente; sin hora de fin, una hora (o la
+  // duración guardada). Devuelve {date, time}.
+  function timedEnd(item, startDate, startTime) {
+    var endTime = normTime(item.endTime);
+    // Duración en días guardada (endDate respecto a la fecha original);
+    // se traslada a la ocurrencia exportada si DTSTART se ha movido
+    // (ocurrencias acotadas). Una endDate anterior a la fecha se ignora.
+    var spanDays = isRealDateKey(item.endDate) && item.endDate > item.date
+      ? daysBetweenKeys(item.date, item.endDate) : 0;
+    var endDate = spanDays ? addDays(startDate, spanDays) : "";
+    if (endTime) {
+      if (endDate) return { date: endDate, time: endTime };
+      return { date: endTime > startTime ? startDate : addDays(startDate, 1), time: endTime };
+    }
+    if (endDate) return { date: endDate, time: startTime };
+    var mins = Number(item.durationMinutes) > 0 ? Number(item.durationMinutes) : 60;
+    var total = Number(startTime.slice(0, 2)) * 60 + Number(startTime.slice(3, 5)) + mins;
+    return {
+      date: addDays(startDate, Math.floor(total / 1440)),
+      time: pad(Math.floor(total / 60) % 24) + ":" + pad(total % 60)
+    };
+  }
+
   // items: salida de collectItems. opts: {alarmMinutes} (0 = sin aviso).
   // Si el elemento tiene reminderAt, el aviso usa esa fecha y hora
   // exactas; si no, usa la antelación elegida.
@@ -220,28 +426,35 @@
     var lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Mi Todo//ES",
       "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "X-WR-CALNAME:Mi Todo"];
     arr(items).forEach(function (x) {
-      if (!x || !isDateKey(x.date)) return;
-      var timed = Boolean(x.utcStart || x.startTime);
+      if (!x || !isRealDateKey(x.date)) return;
+      var utcStart = x.utcStart ? new Date(x.utcStart) : null;
+      if (utcStart && !Number.isFinite(utcStart.getTime())) utcStart = null;
+      var startTime = normTime(x.startTime);
+      var allDay = !utcStart && !startTime;
+      var recurrence = recurrenceLines(x, allDay);
+      var firstDate = isRealDateKey(recurrence.firstDate) ? recurrence.firstDate : x.date;
       lines.push("BEGIN:VEVENT");
       lines.push("UID:" + escapeIcs(x.uid));
       lines.push("DTSTAMP:" + stamp);
-      if (x.utcStart) {
-        var start = new Date(x.utcStart);
-        var end = new Date(start.getTime() + (Number(x.durationMinutes) || 120) * 60000);
-        lines.push("DTSTART:" + icsDateTimeUtc(start));
+      if (utcStart) {
+        var dur = Number(x.durationMinutes) > 0 ? Number(x.durationMinutes) : 120;
+        var end = new Date(utcStart.getTime() + dur * 60000);
+        lines.push("DTSTART:" + icsDateTimeUtc(utcStart));
         lines.push("DTEND:" + icsDateTimeUtc(end));
-      } else if (x.startTime) {
-        var endDate = x.endDate || x.date;
-        if (!x.endDate && x.endTime && x.endTime <= x.startTime) endDate = addDays(x.date, 1);
-        lines.push("DTSTART;TZID=" + TZID + ":" + icsDateTimeLocal(x.date, x.startTime));
-        lines.push("DTEND;TZID=" + TZID + ":" + icsDateTimeLocal(endDate, x.endTime || x.startTime));
+      } else if (startTime) {
+        var fin = timedEnd(x, firstDate, startTime);
+        lines.push("DTSTART;TZID=" + TZID + ":" + icsDateTimeLocal(firstDate, startTime));
+        lines.push("DTEND;TZID=" + TZID + ":" + icsDateTimeLocal(fin.date, fin.time));
       } else {
-        lines.push("DTSTART;VALUE=DATE:" + x.date.replace(/-/g, ""));
-        var inclusive = x.endDate || x.date;
-        lines.push("DTEND;VALUE=DATE:" + addDays(inclusive, 1).replace(/-/g, ""));
+        lines.push("DTSTART;VALUE=DATE:" + firstDate.replace(/-/g, ""));
+        var span = isRealDateKey(x.endDate) && x.endDate > x.date
+          ? daysBetweenKeys(x.date, x.endDate) : 0;
+        lines.push("DTEND;VALUE=DATE:" + addDays(firstDate, span + 1).replace(/-/g, ""));
       }
+      recurrence.lines.forEach(function (line) { lines.push(line); });
       lines.push("SUMMARY:" + escapeIcs(x.title));
-      var desc = ["Mi Todo · " + kindLabel(x.kind), x.notes || ""].filter(Boolean).join(" — ");
+      var desc = ["Mi Todo · " + kindLabel(x.kind), x.notes || "", recurrence.note || ""]
+        .filter(Boolean).join(" — ");
       lines.push("DESCRIPTION:" + escapeIcs(desc));
       if (x.place) lines.push("LOCATION:" + escapeIcs(x.place));
       lines.push("CATEGORIES:Mi Todo");
@@ -671,6 +884,7 @@
       '<button class="btn secondary" data-sync-open-calendar>Ir a la agenda</button></div>' +
       (lastExport ? '<small class="muted">Última exportación: ' + escHtml(lastExport) + '.</small>' : '') +
       '<p class="muted"><b>En tu iPhone:</b> pulsa «Descargar archivo .ics», abre Archivos → Descargas → mi-todo-calendario.ics, pulsa «Añadir todos» y elige el calendario. A partir de ahí los avisos suenan en Apple Calendar aunque Mi Todo esté cerrada.</p>' +
+      '<p class="muted"><b>Repeticiones:</b> las tareas y eventos que se repiten (diaria, semanal o mensual) viajan con su regla de repetición, así que en Apple Calendar se repiten igual que en Mi Todo, también más allá del periodo elegido. Excepción declarada en el propio evento: la repetición mensual de los días 29 y 30 se exporta como ocurrencias de un año, porque Apple Calendar no puede expresar «el 30, o el último día en meses cortos»; al reexportar se extienden.</p>' +
       '<p class="muted"><b>Cuando cambien tus datos:</b> vuelve aquí, descarga el archivo de nuevo y vuelve a importarlo. Apple Calendar actualiza los eventos existentes porque cada uno conserva su identificador; no se duplican.</p>' +
       '<p class="muted"><b>Importante:</b> no hay suscripción en vivo (webcal): sin servidor no es posible mantener el calendario actualizado solo. El archivo es una foto de tus datos en este momento. Dentro de Mi Todo, los recordatorios con fecha y hora solo suenan mientras la app está abierta.</p>' +
       '</section>';
@@ -763,7 +977,12 @@
       hideNotificationContent: hideNotificationContent,
       foldIcsLine: foldIcsLine,
       escapeIcs: escapeIcs,
-      icsDateTimeUtc: icsDateTimeUtc
+      icsDateTimeUtc: icsDateTimeUtc,
+      recurrenceLines: recurrenceLines,
+      timedEnd: timedEnd,
+      boundedMonthlyDates: boundedMonthlyDates,
+      isRealDateKey: isRealDateKey,
+      normTime: normTime
     }
   };
 

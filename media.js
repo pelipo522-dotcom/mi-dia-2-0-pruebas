@@ -267,7 +267,7 @@ function statusOptions(selected) {
 function starButtons(current, id) {
   var html = "";
   for (var i = 1; i <= 5; i++) {
-    html += "<button type=\"button\" class=\"btn " + (Number(current) === i ? "primary" : "secondary") +
+    html += "<button type=\"button\" class=\"btn star-btn " + (Number(current) === i ? "primary" : "secondary") +
       "\" data-media-star=\"" + esc(id) + ":" + i + "\" aria-pressed=\"" + (Number(current) === i) + "\" aria-label=\"Valorar con " + i + " de 5 estrellas\">" +
       (i <= Number(current || 0) ? "★" : "☆") + "</button>";
   }
@@ -278,7 +278,7 @@ function starButtons(current, id) {
 function mediaItemHtml(it) {
   var icon = KIND_ICONS[it.kind] || "🎬";
   var notes = it.notes ? "<small>" + esc(it.notes) + "</small>" : "";
-  var statusSelect = "<select data-media-status=\"" + esc(it.id) + "\" aria-label=\"Estado de " + esc(it.title) + "\">" +
+  var statusSelect = "<select class=\"filter-select\" data-media-status=\"" + esc(it.id) + "\" aria-label=\"Estado de " + esc(it.title) + "\">" +
     statusesFor(it.kind).map(function (s) {
       return "<option value=\"" + esc(s) + "\"" + (s === it.status ? " selected" : "") + ">" + esc(s) + "</option>";
     }).join("") + "</select>";
@@ -287,7 +287,7 @@ function mediaItemHtml(it) {
     "<small><span class=\"pill\">" + esc(it.kind) + "</span> " + esc(starsText(it.rating)) + "</small>" +
     notes +
     "<div class=\"toolbar\" style=\"margin-top:8px\">" + statusSelect + "</div>" +
-    "<div class=\"toolbar\" style=\"margin-top:8px\" role=\"group\" aria-label=\"Valoración de " + esc(it.title) + "\">" + starButtons(it.rating, it.id) + "</div>" +
+    "<div class=\"toolbar star-row\" style=\"margin-top:8px\" role=\"group\" aria-label=\"Valoración de " + esc(it.title) + "\">" + starButtons(it.rating, it.id) + "</div>" +
     "</div><button type=\"button\" class=\"btn secondary\" data-media-delete=\"" + esc(it.id) + "\" aria-label=\"Eliminar " + esc(it.title) + "\">Eliminar</button></div>";
 }
 
@@ -368,7 +368,7 @@ function render() {
     "<select id=\"mediaStatus\">" + statusesFor(d.kind).map(function (s) {
       return "<option value=\"" + esc(s) + "\"" + (s === d.status ? " selected" : "") + ">" + esc(s) + "</option>";
     }).join("") + "</select></div>" +
-    "<div class=\"field\"><label>Valoración</label><div class=\"toolbar\" role=\"group\" aria-label=\"Valoración inicial\">" +
+    "<div class=\"field\"><label>Valoración</label><div class=\"toolbar star-row\" role=\"group\" aria-label=\"Valoración inicial\">" +
     starButtons(d.rating, "new") + "</div></div>" +
     "<div class=\"field full\"><label for=\"mediaNotes\">Notas (opcional)</label>" +
     "<textarea id=\"mediaNotes\" maxlength=\"500\" placeholder=\"Qué te pareció, dónde la viste, con quién…\">" + esc(d.notes) + "</textarea></div>" +
@@ -376,8 +376,8 @@ function render() {
     "<div class=\"toolbar\"><button type=\"button\" class=\"btn primary\" data-media-action=\"add\">Añadir a mi lista</button></div>" +
     "<p class=\"muted\">La valoración es opcional: puedes añadir algo sin valorar y ponerle estrellas después, desde la lista.</p>" +
     "<div class=\"toolbar\" style=\"margin-top:14px\">" +
-    "<select id=\"mediaFilterKind\" aria-label=\"Filtrar por tipo\">" + kindOptions(state.filterKind) + "</select>" +
-    "<select id=\"mediaFilterStatus\" aria-label=\"Filtrar por estado\">" + statusOptions(state.filterStatus) + "</select>" +
+    "<select class=\"filter-select\" id=\"mediaFilterKind\" aria-label=\"Filtrar por tipo\">" + kindOptions(state.filterKind) + "</select>" +
+    "<select class=\"filter-select\" id=\"mediaFilterStatus\" aria-label=\"Filtrar por estado\">" + statusOptions(state.filterStatus) + "</select>" +
     "</div>" +
     (sorted.length
       ? "<div class=\"list\" style=\"margin-top:12px\">" + sorted.map(mediaItemHtml).join("") + "</div>"

@@ -194,12 +194,12 @@ function render() {
     "<div class=\"toolbar\"><button type=\"button\" class=\"btn primary\" data-home-add-item>Añadir al inventario</button></div>";
 
   html += "<div class=\"toolbar\" style=\"margin-top:16px\">" +
-    "<select id=\"homeRoomFilter\" aria-label=\"Filtrar por habitación\">" +
+    "<select class=\"filter-select\" id=\"homeRoomFilter\" aria-label=\"Filtrar por habitación\">" +
     "<option value=\"all\">Todas las habitaciones</option>" +
     rooms.map(function (r) {
       return "<option value=\"" + esc(r) + "\"" + (state.roomFilter === r ? " selected" : "") + ">" + esc(r) + "</option>";
     }).join("") + "</select>" +
-    "<select id=\"homeHasFilter\" aria-label=\"Filtrar por si se tiene\">" +
+    "<select class=\"filter-select\" id=\"homeHasFilter\" aria-label=\"Filtrar por si se tiene\">" +
     "<option value=\"all\"" + (state.hasFilter === "all" ? " selected" : "") + ">Lo tengo y lo que falta</option>" +
     "<option value=\"have\"" + (state.hasFilter === "have" ? " selected" : "") + ">Solo lo que tengo</option>" +
     "<option value=\"missing\"" + (state.hasFilter === "missing" ? " selected" : "") + ">Solo lo que falta</option>" +

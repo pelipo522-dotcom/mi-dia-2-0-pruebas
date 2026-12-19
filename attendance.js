@@ -1445,8 +1445,30 @@ var reportState = {
      «Alumnos» si estaba abierto, si no el informe completo)
      conservando periodo y desplazamiento. */
   studentDetail: null,
-  studentDetailScrollY: null
+  studentDetailScrollY: null,
+  /* Paginación «Mostrar más» (auditoría 4, E-2): nunca se pintan
+     miles de filas de golpe. Cada lista enseña una tanda y un
+     contador «Mostrando X de Y»; los totales del pie/resumen se
+     calculan sobre el total, no sobre la tanda visible. */
+  detailShown: 50,
+  studentShown: 50,
+  alumnoTableShown: 100,
+  materiaTableShown: 100,
+  alumnoCardsShown: 50
 };
+var REPORT_DETAIL_PAGE_SIZE = 50;
+var REPORT_TABLE_PAGE_SIZE = 100;
+function reportMoreHtml(kind, shown, total, label){
+  var visible = Math.min(shown, total);
+  if (total <= REPORT_DETAIL_PAGE_SIZE && visible >= total) return "";
+  var rest = total - visible;
+  return "<p class=\"clases-inf-note clases-inf-more\" role=\"status\">Mostrando " +
+    fmtNum(visible, 0) + " de " + fmtNum(total, 0) + " " + esc(label) + "." +
+    (rest > 0
+      ? " <button type=\"button\" class=\"btn secondary clases-inf-more-btn\" data-ci-more=\"" +
+        esc(kind) + "\">Mostrar más (" + fmtNum(rest, 0) + " restantes)</button>"
+      : "") + "</p>";
+}
 var reportModel = null;
 
 var FALLBACK_PALETTE = ["#c96f4a", "#7d9b76", "#d9a441", "#5b8a9e", "#d96c5f", "#9a8ab8", "#e8a87c", "#c98a9a", "#a3a35c", "#8a7a68"];
@@ -1534,6 +1556,8 @@ function injectReportStyles(){
     ".clases-inf-root .clases-inf-student-row-btn{flex:1 1 220px;min-width:0;min-height:44px;text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer}",
     ".clases-inf-root .clases-inf-student-row-btn b{display:block;font-size:16px;overflow-wrap:anywhere}",
     ".clases-inf-root .clases-inf-student-row-btn small{display:block;font-size:14px;color:var(--muted,#7d8980);line-height:1.5;overflow-wrap:anywhere}",
+    ".clases-inf-root .clases-inf-more{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:10px 0}",
+    ".clases-inf-root .clases-inf-more-btn{min-height:44px;font-size:15px}",
     "@media(min-width:700px){.clases-inf-root .clases-inf-stats{grid-template-columns:repeat(4,1fr)}}"
   ].join("\n");
   document.head.appendChild(style);
@@ -1604,7 +1628,7 @@ var ALUMNO_COLS = [
   { key: "pendiente", label: "Pendiente" },
   { key: "sinPrecioClases", label: "Sin precio" },
   { key: "asistenciaPct", label: "Asistencia" },
-  { key: "cancelaciones", label: "Cancel." },
+  { key: "cancelaciones", label: "Canceladas" },
   { key: "clasesSemana", label: "Clases/sem." },
   { key: "clasesMes", label: "Clases/mes" }
 ];
@@ -1616,7 +1640,7 @@ var MATERIA_COLS = [
   { key: "sinPrecioClases", label: "Sin precio" },
   { key: "alumnos", label: "Alumnos" },
   { key: "asistenciaPct", label: "Asistencia" },
-  { key: "cancelaciones", label: "Cancel." },
+  { key: "cancelaciones", label: "Canceladas" },
   { key: "clasesSemana", label: "Clases/sem." },
   { key: "clasesMes", label: "Clases/mes" }
 ];
@@ -1648,7 +1672,9 @@ function tableHtml(rows, cols, sort, tableId, studentLinks){
     var arrow = sort.key === c.key ? (sort.dir === 1 ? " ↑" : " ↓") : "";
     return "<th><button type=\"button\" class=\"clases-inf-sort\" data-ci-sort=\"" + tableId + "\" data-ci-sort-key=\"" + c.key + "\" aria-label=\"Ordenar por " + esc(c.label) + "\">" + esc(c.label) + arrow + "</button></th>";
   }).join("");
-  var body = sortedForTable(rows, sort).map(function(r){
+  var shown = tableId === "alumno" ? reportState.alumnoTableShown : reportState.materiaTableShown;
+  var sorted = sortedForTable(rows, sort);
+  var body = sorted.slice(0, shown).map(function(r){
     return "<tr>" + cols.map(function(c){
       /* En la comparativa por alumno, el nombre abre la lista de
          clases de ese alumno en el periodo (studentClasses). */
@@ -1659,6 +1685,8 @@ function tableHtml(rows, cols, sort, tableId, studentLinks){
     }).join("") + "</tr>";
   }).join("");
   return "<div class=\"clases-inf-table-wrap\"><table class=\"clases-inf-table\"><thead><tr>" + head + "</tr></thead><tbody>" + body + "</tbody></table></div>" +
+    reportMoreHtml(tableId === "alumno" ? "alumno-table" : "materia-table", shown, sorted.length,
+      tableId === "alumno" ? "alumnos" : "asignaturas") +
     "<p class=\"clases-inf-note\">Toca un encabezado para ordenar la tabla. Desliza de lado si no cabe entera.</p>";
 }
 function alumnoDetailHtml(a){
@@ -1897,7 +1925,9 @@ function detailHtml(model){
     attendance: reportData.attendance
   }, reportState.detail);
   var list = d.records.length
-    ? "<div class=\"clases-inf-detail-list\">" + d.records.map(detailRecordHtml).join("") + "</div>"
+    ? "<div class=\"clases-inf-detail-list\">" +
+      d.records.slice(0, reportState.detailShown).map(detailRecordHtml).join("") + "</div>" +
+      reportMoreHtml("detail", reportState.detailShown, d.records.length, "registros")
     : "<p class=\"clases-inf-warn\">Sin registros en este periodo.</p>";
   return "<section class=\"card clases-inf-section clases-inf-detail\">" +
     "<button type=\"button\" class=\"btn secondary clases-inf-back clases-inf-detail-back\" data-ci-detail-back>← Volver al resumen</button>" +
@@ -1916,6 +1946,7 @@ function openDetail(key){
       ? window.scrollY : null;
   } catch (e) { reportState.detailScrollY = null; }
   reportState.detail = key;
+  reportState.detailShown = REPORT_DETAIL_PAGE_SIZE;
   renderReport();
   try {
     if (reportRootEl && reportRootEl.scrollIntoView) reportRootEl.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -1948,7 +1979,7 @@ function studentDetailHtml(model){
     ? "← Volver a la lista de alumnos" : "← Volver al informe por alumno";
   var back = "<button type=\"button\" class=\"btn secondary clases-inf-back clases-inf-detail-back\" data-ci-student-back>" +
     esc(backLabel) + "</button>";
-  var rows = d.records.map(function(r){
+  var rows = d.records.slice(0, reportState.studentShown).map(function(r){
     var lines = studentClassLines(r);
     var main = "<b>" + esc(r.date ? fmtDate(r.date) : "Sin fecha válida") +
       " · " + esc(r.materia) + "</b>" +
@@ -1972,7 +2003,8 @@ function studentDetailHtml(model){
     "Toca una clase para abrir su ficha. Al cambiar de periodo se vuelve al resumen.</p>" +
     (abrirAlumno ? "<div class=\"clases-inf-detail-btns\">" + abrirAlumno + "</div>" : "") +
     (d.records.length
-      ? "<div class=\"clases-inf-detail-list\">" + rows + "</div>"
+      ? "<div class=\"clases-inf-detail-list\">" + rows + "</div>" +
+        reportMoreHtml("student", reportState.studentShown, d.records.length, "clases")
       : "<p class=\"clases-inf-warn\">Sin clases de " + esc(d.student.name) +
         " en este periodo. Prueba con un periodo más amplio, por ejemplo «Todo».</p>") +
     "<p class=\"clases-inf-detail-foot\"><b>" + esc(studentClassesFooterText(d)) + "</b></p>" +
@@ -1985,6 +2017,7 @@ function openStudentDetail(key){
       ? window.scrollY : null;
   } catch (e) { reportState.studentDetailScrollY = null; }
   reportState.studentDetail = key;
+  reportState.studentShown = REPORT_DETAIL_PAGE_SIZE;
   renderReport();
   try {
     if (reportRootEl && reportRootEl.scrollIntoView) reportRootEl.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -2038,7 +2071,7 @@ function renderReport(){
     (reportState.pdfBusy ? " disabled aria-busy=\"true\"" : "") + ">⬇ Descargar/compartir PDF</button>" +
     "<p class=\"clases-inf-pdf-status" + (reportState.pdfError ? " error" : "") +
     "\" data-ci-pdf-status role=\"status\" aria-live=\"polite\">" +
-    esc(reportState.pdfStatus || "El PDF se genera en este dispositivo con el periodo elegido (datos y gráficos como imagen). Nada se envía a ningún servidor; tú eliges dónde guardarlo o con quién compartirlo.") +
+    esc(reportState.pdfStatus || "El PDF se genera en este dispositivo con el periodo elegido (datos y gráficos como imagen), con un máximo de 30 páginas: si el periodo diera más, te avisaré antes de generarlo y podrás elegir un periodo más corto o las primeras 30 páginas declaradas en el propio PDF. Nada se envía a ningún servidor; tú eliges dónde guardarlo o con quién compartirlo.") +
     "</p>" + classListBlockHtml() + "</div>";
 
   if (reportState.studentDetail && !model.empty){
@@ -2088,7 +2121,7 @@ function renderReport(){
   }).join("");
   html += "<section class=\"card clases-inf-section\"><h3>Medias por periodo</h3>" +
     "<div class=\"clases-inf-table-wrap\"><table class=\"clases-inf-table clases-inf-medias\"><thead><tr>" +
-    "<th>Media</th><th>Clases</th><th>Horas</th><th>Importe</th><th>Cobrado</th><th>Cancel.</th></tr></thead><tbody>" +
+    "<th>Media</th><th>Clases</th><th>Horas</th><th>Importe</th><th>Cobrado</th><th>Canceladas</th></tr></thead><tbody>" +
     mediasRows + "</tbody></table></div>" +
     "<p class=\"clases-inf-note\">Medias calculadas sobre los " + model.period.days + " días del periodo elegido" +
     (model.medias.some(function(m){ return m.extrapolada; })
@@ -2130,7 +2163,9 @@ function renderReport(){
     "</section>";
   if (model.porAlumno.length){
     html += "<section class=\"card clases-inf-section\"><h3>Características de cada alumno</h3>" +
-      model.porAlumno.map(alumnoDetailHtml).join("") + "</section>";
+      model.porAlumno.slice(0, reportState.alumnoCardsShown).map(alumnoDetailHtml).join("") +
+      reportMoreHtml("alumno-cards", reportState.alumnoCardsShown, model.porAlumno.length, "alumnos") +
+      "</section>";
   }
 
   /* Por materia + estado */
@@ -2443,7 +2478,11 @@ function pdfAlumnoLines(a){
 
 /* reportPdfPlan(model, opts): plan puro del PDF (páginas y bloques con
    todo el texto y los gráficos que se dibujarán). opts:
-   {generatedAt, chartsAvailable}. No modifica el modelo. */
+   {generatedAt, chartsAvailable, maxPages}. Sin maxPages devuelve el
+   plan completo; con maxPages (p. ej. PDF_MAX_PAGES=30) lo acota a
+   esas primeras páginas y lo declara en la primera página del propio
+   PDF (truncated/fullPageCount), para que nunca salga un PDF de 93
+   páginas ni uno recortado en silencio. No modifica el modelo. */
 function reportPdfPlan(model, opts){
   var o = opts || {};
   var generatedAt = o.generatedAt || "";
@@ -2476,7 +2515,7 @@ function reportPdfPlan(model, opts){
 
     blocks.push(pdfHeadingBlock("Medias por periodo"));
     blocks.push(pdfTableBlock(
-      ["Media", "Clases", "Horas", "Importe", "Cobrado", "Cancel."],
+      ["Media", "Clases", "Horas", "Importe", "Cobrado", "Canceladas"],
       [300, 150, 150, 190, 190, 120],
       model.medias.map(function(m){
         return [m.label + (m.extrapolada ? " *" : ""), fmtNum(m.clases, 2), fmtNum(m.horas, 2),
@@ -2507,7 +2546,7 @@ function reportPdfPlan(model, opts){
       chart("alumnoImporte", "Importe de las clases por alumno", 420, "");
     if (model.porAlumno.length){
       blocks.push(pdfTableBlock(
-        ["Alumno", "Clases", "Horas", "Importe", "Cobrado", "Pendiente", "Sin precio", "Asist. %", "Cancel.", "Cl./sem.", "Cl./mes"],
+        ["Alumno", "Clases", "Horas", "Importe", "Cobrado", "Pendiente", "Sin precio", "Asist. %", "Canceladas", "Cl./sem.", "Cl./mes"],
         [200, 65, 65, 110, 110, 110, 85, 85, 70, 95, 105],
         model.porAlumno.map(function(a){
           return [a.name, fmtNum(a.clases, 0), fmtNum(a.horas, 2).replace(/,00$/, ""),
@@ -2527,7 +2566,7 @@ function reportPdfPlan(model, opts){
       chart("materiaDonut", "Clases por asignatura", 460, "");
     if (model.porMateria.length){
       blocks.push(pdfTableBlock(
-        ["Asignatura", "Clases", "Horas", "Importe", "Sin precio", "Alumnos", "Asist. %", "Cancel.", "Cl./sem.", "Cl./mes"],
+        ["Asignatura", "Clases", "Horas", "Importe", "Sin precio", "Alumnos", "Asist. %", "Canceladas", "Cl./sem.", "Cl./mes"],
         [240, 75, 75, 130, 90, 90, 105, 80, 105, 110],
         model.porMateria.map(function(m){
           return [m.name, fmtNum(m.clases, 0), fmtNum(m.horas, 2).replace(/,00$/, ""),
@@ -2559,6 +2598,21 @@ function reportPdfPlan(model, opts){
   }
 
   var pages = paginatePdfBlocks(blocks);
+  var maxPages = Number.isSafeInteger(o.maxPages) && o.maxPages > 0 ? o.maxPages : null;
+  var truncated = false, fullPageCount = pages.length, truncationNote = "";
+  if (maxPages && pages.length > maxPages){
+    truncated = true;
+    truncationNote = "PDF acotado: el informe completo de este periodo supera el máximo de " +
+      maxPages + " páginas por PDF, así que este archivo contiene solo las primeras " +
+      maxPages + " páginas. Las cifras del resumen son las del periodo completo, pero el " +
+      "detalle por alumno y por asignatura puede quedar incompleto. Para el informe " +
+      "completo, elige un periodo más corto y vuelve a generar el PDF.";
+    var declaredBlocks = [pdfHeadingBlock("Informe acotado a " + maxPages + " páginas"),
+      pdfNoteBlock(truncationNote, true)].concat(blocks);
+    pages = paginatePdfBlocks(declaredBlocks);
+    fullPageCount = pages.length;
+    pages = pages.slice(0, maxPages);
+  }
   var base = "informe-clases-" + model.period.id + "-" + model.period.start + "--" + model.period.end;
   return {
     title: "Mi Todo — Informe de clases",
@@ -2574,7 +2628,11 @@ function reportPdfPlan(model, opts){
     baseName: base,
     usableHeight: PDF_USABLE_H,
     pages: pages,
-    pageCount: pages.length
+    pageCount: pages.length,
+    maxPages: maxPages || PDF_MAX_PAGES,
+    truncated: truncated,
+    fullPageCount: fullPageCount,
+    truncationNote: truncationNote
   };
 }
 
@@ -2753,9 +2811,13 @@ function canvasToJpegFile(canvas, name){
 
 /* buildReportPdf(opts): genera el PDF completo en el dispositivo.
    opts opcional: {lessons, students, attendance, period, today,
-   generatedAt, money, dateText}. Sin opts usa los datos y el periodo
-   que se están viendo. Devuelve Promise<{blob, name, pages, charts,
-   chartsAvailable, failedCharts, plan}>. Lanza errores en español. */
+   generatedAt, money, dateText, model, plan, allowTruncated}. Sin
+   opts usa los datos y el periodo que se están viendo. Si el plan
+   supera PDF_MAX_PAGES y no se pasa allowTruncated, lanza un error
+   visible con la salida (periodo más corto); con allowTruncated
+   genera solo las primeras páginas, declarado en el propio PDF.
+   Devuelve Promise<{blob, name, pages, charts, chartsAvailable,
+   failedCharts, plan, truncated, fullPageCount}>. */
 async function buildReportPdf(opts){
   var o = opts || {};
   if (o.money) reportDeps.money = o.money;
@@ -2771,10 +2833,15 @@ async function buildReportPdf(opts){
     day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit"
   });
   var chartsAvailable = !!chartsApi();
-  var plan = reportPdfPlan(model, { generatedAt: generatedAt, chartsAvailable: chartsAvailable });
+  var plan = o.plan || reportPdfPlan(model, {
+    generatedAt: generatedAt, chartsAvailable: chartsAvailable,
+    maxPages: o.allowTruncated ? PDF_MAX_PAGES : null
+  });
   if (plan.pageCount > PDF_MAX_PAGES)
-    throw new Error("El informe es demasiado largo para un PDF (más de " + PDF_MAX_PAGES +
-      " páginas). Elige un periodo más corto e inténtalo de nuevo.");
+    throw new Error("El informe es demasiado largo para un PDF (" + plan.pageCount +
+      " páginas; el máximo es " + PDF_MAX_PAGES +
+      "). Elige un periodo más corto e inténtalo de nuevo, o genera solo las primeras " +
+      PDF_MAX_PAGES + " páginas declarándolo en el PDF.");
   if (typeof window === "undefined" || !window.MiDiaPDF || typeof window.MiDiaPDF.build !== "function")
     throw new Error("La creación de PDF no está disponible en este dispositivo. Cierra y vuelve a abrir la app e inténtalo de nuevo.");
   if (typeof document === "undefined" || typeof document.createElement !== "function")
@@ -2795,7 +2862,8 @@ async function buildReportPdf(opts){
   if (!pdf) throw new Error("No se pudo crear el PDF del informe.");
   return { blob: pdf, name: plan.fileName, pages: plan.pageCount,
     charts: plan.charts.length, chartsAvailable: chartsAvailable,
-    failedCharts: failedCharts, plan: plan };
+    failedCharts: failedCharts, plan: plan,
+    truncated: !!plan.truncated, fullPageCount: plan.fullPageCount || plan.pageCount };
 }
 
 /* ---------- Botón «Descargar/compartir PDF»: estado y entrega ---------- */
@@ -2858,6 +2926,58 @@ async function exportReportPdf(){
     toast("Ya se está generando un PDF de clases; espera a que termine.");
     return;
   }
+  /* Declaración ANTES de generar (auditoría 4, E-2): se planifica
+     primero y, si el periodo daría más de PDF_MAX_PAGES páginas, se
+     avisa con el número exacto y se ofrece generar solo las primeras
+     páginas (declarado dentro del PDF) o cancelar y elegir un
+     periodo más corto. Nunca un PDF gigante ni recortado en silencio.
+     Requiere reportDeps.confirm (confirmDialog de app.js). */
+  var preModel = null, prePlan = null, allowTruncated = false;
+  try {
+    preModel = classReport(reportData.lessons, {
+      period: reportState.period,
+      students: reportData.students,
+      attendance: reportData.attendance
+    });
+    var generatedAt = new Date().toLocaleString("es-ES", {
+      day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit"
+    });
+    prePlan = reportPdfPlan(preModel, {
+      generatedAt: generatedAt, chartsAvailable: !!chartsApi()
+    });
+    if (prePlan.pageCount > PDF_MAX_PAGES){
+      var longMsg = "El informe de este periodo daría un PDF de " + prePlan.pageCount +
+        " páginas y el máximo prudente es " + PDF_MAX_PAGES +
+        ". Puedes generar solo las primeras " + PDF_MAX_PAGES +
+        " páginas (quedará declarado en la primera página del PDF y el detalle puede quedar incompleto) " +
+        "o cancelar y elegir un periodo más corto para el informe completo.";
+      setPdfStatus(longMsg, true);
+      toast(longMsg);
+      if (typeof reportDeps.confirm !== "function"){
+        setPdfStatus(longMsg + " No se ha generado ningún PDF: elige un periodo más corto.", true);
+        return;
+      }
+      var acceptTruncated = await reportDeps.confirm(longMsg,
+        "Informe demasiado largo para un PDF",
+        "Generar primeras " + PDF_MAX_PAGES + " páginas");
+      if (!acceptTruncated){
+        var cancelledMsg = "No se ha generado ningún PDF. Elige un periodo más corto para el informe completo.";
+        setPdfStatus(cancelledMsg, false);
+        toast(cancelledMsg);
+        return;
+      }
+      allowTruncated = true;
+      prePlan = reportPdfPlan(preModel, {
+        generatedAt: generatedAt, chartsAvailable: !!chartsApi(), maxPages: PDF_MAX_PAGES
+      });
+    }
+  } catch (error) {
+    var planMsg = "No se ha podido preparar el PDF del informe: " +
+      ((error && error.message) || "error desconocido") + ". No se ha generado ningún PDF.";
+    setPdfStatus(planMsg, true);
+    toast(planMsg);
+    return;
+  }
   try {
     if (reportDeps.confirmPlainExport && !(await reportDeps.confirmPlainExport("el PDF del informe de clases"))){
       setPdfStatus("Exportación cancelada. No se ha generado ningún PDF.", false);
@@ -2875,9 +2995,15 @@ async function exportReportPdf(){
   setPdfStatus("Generando el PDF del informe en este dispositivo…", false);
   toast("Generando el PDF del informe…");
   try {
-    var result = await buildReportPdf();
+    var result = await buildReportPdf({
+      model: preModel, plan: prePlan, allowTruncated: allowTruncated
+    });
     var delivered = await deliverReportPdf(result);
     var message = delivered.message;
+    if (!delivered.cancelled && result.truncated)
+      message += " Ojo: es un PDF acotado a las primeras " + result.pages +
+        " páginas de " + result.fullPageCount +
+        ", declarado en su primera página; para el informe completo elige un periodo más corto.";
     if (!delivered.cancelled && !result.chartsAvailable)
       message += " Ojo: va sin gráficos porque no se pudieron cargar en este dispositivo; las cifras y tablas están completas.";
     if (!delivered.cancelled && result.failedCharts.length)
@@ -3392,7 +3518,7 @@ function classListPdfPlan(model, opts){
   if (model.student.mode === "todos" && model.porAlumno.length > 1){
     blocks.push(pdfHeadingBlock("Subtotales por alumno"));
     blocks.push(pdfTableBlock(
-      ["Alumno", "Dadas", "Cancel.", "Program.", "Horas dadas", "Cobrado", "Pendiente", "Importe dadas"],
+      ["Alumno", "Dadas", "Canceladas", "Program.", "Horas dadas", "Cobrado", "Pendiente", "Importe dadas"],
       [260, 85, 95, 105, 120, 145, 145, 145],
       model.porAlumno.map(function(a){
         var s = a.totals;
@@ -3635,9 +3761,19 @@ function onReportChange(e){
 }
 function onReportClick(e){
   var t = e.target && e.target.closest
-    ? e.target.closest("[data-ci-open],[data-ci-close],[data-ci-period],[data-ci-sort],[data-ci-pdf],[data-ci-list-pdf],[data-ci-detail],[data-ci-detail-back],[data-ci-student],[data-ci-student-back]")
+    ? e.target.closest("[data-ci-open],[data-ci-close],[data-ci-period],[data-ci-sort],[data-ci-pdf],[data-ci-list-pdf],[data-ci-detail],[data-ci-detail-back],[data-ci-student],[data-ci-student-back],[data-ci-more]")
     : null;
   if (!t) return;
+  if (t.hasAttribute("data-ci-more")){
+    var moreKind = t.getAttribute("data-ci-more");
+    if (moreKind === "detail") reportState.detailShown += REPORT_DETAIL_PAGE_SIZE;
+    else if (moreKind === "student") reportState.studentShown += REPORT_DETAIL_PAGE_SIZE;
+    else if (moreKind === "alumno-table") reportState.alumnoTableShown += REPORT_TABLE_PAGE_SIZE;
+    else if (moreKind === "materia-table") reportState.materiaTableShown += REPORT_TABLE_PAGE_SIZE;
+    else if (moreKind === "alumno-cards") reportState.alumnoCardsShown += REPORT_DETAIL_PAGE_SIZE;
+    renderReport();
+    return;
+  }
   if (t.hasAttribute("data-ci-list-pdf")){
     exportClassListPdf().catch(function(e){
       var msg = "No se ha podido generar el PDF del listado: " + ((e && e.message) || "error desconocido");
@@ -3667,6 +3803,11 @@ function onReportClick(e){
     reportState.detailScrollY = null;
     reportState.studentDetail = null;
     reportState.studentDetailScrollY = null;
+    reportState.detailShown = REPORT_DETAIL_PAGE_SIZE;
+    reportState.studentShown = REPORT_DETAIL_PAGE_SIZE;
+    reportState.alumnoTableShown = REPORT_TABLE_PAGE_SIZE;
+    reportState.materiaTableShown = REPORT_TABLE_PAGE_SIZE;
+    reportState.alumnoCardsShown = REPORT_DETAIL_PAGE_SIZE;
     /* El aviso del PDF anterior era de otro periodo: se limpia para
        no confundir (si se está generando, se conserva su estado). */
     if (!reportState.pdfBusy){ reportState.pdfStatus = ""; reportState.pdfError = false; }
@@ -3679,6 +3820,8 @@ function onReportClick(e){
     var sort = table === "materia" ? reportState.sortMateria : reportState.sortAlumno;
     if (sort.key === key) sort.dir = -sort.dir;
     else { sort.key = key; sort.dir = key === "name" ? 1 : -1; }
+    if (table === "materia") reportState.materiaTableShown = REPORT_TABLE_PAGE_SIZE;
+    else reportState.alumnoTableShown = REPORT_TABLE_PAGE_SIZE;
     renderReport();
   }
 }
@@ -3776,6 +3919,9 @@ window.MiDiaAttendance = Object.freeze({
   closeReport: closeReport,
   /* PDF del informe completo de clases (punto 3) */
   reportPdfPlan: reportPdfPlan,
+  REPORT_PDF_MAX_PAGES: PDF_MAX_PAGES,
+  REPORT_DETAIL_PAGE_SIZE: REPORT_DETAIL_PAGE_SIZE,
+  REPORT_TABLE_PAGE_SIZE: REPORT_TABLE_PAGE_SIZE,
   buildReportPdf: buildReportPdf,
   exportReportPdf: exportReportPdf,
   /* PDF listado de clases (alumno concreto o Todos los alumnos) */

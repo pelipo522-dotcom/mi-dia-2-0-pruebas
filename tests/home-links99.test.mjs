@@ -137,18 +137,18 @@ test("buildMatchEvent prepara el evento de Agenda vinculado al partido", () => {
 });
 
 /* ---------- Versiones de test.99 ---------- */
-test("APP_BUILD es test.107, la caché es v177 y los pins son coherentes", () => {
-  assert.match(app, /const APP_BUILD="2\.0\.0-test\.107"/);
-  assert.match(sw, /mi-dia-2-0-v177/);
-  assert.ok(html.includes("styles.css?v=61"));
-  assert.ok(html.includes("app.js?v=137"));
-  assert.ok(html.includes("sports.js?v=31"));
-  assert.ok(html.includes("reminders.js?v=8"));
-  assert.match(sw, /"\.\/app\.js\?v=137"/);
-  assert.match(sw, /"\.\/styles\.css\?v=61"/);
-  assert.match(sw, /"\.\/sports\.js\?v=31"/);
-  assert.match(sw, /"\.\/reminders\.js\?v=8"/);
-  assert.ok(release.includes("Build: 2.0.0-test.107"));
+test("APP_BUILD es test.108, la caché es v178 y los pins son coherentes", () => {
+  assert.match(app, /const APP_BUILD="2\.0\.0-test\.108"/);
+  assert.match(sw, /mi-dia-2-0-v178/);
+  assert.ok(html.includes("styles.css?v=62"));
+  assert.ok(html.includes("app.js?v=138"));
+  assert.ok(html.includes("sports.js?v=32"));
+  assert.ok(html.includes("reminders.js?v=9"));
+  assert.match(sw, /"\.\/app\.js\?v=138"/);
+  assert.match(sw, /"\.\/styles\.css\?v=62"/);
+  assert.match(sw, /"\.\/sports\.js\?v=32"/);
+  assert.match(sw, /"\.\/reminders\.js\?v=9"/);
+  assert.ok(release.includes("Build: 2.0.0-test.108"));
   assert.match(release, /Partidos y eventos tocables en Inicio/);
 });
 
@@ -173,7 +173,7 @@ test("itemRow hace tocable el título del evento y marca el partido vinculado", 
   assert.match(app, /data-event-highlight/);
   // Editar y borrar siguen existiendo y no se tocan.
   assert.match(app, /data-edit="'\+k\+':'\+esc\(x\.id\)\+'">Editar · adjuntar/);
-  assert.match(app, /data-delete="'\+k\+':'\+esc\(x\.id\)\+'">×/);
+  assert.match(app, /data-delete="'\+k\+':'\+esc\(x\.id\)\+'" aria-label="Eliminar /);
 });
 
 /* ---------- Diálogos de detalle ---------- */

@@ -323,7 +323,7 @@ function comboFieldHtml(id, label, presets, usedValues, current){
 
 function noteFieldHtml(current){
   var chips = NOTE_SUGGESTIONS.map(function(s){
-    return "<button type=\"button\" class=\"item-action\" data-sp-note-suggestion=\"" + esc(s) + "\">" + esc(s) + "</button>";
+    return "<button type=\"button\" class=\"item-action\" data-sp-note-suggestion=\"" + esc(s) + "\" aria-label=\"Añadir a observaciones: " + esc(s) + "\">" + esc(s) + "</button>";
   }).join("");
   return "<div class=\"field full\"><label for=\"spNote\">Observaciones (opcional)</label>" +
     "<input id=\"spNote\" type=\"text\" list=\"spNoteList\" maxlength=\"" + MAX_NOTE + "\" autocomplete=\"off\" " +

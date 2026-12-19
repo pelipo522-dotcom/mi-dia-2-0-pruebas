@@ -230,12 +230,12 @@ test("B-42 cancelar el diálogo de contraseña avisa de que nada se ha modificad
 
 /* ---------- Guarda: no se tocó ninguna versión ---------- */
 test("Línea B no cambia números de versión", () => {
-  assert.ok(app.includes('APP_BUILD="2.0.0-test.107"'), "APP_BUILD debe ser test.107 tras la subida de versión (línea E)");
+  assert.ok(app.includes('APP_BUILD="2.0.0-test.108"'), "APP_BUILD debe ser test.108 tras la subida de versión (línea E)");
 });
 
 /* ---------- E (cierre): el aviso de conflicto de B-02 no lo tapa el formulario ---------- */
 test("E: el formulario de documento muestra el aviso de conflicto, no el mensaje genérico", () => {
   assert.ok(app.includes("lastSaveErrorCode"), "falta el registro del último error de guardado");
   assert.ok(app.includes('lastSaveErrorCode=error?.code||"SAVE_FAILED"'), "save() debe registrar el código del error");
-  assert.ok(app.includes('lastSaveErrorCode==="DATA_VERSION_CONFLICT"?"Otra pestaña ha guardado cambios más recientes; recarga antes de seguir.":"No se pudieron guardar los datos del documento."'), "el formulario debe repetir el aviso de conflicto al fallar por otra pestaña");
+  assert.ok(app.includes('lastSaveErrorCode==="DATA_VERSION_CONFLICT"?"Otra pestaña ha guardado cambios más recientes; recarga antes de seguir.":"No se pudieron guardar los datos. El cambio no se ha aplicado; revisa el formulario y vuelve a guardar."'), "el formulario debe repetir el aviso de conflicto al fallar por otra pestaña");
 });

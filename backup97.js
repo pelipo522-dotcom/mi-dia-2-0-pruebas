@@ -367,6 +367,16 @@ function markFilesCopySaved(settings) {
    keepExistingAttachments); si no están, se declara cuáles faltan. */
 var BACKUP_ATTACHMENT_LIMIT_BYTES = 40 * 1024 * 1024;
 var BACKUP_ATTACHMENT_WARN_BYTES = 30 * 1024 * 1024;
+/* Máximo de adjuntos que entran en una copia (formato/restauración).
+   Auditoría 4 (E-7): por encima de 5.000 adjuntos la copia de datos
+   sigue siendo posible: el plan incluye hasta este límite (y el de
+   tamaño) y declara el resto como parcial, nunca lanza antes de
+   planificar. */
+var BACKUP_ATTACHMENT_LIMIT_COUNT = 5000;
+/* Excluidos que la declaración dentro de la copia puede nombrar uno
+   a uno; si hubiera más, se declara el total y que la lista va
+   recortada (declarationTruncated), nunca en silencio. */
+var PARTIAL_DECLARATION_MAX_EXCLUDED = 20000;
 
 function attachmentIdSet(value) {
   var set = new Set();
@@ -388,7 +398,8 @@ function attachmentTotals(items, audiobookAttachmentIds) {
     invalidCount: 0,
     limitBytes: BACKUP_ATTACHMENT_LIMIT_BYTES,
     warnBytes: BACKUP_ATTACHMENT_WARN_BYTES,
-    overWarn: false, overLimit: false
+    limitCount: BACKUP_ATTACHMENT_LIMIT_COUNT,
+    overWarn: false, overLimit: false, overCount: false
   };
   (Array.isArray(items) ? items : []).forEach(function (item) {
     if (!item || typeof item.id !== "string" || !item.id ||
@@ -408,6 +419,7 @@ function attachmentTotals(items, audiobookAttachmentIds) {
   });
   totals.overWarn = totals.totalBytes > totals.warnBytes;
   totals.overLimit = totals.totalBytes > totals.limitBytes;
+  totals.overCount = totals.count > totals.limitCount;
   return totals;
 }
 
@@ -416,6 +428,9 @@ function planPartialBackup(items, options) {
   var limitBytes = Number.isSafeInteger(opts.limitBytes) && opts.limitBytes > 0
     ? opts.limitBytes
     : BACKUP_ATTACHMENT_LIMIT_BYTES;
+  var limitCount = Number.isSafeInteger(opts.limitCount) && opts.limitCount > 0
+    ? opts.limitCount
+    : BACKUP_ATTACHMENT_LIMIT_COUNT;
   var audiobookIds = attachmentIdSet(opts.audiobookAttachmentIds);
   var totals = attachmentTotals(items, audiobookIds);
   var valid = [], excluded = [];
@@ -449,19 +464,22 @@ function planPartialBackup(items, options) {
   });
   var included = [], includedBytes = 0;
   ordered.forEach(function (item) {
-    if (includedBytes + item.size <= limitBytes) {
+    if (included.length < limitCount && includedBytes + item.size <= limitBytes) {
       included.push(item);
       includedBytes += item.size;
     } else {
+      var byCount = included.length >= limitCount;
       excluded.push({
         id: item.id,
         documentId: item.documentId,
         name: item.name,
         size: item.size,
         isAudiobook: item.isAudiobook,
-        reason: item.isAudiobook
-          ? "PDF de Audiolibro que no cabe en el límite de 40 MB de adjuntos por copia"
-          : "adjunto que no cabe en el límite de 40 MB de adjuntos por copia"
+        reason: byCount
+          ? "adjunto fuera del límite de " + limitCount + " archivos por copia"
+          : (item.isAudiobook
+            ? "PDF de Audiolibro que no cabe en el límite de 40 MB de adjuntos por copia"
+            : "adjunto que no cabe en el límite de 40 MB de adjuntos por copia")
       });
     }
   });
@@ -470,6 +488,8 @@ function planPartialBackup(items, options) {
   return {
     partial: excluded.length > 0,
     limitBytes: limitBytes,
+    limitCount: limitCount,
+    totalCount: totals.count + totals.invalidCount,
     included: included,
     includedIds: included.map(function (item) { return item.id; }),
     excluded: excluded,
@@ -487,25 +507,85 @@ function planPartialBackup(items, options) {
 /* Declaración que viaja DENTRO de la copia cifrada (payload.partialBackup)
    para que al restaurarla se sepa exactamente qué quedó fuera. Solo
    nombres/tamaños de adjuntos, dentro del cifrado de la copia. */
+function sanitizeExcludedItem(item) {
+  return {
+    id: String((item && item.id) || "").slice(0, 256),
+    documentId: String((item && item.documentId) || "").slice(0, 256),
+    name: String((item && item.name) || "archivo").slice(0, 255),
+    size: item && Number.isSafeInteger(item.size) && item.size >= 0 ? item.size : 0,
+    isAudiobook: !!(item && item.isAudiobook),
+    reason: String((item && item.reason) || "").slice(0, 200)
+  };
+}
+
 function partialBackupDeclaration(plan) {
   if (!plan || !plan.partial) return null;
+  var excluded = plan.excluded.slice(0, PARTIAL_DECLARATION_MAX_EXCLUDED)
+    .map(sanitizeExcludedItem);
   return {
     partial: true,
     limitBytes: plan.limitBytes,
+    limitCount: plan.limitCount || BACKUP_ATTACHMENT_LIMIT_COUNT,
     includedCount: plan.included.length,
     includedBytes: plan.includedBytes,
     excludedCount: plan.excluded.length,
     excludedBytes: plan.excludedBytes,
-    excluded: plan.excluded.slice(0, 5000).map(function (item) {
-      return {
-        id: String(item.id || "").slice(0, 256),
-        documentId: String(item.documentId || "").slice(0, 256),
-        name: String(item.name || "archivo").slice(0, 255),
-        size: Number.isSafeInteger(item.size) && item.size >= 0 ? item.size : 0,
-        isAudiobook: !!item.isAudiobook,
-        reason: String(item.reason || "").slice(0, 200)
-      };
-    })
+    declarationTruncated: plan.excluded.length > excluded.length,
+    excluded: excluded
+  };
+}
+
+/* Fusiona una declaración parcial (del plan por tamaño/conteo) con
+   adjuntos excluidos por otro motivo —p. ej. los de una instantánea
+   exportada que ya no están en el dispositivo o están dañados
+   (db.js getAutoSnapshotPayload excludedAttachments)— para que la
+   parcialidad conste DENTRO del archivo exportado igual que en la
+   copia manual (auditoría 4, seguridad E-1). Sin duplicar ids: el
+   motivo más concreto (ausente/dañado) manda sobre el del plan.
+   Devuelve null si no hay nada que declarar. */
+function mergePartialBackupDeclaration(declaration, extraExcluded, options) {
+  var opts = options || {};
+  var base = sanitizePartialBackupDeclaration(declaration);
+  var byId = new Map(), anonymous = [];
+  function add(item, override) {
+    if (!item || typeof item !== "object") return;
+    var clean = sanitizeExcludedItem(item);
+    if (!clean.id) { anonymous.push(clean); return; }
+    if (override || !byId.has(clean.id)) {
+      var previous = byId.get(clean.id);
+      if (previous) {
+        clean = {
+          id: clean.id,
+          documentId: clean.documentId || previous.documentId,
+          name: clean.name !== "archivo" ? clean.name : previous.name,
+          size: clean.size || previous.size,
+          isAudiobook: clean.isAudiobook || previous.isAudiobook,
+          reason: clean.reason || previous.reason
+        };
+      }
+      byId.set(clean.id, clean);
+    }
+  }
+  if (base) base.excluded.forEach(function (item) { add(item, false); });
+  (Array.isArray(extraExcluded) ? extraExcluded : []).forEach(function (item) {
+    add(item, true);
+  });
+  var all = Array.from(byId.values()).concat(anonymous);
+  if (!all.length && !base) return null;
+  var excluded = all.slice(0, PARTIAL_DECLARATION_MAX_EXCLUDED);
+  return {
+    partial: true,
+    limitBytes: base ? base.limitBytes : BACKUP_ATTACHMENT_LIMIT_BYTES,
+    limitCount: base ? base.limitCount : BACKUP_ATTACHMENT_LIMIT_COUNT,
+    includedCount: Number.isSafeInteger(opts.includedCount) && opts.includedCount >= 0
+      ? opts.includedCount : (base ? base.includedCount : 0),
+    includedBytes: Number.isSafeInteger(opts.includedBytes) && opts.includedBytes >= 0
+      ? opts.includedBytes : (base ? base.includedBytes : 0),
+    excludedCount: Math.max(all.length, base ? base.excludedCount : 0),
+    excludedBytes: all.reduce(function (sum, item) { return sum + item.size; }, 0),
+    declarationTruncated: all.length > excluded.length ||
+      !!(base && base.declarationTruncated),
+    excluded: excluded
   };
 }
 
@@ -513,26 +593,22 @@ function partialBackupDeclaration(plan) {
 function sanitizePartialBackupDeclaration(raw) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw) || raw.partial !== true ||
       !Array.isArray(raw.excluded)) return null;
-  var excluded = raw.excluded.slice(0, 5000).filter(function (item) {
+  var excluded = raw.excluded.slice(0, PARTIAL_DECLARATION_MAX_EXCLUDED).filter(function (item) {
     return item && typeof item === "object" && !Array.isArray(item);
-  }).map(function (item) {
-    return {
-      id: String(item.id || "").slice(0, 256),
-      documentId: String(item.documentId || "").slice(0, 256),
-      name: String(item.name || "archivo").slice(0, 255),
-      size: Number.isSafeInteger(item.size) && item.size >= 0 ? item.size : 0,
-      isAudiobook: !!item.isAudiobook,
-      reason: String(item.reason || "").slice(0, 200)
-    };
-  });
+  }).map(sanitizeExcludedItem);
+  var declaredCount = Number.isSafeInteger(raw.excludedCount) && raw.excludedCount >= 0
+    ? raw.excludedCount : excluded.length;
   return {
     partial: true,
     limitBytes: Number.isSafeInteger(raw.limitBytes) && raw.limitBytes > 0
       ? raw.limitBytes : BACKUP_ATTACHMENT_LIMIT_BYTES,
+    limitCount: Number.isSafeInteger(raw.limitCount) && raw.limitCount > 0
+      ? raw.limitCount : BACKUP_ATTACHMENT_LIMIT_COUNT,
     includedCount: Number.isSafeInteger(raw.includedCount) && raw.includedCount >= 0 ? raw.includedCount : 0,
     includedBytes: Number.isSafeInteger(raw.includedBytes) && raw.includedBytes >= 0 ? raw.includedBytes : 0,
-    excludedCount: excluded.length,
+    excludedCount: Math.max(declaredCount, excluded.length),
     excludedBytes: excluded.reduce(function (sum, item) { return sum + item.size; }, 0),
+    declarationTruncated: !!raw.declarationTruncated || declaredCount > excluded.length,
     excluded: excluded
   };
 }
@@ -551,8 +627,10 @@ function partialBackupWarningText(plan) {
     parts.push(plan.excludedOtherCount + " adjunto(s) más");
   }
   return "Tus adjuntos ocupan " + snapshotBytesText(plan.totalBytes) +
-    " en total y una copia admite " + snapshotBytesText(plan.limitBytes) +
-    " de adjuntos. La copia se creará igualmente con todos tus datos y " +
+    " en total (" + (plan.totalCount || plan.included.length + plan.excluded.length) +
+    " archivo(s)) y una copia admite " + snapshotBytesText(plan.limitBytes) +
+    " y " + (plan.limitCount || BACKUP_ATTACHMENT_LIMIT_COUNT) +
+    " archivos de adjuntos. La copia se creará igualmente con todos tus datos y " +
     plan.included.length + " adjunto(s) (" + snapshotBytesText(plan.includedBytes) +
     "); quedarán fuera " + parts.join(" y ") +
     ", declarado dentro de la propia copia. Si restauras esta copia en este dispositivo, los archivos que ya estén aquí se conservan; en un dispositivo nuevo faltarían los excluidos y tendrías que volver a añadirlos.";
@@ -754,9 +832,11 @@ window.MiDiaBackup97 = Object.freeze({
   quarantineCardHtml: quarantineCardHtml,
   BACKUP_ATTACHMENT_LIMIT_BYTES: BACKUP_ATTACHMENT_LIMIT_BYTES,
   BACKUP_ATTACHMENT_WARN_BYTES: BACKUP_ATTACHMENT_WARN_BYTES,
+  BACKUP_ATTACHMENT_LIMIT_COUNT: BACKUP_ATTACHMENT_LIMIT_COUNT,
   attachmentTotals: attachmentTotals,
   planPartialBackup: planPartialBackup,
   partialBackupDeclaration: partialBackupDeclaration,
+  mergePartialBackupDeclaration: mergePartialBackupDeclaration,
   sanitizePartialBackupDeclaration: sanitizePartialBackupDeclaration,
   partialBackupWarningText: partialBackupWarningText,
   partialRestoreResultText: partialRestoreResultText,

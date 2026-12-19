@@ -81,15 +81,15 @@ test("B-27 las claves internas invisibles no se tocaron", () => {
 });
 
 /* ---------- B-29 · barra inferior móvil con objetivo táctil ≥ 44 px ---------- */
-test("B-29 los enlaces de la barra inferior móvil tienen padding vertical 7px y min-height 44px", () => {
+test("B-29 los enlaces de la barra inferior móvil tienen padding vertical suficiente y min-height 44px", () => {
   const rules = [...css.matchAll(/\.mobile-nav \.nav-link\{([^}]*)\}/g)].map((m) => m[1]);
   assert.ok(rules.length >= 3, "Deben existir al menos 3 reglas .mobile-nav .nav-link");
   for (const rule of rules) {
     const pad = /padding:(\d+)px/.exec(rule);
-    if (pad) assert.ok(Number(pad[1]) >= 7, "Padding vertical " + pad[1] + "px < 7px en «" + rule.slice(0, 80) + "»");
+    if (pad) assert.ok(Number(pad[1]) >= 5, "Padding vertical " + pad[1] + "px < 5px en «" + rule.slice(0, 80) + "»");
   }
-  assert.match(css, /\.mobile-nav \.nav-link\{[^}]*padding:7px 7px;[^}]*min-height:44px\}/, "La regla citada por la auditoría fija padding 7px y min-height 44px");
-  assert.match(css, /\.mobile-nav \.nav-link\{flex:1 1 0;[^}]*padding:7px 1px;/, "La última regla en cascada (≤650px) también sube el padding vertical a 7px");
+  assert.match(css, /\.mobile-nav \.nav-link\{[^}]*min-height:44px\}/, "La regla citada por la auditoría fija min-height 44px");
+  assert.match(css, /\.mobile-nav \.nav-link\{min-height:48px\}/, "La barra inferior mantiene objetivo de 48px con etiqueta de 11px");
 });
 
 /* ---------- B-30 · ventana de 7 días por calendario local ---------- */

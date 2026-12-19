@@ -138,7 +138,7 @@ test("A-06 setActive cierra el panel de acciones rápidas y hay cierre al tocar 
 /* ---------- A-15: tiempo ---------- */
 test("A-15 fetchForecast redondea lat/lon a 2 decimales y la tarjeta avisa del envío", () => {
   assert.ok(app.includes("lat=Math.round(Number(lat)*100)/100;lon=Math.round(Number(lon)*100)/100;"), "no se redondean las coordenadas");
-  assert.ok(app.includes("Tu ubicación se envía solo a Open-Meteo para darte la previsión"), "falta la frase visible en la tarjeta del tiempo");
+  assert.ok(app.includes("Tus coordenadas redondeadas se envían solo a Open-Meteo para darte la previsión y no se guardan; la previsión sí queda guardada cifrada."), "falta la frase visible en la tarjeta del tiempo");
 });
 
 /* ---------- A-17: select del Asesor a 16px ---------- */

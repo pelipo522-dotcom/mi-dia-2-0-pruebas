@@ -132,7 +132,7 @@ test("tarjeta en el directorio Ocio y contador 37", () => {
   assert.match(app, /audiobooks:\[\]/);
   assert.match(app, /MiDiaAudiolibro\.mount/);
   assert.match(app, /saveEncryptedAttachment\(dataKey,docId,file\)/);
-  assert.match(index, /audiolibro\.js\?v=3/);
+  assert.match(index, /audiolibro\.js\?v=4/);
 });
 
 test("privacidad y límites declarados en la UI, sin confirm/prompt nativos ni red", () => {

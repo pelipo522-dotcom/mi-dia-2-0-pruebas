@@ -313,6 +313,66 @@ function titleFromFileName(name) {
   return String(name || "Documento").replace(/\.pdf$/i, "").trim() || "Documento";
 }
 
+/* Caché de texto extraído con límite y expulsión LRU (auditoría 4):
+   antes textCache acumulaba el texto de todos los libros abiertos o
+   añadidos en lote (72 temas) hasta cerrar la app. Ahora guarda como
+   máximo TEXT_CACHE_MAX_BOOKS libros y TEXT_CACHE_MAX_CHARS
+   caracteres en total; al superarlos expulsa el menos usado
+   recientemente. Un libro cuyo texto solo ya supere el límite de
+   caracteres no se cachea (se relee al abrirlo), pero el que se está
+   escuchando sigue en state.pagesText. Solo memoria, no se guarda. */
+var TEXT_CACHE_MAX_BOOKS = 3;
+var TEXT_CACHE_MAX_CHARS = 2000000;
+function pagesTextChars(pagesText) {
+  return (Array.isArray(pagesText) ? pagesText : []).reduce(function (sum, page) {
+    return sum + String(page || "").length;
+  }, 0);
+}
+function createTextCache(maxBooks, maxChars) {
+  var limitBooks = Number.isSafeInteger(maxBooks) && maxBooks > 0 ? maxBooks : TEXT_CACHE_MAX_BOOKS;
+  var limitChars = Number.isSafeInteger(maxChars) && maxChars > 0 ? maxChars : TEXT_CACHE_MAX_CHARS;
+  var entries = new Map(); /* id -> {pagesText, chars}; orden = uso reciente */
+  var totalChars = 0;
+  function evict() {
+    while (entries.size > limitBooks || totalChars > limitChars) {
+      var oldest = entries.keys().next();
+      if (oldest.done) break;
+      totalChars -= entries.get(oldest.value).chars;
+      entries.delete(oldest.value);
+    }
+  }
+  return {
+    get: function (id) {
+      var entry = entries.get(id);
+      if (!entry) return null;
+      entries.delete(id); entries.set(id, entry); /* promover a reciente */
+      return entry.pagesText;
+    },
+    set: function (id, pagesText) {
+      var chars = pagesTextChars(pagesText);
+      if (chars > limitChars) { this.delete(id); return false; }
+      var previous = entries.get(id);
+      if (previous) { totalChars -= previous.chars; entries.delete(id); }
+      entries.set(id, { pagesText: pagesText, chars: chars });
+      totalChars += chars;
+      evict();
+      return entries.has(id);
+    },
+    delete: function (id) {
+      var entry = entries.get(id);
+      if (entry) { totalChars -= entry.chars; entries.delete(id); }
+      return !!entry;
+    },
+    has: function (id) { return entries.has(id); },
+    clear: function () { entries.clear(); totalChars = 0; },
+    keys: function () { return Array.from(entries.keys()); },
+    size: function () { return entries.size; },
+    chars: function () { return totalChars; },
+    maxBooks: limitBooks,
+    maxChars: limitChars
+  };
+}
+
 /* ---------- Estado del módulo ---------- */
 
 var api = null, rootEl = null;
@@ -324,7 +384,7 @@ var state = {
   storage: null, attachmentTotals: null, wakeStatus: "", cancelRequested: false,
   ocrController: null
 };
-var textCache = {}; /* id -> pagesText (solo memoria, no se guarda) */
+var textCache = createTextCache(); /* LRU acotada: máx. 3 libros / ~2 M caracteres */
 var chunkStatsCache = { pagesText: null, stats: null }; /* frases del documento abierto */
 var generation = 0; /* invalida callbacks de utterances canceladas */
 var wakeLock = null;
@@ -353,15 +413,62 @@ async function persist() {
   catch (e) { return false; }
 }
 
+/* Guardado de posición agrupado (auditoría 4): cada persist()
+   clona y cifra todos los datos, así que guardar al empezar cada
+   frase eran cientos de guardados completos por tema. Durante la
+   lectura la posición se actualiza en memoria al instante y se
+   persiste como mucho cada POSITION_SAVE_INTERVAL_MS; al pausar,
+   detener, ocultar la app, bloquear o salir del módulo se guarda
+   de inmediato (flushPositionSave), así que no se pierde el punto
+   en esos casos. Si iOS mata la app sin aviso, se puede retomar
+   unas frases antes (declarado en el reproductor). */
+var POSITION_SAVE_INTERVAL_MS = 15000;
+var positionSaveTimer = null;
+var positionDirty = false;
+var lastPositionSaveAt = 0;
+
 async function savePosition() {
+  if (positionSaveTimer) { clearTimeout(positionSaveTimer); positionSaveTimer = null; }
+  var book = selectedBook();
+  if (!book) { positionDirty = false; return; }
+  book.position = { page: state.page, chunk: state.chunk };
+  book.lastReadAt = new Date().toISOString();
+  positionDirty = false;
+  lastPositionSaveAt = Date.now();
+  if (!(await persist())) {
+    positionDirty = true;
+    state.error = "No se ha podido guardar tu posición de lectura. Si cierras la app, puede que retomes desde un punto anterior.";
+    renderPlayer();
+  }
+}
+function flushPositionSave() {
+  if (positionSaveTimer) { clearTimeout(positionSaveTimer); positionSaveTimer = null; }
+  var book = selectedBook();
+  if (book) book.position = { page: state.page, chunk: state.chunk };
+  if (!positionDirty && !book) return Promise.resolve();
+  return savePosition().catch(function (error) {
+    state.error = "No se ha podido guardar tu posición de lectura: " +
+      ((error && error.message) || "error desconocido") + ".";
+    renderPlayer();
+  });
+}
+function schedulePositionSave() {
   var book = selectedBook();
   if (!book) return;
   book.position = { page: state.page, chunk: state.chunk };
   book.lastReadAt = new Date().toISOString();
-  if (!(await persist())) {
-    state.error = "No se ha podido guardar tu posición de lectura. Si cierras la app, puede que retomes desde un punto anterior.";
-    renderPlayer();
+  positionDirty = true;
+  var elapsed = Date.now() - lastPositionSaveAt;
+  if (elapsed >= POSITION_SAVE_INTERVAL_MS) {
+    flushPositionSave();
+    return;
   }
+  if (positionSaveTimer) return;
+  positionSaveTimer = setTimeout(function () {
+    positionSaveTimer = null;
+    if (positionDirty) flushPositionSave();
+  }, POSITION_SAVE_INTERVAL_MS - elapsed);
+  if (positionSaveTimer && positionSaveTimer.unref) positionSaveTimer.unref();
 }
 
 /* ---------- Extracción de texto local (PDF.js empaquetado) ---------- */
@@ -435,7 +542,9 @@ function stopSpeech() {
   var s = synth();
   if (s) { try { s.cancel(); } catch (_) {} }
   state.playing = false;
-  releaseWakeLock();
+  releaseWakeLock().catch(function (error) {
+    if (typeof console !== "undefined" && console.error) console.error("Wake Lock de Audiolibro:", error);
+  });
 }
 
 function speakCurrent() {
@@ -464,7 +573,7 @@ function speakCurrent() {
   utter.onend = function () {
     if (gen !== generation || !state.playing) return;
     var now = chunksOf(state.page);
-    if (state.chunk + 1 < now.length) { state.chunk++; savePosition(); renderPlayer(); speakCurrent(); }
+    if (state.chunk + 1 < now.length) { state.chunk++; schedulePositionSave(); renderPlayer(); speakCurrent(); }
     else advancePage(1, true);
   };
   utter.onerror = function (event) {
@@ -472,14 +581,16 @@ function speakCurrent() {
     var code = event && event.error;
     if (code === "canceled" || code === "interrupted") return; /* cancelación nuestra */
     state.playing = false;
-    releaseWakeLock();
+    releaseWakeLock().catch(function () {});
     state.error = speechErrorMessage(code);
-    savePosition();
+    flushPositionSave();
     renderPlayer();
   };
-  savePosition();
+  schedulePositionSave();
   renderPlayer();
-  requestWakeLock().then(renderPlayer);
+  requestWakeLock().then(renderPlayer).catch(function (error) {
+    if (typeof console !== "undefined" && console.error) console.error("Wake Lock de Audiolibro:", error);
+  });
   try { s.speak(utter); }
   catch (_) {
     state.playing = false;
@@ -502,14 +613,15 @@ function advancePage(delta, keepPlaying) {
     var book = selectedBook();
     if (book) { state.page = Math.max(0, state.pagesText.length - 1); state.chunk = 0; }
   } else { state.page = next; state.chunk = 0; state.status = ""; }
-  savePosition();
+  if (wasPlaying && !state.finished) schedulePositionSave();
+  else flushPositionSave();
   renderPlayer();
   if (wasPlaying && !state.finished) speakCurrent();
 }
 
 async function pauseReading(message) {
   stopSpeech();
-  await savePosition();
+  await flushPositionSave();
   if (message) state.status = message;
   renderPlayer();
 }
@@ -599,7 +711,7 @@ async function addFiles(files) {
         problems.push("No se ha podido guardar «" + title + "» en los datos cifrados. No se ha añadido.");
         continue;
       }
-      if (readable) textCache[id] = pagesText;
+      if (readable) textCache.set(id, pagesText);
       added++;
       if (!readable) problems.push("«" + title + "» parece escaneado (sin texto): ábrelo y pulsa «Reconocer texto (OCR)» para poder escucharlo.");
     } catch (error) {
@@ -622,8 +734,8 @@ async function openBook(id) {
   state.selectedId = id; state.error = ""; state.status = ""; state.finished = false;
   if (book.source === "ocr" && Array.isArray(book.ocrPages)) {
     state.pagesText = book.ocrPages;
-  } else if (textCache[id]) {
-    state.pagesText = textCache[id];
+  } else if (textCache.get(id)) {
+    state.pagesText = textCache.get(id);
   } else if (book.source === "sin-texto") {
     state.pagesText = null;
   } else {
@@ -643,7 +755,7 @@ async function openBook(id) {
         await persist();
       } else {
         state.pagesText = pagesText;
-        textCache[id] = pagesText;
+        textCache.set(id, pagesText);
         if (book.pages !== pagesText.length) { book.pages = pagesText.length; await persist(); }
       }
     } catch (error) {
@@ -681,7 +793,7 @@ async function deleteBook(id) {
     state.error = "No se ha podido borrar «" + book.title + "». Sigue en tu biblioteca.";
     render(); return;
   }
-  delete textCache[id];
+  textCache.delete(id);
   try { await api.deleteAttachment(book.attachmentId); }
   catch (_) {
     state.error = "«" + book.title + "» se ha quitado de la biblioteca, pero no se ha podido eliminar su archivo cifrado. Se borrará con el borrado total de datos.";
@@ -806,7 +918,7 @@ function playerHtml() {
     '<p class="audiobook-position" aria-live="polite">Página <b>' + (state.page + 1) + "</b> de " + book.pages +
     (chunks.length ? " · frase " + (state.chunk + 1) + " de " + chunks.length + " en esta página" : " · página sin texto") +
     " · " + stats.total + (stats.total === 1 ? " frase" : " frases") + " en el documento" +
-    " · " + pct + " % leído</p>" +
+    " · " + pct + " % leído (frases leídas, no páginas)</p>" +
     '<div class="audiobook-progress-track" aria-hidden="true"><div class="audiobook-progress-bar" style="width:' + pct + '%"></div></div>' +
     (currentText ? '<p class="muted">Frase actual (extracto de la página; se lee frase a frase):</p>' +
       '<blockquote class="audiobook-current">' + esc(currentText) + "</blockquote>" : "") +
@@ -839,7 +951,7 @@ function playerHtml() {
     "</div>" +
     (state.wakeStatus ? '<p class="muted audiobook-wake">' + esc(state.wakeStatus) + "</p>" : "") +
     '<p class="muted">Al pausar y reanudar se repite la frase actual. Si bloqueas la pantalla o cambias de app, iOS puede pausar la voz: guardamos tu posición para seguir donde ibas. ' +
-    'Solo se lee el texto dentro del área visible de cada página: si un PDF trae texto que se sale de la página, ese texto no se ve en el PDF y tampoco se leerá aquí.</p>' +
+    'La posición se guarda al pausar, ocultar o bloquear la app y, mientras escuchas, cada pocos segundos; si iOS cierra la app sin aviso, puede que retomes unas frases antes. Solo se lee el texto dentro del área visible de cada página: si un PDF trae texto que se sale de la página, ese texto no se ve en el PDF y tampoco se leerá aquí.</p>' +
     messagesHtml() + "</section>";
 }
 
@@ -858,7 +970,7 @@ function libraryListHtml() {
     var pos = book.position || { page: 0, chunk: 0 };
     var meta = [formatBytes(book.size), book.pages + " pág.",
       book.source === "sin-texto" ? "sin texto · necesita OCR" : book.source === "ocr" ? "OCR local" : "",
-      (pos.page > 0 || pos.chunk > 0) ? "vas por la pág. " + (pos.page + 1) + " (" + bookProgress(book) + " %)" : "sin empezar"
+      (pos.page > 0 || pos.chunk > 0) ? "vas por la pág. " + (pos.page + 1) + " de " + (book.pages || "?") : "sin empezar"
     ].filter(Boolean).join(" · ");
     return '<article class="item audiobook-item' + (book.id === state.selectedId ? " is-selected" : "") + '">' +
       '<div class="item-main"><b>' + esc(book.title) + "</b><small>" + esc(meta) + "</small></div>" +
@@ -1005,10 +1117,22 @@ async function onChange(event) {
   }
 }
 
+function pauseReadingSafely(message) {
+  pauseReading(message).catch(function (error) {
+    state.error = "No se ha podido pausar y guardar tu posición: " +
+      ((error && error.message) || "error desconocido") + ".";
+    if (typeof console !== "undefined" && console.error) console.error("Audiolibro:", error);
+    renderPlayer();
+  });
+}
+
 function bindGlobals() {
-    window.addEventListener("mi-todo:stop-speech", () => { if (state.playing) pauseReading("⏸ Pausado al bloquear Mi Todo. Tu posición está guardada."); });
   if (globalBound) return;
   globalBound = true;
+  window.addEventListener("mi-todo:stop-speech", function () {
+    if (state.playing) pauseReadingSafely("⏸ Pausado al bloquear Mi Todo. Tu posición está guardada.");
+    else if (positionDirty) flushPositionSave();
+  });
   var s = synth();
   if (s && typeof s.addEventListener === "function") {
     s.addEventListener("voiceschanged", function () {
@@ -1017,9 +1141,12 @@ function bindGlobals() {
   }
   document.addEventListener("visibilitychange", function () {
     if (document.visibilityState === "hidden" && state.playing) {
-      /* Bloqueo de pantalla / cambio de app: pausar y guardar, sin
-         seguir leyendo un documento privado con la app oculta. */
-      pauseReading("⏸ Pausado al salir de la app. Tu posición está guardada; pulsa «Seguir escuchando» al volver.");
+      /* Bloqueo de pantalla / cambio de app: pausar y guardar ya
+         (sin debounce), sin seguir leyendo un documento privado
+         con la app oculta. */
+      pauseReadingSafely("⏸ Pausado al salir de la app. Tu posición está guardada; pulsa «Seguir escuchando» al volver.");
+    } else if (document.visibilityState === "hidden" && positionDirty) {
+      flushPositionSave();
     }
   });
 }
@@ -1043,7 +1170,9 @@ function mount(root, opts) {
   }
   bindGlobals();
   render();
-  refreshStorage();
+  refreshStorage().catch(function (error) {
+    if (typeof console !== "undefined" && console.error) console.error("Audiolibro (almacenamiento):", error);
+  });
   /* Si se sale del módulo mientras lee, al desmontarse el nodo se
      detiene la voz y se guarda la posición (sin seguir en segundo plano). */
   if (state.playing) {
@@ -1053,7 +1182,7 @@ function mount(root, opts) {
         return;
       }
       clearInterval(check);
-      pauseReading("");
+      pauseReadingSafely("");
     }, 1000);
   }
 }
@@ -1082,6 +1211,10 @@ window.MiDiaAudiolibro = Object.freeze({
   validatePdfMeta: validatePdfMeta,
   titleFromFileName: titleFromFileName,
   attachmentBackupWarning: attachmentBackupWarning,
+  createTextCache: createTextCache,
+  TEXT_CACHE_MAX_BOOKS: TEXT_CACHE_MAX_BOOKS,
+  TEXT_CACHE_MAX_CHARS: TEXT_CACHE_MAX_CHARS,
+  POSITION_SAVE_INTERVAL_MS: POSITION_SAVE_INTERVAL_MS,
   BACKUP_LIMIT_BYTES: BACKUP_LIMIT_BYTES,
   MAX_FILE_BYTES: MAX_FILE_BYTES,
   MAX_OCR_PAGES: MAX_OCR_PAGES

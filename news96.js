@@ -184,13 +184,141 @@ function nextNewsRetryAt(lastFailureAtMs, consecutiveFailures){
   if (!Number.isFinite(last) || last <= 0) return 0;
   return last + newsRetryDelayMs(consecutiveFailures);
 }
-/* ¿Puede lanzarse ahora un intento AUTOMÁTICO de noticias? */
+
+/* Cortocircuito persistente (auditoría 4: 46+46 peticiones a proxies
+   en 80 s sin red). El backoff de arriba vivía solo en variables de
+   app.js: al reabrir la app o el módulo se olvidaba, y cada render
+   de Inicio lanzaba un ciclo completo concurrente (robot + fuentes
+   × proxies) porque nadie marcaba «ya hay un ciclo en marcha».
+   Estado en este módulo, persistido en localStorage SOLO con
+   contadores y marcas de tiempo (ningún dato personal, LOPD):
+   - registerNewsFailure/Success: lo llaman las rutas de descarga
+     (Deportes ya; Inicio vía newsFailureMessage, ver abajo, hasta
+     que app.js lo llame directamente).
+   - La puerta automática (newsAttemptAllowed/registerNewsAttempt)
+     bloquea hasta que pasa el backoff aunque se reabra Inicio o
+     Deportes, y concede una «reserva» de 60 s por ciclo: los
+     renders concurrentes no lanzan ciclos duplicados.
+   - El refresco MANUAL explícito no pasa por esta puerta (app.js
+     usa force) o pasa con {manual:true}: nunca se bloquea. */
+var NEWS_CIRCUIT_KEY = "mi-todo-news-circuit-v1";
+var NEWS_CYCLE_LEASE_MS = 60000;
+var newsCircuit = { failures: 0, lastFailureAt: 0, lastAttemptAt: 0, lastSuccessAt: 0 };
+var newsCircuitLoaded = false;
+var newsCircuitStorage = null; /* inyectable en pruebas */
+function newsStorage(){
+  if (newsCircuitStorage) return newsCircuitStorage;
+  try {
+    if (typeof localStorage !== "undefined" && localStorage) return localStorage;
+  } catch (e) { /* modo privado sin acceso: queda el estado en memoria */ }
+  return null;
+}
+function loadNewsCircuit(){
+  if (newsCircuitLoaded) return newsCircuit;
+  newsCircuitLoaded = true;
+  try {
+    var raw = newsStorage() && newsStorage().getItem(NEWS_CIRCUIT_KEY);
+    var parsed = raw ? JSON.parse(raw) : null;
+    if (parsed && typeof parsed === "object") {
+      ["failures", "lastFailureAt", "lastAttemptAt", "lastSuccessAt"].forEach(function(k){
+        var v = Number(parsed[k]);
+        if (Number.isFinite(v) && v > 0) newsCircuit[k] = v;
+      });
+    }
+  } catch (e) { /* estado ilegible: se empieza de cero, sin romper nada */ }
+  return newsCircuit;
+}
+function saveNewsCircuit(){
+  try {
+    var storage = newsStorage();
+    if (storage) storage.setItem(NEWS_CIRCUIT_KEY, JSON.stringify(newsCircuit));
+  } catch (e) { /* sin persistencia queda el estado en memoria de la sesión */ }
+}
+function newsNow(nowMs){
+  return Number.isFinite(Number(nowMs)) && nowMs != null ? Number(nowMs) : Date.now();
+}
+function newsCircuitSnapshot(nowMs){
+  var circuit = loadNewsCircuit();
+  var now = newsNow(nowMs);
+  /* Un fallo fechado muy en el futuro delata reloj movido: no debe
+     bloquear los intentos hasta que el reloj «alcance» esa fecha. */
+  var clockSuspect = circuit.lastFailureAt - now > CLOCK_SKEW_TOLERANCE_MS;
+  var nextRetryAt = circuit.failures && !clockSuspect
+    ? nextNewsRetryAt(circuit.lastFailureAt, circuit.failures) : 0;
+  var leaseUntil = circuit.lastAttemptAt ? circuit.lastAttemptAt + NEWS_CYCLE_LEASE_MS : 0;
+  return {
+    failures: circuit.failures,
+    lastFailureAt: circuit.lastFailureAt,
+    lastAttemptAt: circuit.lastAttemptAt,
+    lastSuccessAt: circuit.lastSuccessAt,
+    nextRetryAt: nextRetryAt,
+    blocked: Boolean((nextRetryAt && now < nextRetryAt) ||
+      (leaseUntil && now >= circuit.lastAttemptAt && now < leaseUntil &&
+       circuit.lastSuccessAt < circuit.lastAttemptAt &&
+       circuit.lastFailureAt < circuit.lastAttemptAt))
+  };
+}
+function registerNewsFailure(nowMs){
+  var circuit = loadNewsCircuit();
+  circuit.failures = Math.min(99, (circuit.failures || 0) + 1);
+  circuit.lastFailureAt = newsNow(nowMs);
+  saveNewsCircuit();
+  return newsCircuitSnapshot(nowMs);
+}
+function registerNewsSuccess(nowMs){
+  var circuit = loadNewsCircuit();
+  circuit.failures = 0;
+  circuit.lastFailureAt = 0;
+  circuit.lastSuccessAt = newsNow(nowMs);
+  saveNewsCircuit();
+  return newsCircuitSnapshot(nowMs);
+}
+/* Puerta de un ciclo AUTOMÁTICO: si el cortocircuito está abierto
+   (backoff sin cumplir o ciclo ya en marcha) devuelve allowed:false
+   con el mensaje visible; si no, reserva el ciclo y permite. Con
+   {manual:true} siempre permite (decisión explícita de la persona)
+   y también reserva, para que un automático concurrente no duplique. */
+function registerNewsAttempt(nowMs, opts){
+  var now = newsNow(nowMs);
+  var circuit = loadNewsCircuit();
+  var manual = Boolean(opts && opts.manual);
+  var snapshot = newsCircuitSnapshot(now);
+  if (!manual && snapshot.blocked) {
+    return { allowed: false, manual: false, nextRetryAt: snapshot.nextRetryAt,
+      failures: snapshot.failures,
+      message: newsFailureMessage(snapshot.failures, snapshot.lastFailureAt, now) };
+  }
+  circuit.lastAttemptAt = now;
+  saveNewsCircuit();
+  return { allowed: true, manual: manual, nextRetryAt: 0, failures: circuit.failures, message: "" };
+}
+/* ¿Puede lanzarse ahora un intento AUTOMÁTICO de noticias? Es la
+   puerta que ya llama app.js antes del ciclo automático de Inicio:
+   además de los contadores que le pasan, consulta el cortocircuito
+   persistente y, si permite, reserva el ciclo (60 s) para que los
+   renders concurrentes no lancen ciclos duplicados a los proxies. */
 function newsAttemptAllowed(lastFailureAtMs, consecutiveFailures, nowMs){
-  var now = Number.isFinite(Number(nowMs)) && nowMs != null ? Number(nowMs) : Date.now();
-  if (!consecutiveFailures) return true;
-  return now >= nextNewsRetryAt(lastFailureAtMs, consecutiveFailures);
+  var now = newsNow(nowMs);
+  if (consecutiveFailures && now < nextNewsRetryAt(lastFailureAtMs, consecutiveFailures)) {
+    return false;
+  }
+  return registerNewsAttempt(now).allowed;
 }
 function newsFailureMessage(consecutiveFailures, lastFailureAtMs, nowMs){
+  /* Puente con app.js: esta función se llama justo al declarar un
+     fallo total de Inicio, así que registra el cortocircuito
+     persistente (idempotente para el mismo fallo) hasta que app.js
+     llame a registerNewsFailure directamente en su catch. */
+  var failures = Math.trunc(Number(consecutiveFailures)) || 0;
+  var lastFailure = Number(lastFailureAtMs) || 0;
+  if (failures > 0 && lastFailure > 0) {
+    var circuit = loadNewsCircuit();
+    if (lastFailure > circuit.lastFailureAt || failures > circuit.failures) {
+      circuit.failures = Math.max(circuit.failures, failures);
+      circuit.lastFailureAt = Math.max(circuit.lastFailureAt, lastFailure);
+      saveNewsCircuit();
+    }
+  }
   var next = nextNewsRetryAt(lastFailureAtMs, consecutiveFailures);
   var when = next ? formatSavedAt(next) : "";
   return "No se han podido actualizar las noticias (sin conexión o fuentes caídas). " +
@@ -352,7 +480,20 @@ window.MiDiaNews96 = Object.freeze({
   nextNewsRetryAt: nextNewsRetryAt,
   newsAttemptAllowed: newsAttemptAllowed,
   newsFailureMessage: newsFailureMessage,
+  registerNewsAttempt: registerNewsAttempt,
+  registerNewsFailure: registerNewsFailure,
+  registerNewsSuccess: registerNewsSuccess,
+  newsCircuitSnapshot: newsCircuitSnapshot,
+  NEWS_CYCLE_LEASE_MS: NEWS_CYCLE_LEASE_MS,
   MAX_NEWS_ATTEMPTS_PER_SOURCE: MAX_NEWS_ATTEMPTS_PER_SOURCE,
+  /* Solo para pruebas: estado limpio y almacenamiento doble. */
+  _test: {
+    resetNewsCircuit: function(storage){
+      newsCircuit = { failures: 0, lastFailureAt: 0, lastAttemptAt: 0, lastSuccessAt: 0 };
+      newsCircuitLoaded = false;
+      newsCircuitStorage = storage || null;
+    }
+  },
   speakHeadlines: speakHeadlines,
   stopHeadlines: stopHeadlines,
   isSpeaking: isSpeaking,

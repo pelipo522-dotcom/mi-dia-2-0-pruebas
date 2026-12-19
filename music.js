@@ -166,7 +166,7 @@ function statusOptions(selected) {
 function starButtons(current, id) {
   var html = "";
   for (var i = 1; i <= 5; i++) {
-    html += "<button type=\"button\" class=\"btn " + (Number(current) === i ? "primary" : "secondary") +
+    html += "<button type=\"button\" class=\"btn star-btn " + (Number(current) === i ? "primary" : "secondary") +
       "\" data-music-star=\"" + esc(id) + ":" + i + "\" aria-pressed=\"" + (Number(current) === i) + "\" aria-label=\"Valorar con " + i + " de 5 estrellas\">" +
       (i <= Number(current || 0) ? "★" : "☆") + "</button>";
   }
@@ -193,7 +193,7 @@ function musicItemHtml(it) {
   var icon = KIND_ICONS[it.kind] || "🎵";
   var artist = it.artist ? "<small>🎤 " + esc(it.artist) + "</small>" : "";
   var notes = it.notes ? "<small>" + esc(it.notes) + "</small>" : "";
-  var statusSelect = "<select data-music-status=\"" + esc(it.id) + "\" aria-label=\"Estado de " + esc(it.title) + "\">" +
+  var statusSelect = "<select class=\"filter-select\" data-music-status=\"" + esc(it.id) + "\" aria-label=\"Estado de " + esc(it.title) + "\">" +
     statusesFor(it.kind).map(function (s) {
       return "<option value=\"" + esc(s) + "\"" + (s === it.status ? " selected" : "") + ">" + esc(s) + "</option>";
     }).join("") + "</select>";
@@ -203,7 +203,7 @@ function musicItemHtml(it) {
     "<small><span class=\"pill\">" + esc(it.kind) + "</span> " + esc(starsText(it.rating)) + "</small>" +
     notes +
     "<div class=\"toolbar\" style=\"margin-top:8px\">" + statusSelect + "</div>" +
-    "<div class=\"toolbar\" style=\"margin-top:8px\" role=\"group\" aria-label=\"Valoración de " + esc(it.title) + "\">" + starButtons(it.rating, it.id) + "</div>" +
+    "<div class=\"toolbar star-row\" style=\"margin-top:8px\" role=\"group\" aria-label=\"Valoración de " + esc(it.title) + "\">" + starButtons(it.rating, it.id) + "</div>" +
     "</div><div class=\"toolbar\" style=\"flex-direction:column;align-items:stretch\">" +
     "<button type=\"button\" class=\"btn secondary\" data-music-edit=\"" + esc(it.id) + "\" aria-label=\"Editar " + esc(it.title) + "\">Editar</button>" +
     "<button type=\"button\" class=\"btn secondary\" data-music-delete=\"" + esc(it.id) + "\" aria-label=\"Eliminar " + esc(it.title) + "\">Eliminar</button>" +
@@ -235,7 +235,7 @@ function render() {
     "<select id=\"musicStatus\">" + statusesFor(d.kind).map(function (s) {
       return "<option value=\"" + esc(s) + "\"" + (s === d.status ? " selected" : "") + ">" + esc(s) + "</option>";
     }).join("") + "</select></div>" +
-    "<div class=\"field\"><label>Valoración</label><div class=\"toolbar\" role=\"group\" aria-label=\"Valoración inicial\">" +
+    "<div class=\"field\"><label>Valoración</label><div class=\"toolbar star-row\" role=\"group\" aria-label=\"Valoración inicial\">" +
     starButtons(d.rating, "new") + "</div></div>" +
     "<div class=\"field\"><label>Pegatina</label>" + stickerFieldHtml() + "</div>" +
     "<div class=\"field full\"><label for=\"musicNotes\">Notas (opcional)</label>" +
@@ -245,8 +245,8 @@ function render() {
     (editing ? "<button type=\"button\" class=\"btn secondary\" data-music-action=\"cancel-edit\">Cancelar edición</button>" : "") + "</div>" +
     "<p class=\"muted\">Nada se guarda solo: rellena el formulario y pulsa «" + (editing ? "Guardar cambios" : "Añadir a mi música") + "». La valoración y la pegatina son opcionales.</p>" +
     "<div class=\"toolbar\" style=\"margin-top:14px\">" +
-    "<select id=\"musicFilterKind\" aria-label=\"Filtrar por tipo\">" + kindOptions(state.filterKind) + "</select>" +
-    "<select id=\"musicFilterStatus\" aria-label=\"Filtrar por estado\">" + statusOptions(state.filterStatus) + "</select>" +
+    "<select class=\"filter-select\" id=\"musicFilterKind\" aria-label=\"Filtrar por tipo\">" + kindOptions(state.filterKind) + "</select>" +
+    "<select class=\"filter-select\" id=\"musicFilterStatus\" aria-label=\"Filtrar por estado\">" + statusOptions(state.filterStatus) + "</select>" +
     "</div>" +
     (sorted.length
       ? "<div class=\"list\" style=\"margin-top:12px\">" + sorted.map(musicItemHtml).join("") + "</div>"

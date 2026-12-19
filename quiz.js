@@ -1033,6 +1033,79 @@ async function loadReviewAsync(storage, security) {
   }
 }
 
+/* Declaración honesta de alcance de la copia: el repaso vive en
+   localStorage cifrado con la clave de esta instalación y las
+   puntuaciones/palabra diaria en localStorage de este dispositivo;
+   ninguno entra en la copia cifrada ni en las instantáneas. */
+var REVIEW_BACKUP_NOTE = "Tu lista de repaso de oposiciones, tus mejores puntuaciones " +
+  "y tu partida de la palabra diaria (en Juegos) viven solo en este dispositivo: " +
+  "no entran en la copia cifrada ni en las instantáneas automáticas. Si cambias de " +
+  "iPhone o recreas la protección, el repaso y las puntuaciones empezarán de cero.";
+
+var reviewMigrationChain = Promise.resolve();
+
+/* migrateReviewEncryption(storage?, security?): cifra el repaso
+   antiguo en claro (array JSON de test.105) si aún existe, para
+   llamarla al desbloquear la app sin esperar a abrir el Quiz
+   (auditoría 4, seguridad E-2). Idempotente: si ya está cifrado o
+   no hay repaso, no toca nada. Sin MiDiaSecurity o si cifrar/guardar
+   falla, NO cae a claro ni borra lo guardado: devuelve un aviso en
+   español en `warning` para mostrarlo. Sin argumentos usa
+   localStorage y window.MiDiaSecurity. También acepta un objeto
+   {storage, security}. Devuelve Promise<{migrated, encrypted,
+   alreadyEncrypted, empty, warning}>. */
+function migrateReviewEncryption(storage, security) {
+  var store = storage, sec = security;
+  if (storage && typeof storage === "object" &&
+      typeof storage.getItem !== "function") {
+    store = storage.storage;
+    sec = storage.security || security;
+  }
+  if (!store && typeof localStorage !== "undefined") store = localStorage;
+  if (!sec && typeof window !== "undefined" && hasSecurityCrypto(window.MiDiaSecurity)) {
+    sec = window.MiDiaSecurity;
+  }
+  var run = reviewMigrationChain.then(async function () {
+    var out = { migrated: false, encrypted: false, alreadyEncrypted: false,
+      empty: false, warning: "" };
+    try {
+      if (!store || typeof store.getItem !== "function") {
+        out.warning = "No se pudo comprobar tu repaso guardado en este dispositivo.";
+        return out;
+      }
+      var raw = store.getItem(REVIEW_KEY_OPOSICIONES);
+      if (!raw) { out.empty = true; out.encrypted = true; return out; }
+      var parsed = JSON.parse(raw);
+      if (isEncryptedReview(parsed)) {
+        out.encrypted = true; out.alreadyEncrypted = true; return out;
+      }
+      if (!Array.isArray(parsed)) {
+        out.warning = "Tu repaso guardado no tiene un formato válido; no se ha tocado.";
+        return out;
+      }
+      if (!hasSecurityCrypto(sec)) {
+        out.warning = "Tu repaso antiguo aún está sin cifrar y no se ha podido cifrar " +
+          "porque la app no está desbloqueada; se conserva tal cual y se reintentará al desbloquear.";
+        return out;
+      }
+      var saved = await saveReviewAsync(store, normalizeReview(parsed), sec);
+      if (!saved) {
+        out.warning = "No se ha podido cifrar tu repaso antiguo en este dispositivo; " +
+          "se conserva tal cual y se reintentará la próxima vez que desbloquees Mi Todo.";
+        return out;
+      }
+      out.migrated = true; out.encrypted = true;
+      return out;
+    } catch (e) {
+      out.warning = "No se ha podido cifrar tu repaso antiguo en este dispositivo; " +
+        "se conserva tal cual y se reintentará la próxima vez que desbloquees Mi Todo.";
+      return out;
+    }
+  });
+  reviewMigrationChain = run.then(function () {}, function () {});
+  return run;
+}
+
 function todayIso() {
   var d = new Date();
   var m = String(d.getMonth() + 1).padStart(2, "0");
@@ -1263,7 +1336,7 @@ function render() {
       "<div class=\"toolbar\"><button type=\"button\" class=\"btn primary quiz-start-btn\" data-quiz-action=\"start\" style=\"min-height:44px\">Empezar partida</button></div>" +
       "</section>";
     html += "<section class=\"card\"><h3>Privacidad</h3>" +
-      "<p class=\"muted\">El juego es solo tuyo y no sale de este dispositivo: tu lista de repaso de oposiciones (solo los identificadores de las preguntas falladas y cuántas veces) se guarda cifrada con tu clave, y las mejores puntuaciones se guardan sin cifrar en este dispositivo. Nada se envía a ningún servidor.</p></section>";
+      "<p class=\"muted\">El juego es solo tuyo y no sale de este dispositivo: tu lista de repaso de oposiciones (solo los identificadores de las preguntas falladas y cuántas veces) se guarda cifrada con tu clave, y las mejores puntuaciones se guardan sin cifrar en este dispositivo. " + esc(REVIEW_BACKUP_NOTE) + " Nada se envía a ningún servidor.</p></section>";
     rootEl.innerHTML = html;
     return;
   }
@@ -1496,6 +1569,8 @@ window.MiDiaQuiz = Object.freeze({
   saveReview: saveReview,
   loadReviewAsync: loadReviewAsync,
   saveReviewAsync: saveReviewAsync,
+  migrateReviewEncryption: migrateReviewEncryption,
+  REVIEW_BACKUP_NOTE: REVIEW_BACKUP_NOTE,
   /* Expuestos solo para pruebas automatizadas (node --test / node --check). */
   _test: { CATEGORIES: CATEGORIES, QUESTIONS: QUESTIONS, OPOS_QUESTIONS: OPOS_QUESTIONS,
     TOPICS: TOPICS, BLOCKS: BLOCKS, MODES: MODES,
