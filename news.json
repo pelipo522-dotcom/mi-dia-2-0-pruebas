@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generatedAt": "2026-12-20T04:57:37.080Z",
+ "generatedAt": "2026-12-20T05:53:12.000Z",
  "home": {
   "sections": [
    {
@@ -32,51 +32,63 @@
       "description": "La Audiencia Provincial deja en manos del adolescente de 16 años cuándo ver a su madre y fija en 150 euros al mes la pensión de alimentos que ella deberá abonar"
      }
     ],
-    "sourcesOk": 2,
+    "sourcesOk": 3,
     "sourcesTotal": 3,
-    "sourceErrors": [
-     "Google Noticias"
-    ]
+    "sourceErrors": []
    },
    {
     "key": "andalucia",
     "title": "Andalucía",
     "items": [
      {
-      "title": "Celima Gallego (JJpD) exige a Feijóo no recortar derechos y ve \"aroma algo inconstitucional\" en la 'prioridad nacional'",
-      "url": "https://www.europapress.es/nacional/noticia-celima-gallego-jjpd-exige-feijoo-no-recortar-derechos-ve-aroma-algo-inconstitucional-prioridad-nacional-20261219172722.html",
-      "date": "Sat, 19 Dec 2026 16:27:22 GMT",
-      "source": "Europa Press",
-      "image": "https://img.europapress.es/fotoweb/fotonoticia_20261219172722_120.jpg",
-      "description": "Celima Gallego, la nueva portavoz de Juezas y Jueces para la Democracia (JJpD), ha pedido al próximo Gobierno, previsiblemente encabezado por el líder del PP, Alberto Núñez Feijóo, que \"no haya ningún retroceso en las materias de derechos fundamentales y de co"
+      "title": "El AVE a Andalucía no convence al turismo: \"Da miedo viajar tras dos accidentes tan graves\" - El Confidencial",
+      "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxQMGEtVDhvM1dhVTRTdUJDXzE0YkdGOTBIeTV3S2tWMEhzMzVudFpwQXZNRzNURWpGN2I5RVVEMjh5U0ZieXZkLVo0M25kR2w1MnNqc3VNblN4X1cxLV9ObE1sc2ZDMDVGUUVKc0wtS3VKSnU1RE40WG9seEJNTHhEWHFMZWFyem04MnU3YTVIX3dKMXNCb19JSnFtN1VFbFJDTXc?oc=5",
+      "date": "Sun, 20 Dec 2026 04:00:00 GMT",
+      "source": "El Confidencial",
+      "image": "",
+      "description": "<a href=\"https://news.google.com/rss/articles/CBMiogFBVV95cUxQMGEtVDhvM1dhVTRTdUJDXzE0YkdGOTBIeTV3S2tWMEhzMzVudFpwQXZNRzNURWpGN2I5RVVEMjh5U0ZieXZkLVo0M25kR2w1MnNqc3VNblN4X1cxLV9ObE1sc2ZDMDVGUUVKc0wtS3VKSnU1RE40WG9seEJNTHhEWHFMZWFyem04MnU3YTVIX3dKMXNCb19JSnFtN1"
      },
      {
-      "title": "Un militar de Vox y dos jóvenes de PSOE y Vox dirigirán el primer Pleno del Congreso de la nueva legislatura",
-      "url": "https://www.europapress.es/nacional/noticia-militar-vox-dos-jovenes-psoe-vox-dirigiran-primer-pleno-congreso-nueva-legislatura-20261219125955.html",
-      "date": "Sat, 19 Dec 2026 11:59:55 GMT",
-      "source": "Europa Press",
-      "image": "https://img.europapress.es/fotoweb/fotonoticia_20261219125955_120.jpg",
-      "description": "La sesión constitutiva del nuevo Congreso surgido de las elecciones generales del pasado 29 de noviembre estará dirigida el próximo miércoles por una Mesa de Edad presidida por el diputado de Vox por Castellón Alberto Asarta, general retirado de 75 años de eda"
+      "title": "«No queremos que Andalucía se salga de España, queremos que cuente en España» - Ideal",
+      "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxQTTVKTGVxZzlJVDJMQnZvbnljV0tvQ3Y2ZDBPdWlyS0lLTV9uMlhsNXR0S01CcGpiR1A5ZU1vSWZEN2tvNVpaeEFDNnA3NEdGbnVBazNiUkhOYkZ2bk5YamVHaVhHc0phcXlzckFTVWdsRERZVDlFSUVnNU4xRk9SeUR1VkUxcV93RXFBUTZUWENqMGdrMTJfSnI0UGlndlFEemNVQW5HWXR4V2Jy0gGyAUFVX3lxTE5fRVljNTNvTGp0Y21CVFhJQlNNSmRmcHdiMUo0Sm91aDlpSEdpVXJUeDB4WHNELTR1VGtVZHo0NWRhRlUtZVJpcllQWVZDLTRoUS1ucXVhUkJrUi1tRXNrM3oxYmVVcTBHb3hvS0FKWGQtdXhLdS1nY0tpb1F0c0ZCTHRlTkNPZm41Q19vUE5GQTJFb3V1YXV1TjE4UWphdjdESTIzeDFVZWJQZTJReTVRblE?oc=5",
+      "date": "Sat, 19 Dec 2026 22:49:57 GMT",
+      "source": "Ideal",
+      "image": "",
+      "description": "<a href=\"https://news.google.com/rss/articles/CBMirAFBVV95cUxQTTVKTGVxZzlJVDJMQnZvbnljV0tvQ3Y2ZDBPdWlyS0lLTV9uMlhsNXR0S01CcGpiR1A5ZU1vSWZEN2tvNVpaeEFDNnA3NEdGbnVBazNiUkhOYkZ2bk5YamVHaVhHc0phcXlzckFTVWdsRERZVDlFSUVnNU4xRk9SeUR1VkUxcV93RXFBUTZUWENqMGdrMTJfSnI0UG"
      },
      {
-      "title": "Los desafíos del futuro Gobierno en defensa más allá del 5%: ciberseguridad y una Directiva de Seguridad Nacional",
-      "url": "https://www.europapress.es/seguridad-y-defensa/noticia-desafios-futuro-gobierno-defensa-mas-alla-ciberseguridad-directiva-seguridad-nacional-20261219122956.html",
-      "date": "Sat, 19 Dec 2026 11:29:56 GMT",
-      "source": "Europa Press",
-      "image": "https://img.europapress.es/fotoweb/fotonoticia_20261219122956_120.jpg",
-      "description": "El futuro Gobierno de Alberto Núñez Feijóo tendrá que afrontar algunos desafíos en materia de defensa, más allá del controvertido debate en torno a destinar el 5% del PIB, ante las nuevas amenazas y los cambios desde el punto de vista armamentístico y estratég"
+      "title": "Aviso naranja este domingo por oleaje en Andalucía oriental y amarillo por nieve en Granada y Jaén - elDiario.es",
+      "url": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxNMmFOMVQ4WmdMWks0RGgxTGN5dGgyQm8yWUpYWXVreXZjSXlIZnUzdjJIT25QRkF6eDhIU2QxZXRuMUdMYmc5TkRLcU10d3hMMXdrOXc4Y3VGSzVtMmpEYUMwRFJkZUVmd05vdXVCcEh3cHNJQWZoMjN1cktPT3BnbXMtOUk0LVhndjU5ODBmTUFmOVo3LVZUN0FweTRoMEZLdU15WGxrMmY4bDN1b2c3VzJ4OWd5dUNzMm9nZ1VRRjltLTBNNUhTclF4alh0ZGhV0gHWAUFVX3lxTE1OazV2Mm95VDZHQ1huRzFKYmFvVnYtWkZUcGFnNkVZVkp1dUJKY1hjOTl6MTY5MnZ6ZjVNbXVWbEtuOTdWbnVVaWpMMGVxLTZFYzBzSXEyQjdGUVhXMENIaXVWVk5rV3BjWE5UMEFSUloyU1JoaHNRdnl4NGVmMjR1a2xwWUoyaXNyeXNyWDBjd0JlNHpxMEhSbEJhUU1SQ1RjaDc4bEpqcTJmNlBlNUI0dkxhUFdmcE9Nck12UkJDNzVldmI1dWVDR2NtQnZlcDRybEN5TGc?oc=5",
+      "date": "Sat, 19 Dec 2026 22:09:26 GMT",
+      "source": "elDiario.es",
+      "image": "",
+      "description": "<a href=\"https://news.google.com/rss/articles/CBMi0AFBVV95cUxNMmFOMVQ4WmdMWks0RGgxTGN5dGgyQm8yWUpYWXVreXZjSXlIZnUzdjJIT25QRkF6eDhIU2QxZXRuMUdMYmc5TkRLcU10d3hMMXdrOXc4Y3VGSzVtMmpEYUMwRFJkZUVmd05vdXVCcEh3cHNJQWZoMjN1cktPT3BnbXMtOUk0LVhndjU5ODBmTUFmOVo3LVZUN0FweT"
      }
     ],
-    "sourcesOk": 1,
+    "sourcesOk": 2,
     "sourcesTotal": 2,
-    "sourceErrors": [
-     "Google Noticias"
-    ]
+    "sourceErrors": []
    },
    {
     "key": "espana",
     "title": "España",
     "items": [
+     {
+      "title": "Urbanismo da luz verde a construir la mezquita de Sevilla al tumbar los últimos recursos de Abogados Cristianos y Vox",
+      "url": "https://www.eldiario.es/sevilla/urbanismo-da-luz-verde-construir-mezquita-sevilla-tumbar-ultimos-recursos-abogados-cristianos-vox_1_13748797.html",
+      "date": "Sun, 20 Dec 2026 05:00:30 +0000",
+      "source": "Carla Rivero",
+      "image": "https://static.eldiario.es/clip/4c3f88c0-6418-4c75-bd83-052ab57e910e_16-9-discover-aspect-ratio_default_0.jpg",
+      "description": "El Ayuntamiento pone fin a la vía administrativa y alega que el proyecto para la construcción de un centro cultural islámico se ajusta a la normativa municipal. La ultraderecha advirtió que este sería el paso previo antes de acudir a los tribunales para parar "
+     },
+     {
+      "title": "La ‘excepción ibérica’ también rige para la industria del automóvil española",
+      "url": "https://www.eldiario.es/motor/barometro-m-a/excepcion-iberica-rige-industria-automovil-espanola_129_13749038.html",
+      "date": "Sun, 20 Dec 2026 05:00:27 +0000",
+      "source": "Toni Fuentes",
+      "image": "https://static.eldiario.es/clip/61ebafd0-d5a8-4457-803b-5d22a4552521_16-9-discover-aspect-ratio_default_1158325.jpg",
+      "description": "El Barómetro Movilidad+Auto 2026 refleja el viento de cola que impulsa las inversiones, el empleo y los proyectos de futuro y que convierte el sector del automóvil español en una isla rodeada de temporales El sector del automóvil reclama una hoja de ruta estab"
+     },
      {
       "title": "Todo listo para el indulto al ex fiscal general: “No podemos no hacerlo”",
       "url": "https://elpais.com/espana/2026-12-20/todo-listo-para-el-indulto-al-ex-fiscal-general-no-podemos-no-hacerlo.html",
@@ -84,22 +96,6 @@
       "source": "Carlos E Cué",
       "image": "https://imagenes.elpais.com/resizer/v2/JNVKR447GNBRBHEKA6KRMAASWE.jpg?auth=4b564d20a08b6de8bc00ae3f5eeeac728f5ac6888daa51ae098d546f1c23e058",
       "description": "El Gobierno tiene a punto los argumentos jurídicos para aplicar la medida a García Ortiz, a la espera de la decisión de Sánchez. El Consejo de Ministros del lunes prorrogará medidas sociales"
-     },
-     {
-      "title": "Orillar las emociones",
-      "url": "https://elpais.com/espana/2026-12-20/orillar-las-emociones.html",
-      "date": "Sun, 20 Dec 2026 04:30:01 GMT",
-      "source": "Jordi Nieva Fenoll",
-      "image": "https://imagenes.elpais.com/resizer/v2/MCQ6BS4QHVHQFK6QPSJB32BO4I.jpg?auth=91c6058af11fd76f1c644dc28bed20b86f39bbdeb1e4fae69ffa7fa249e13768",
-      "description": "En el caso del ex fiscal general del Estado los efectos prácticos de la medida de gracia son relativamente escasos y cuentan solo para una más rápida cancelación de antecedentes penales"
-     },
-     {
-      "title": "El PP y Vox ultiman su primer reparto de poder con el control de las Cortes",
-      "url": "https://elpais.com/espana/2026-12-20/el-pp-y-vox-ultiman-su-primer-reparto-de-poder-con-el-control-de-las-cortes.html",
-      "date": "Sun, 20 Dec 2026 04:30:01 GMT",
-      "source": "Elsa García de Blas",
-      "image": "https://imagenes.elpais.com/resizer/v2/WIEQDC7R7JFMDFDXAOTZKZVJPI.jpg?auth=7c4e306e475fa502d6bea1af6c65afe98a88e0e85c8f78209b8188f4755460ca",
-      "description": "Los populares dan por hecho que cerrarán antes del miércoles el acuerdo para las mesas del Congreso y el Senado, mientras siguen abiertas las negociaciones en secreto sobre el programa y la composición del Gobierno"
      }
     ],
     "sourcesOk": 3,
@@ -108,10 +104,10 @@
    }
   ],
   "partial": false,
-  "savedAt": 1797742657080
+  "savedAt": 1797745992000
  },
  "sports": {
-  "fetchedAt": "2026-12-20T04:57:37.080Z",
+  "fetchedAt": "2026-12-20T05:53:12.000Z",
   "items": [
    {
     "id": "MARCA-https://www.marca.com/futbol/album/2026/12/20/portadas-dia.html",
