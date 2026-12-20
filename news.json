@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generatedAt": "2026-12-20T03:59:05.766Z",
+ "generatedAt": "2026-12-20T04:57:37.080Z",
  "home": {
   "sections": [
    {
@@ -8,94 +8,98 @@
     "title": "Málaga y provincia",
     "items": [
      {
-      "title": "EE UU celebra reuniones militares de alto nivel para una operación en Cuba",
-      "url": "https://www.diariosur.es/internacional/eeuu/celebra-reuniones-militares-alto-nivel-operacion-cuba-20261219174241-ntrc.html",
-      "date": "Sun, 20 Dec 2026 01:41:39 +0100",
-      "source": "Javier Ansorena",
-      "image": "https://s1.ppllstatics.com/rc/www/multimedia/internacional/2026/12/19/1521863676-RNjt5nkBgMHRl9pOLg5ZFPM-1200x840@RC.jpg",
-      "description": "Trump deja entrever la posibilidad de una extracción similar a la de Maduro mientras crece la presencia de tropas en la base de Guantánamo"
+      "title": "El periódico de toda la vida",
+      "url": "https://www.diariosur.es/opinion/discurso-director-sur-periodico-vida-20261220054500-nt.html",
+      "date": "Sun, 20 Dec 2026 05:45:26 +0100",
+      "source": "Javier Recio",
+      "image": "https://s3.ppllstatics.com/diariosur/www/multimedia/noticias/2026/12/19/recio1-kJRH-U409443929380CG-1200x840@Diario%20Sur.jpg",
+      "description": "«Nuestra línea editorial está muy clara: defender los intereses de Málaga. Y eso es lo que nos guía. Siempre buscamos el beneficio de la provincia y sus habitantes. Y en caso de duda, no dudamos, nos guiamos por el 'in dubio, pro Málaga'»"
      },
      {
-      "title": "'La bola negra' triunfa en los Premios Forqué",
-      "url": "https://www.diariosur.es/culturas/cine/bola-negra-triunfa-premios-forque-20261219000208-ntrc.html",
-      "date": "Sun, 20 Dec 2026 01:31:11 +0100",
-      "source": "Oskar Belategui",
-      "image": "https://s2.ppllstatics.com/rc/www/multimedia/culturas/2026/12/19/los-javis-Ru64Vgfc3YTRFen5HLqFcyI-1200x840@RC.jpg",
-      "description": "Victoria Luengo y Javier Bardem, protagonistas de 'El ser querido', fueron los mejores actores en los premios de los productores"
+      "title": "Francisco Salado Escaño: «La Diputación es una administración amiga; hemos roto la visión de que no servía para nada»",
+      "url": "https://www.diariosur.es/malaga/salado-entrevista-diputacion-administracion-amiga-roto-vision-20261218054523-nt.html",
+      "date": "Sun, 20 Dec 2026 05:45:24 +0100",
+      "source": "Antonio M. Romero",
+      "image": "https://s1.ppllstatics.com/diariosur/www/multimedia/local/2026/12/18/Salado-RvUMZtrOM4AHjRSXXKsoMuO-1200x840@Diario%20Sur.jpg",
+      "description": "A pocas semanas de abandonar el cargo, afirma dejar una provincia «mejor preparada para los nuevos retos»"
      },
      {
-      "title": "Al menos 29 agentes heridos en los altercados tras la marcha contra el gobierno de Eisenkot en Tel Aviv alentada por Netanyahu",
-      "url": "https://www.diariosur.es/internacional/oriente-proximo/seis-agentes-heridos-altercados-manifestaciones-eisenkot-alentadas-20261219234815-ntrc.html",
-      "date": "Sun, 20 Dec 2026 01:28:37 +0100",
-      "source": "T. Nieva",
-      "image": "https://s3.ppllstatics.com/rc/www/multimedia/internacional/2026/12/19/israel-kRoC-U301159259815dWE-1200x840@RC.jpg",
-      "description": "Cientos de manifestantes trataban de bloquear una de las principales autopistas de la ciudad israelí"
+      "title": "De vivir en un autobús a hacerlo en la vivienda familiar tras lograr la custodia de su hijo en Málaga",
+      "url": "https://www.diariosur.es/malaga/vivir-autobus-hacerlo-vivienda-familiar-custodia-hijo-20261218054521-nt.html",
+      "date": "Sun, 20 Dec 2026 05:45:21 +0100",
+      "source": "Susana Zamora",
+      "image": "https://s2.ppllstatics.com/diariosur/www/multimedia/local/2026/12/18/juzgadosmalaga2-RyWjVMG4hBJqVoxcp2wZa2K-1200x840@Diario%20Sur.jpg",
+      "description": "La Audiencia Provincial deja en manos del adolescente de 16 años cuándo ver a su madre y fija en 150 euros al mes la pensión de alimentos que ella deberá abonar"
      }
     ],
-    "sourcesOk": 3,
+    "sourcesOk": 2,
     "sourcesTotal": 3,
-    "sourceErrors": []
+    "sourceErrors": [
+     "Google Noticias"
+    ]
    },
    {
     "key": "andalucia",
     "title": "Andalucía",
     "items": [
      {
-      "title": "«No queremos que Andalucía se salga de España, queremos que cuente en España» - Ideal",
-      "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxQTTVKTGVxZzlJVDJMQnZvbnljV0tvQ3Y2ZDBPdWlyS0lLTV9uMlhsNXR0S01CcGpiR1A5ZU1vSWZEN2tvNVpaeEFDNnA3NEdGbnVBazNiUkhOYkZ2bk5YamVHaVhHc0phcXlzckFTVWdsRERZVDlFSUVnNU4xRk9SeUR1VkUxcV93RXFBUTZUWENqMGdrMTJfSnI0UGlndlFEemNVQW5HWXR4V2Jy0gGyAUFVX3lxTE5fRVljNTNvTGp0Y21CVFhJQlNNSmRmcHdiMUo0Sm91aDlpSEdpVXJUeDB4WHNELTR1VGtVZHo0NWRhRlUtZVJpcllQWVZDLTRoUS1ucXVhUkJrUi1tRXNrM3oxYmVVcTBHb3hvS0FKWGQtdXhLdS1nY0tpb1F0c0ZCTHRlTkNPZm41Q19vUE5GQTJFb3V1YXV1TjE4UWphdjdESTIzeDFVZWJQZTJReTVRblE?oc=5",
-      "date": "Sat, 19 Dec 2026 22:49:57 GMT",
-      "source": "Ideal",
-      "image": "",
-      "description": "<a href=\"https://news.google.com/rss/articles/CBMirAFBVV95cUxQTTVKTGVxZzlJVDJMQnZvbnljV0tvQ3Y2ZDBPdWlyS0lLTV9uMlhsNXR0S01CcGpiR1A5ZU1vSWZEN2tvNVpaeEFDNnA3NEdGbnVBazNiUkhOYkZ2bk5YamVHaVhHc0phcXlzckFTVWdsRERZVDlFSUVnNU4xRk9SeUR1VkUxcV93RXFBUTZUWENqMGdrMTJfSnI0UG"
+      "title": "Celima Gallego (JJpD) exige a Feijóo no recortar derechos y ve \"aroma algo inconstitucional\" en la 'prioridad nacional'",
+      "url": "https://www.europapress.es/nacional/noticia-celima-gallego-jjpd-exige-feijoo-no-recortar-derechos-ve-aroma-algo-inconstitucional-prioridad-nacional-20261219172722.html",
+      "date": "Sat, 19 Dec 2026 16:27:22 GMT",
+      "source": "Europa Press",
+      "image": "https://img.europapress.es/fotoweb/fotonoticia_20261219172722_120.jpg",
+      "description": "Celima Gallego, la nueva portavoz de Juezas y Jueces para la Democracia (JJpD), ha pedido al próximo Gobierno, previsiblemente encabezado por el líder del PP, Alberto Núñez Feijóo, que \"no haya ningún retroceso en las materias de derechos fundamentales y de co"
      },
      {
-      "title": "Aviso naranja este domingo por oleaje en Andalucía oriental y amarillo por nieve en Granada y Jaén - elDiario.es",
-      "url": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxNMmFOMVQ4WmdMWks0RGgxTGN5dGgyQm8yWUpYWXVreXZjSXlIZnUzdjJIT25QRkF6eDhIU2QxZXRuMUdMYmc5TkRLcU10d3hMMXdrOXc4Y3VGSzVtMmpEYUMwRFJkZUVmd05vdXVCcEh3cHNJQWZoMjN1cktPT3BnbXMtOUk0LVhndjU5ODBmTUFmOVo3LVZUN0FweTRoMEZLdU15WGxrMmY4bDN1b2c3VzJ4OWd5dUNzMm9nZ1VRRjltLTBNNUhTclF4alh0ZGhV0gHWAUFVX3lxTE1OazV2Mm95VDZHQ1huRzFKYmFvVnYtWkZUcGFnNkVZVkp1dUJKY1hjOTl6MTY5MnZ6ZjVNbXVWbEtuOTdWbnVVaWpMMGVxLTZFYzBzSXEyQjdGUVhXMENIaXVWVk5rV3BjWE5UMEFSUloyU1JoaHNRdnl4NGVmMjR1a2xwWUoyaXNyeXNyWDBjd0JlNHpxMEhSbEJhUU1SQ1RjaDc4bEpqcTJmNlBlNUI0dkxhUFdmcE9Nck12UkJDNzVldmI1dWVDR2NtQnZlcDRybEN5TGc?oc=5",
-      "date": "Sat, 19 Dec 2026 22:09:26 GMT",
-      "source": "elDiario.es",
-      "image": "",
-      "description": "<a href=\"https://news.google.com/rss/articles/CBMi0AFBVV95cUxNMmFOMVQ4WmdMWks0RGgxTGN5dGgyQm8yWUpYWXVreXZjSXlIZnUzdjJIT25QRkF6eDhIU2QxZXRuMUdMYmc5TkRLcU10d3hMMXdrOXc4Y3VGSzVtMmpEYUMwRFJkZUVmd05vdXVCcEh3cHNJQWZoMjN1cktPT3BnbXMtOUk0LVhndjU5ODBmTUFmOVo3LVZUN0FweT"
+      "title": "Un militar de Vox y dos jóvenes de PSOE y Vox dirigirán el primer Pleno del Congreso de la nueva legislatura",
+      "url": "https://www.europapress.es/nacional/noticia-militar-vox-dos-jovenes-psoe-vox-dirigiran-primer-pleno-congreso-nueva-legislatura-20261219125955.html",
+      "date": "Sat, 19 Dec 2026 11:59:55 GMT",
+      "source": "Europa Press",
+      "image": "https://img.europapress.es/fotoweb/fotonoticia_20261219125955_120.jpg",
+      "description": "La sesión constitutiva del nuevo Congreso surgido de las elecciones generales del pasado 29 de noviembre estará dirigida el próximo miércoles por una Mesa de Edad presidida por el diputado de Vox por Castellón Alberto Asarta, general retirado de 75 años de eda"
      },
      {
-      "title": "La segunda vuelta empieza con derrota para el Fundación Cajasol Andalucía de voleibol (2-3) - ABC",
-      "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxPQzl4YkNFTk1QRDdwcEVZbVZUSVFTdUJwRHBaMnNFZmlTc1ZSNkxLUUlrRTZDTVVoX2xNOTB4MjZaakFNMldvbDVXdThncEpRT0dGWkw2SS1jWmotd0FXNlBmTkl6bjJXM0drcElVQ1RBSi1zbHh5eEJGcHRrSjhyelp5SUZ1QTVUQlJFQWM0RElVNy1lWFBGeERiSXJ5d1l5UFVFRmotZkpTdkw2dHlicEtpTUFLdVJu0gG-AUFVX3lxTE1SSkZwV01ZNVNHb3lOc2l5Qjh5QjR3WFVyNWhKX1dBN1pVUFJjdEZyMXJiYTVXTDZjRUxId294eHVvbU0tcmxyelA5NEpXQmRqUWw1V1JwdC1TZm5CYTR1ZGZZRjVhbEtZZTdaSnoyaEw2QVNpX2pmOEp6MXo4QnUweWlZam4yY21jbjQzTTItaDlscWJ0aXY0N3VPcXJsU3RpOHEtNTFmbnhPZkp0WGcyT0l2TUs1MkZjZnNFenc?oc=5",
-      "date": "Sat, 19 Dec 2026 22:04:40 GMT",
-      "source": "ABC",
-      "image": "",
-      "description": "<a href=\"https://news.google.com/rss/articles/CBMiuAFBVV95cUxPQzl4YkNFTk1QRDdwcEVZbVZUSVFTdUJwRHBaMnNFZmlTc1ZSNkxLUUlrRTZDTVVoX2xNOTB4MjZaakFNMldvbDVXdThncEpRT0dGWkw2SS1jWmotd0FXNlBmTkl6bjJXM0drcElVQ1RBSi1zbHh5eEJGcHRrSjhyelp5SUZ1QTVUQlJFQWM0RElVNy1lWFBGeERiSX"
+      "title": "Los desafíos del futuro Gobierno en defensa más allá del 5%: ciberseguridad y una Directiva de Seguridad Nacional",
+      "url": "https://www.europapress.es/seguridad-y-defensa/noticia-desafios-futuro-gobierno-defensa-mas-alla-ciberseguridad-directiva-seguridad-nacional-20261219122956.html",
+      "date": "Sat, 19 Dec 2026 11:29:56 GMT",
+      "source": "Europa Press",
+      "image": "https://img.europapress.es/fotoweb/fotonoticia_20261219122956_120.jpg",
+      "description": "El futuro Gobierno de Alberto Núñez Feijóo tendrá que afrontar algunos desafíos en materia de defensa, más allá del controvertido debate en torno a destinar el 5% del PIB, ante las nuevas amenazas y los cambios desde el punto de vista armamentístico y estratég"
      }
     ],
-    "sourcesOk": 2,
+    "sourcesOk": 1,
     "sourcesTotal": 2,
-    "sourceErrors": []
+    "sourceErrors": [
+     "Google Noticias"
+    ]
    },
    {
     "key": "espana",
     "title": "España",
     "items": [
      {
-      "title": "'La Bola Negra' se alza con el Forqué a Mejor Largometraje en una noche que consagra a Bardem y 'El Ser Querido'",
-      "url": "https://www.europapress.es/cultura/cine-00128/noticia-bola-negra-alza-forque-mejor-largometraje-noche-consagra-bardem-ser-querido-20261219235133.html",
-      "date": "Sat, 19 Dec 2026 22:51:33 GMT",
-      "source": "Europa Press",
-      "image": "https://img.europapress.es/fotoweb/fotonoticia_20261219235133_120.jpg",
-      "description": "&nbsp;&nbsp;&nbsp;'Celeste' y 'El Castillo' triunfan en las categoría de serie en una gala que ha recordado a Manolo Solo, fallecido el pasado mes de julio"
+      "title": "Todo listo para el indulto al ex fiscal general: “No podemos no hacerlo”",
+      "url": "https://elpais.com/espana/2026-12-20/todo-listo-para-el-indulto-al-ex-fiscal-general-no-podemos-no-hacerlo.html",
+      "date": "Sun, 20 Dec 2026 04:30:01 GMT",
+      "source": "Carlos E Cué",
+      "image": "https://imagenes.elpais.com/resizer/v2/JNVKR447GNBRBHEKA6KRMAASWE.jpg?auth=4b564d20a08b6de8bc00ae3f5eeeac728f5ac6888daa51ae098d546f1c23e058",
+      "description": "El Gobierno tiene a punto los argumentos jurídicos para aplicar la medida a García Ortiz, a la espera de la decisión de Sánchez. El Consejo de Ministros del lunes prorrogará medidas sociales"
      },
      {
-      "title": "El Barça despide el año sobrado",
-      "url": "https://www.europapress.es/deportes/futbol-00162/noticia-barca-despide-ano-sobrado-20261219231503.html",
-      "date": "Sat, 19 Dec 2026 22:15:03 GMT",
-      "source": "Europa Press",
-      "image": "https://img.europapress.es/fotoweb/fotonoticia_20261219231503_120.jpg",
-      "description": "El FC Barcelona goleó (3-0) este sábado a la Real Sociedad en la jornada 17 de LaLiga EA Sports celebrada en el Spotify Camp Nou como despedida de 2026, contundente el líder con un doblete de Raphinha y otro gol más de Joao Cancelo, a pesar de jugar con uno me"
+      "title": "Orillar las emociones",
+      "url": "https://elpais.com/espana/2026-12-20/orillar-las-emociones.html",
+      "date": "Sun, 20 Dec 2026 04:30:01 GMT",
+      "source": "Jordi Nieva Fenoll",
+      "image": "https://imagenes.elpais.com/resizer/v2/MCQ6BS4QHVHQFK6QPSJB32BO4I.jpg?auth=91c6058af11fd76f1c644dc28bed20b86f39bbdeb1e4fae69ffa7fa249e13768",
+      "description": "En el caso del ex fiscal general del Estado los efectos prácticos de la medida de gracia son relativamente escasos y cuentan solo para una más rápida cancelación de antecedentes penales"
      },
      {
-      "title": "El cine español llega a los Forqué entre el \"miedo\" y la \"incertidumbre\" por el futuro de la cultura con PP y Vox",
-      "url": "https://www.europapress.es/cultura/cine-00128/noticia-cine-espanol-llega-forque-miedo-incertidumbre-futuro-cultura-pp-vox-20261219214500.html",
-      "date": "Sat, 19 Dec 2026 20:45:00 GMT",
-      "source": "Europa Press",
-      "image": "https://img.europapress.es/fotoweb/fotonoticia_20261219214500_120.jpg",
-      "description": "El cine español ha llegado este sábado a la 32ª edición de los Premios Forqué entre el \"miedo\" y la \"incertidumbre\" ante el futuro de la cultura y las políticas de apoyo al sector audiovisual en el nuevo escenario político, con el \"disgusto\" de que Vox pueda a"
+      "title": "El PP y Vox ultiman su primer reparto de poder con el control de las Cortes",
+      "url": "https://elpais.com/espana/2026-12-20/el-pp-y-vox-ultiman-su-primer-reparto-de-poder-con-el-control-de-las-cortes.html",
+      "date": "Sun, 20 Dec 2026 04:30:01 GMT",
+      "source": "Elsa García de Blas",
+      "image": "https://imagenes.elpais.com/resizer/v2/WIEQDC7R7JFMDFDXAOTZKZVJPI.jpg?auth=7c4e306e475fa502d6bea1af6c65afe98a88e0e85c8f78209b8188f4755460ca",
+      "description": "Los populares dan por hecho que cerrarán antes del miércoles el acuerdo para las mesas del Congreso y el Senado, mientras siguen abiertas las negociaciones en secreto sobre el programa y la composición del Gobierno"
      }
     ],
     "sourcesOk": 3,
@@ -104,10 +108,10 @@
    }
   ],
   "partial": false,
-  "savedAt": 1797739145766
+  "savedAt": 1797742657080
  },
  "sports": {
-  "fetchedAt": "2026-12-20T03:59:05.766Z",
+  "fetchedAt": "2026-12-20T04:57:37.080Z",
   "items": [
    {
     "id": "MARCA-https://www.marca.com/futbol/album/2026/12/20/portadas-dia.html",
