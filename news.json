@@ -1,12 +1,20 @@
 {
  "version": 1,
- "generatedAt": "2026-12-20T07:20:10.700Z",
+ "generatedAt": "2026-12-20T08:06:24.562Z",
  "home": {
   "sections": [
    {
     "key": "malaga",
     "title": "Málaga y provincia",
     "items": [
+     {
+      "title": "Nueve menores detenidos por asaltar una lonja juvenil en Vizcaya y apalizar a un joven de 20 años",
+      "url": "https://www.diariosur.es/sociedad/nueve-menores-detenidos-asaltar-lonja-juvenil-vizcaya-20261220085515-ntrc.html",
+      "date": "Sun, 20 Dec 2026 08:55:16 +0100",
+      "source": "Julia Fernández",
+      "image": "https://s1.ppllstatics.com/rc/www/multimedia/sociedad/2026/12/20/Clipboard-0003-kRUF-U40971038669gwG-1200x840@RC.jpg",
+      "description": "La mayoría de ellos han sido investigados en otras ocasiones por robos y agresiones similares"
+     },
      {
       "title": "Detenido un hombre de 57 años en San Sebastián por intentar estrangular a una trabajadora en un club nocturno",
       "url": "https://www.diariosur.es/sociedad/detenido-hombre-anos-san-sebastian-intentar-estrangular-20261220081009-ntrc.html",
@@ -22,14 +30,6 @@
       "source": "Copiloto, Patxi Fernández",
       "image": "https://s1.ppllstatics.com/abc/www/multimedia/motor/2026/12/20/lepasl6-l8-R5S9aEQwwH14a4D2vtxL7dK-1200x840@diario_abc.jpg",
       "description": "El grupo asiático reafirma su compromiso de fabricar en la Zona Franca de Barcelona para esquivar los aranceles europeos y las nuevas cuotas a los híbridos, en un tablero donde España se consolida como la gran puerta de entrada industrial de BYD, Leapmotor, Ge"
-     },
-     {
-      "title": "PP-Vox, estabilidad y gestión",
-      "url": "https://www.diariosur.es/opinion/ppvox-estabilidad-gestion-20261220072429-nt.html",
-      "date": "Sun, 20 Dec 2026 07:24:29 +0100",
-      "source": "Diario SUR",
-      "image": "",
-      "description": "La trascendencia histórica de la nueva etapa, tras ocho años de sanchismo polarizador, les exige compartir un objetivo realista por encima del partidismo"
      }
     ],
     "sourcesOk": 3,
@@ -41,28 +41,28 @@
     "title": "Andalucía",
     "items": [
      {
+      "title": "La conexión ferroviaria entre Andalucía y Madrid se restablece por las dos vías - Cadena SER",
+      "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxQbmQ4R1p3bVhoTzdpT2NYU2Y2TDg1TFJkdzBhZmswclQ3b0t2d1hMSHRmZDlVZHFIQ2VSZ3ZtaHFBcTRVajFQVUR2djJZTnNKTDNvTk9BMHhQX0h5RmxrMWExaE43akRVVHdxMU45dEhGTzBXOGg1Z0VqSUlwWldvQWZrcC1kVzlscDV0WDhSZ0JJaGUwdldnd2thT3BpM0xQUmpDMVd1NjdSQTZzNThzNnZ2a0cyZ2ZjV0ZYOHpxWQ?oc=5",
+      "date": "Sun, 20 Dec 2026 07:44:03 GMT",
+      "source": "Cadena SER",
+      "image": "",
+      "description": "<a href=\"https://news.google.com/rss/articles/CBMivwFBVV95cUxQbmQ4R1p3bVhoTzdpT2NYU2Y2TDg1TFJkdzBhZmswclQ3b0t2d1hMSHRmZDlVZHFIQ2VSZ3ZtaHFBcTRVajFQVUR2djJZTnNKTDNvTk9BMHhQX0h5RmxrMWExaE43akRVVHdxMU45dEhGTzBXOGg1Z0VqSUlwWldvQWZrcC1kVzlscDV0WDhSZ0JJaGUwdldnd2thT3"
+     },
+     {
       "title": "“Andalucía 360” descubre a los andaluces que triunfan en todo el mundo gracias a su talento y esfuerzo - Canal Sur",
       "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxOMi1NMDZodTJqSzdSa3lLeUVNQmtDWGVJZVdtR2todkdmYUx5ckxkRi1XYjBXX0xSZDh5emprR0xabktES0x3TzZfYmRhTHZnMEJMa29rRGJLQXJFR1pBTV9PZzdrSGJ1c1IyTnJLeVhmOVd6Nlh6ejIzRTk3Q2pQeGdtWi1yckVka0RXd1UwRXRHbWlwSFNKUzZOZWI2dzA?oc=5",
-      "date": "Sun, 20 Dec 2026 07:15:26 GMT",
+      "date": "Sun, 20 Dec 2026 07:28:14 GMT",
       "source": "Canal Sur",
       "image": "",
       "description": "<a href=\"https://news.google.com/rss/articles/CBMinwFBVV95cUxOMi1NMDZodTJqSzdSa3lLeUVNQmtDWGVJZVdtR2todkdmYUx5ckxkRi1XYjBXX0xSZDh5emprR0xabktES0x3TzZfYmRhTHZnMEJMa29rRGJLQXJFR1pBTV9PZzdrSGJ1c1IyTnJLeVhmOVd6Nlh6ejIzRTk3Q2pQeGdtWi1yckVka0RXd1UwRXRHbWlwSFNKUzZOZW"
      },
      {
-      "title": "Andalucía amanece con poniente fuerte, lluvias débiles al este y bajada de temperaturas - La Noción",
-      "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxQa3BvakZVM2wxRXBxbEVoeVo5dWJESFc1QWRwUlhJU2tpN19wbHdlS0dQY3ViNXZXSUlBX2FYVnlwcGZ4VDl3eG9FUXYzbU1EZlUyaEFYU1YtQ0dBcVZ4anU0ZmxDdk9MR1RzcF9aZXRQaWtOMng5WU5YYmJUNmN3NlhXZ1dKR2pSYXc4VlRyeEh0ZG53LXlpZVJjYk1vVU5RZTJ6U053?oc=5",
-      "date": "Sun, 20 Dec 2026 07:13:57 GMT",
-      "source": "La Noción",
+      "title": "¿Gestora en el PSOE de Andalucía si María Jesús Montero entra en la Mesa del Senado? - Demócrata",
+      "url": "https://news.google.com/rss/articles/CBMiekFVX3lxTE9xTk5xYlM4RHQtQXZlOXJ3bWFlNFpsMmR0ZXZ2a05TMVlOcU5EcC1hTW1lLXBfVlU3bktld0ZCODg1eVY3TGRrUHRCd3plUjVRZDk3MWZHWkpybFhmYlQyQ3hSZlNiZ1hRUnNKbUZ0ZEdVSmlGTHRKODNR0gF_QVVfeXFMT0QwVzZHX1lOa044Q2ZPRkZCUTduYUlfNDZBOTVidWlfYzNHRTZJMEkzcUNPTGFvcXA0cVRfTFA2QW1LRy14Nk1UWUxmMUY5WEg3MTZiczNEVWsxNFBjVXFDRHFQYTFXZ1Vuc2MxS2RPdW1KQm83ZVZ3S0FiblVhdw?oc=5",
+      "date": "Sun, 20 Dec 2026 07:21:18 GMT",
+      "source": "Demócrata",
       "image": "",
-      "description": "<a href=\"https://news.google.com/rss/articles/CBMipgFBVV95cUxQa3BvakZVM2wxRXBxbEVoeVo5dWJESFc1QWRwUlhJU2tpN19wbHdlS0dQY3ViNXZXSUlBX2FYVnlwcGZ4VDl3eG9FUXYzbU1EZlUyaEFYU1YtQ0dBcVZ4anU0ZmxDdk9MR1RzcF9aZXRQaWtOMng5WU5YYmJUNmN3NlhXZ1dKR2pSYXc4VlRyeEh0ZG53LXlpZVJjYk"
-     },
-     {
-      "title": "\"Andalucía es Moda\" muestra el poderío que tiene la moda flamenca y su excelente estado de salud - Canal Sur",
-      "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxQUVhORTd1MGJJdDVIXzllSVlTaW9ZZVNtTGZJTS1YOTY2NzI0VXJlRy1pN3BwYU9ZZl8zdWFfVXI4T1VHZWJubGRzOFh3eTFNSHQ2cXFtNnJLQzVWeTNZSlpBcF8zLXdaMXlXZXFxR1Y4STdXY1dJSjZtWmpvWnhpU0dkMzh5eFFkMGhZelB4NW4?oc=5",
-      "date": "Sun, 20 Dec 2026 07:02:31 GMT",
-      "source": "Canal Sur",
-      "image": "",
-      "description": "<a href=\"https://news.google.com/rss/articles/CBMikAFBVV95cUxQUVhORTd1MGJJdDVIXzllSVlTaW9ZZVNtTGZJTS1YOTY2NzI0VXJlRy1pN3BwYU9ZZl8zdWFfVXI4T1VHZWJubGRzOFh3eTFNSHQ2cXFtNnJLQzVWeTNZSlpBcF8zLXdaMXlXZXFxR1Y4STdXY1dJSjZtWmpvWnhpU0dkMzh5eFFkMGhZelB4NW4?oc=5\" target=\""
+      "description": "<a href=\"https://news.google.com/rss/articles/CBMiekFVX3lxTE9xTk5xYlM4RHQtQXZlOXJ3bWFlNFpsMmR0ZXZ2a05TMVlOcU5EcC1hTW1lLXBfVlU3bktld0ZCODg1eVY3TGRrUHRCd3plUjVRZDk3MWZHWkpybFhmYlQyQ3hSZlNiZ1hRUnNKbUZ0ZEdVSmlGTHRKODNR0gF_QVVfeXFMT0QwVzZHX1lOa044Q2ZPRkZCUTduYUlfND"
      }
     ],
     "sourcesOk": 2,
@@ -74,28 +74,28 @@
     "title": "España",
     "items": [
      {
-      "title": "La Tierra lleva 500 años sin girar de forma tan irregular y las diferencias entre la duración de los días de invierno y verano están aumentando",
-      "url": "https://www.eldiario.es/spin/tierra-lleva-500-anos-girar-forma-irregular-diferencias-duracion-dias-invierno-verano-aumentando-pm_1_13745450.html",
-      "date": "Sun, 20 Dec 2026 07:01:01 +0000",
-      "source": "Héctor Farrés",
-      "image": "https://static.eldiario.es/clip/2083a950-c32d-4108-8d37-d4bfb2bee6ab_16-9-discover-aspect-ratio_default_1158210.jpg",
-      "description": "Geofísica planetaria - Los registros del crecimiento arbóreo permiten reconstruir las fluctuaciones estacionales del giro planetario durante cinco siglos y explorar la posible influencia de las transformaciones climáticas sobre la duración del día Los movimien"
+      "title": "El cine español alerta en los Forqué de un Gobierno del PP con la ultraderecha: \"Nos podríamos llevar un gran disgusto si Cultura recae en manos de Vox\"",
+      "url": "https://www.eldiario.es/cultura/cine-espanol-alerta-forque-gobierno-pp-ultraderecha-llevar-gran-disgusto-si-cultura-recae-manos-vox_1_13749116.html",
+      "date": "Sun, 20 Dec 2026 07:44:44 +0000",
+      "source": "EFE",
+      "image": "https://static.eldiario.es/clip/e3cce3bf-7157-4919-a1ff-e4c789ebd841_16-9-discover-aspect-ratio_default_0_x832y466.jpg",
+      "description": "Sorogoyen, que portaba una chapa en favor de la educación pública, ha afirmado que está \"a la expectativa\" mientras que Victoria Luengo ha reivindicado que el cine español se ha convertido en \"identidad de país\" 'La bola negra' reina en unos Premios Forqué que"
      },
      {
-      "title": "¿Cómo saben las plantas cuándo deben crecer? Un estudio español descubre el mecanismo molecular que lo hace posible",
-      "url": "https://www.eldiario.es/spin/plantas-deben-crecer-estudio-espanol-descubre-mecanismo-molecular-posible-pm_1_13745910.html",
-      "date": "Sun, 20 Dec 2026 06:30:38 +0000",
-      "source": "Àlex Gonzàlez",
-      "image": "https://static.eldiario.es/clip/5ab2cb05-d4bb-4f28-b22e-de62c8f8c36b_16-9-discover-aspect-ratio_default_0_x372y551.jpg",
-      "description": "La investigación identifica unas proteínas que actúan como sensores del azúcar y permiten a las plantas activar su crecimiento cuando las condiciones son favorables Científicos españoles logran “reprogramar” las plantas para producir nutrientes a la carta Las "
+      "title": "200 vecinos participan en este pesebre viviente que se representa desde 1962 a apenas 30 kilómetros de Barcelona",
+      "url": "https://www.eldiario.es/viajes/200-vecinos-participan-pesebre-viviente-representa-1962-apenas-30-kilometros-barcelona-pm_1_13748051.html",
+      "date": "Sun, 20 Dec 2026 07:30:19 +0000",
+      "source": "Alberto Gómez",
+      "image": "https://static.eldiario.es/clip/ac691a51-f9d8-49e3-9284-b06ba1f17887_16-9-discover-aspect-ratio_default_0_x276y510.jpg",
+      "description": "El de Corbera de Llobregat es considerado el pesebre viviente más antiguo de toda Catalunya y acumula ya más de un millón de espectadores a lo largo de su historia De dónde viene 'el tió' de Catalunya, la tradición que persiste gracias a la ilusión de los más "
      },
      {
-      "title": "Científicos españoles descubren que el agujero negro del centro de la Vía Láctea podría actuar como un gran acelerador de partículas",
-      "url": "https://www.eldiario.es/spin/cientificos-espanoles-descubren-agujero-negro-centro-via-lactea-actuar-gran-acelerador-particulas-pm_1_13745905.html",
-      "date": "Sun, 20 Dec 2026 05:59:18 +0000",
-      "source": "Àlex Gonzàlez",
-      "image": "https://static.eldiario.es/clip/252ba73e-1d2e-4355-95e0-8c12e7269924_16-9-discover-aspect-ratio_default_0.jpg",
-      "description": "Los investigadores han identificado señales energéticas que podrian ser la primera evidencia observacional del proceso magnético de Penrose 25.000 kilómetros por segundo: descubren la estrella más rápida conocida de nuestra galaxia Los agujeros negros son los "
+      "title": "Negociando cómo perseguir a los inmigrantes",
+      "url": "https://www.eldiario.es/blog/politica-para-supervivientes/negociando-perseguir-inmigrantes_132_13747308.html",
+      "date": "Sun, 20 Dec 2026 07:12:52 +0000",
+      "source": "Iñigo Sáenz de Ugarte",
+      "image": "https://static.eldiario.es/clip/80a8500a-9dc6-41e7-a959-0112da04c5d8_16-9-discover-aspect-ratio_default_0_x1266y285.jpg",
+      "description": "'Política para supervivientes' es una carta semanal de Iñigo Sáenz de Ugarte exclusiva para socios y socias de elDiario.es con historias sobre política nacional. Si tú también lo quieres leer y recibir cada domingo en tu buzón, hazte socio, hazte socia de elDi"
      }
     ],
     "sourcesOk": 3,
@@ -104,11 +104,161 @@
    }
   ],
   "partial": false,
-  "savedAt": 1797751210700
+  "savedAt": 1797753984562
  },
  "sports": {
-  "fetchedAt": "2026-12-20T07:20:10.700Z",
+  "fetchedAt": "2026-12-20T08:06:24.562Z",
   "items": [
+   {
+    "id": "AS · Fútbol-https://as.com/futbol/primera/joan-garcia-y-livakovic-protagonistas-inesperados-f202612-n/",
+    "publisher": "AS · Fútbol",
+    "sport": "Fútbol",
+    "title": "Joan García y Livakovic, protagonistas inesperados",
+    "summary": "El portero de Sallent se fracturó la nariz y, si juega el derbi ante el Espanyol, posiblemente lo haga con máscara. Livakovic tuvo los minutos que no dispuso en la Copa.",
+    "date": "Sun, 20 Dec 2026 07:59:19 GMT",
+    "image": "https://img.asmedia.epimg.net/resizer/v2/PFRKMNDKLZK6TPWSWQTUMNDUP4.jpg?auth=839ea1fc72eaf56a456249d8e54da1fddd34bd7473551b58d62508f6e7f4df90",
+    "url": "https://as.com/futbol/primera/joan-garcia-y-livakovic-protagonistas-inesperados-f202612-n/"
+   },
+   {
+    "id": "AS · Fútbol-https://as.com/futbol/primera/el-cuti-recupera-el-vuelo-f202612-n/",
+    "publisher": "AS · Fútbol",
+    "sport": "Fútbol",
+    "title": "El Cuti recupera el vuelo",
+    "summary": "El argentino marcó ante el Arosa y es un indiscutible cuando el físico le permite participar. “Nos da jerarquía, talento, personalidad... Es un jugador importantísimo”.",
+    "date": "Sun, 20 Dec 2026 07:58:35 GMT",
+    "image": "https://img.asmedia.epimg.net/resizer/v2/X2KWVHUBWNONRFD337KUFEVD6I.jpg?auth=d3f72e7e052cbfb4c46bbdd2318a09e567b38b2bb140d16ba36a25321fcf5f3a",
+    "url": "https://as.com/futbol/primera/el-cuti-recupera-el-vuelo-f202612-n/"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/ciclismo/2026/12/20/pogacar-guardia-civil-guerra-coll-rates-records-multas-chinchetas-paraiso-ciclismo.html",
+    "publisher": "MARCA",
+    "sport": "Ciclismo",
+    "title": "Pogacar, la Guardia Civil y la guerra del Coll de Rates: récords, multas y chinchetas en el paraíso del ciclismo",
+    "summary": "El esloveno vuelve a pulverizar su marca en el emblemático puerto alicantino en una jornada marcada por la intervención de los agentes: el incidente reabre el debate sobre la convivencia entre ciclistas y conductores en la Costa Blanca",
+    "date": "Sun, 20 Dec 2026 08:57:47 +0100",
+    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/20/6b278a6a80067.png",
+    "url": "https://www.marca.com/ciclismo/2026/12/20/pogacar-guardia-civil-guerra-coll-rates-records-multas-chinchetas-paraiso-ciclismo.html"
+   },
+   {
+    "id": "AS · Fútbol-https://as.com/futbol/joan-garcia-quiere-jugar-el-derbi-con-una-mascara-transparente-f202612-n/",
+    "publisher": "AS · Fútbol",
+    "sport": "Fútbol",
+    "title": "Joan García quiere jugar el derbi con una máscara transparente",
+    "summary": "El meta, tras su encontronazo fortuito con Cubarsí, fue trasladado al hospital, donde confirmaron una fractura de los huesos propios de la nariz. Necesitará una protección facial personalizada para jugar los próximos partidos.",
+    "date": "Sun, 20 Dec 2026 07:54:35 GMT",
+    "image": "https://img.asmedia.epimg.net/resizer/v2/CFZZSX5XPNFMZJ6B6ROAD63E2A.jpg?auth=01684c5b8bab569c899d4712027e46f7870c82bea4dc6034d0f0a9883a9d1a23",
+    "url": "https://as.com/futbol/joan-garcia-quiere-jugar-el-derbi-con-una-mascara-transparente-f202612-n/"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/tiramillas/politica/2026/12/20/miguel-angel-revilla-desvela-consejo-le-dio-feijoo-ganar-elecciones-sentar-pistolas-encima-mesa.html",
+    "publisher": "MARCA",
+    "sport": "Otros",
+    "title": "Miguel Ángel Revilla desvela el consejo que le dio a Feijóo tras el 29N: “Se va a sentar con unas pistolas encima de la mesa”",
+    "summary": "El que fuese presidente autonómico quiso mandar un mensaje de felicitación al líder del PP",
+    "date": "Sun, 20 Dec 2026 08:48:42 +0100",
+    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/20/6b2784d69a517.jpeg",
+    "url": "https://www.marca.com/tiramillas/politica/2026/12/20/miguel-angel-revilla-desvela-consejo-le-dio-feijoo-ganar-elecciones-sentar-pistolas-encima-mesa.html"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/baloncesto/nba/2026/12/20/flagg-mete-48-puntazos-despide-adolescencia-altura-lebron.html",
+    "publisher": "MARCA",
+    "sport": "Otros",
+    "title": "Flagg mete 48 puntazos y se despide de la adolescencia a la altura de LeBron",
+    "summary": "El prodigio de los Mavericks se exhibe en su último partido antes de cumplir 20 años",
+    "date": "Sun, 20 Dec 2026 08:44:27 +0100",
+    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/20/6b277fc01f8ab.jpeg",
+    "url": "https://www.marca.com/baloncesto/nba/2026/12/20/flagg-mete-48-puntazos-despide-adolescencia-altura-lebron.html"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/futbol/barcelona/2026/12/20/silbidos-marc-marquez-aplausos-puigdemont-camp-nou.html",
+    "publisher": "MARCA",
+    "sport": "Motor",
+    "title": "Sorprendentes silbidos a Marc Márquez con gritos de \"independencia\" y aplausos a Puigdemont en el Camp Nou",
+    "summary": "El campeón de MotoGP realizó el saque de honor ante la Real Sociedad, mientras que el expresidente de la Generalitat fue recibido por Joan Laporta en el palco.",
+    "date": "Sun, 20 Dec 2026 08:43:35 +0100",
+    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/files/fp/uploads/2026/12/20/6b2786d870718.r_d.1483-440-0.jpeg",
+    "url": "https://www.marca.com/futbol/barcelona/2026/12/20/silbidos-marc-marquez-aplausos-puigdemont-camp-nou.html"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/vaya-mundo/20261220/1004265169/raphinha-cancelo-lesion-joan-garcia-protagonistas-portadas-deportivas-galeria-dct.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Otros",
+    "title": "Raphinha, Cancelo y la lesión de Joan Garcia, protagonistas de las portadas deportivas",
+    "summary": "Como cada mañana, los medios deportivos, tanto nacionales como internacionales, llegan a los quioscos cargados de exclusivas: fichajes, renovaciones... A continuación, te dejamos las portadas de hoy, <b>domingo 20 de diciembre de 2026.</b>",
+    "date": "20 Dec 2026 08:41:43 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/20/6b27849162258.jpeg",
+    "url": "https://www.mundodeportivo.com/vaya-mundo/20261220/1004265169/raphinha-cancelo-lesion-joan-garcia-protagonistas-portadas-deportivas-galeria-dct.html"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/futbol/barcelona/2026/12/20/raphinha-convierte-papa-noel-brasil-gesto-emociona-ciudad-natal.html",
+    "publisher": "MARCA",
+    "sport": "Otros",
+    "title": "Raphinha alquila un camión gigante para repartir regalos",
+    "summary": "El delantero del Barcelona y su pareja financian una caravana solidaria que recorre las calles de Porto Alegre por Navidad",
+    "date": "Sun, 20 Dec 2026 08:36:38 +0100",
+    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/20/6b2785573714f.jpeg",
+    "url": "https://www.marca.com/futbol/barcelona/2026/12/20/raphinha-convierte-papa-noel-brasil-gesto-emociona-ciudad-natal.html"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/otros-deportes/2026/12/20/formula-1-prision-presunta-estafa-millonaria-afecta-zverev-huelkenberg.html",
+    "publisher": "MARCA",
+    "sport": "Motor",
+    "title": "De la F1 a prisión por una presunta estafa millonaria que afecta a Zverev y Hülkenberg",
+    "summary": "Adrian Sutil, en prisión desde noviembre de 2025, se enfrenta a varios años de cárcel por un supuesto fraude relacionado con coches de lujo",
+    "date": "Sun, 20 Dec 2026 08:29:12 +0100",
+    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/20/6b2783bbeeed8.png",
+    "url": "https://www.marca.com/otros-deportes/2026/12/20/formula-1-prision-presunta-estafa-millonaria-afecta-zverev-huelkenberg.html"
+   },
+   {
+    "id": "AS · Baloncesto-https://as.com/baloncesto/nba/el-escandalo-de-trent-y-los-bucks-acaba-con-sancion-de-la-nba-f202612-n/",
+    "publisher": "AS · Baloncesto",
+    "sport": "Baloncesto",
+    "title": "El escándalo de Trent y los Bucks acaba con sanción de la NBA",
+    "summary": "Gary Trent es el epicentro de un contrato que la NBA ha considerado que va contra sus reglas de igualdad salarial. Sanción a todas las partes y bochorno para los implicados.",
+    "date": "Sun, 20 Dec 2026 07:28:50 GMT",
+    "image": "https://img.asmedia.epimg.net/resizer/v2/CLDYEO3N4JKOLEWHJ6WMMMBHZY.jpg?auth=f43a6384417bdd6035d381d1dc312041e6f247cee50f6bcc0d117c50be0fea5b",
+    "url": "https://as.com/baloncesto/nba/el-escandalo-de-trent-y-los-bucks-acaba-con-sancion-de-la-nba-f202612-n/"
+   },
+   {
+    "id": "AS · Fútbol-https://as.com/futbol/primera/cafu-a-endrick-si-hubiera-un-club-como-el-milan-f202612-n/",
+    "publisher": "AS · Fútbol",
+    "sport": "Fútbol",
+    "title": "Cafú a Endrick: “Si hubiera un club como el Milan...”",
+    "summary": "La leyenda de Brasil, Cafú, habló sobre la situación que está viviendo Endrick en el Real Madrid.",
+    "date": "Sun, 20 Dec 2026 07:28:05 GMT",
+    "image": "https://vdmedia.as.com/mcv/diarioas/multimedia/20261219/1251380_094532_video_1200.mp4",
+    "url": "https://as.com/futbol/primera/cafu-a-endrick-si-hubiera-un-club-como-el-milan-f202612-n/"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/futbol/liga-francesa/2026/12/20/historico-girondins-burdeos-rinde-30-310-espectadores-partido-futbol-amateur.html",
+    "publisher": "MARCA",
+    "sport": "Fútbol",
+    "title": "¡30.310 espectadores para un partido de fútbol amateur!",
+    "summary": "El conjunto francés regresa once años después a su antiguo estadio, golea al Croisés de Bayona y establece un nuevo récord de asistencia en el fútbol amateur francés",
+    "date": "Sun, 20 Dec 2026 08:18:43 +0100",
+    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/20/6b27811bc3b9c.jpeg",
+    "url": "https://www.marca.com/futbol/liga-francesa/2026/12/20/historico-girondins-burdeos-rinde-30-310-espectadores-partido-futbol-amateur.html"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/actualidad/20261220/1004265165/aviso-meteocat-domingo-20-diciembre-comarcas-catalunya-alerta-fuertes-rachas-viento-dct.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Otros",
+    "title": "Aviso del Meteocat para este domingo 20 de diciembre: varias comarcas en Catalunya, en alerta",
+    "summary": "Este fin de semana, <b>condiciones meteorológicas adversas</b> han afectado a la Península Ibérica. Este sábado, la<b> Agencia Estatal de Meteorología (AEMET) </b><a href=\"https://www.mundodeportivo.com/actualidad/20261219/1004264886/alerta-roja-aemet-comunida",
+    "date": "20 Dec 2026 08:16:10 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/files/fp/uploads/2024/01/20/65ab84d6e284f.r_d.2239-1383-0.jpeg",
+    "url": "https://www.mundodeportivo.com/actualidad/20261220/1004265165/aviso-meteocat-domingo-20-diciembre-comarcas-catalunya-alerta-fuertes-rachas-viento-dct.html"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/baloncesto/nba/20261220/1004265167/lakers-ganan-doncic-cooper-flagg-sigue-suyo-anota-48-puntos-bulls.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Otros",
+    "title": "Los Lakers ganan sin Doncic y Cooper Flagg sigue a lo suyo y anota 48 puntos a los Bulls",
+    "summary": "Los <b>Lakers </b>derrotaron este sábado a los <b>Denver Nuggets </b>por 106-114 con <b>la baja de Luka Doncic</b>, mientras que <b>Cooper Flagg </b>anotó <b>48</b> <b>puntos </b>en la victoria de los <b>Dallas Mavericks </b>por<b> 128-107 ante los Chicago Bul",
+    "date": "20 Dec 2026 08:15:22 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/19/6b2635dfbf3b9.jpeg",
+    "url": "https://www.mundodeportivo.com/baloncesto/nba/20261220/1004265167/lakers-ganan-doncic-cooper-flagg-sigue-suyo-anota-48-puntos-bulls.html"
+   },
    {
     "id": "AS · Fútbol-https://as.com/futbol/internacional/mercado-de-fichajes-en-directo-rumores-altas-y-bajas-de-laliga-premier-serie-a-f202612-d-20/",
     "publisher": "AS · Fútbol",
@@ -126,24 +276,14 @@
     "title": "Arnau, la luz en Vigo",
     "summary": "El goleador será titular en Liga tras su exhibición en la Copa. De nuevo en Galicia, ante el Celta formará pareja con Jonathan David.",
     "date": "Sun, 20 Dec 2026 07:14:09 GMT",
-    "image": "https://img.asmedia.epimg.net/resizer/v2/34S7ZFDAKNJ45HCDWWUD2UZCAM.jpg?auth=37c8e75de818c0c52ebaeaeefc7af087238d5c2eb8f4bdf43a977c0942597a4f",
+    "image": "https://vdmedia.as.com/mcv/diarioas/multimedia/20261216/1250444_215351_video_1200.mp4",
     "url": "https://as.com/futbol/primera/arnau-la-luz-en-vigo-f202612-n/"
-   },
-   {
-    "id": "MARCA-https://www.marca.com/tiramillas/sociedad/2026/12/20/ano-minas-terrestres-son-causa-muerte-poblacion-camboya-ratas-gigantes-convirtieron-solucion-gracias-agudo-sentido-olfato.html",
-    "publisher": "MARCA",
-    "sport": "Otros",
-    "title": "Cada año, las minas terrestres son la causa de la muerte de la población de Camboya: unas ratas gigantes fueron la solución",
-    "summary": "Una ONG belga entrena a estos roedores, demasiado ligeros para hacer estallar los explosivos, para limpiar el país de minas",
-    "date": "Sun, 20 Dec 2026 08:06:48 +0100",
-    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/18/6b251b1a612af.png",
-    "url": "https://www.marca.com/tiramillas/sociedad/2026/12/20/ano-minas-terrestres-son-causa-muerte-poblacion-camboya-ratas-gigantes-convirtieron-solucion-gracias-agudo-sentido-olfato.html"
    },
    {
     "id": "MARCA-https://www.marca.com/atletismo/2026/12/20/yulimar-rojas-pasar-anos-alguien-acerque-mi-historia.html",
     "publisher": "MARCA",
     "sport": "Otros",
-    "title": "Yulimar Rojas: \"Van a pasar muchos años para que alguien se acerque a mi historia\"",
+    "title": "\"Van a pasar muchos años para que alguien se acerque a mi historia\"",
     "summary": "Usain Bolt no solo ganó carreras: cambió el molde del velocista. Con sus 1,95 metros, se adelantó décadas a la morfología de la velocidad y demostró que un cuerpo que parecía demasiado largo para ser rápido podía cubrir los 100 metros con menos zancadas que na",
     "date": "Sun, 20 Dec 2026 08:06:29 +0100",
     "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/20/6b277e31b697b.jpeg",
@@ -158,6 +298,16 @@
     "date": "Sun, 20 Dec 2026 08:06:22 +0100",
     "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/18/6b255c459a274.jpeg",
     "url": "https://www.marca.com/bienestar/alimentacion/2026/12/20/sydney-sweeney-actriz-probablemente-algun-dia-comere-sano-tanto-ejercicio-activa-mantener-equilibrio.html"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/baloncesto/nba/20261220/1004265166/nba-impone-severo-castigo-milwaukee-bucks-saltarse-normas.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Baloncesto",
+    "title": "Escándalo en la NBA: severa sanción a los Bucks",
+    "summary": "Ya hay veredicto por parte de la NBA sobre el caso de Gary Trent Jr. y los Milwaukee Bucks, y la sentencia no podría ser más clara para la franquicia de Wisconsin, que recibirá un severo castigo por saltarse las normas salariales de la liga.<a href=\" \"> </a>",
+    "date": "20 Dec 2026 08:05:39 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/11/12/6af59e992d53d.png",
+    "url": "https://www.mundodeportivo.com/baloncesto/nba/20261220/1004265166/nba-impone-severo-castigo-milwaukee-bucks-saltarse-normas.html"
    },
    {
     "id": "MARCA-https://www.marca.com/padel/2026/12/20/confesion-franco-stupaczuk-me-equivoque-volver-yanguas.html",
@@ -180,14 +330,24 @@
     "url": "https://www.marca.com/baloncesto/nba/2026/12/20/baja-doncic-calendario-jokic-detienen-lakers.html"
    },
    {
-    "id": "AS · Fútbol-https://as.com/futbol/primera/cafu-a-endrick-si-hubiera-un-club-como-el-milan-f202612-n/",
-    "publisher": "AS · Fútbol",
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/real-madrid/20261220/1004264961/real-madrid-despide-ano-riazor.html",
+    "publisher": "Mundo Deportivo",
     "sport": "Fútbol",
-    "title": "Cafú a Endrick: “Si hubiera un club como el Milan...”",
-    "summary": "La leyenda de Brasil, Cafú, habló sobre la situación que está viviendo Endrick en el Real Madrid.",
-    "date": "Sun, 20 Dec 2026 06:33:10 GMT",
-    "image": "https://img.asmedia.epimg.net/resizer/v2/NN6KUEPU3ZDR7I6MUYV7A6KRSU.jpg?auth=a7a70aa8ba03f6820f1de4289e7ee282c3df7266b678aeac8c3be21f2ca4cd57",
-    "url": "https://as.com/futbol/primera/cafu-a-endrick-si-hubiera-un-club-como-el-milan-f202612-n/"
+    "title": "El Real Madrid despide el año en Riazor",
+    "summary": "Después de doce meses de fútbol y, sobre todo, de muchas idas y venidas en el <b>Real</b> <b>Madrid</b>, la última parada del equipo blanco en este 2026 será Riazor, el estadio del <b>Deportivo de la Coruña</b>. Y allí, a partir de las 21:00 horas, cerrarán lo",
+    "date": "20 Dec 2026 08:00:00 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/08/12/6a7cd62b25005.jpeg",
+    "url": "https://www.mundodeportivo.com/futbol/real-madrid/20261220/1004264961/real-madrid-despide-ano-riazor.html"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/elrecomendador/deportes/20261220/1004264498/riazor-desafia-gigante-deportivo-busca-gloria-real-madrid-asi-puedes-disfrutar-partido-pagando-mkt-dasp.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Otros",
+    "title": "El Deportivo busca la gloria ante el Real Madrid y así puedes disfrutarlo pagando menos",
+    "summary": "<b>Riazor </b>vuelve a latir con la mística de los grandes partidos en un duelo de los que apetece ver. El<b>&nbsp;RC Deportivo </b>busca consolidar su resurrección ante un <b>Real Madrid</b> que llega herido en defensa y sin margen de error en su persecución ",
+    "date": "20 Dec 2026 08:00:00 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/13/6b1f0d6b27d15.jpeg",
+    "url": "https://www.mundodeportivo.com/elrecomendador/deportes/20261220/1004264498/riazor-desafia-gigante-deportivo-busca-gloria-real-madrid-asi-puedes-disfrutar-partido-pagando-mkt-dasp.html"
    },
    {
     "id": "Mundo Deportivo-https://www.mundodeportivo.com/actualidad/20261220/1004265163/precio-luz-hoy-domingo-20-diciembre-franjas-tramos-cuando-mas-barata-dct.html",
@@ -276,7 +436,7 @@
     "title": "Grandeza sin Doncic",
     "summary": "Otro triunfo de mérito para los Lakers en ausencia de Luka Doncic, descansando en mitad de un calendario que da contados respiros. Los Nuggets de Jokic fueron poco para ellos.",
     "date": "Sun, 20 Dec 2026 06:07:00 GMT",
-    "image": "https://img.asmedia.epimg.net/resizer/v2/SIUZU7LNBJJ25JSG7Q2QLPEBQM.jpg?auth=0404502a5596288e0df49a822591934c41c68ddb2f133f4a70d250023b275118",
+    "image": "https://vdmedia.as.com/mcv/diarioas/multimedia/20261220/1251535_074237_video_1200.mp4",
     "url": "https://as.com/baloncesto/nba/grandeza-sin-doncic-f202612-n/"
    },
    {
@@ -513,7 +673,7 @@
     "id": "Mundo Deportivo-https://www.mundodeportivo.com/motor/f1/20261220/1004265119/juicio-ex-piloto-f1-estafa-millonaria-afectados-tenista-alexander-zverev-piloto-nico-huelkenberg.html",
     "publisher": "Mundo Deportivo",
     "sport": "Tenis",
-    "title": "Juicio a un ex piloto de F1 por estafa millonaria: entre los afectados, el tenista Zverev y el piloto Nico Hülkenberg",
+    "title": "Juicio a un ex piloto de F1 por estafa millonaria: entre los afectados, el tenista Zverev y Nico Hülkenberg",
     "summary": "<b>Desde el mes de noviembre de 2025, hace ya más de un año, el ex piloto alemán de F1 Adrian Sutil</b>, permanece en prisión por supuestamente<b> se autor de una estafa millonaria que alcanzaría un valor de unos 48 millones de euros</b>. Y recientemente, en l",
     "date": "20 Dec 2026 06:50:00 +0100",
     "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/files/fp/uploads/2026/11/27/6b097d57cf4c5.r_d.1175-1315-0.jpeg",
@@ -620,36 +780,6 @@
     "url": "https://as.com/futbol/primera/luis-castro-sopla-las-velas-de-su-primer-aniversario-en-getafe-f202612-n/"
    },
    {
-    "id": "AS · Fútbol-https://as.com/futbol/coudet-pone-el-morbo-en-mendizorroza-desde-la-distancia-f202612-n/",
-    "publisher": "AS · Fútbol",
-    "sport": "Fútbol",
-    "title": "Coudet pone el morbo en Mendizorroza desde la distancia",
-    "summary": "El Elche hace oficial el fichaje del técnico argentino, pero hoy no se sentará en el banquillo.",
-    "date": "Sun, 20 Dec 2026 00:03:56 GMT",
-    "image": "https://img.asmedia.epimg.net/resizer/v2/WCLOVWJFK5NQ7GKHJSVRMS4KGA.jpg?auth=f3717c664a83be964fc8b71c5a0f3e8a7588bcc6ed8ea8d26f4210a32b1163af",
-    "url": "https://as.com/futbol/coudet-pone-el-morbo-en-mendizorroza-desde-la-distancia-f202612-n/"
-   },
-   {
-    "id": "AS · Fútbol-https://as.com/futbol/rayo-y-malaga-dos-aficiones-sacudidas-por-el-desencanto-institucional-f202612-n/",
-    "publisher": "AS · Fútbol",
-    "sport": "Fútbol",
-    "title": "Rayo y Málaga, dos aficiones sacudidas por el desencanto institucional",
-    "summary": "Vallecas reúne a dos clubes con una profunda fractura social. Mientras el Rayo busca la reconciliación con su afición, el Málaga se hunde en una crisis deportiva tremenda. Paco López debuta.",
-    "date": "Sun, 20 Dec 2026 00:02:28 GMT",
-    "image": "https://img.asmedia.epimg.net/resizer/v2/RVQ5VGKSZZBZHLBGQRDD4WU3UE.jpg?auth=9872b80e75cbc2013a115697c9f11c9f57824da6f57d0145df71e071ddef4ea3",
-    "url": "https://as.com/futbol/rayo-y-malaga-dos-aficiones-sacudidas-por-el-desencanto-institucional-f202612-n/"
-   },
-   {
-    "id": "AS · Fútbol-https://as.com/futbol/primera/mestalla-dos-copas-infinidad-de-grescas-y-dos-felices-nocheviejas-f202612-n/",
-    "publisher": "AS · Fútbol",
-    "sport": "Fútbol",
-    "title": "Mestalla: dos Copas, infinidad de grescas y dos felices Nocheviejas",
-    "summary": "Se despidió el Espanyol del estadio donde más títulos ha ganado en su historia con una última polémica de peso y un prodigioso primer tiempo que augura un 2027 alentador con Sarabia.",
-    "date": "Sun, 20 Dec 2026 00:01:25 GMT",
-    "image": "https://img.asmedia.epimg.net/resizer/v2/IB5NQ2FVWNI4PPT35RGQWJU2EA.jpg?auth=79ee423d3ef6b5e88a0b43ada745b78bedb5d0c99ee79ddbdf854608de15c48f",
-    "url": "https://as.com/futbol/primera/mestalla-dos-copas-infinidad-de-grescas-y-dos-felices-nocheviejas-f202612-n/"
-   },
-   {
     "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/fc-barcelona/20261220/1004265155/gesto-gerard-martin-flick-expulsado.html",
     "publisher": "Mundo Deportivo",
     "sport": "Otros",
@@ -728,16 +858,6 @@
     "date": "19 Dec 2026 23:56:42 +0100",
     "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/19/6b270ac2b1727.jpeg",
     "url": "https://www.mundodeportivo.com/futbol/fc-barcelona/20261219/1004265131/cancelo-gradua-ajuste-cuentas.html"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/hockey-hierba/20261219/1004265133/2-1-espana-venga-alemania-perder-final-mundial.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Fútbol",
-    "title": "2-1: España se venga de Alemania tras perder la final del Mundial",
-    "summary": "<b>España </b>se vengó este sábado de<b> Alemania </b>en su cuarto encuentro en el torneo de la <b>FIH Pro League </b>que se disputa estos días en Valencia en un choque en el que tras aguantar las embestidas de su rival en la primera mitad, superó a su rival g",
-    "date": "19 Dec 2026 23:56:14 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/files/fp/uploads/2026/12/19/6b270b1e37bfb.r_d.453-496-0.jpeg",
-    "url": "https://www.mundodeportivo.com/hockey-hierba/20261219/1004265133/2-1-espana-venga-alemania-perder-final-mundial.html"
    },
    {
     "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/fc-barcelona/20261219/1004265132/flick-enamorado-equipo.html",
@@ -960,16 +1080,6 @@
     "url": "https://www.marca.com/futbol/liga-francesa/2026/12/19/dro-ferran-tambien-brindan-psg.html"
    },
    {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/fc-barcelona/20261219/1004265113/fermin-evito-alerta-amarilla-estara-derbi.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Fútbol",
-    "title": "Fermín evitó la alerta amarilla y estará en el derbi",
-    "summary": "El <b>FC Barcelona</b> cerró el 2026 con una trabajada y accidentada victoria contra la <b>Real Sociedad</b> (3-0) en el Spotify Camp Nou, un triunfo que permite al conjunto azulgrana seguir con su espectacular racha y consolidar su liderato en LaLiga EA Sport",
-    "date": "19 Dec 2026 22:51:41 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/19/6b26fc3b2ff6d.jpeg",
-    "url": "https://www.mundodeportivo.com/futbol/fc-barcelona/20261219/1004265113/fermin-evito-alerta-amarilla-estara-derbi.html"
-   },
-   {
     "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/serie-a/20261219/1004265111/juventus-aleja-sueno-roma.html",
     "publisher": "Mundo Deportivo",
     "sport": "Otros",
@@ -998,116 +1108,6 @@
     "date": "19 Dec 2026 22:40:55 +0100",
     "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/files/fp/uploads/2026/12/18/6b25b51571fec.r_d.609-353-0.jpeg",
     "url": "https://www.mundodeportivo.com/elotromundo/television/20261219/1004265108/criticos-coinciden-critica-unanime-sobre-miniserie-8-episodios-netflix-top-2-espana-tvp-dct.html"
-   },
-   {
-    "id": "MARCA-https://www.marca.com/futbol/liga-italiana/cronica/2026/12/19/juve-apaga-roma.html",
-    "publisher": "MARCA",
-    "sport": "Otros",
-    "title": "La Juve apaga a la Roma",
-    "summary": "Golea en el Olímpico y le endosa a la 'loba' su tercera derrota consecutiva en Serie A",
-    "date": "Sat, 19 Dec 2026 22:39:04 +0100",
-    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/19/6b26f710baa35.jpeg",
-    "url": "https://www.marca.com/futbol/liga-italiana/cronica/2026/12/19/juve-apaga-roma.html"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/fc-barcelona/20261219/1004265105/joan-garcia-lesionado-golpe-cara-entra-livakovic.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Otros",
-    "title": "Fractura nasal de Joan Garcia, que acaba en el hospital y peligra el derbi",
-    "summary": "El accidentado Barça-Real Sociedad, que se cobró en la primera parte la tarjeta roja directa de <b>Gerard Martín</b> por su patada involuntaria en el pómulo de un<b> Jon Gorrotxategi </b>que al descanso tuvo que acudir al hospital para ser examinado, también s",
-    "date": "19 Dec 2026 22:38:34 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/19/6b26f8bf54c75.jpeg",
-    "url": "https://www.mundodeportivo.com/futbol/fc-barcelona/20261219/1004265105/joan-garcia-lesionado-golpe-cara-entra-livakovic.html"
-   },
-   {
-    "id": "MARCA-https://www.marca.com/futbol/barcelona/2026/12/19/cancelo-celebra-golazo-poniendose-gafas-mensaje-competicion-quintero-gonzalez.html",
-    "publisher": "MARCA",
-    "sport": "Fútbol",
-    "title": "La celebración de Cancelo con un claro mensaje",
-    "summary": "Fue expulsado en la Copa del Rey y sancionado con dos encuentros",
-    "date": "Sat, 19 Dec 2026 22:37:52 +0100",
-    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/19/6b26f8c737f9c.jpeg",
-    "url": "https://www.marca.com/futbol/barcelona/2026/12/19/cancelo-celebra-golazo-poniendose-gafas-mensaje-competicion-quintero-gonzalez.html"
-   },
-   {
-    "id": "MARCA-https://www.marca.com/futbol/segunda-rfef/2026/12/19/comentarios-sexistas-machistas-aficion-puertollano-valdebebas-acta-arbitral.html",
-    "publisher": "MARCA",
-    "sport": "Otros",
-    "title": "\"Comentarios sexistas y machistas\" de la afición del Puertollano en Valdebebas",
-    "summary": "Paola Cebollada se encargó de arbitrar el partido acompañada de Elena Mainer y Coral Couso",
-    "date": "Sat, 19 Dec 2026 22:17:19 +0100",
-    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/19/6b26f45489b9e.jpeg",
-    "url": "https://www.marca.com/futbol/segunda-rfef/2026/12/19/comentarios-sexistas-machistas-aficion-puertollano-valdebebas-acta-arbitral.html"
-   },
-   {
-    "id": "AS · Baloncesto-https://as.com/baloncesto/el-unicaja-emula-al-madrid-desde-el-triple-f202612-n/",
-    "publisher": "AS · Baloncesto",
-    "sport": "Baloncesto",
-    "title": "El Unicaja emula al Madrid desde el triple",
-    "summary": "Los malagueños igualan el récord histórico de la ACB, los 24 triples que anotaron los blancos hace unas semanas en Lleida, y se aferran a la Copa.",
-    "date": "Sat, 19 Dec 2026 21:03:18 GMT",
-    "image": "https://img.asmedia.epimg.net/resizer/v2/5EIVE42C6NH6HDMKZXVGFFBKGI.jpg?auth=b789420a60cbfde44d1a25bcd83f7e87cf7354aa05be49aed5a2e6a029e490cb",
-    "url": "https://as.com/baloncesto/el-unicaja-emula-al-madrid-desde-el-triple-f202612-n/"
-   },
-   {
-    "id": "MARCA-https://www.marca.com/futbol/barcelona/2026/12/19/barca-queda-10-primera-vez-laliga-gerard-martin-expulsado.html",
-    "publisher": "MARCA",
-    "sport": "Otros",
-    "title": "Primera roja para el Barça en Liga... con asterisco",
-    "summary": "Fermín también vio la roja pero ya estaba en el banquillo y Cancelo, en la Copa",
-    "date": "Sat, 19 Dec 2026 22:00:20 +0100",
-    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/19/6b26f016ac707.jpeg",
-    "url": "https://www.marca.com/futbol/barcelona/2026/12/19/barca-queda-10-primera-vez-laliga-gerard-martin-expulsado.html"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/fc-barcelona/20261219/1004265073/marquez-confio-digo-champions-barca-ano.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Fútbol",
-    "title": "Márquez: \"Yo confío y digo que sí a la Champions del Barça este año\"",
-    "summary": "<b>Marc Márquez</b>&nbsp;fue uno de los grandes protagonistas en los prolegómenos del <a href=\"https://www.mundodeportivo.com/futbol/fc-barcelona/20261219/1004263193/barcelona-real-sociedad-directo-laliga-ea-sports-futbol.html\">partido entre el <b>FC Barcelona",
-    "date": "19 Dec 2026 21:58:57 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/19/6b26ebe3cd52d.jpeg",
-    "url": "https://www.mundodeportivo.com/futbol/fc-barcelona/20261219/1004265073/marquez-confio-digo-champions-barca-ano.html"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/actualidad/20261219/1004265089/juan-manuel-vedia-profesor-autoescuela-permitido-parada-maximo-minuto-59-segundos-gente-deja-coche-estacionado-doble-fila-expt-dct.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Otros",
-    "title": "Profesor de autoescuela: \"Lo permitido es una parada de un minuto y 59 segundos\"",
-    "summary": "<b>Aparcar </b>durante unos minutos en un lugar indebido es una práctica habitual entre muchos conductores. La expresión \"<b>es un momento</b>\" sirve de excusa para dejar el coche donde no corresponde, pero lo que algunos consideran una parada inofensiva puede",
-    "date": "19 Dec 2026 21:55:31 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/files/fp/uploads/2026/12/10/6b1ad642c3066.r_d.693-449-0.jpeg",
-    "url": "https://www.mundodeportivo.com/actualidad/20261219/1004265089/juan-manuel-vedia-profesor-autoescuela-permitido-parada-maximo-minuto-59-segundos-gente-deja-coche-estacionado-doble-fila-expt-dct.html"
-   },
-   {
-    "id": "AS · Fútbol-https://as.com/futbol/internacional/nico-paz-silencia-san-siro-y-preocupa-mario-gila-f202612-n/",
-    "publisher": "AS · Fútbol",
-    "sport": "Fútbol",
-    "title": "Nico Paz silencia San Siro y lesión gravísima de Mario Gila",
-    "summary": "Tras haber obtenido la ventaja en el primer tiempo con Pulisic, Nico Paz restableció el empate. El español sufre la luxación de la rótula y rotura completa del tendón rotuliano. Se pierde la temporada.",
-    "date": "Sat, 19 Dec 2026 20:47:12 GMT",
-    "image": "https://vdmedia.as.com/mcv/diarioas/multimedia/20261219/1251471_190932_video_1200.mp4",
-    "url": "https://as.com/futbol/internacional/nico-paz-silencia-san-siro-y-preocupa-mario-gila-f202612-n/"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/motor/f1/20261219/1004265088/kimi-antonelli-da-bano-masas-imola.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Motor",
-    "title": "Kimi Antonelli se da un baño de masas en Imola",
-    "summary": "Hace poco más de una semana, <b>Andrea Kimi Antonelli </b>estaba recibiendo en <b>Shanghái </b>su primer título de campeón del mundo de <b>F1</b>, el más joven de la historia con solo 20 años. Y este sábado, el piloto italiano pudo ofrecerle a su gente el ansi",
-    "date": "19 Dec 2026 21:45:37 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/files/fp/uploads/2026/12/19/6b26e872a13ae.r_d.1326-719-0.jpeg",
-    "url": "https://www.mundodeportivo.com/motor/f1/20261219/1004265088/kimi-antonelli-da-bano-masas-imola.html"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/actualidad/20261219/1004265039/andres-millan-abogado-hacienda-acaba-confirmar-todos-padres-abuelos-espana-dejarle-dinero-hijo-donacion-pronto-vigilara-dinero-le-mandes-amigo-comer-dnr-dct.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Otros",
-    "title": "Un abogado avisa que Hacienda pondrá el ojo en esto: \"Lo hacen todos los padres y abuelos\"",
-    "summary": "En uno de sus vídeos más recientes para su perfil oficial de LinkedIn, <b>el abogado con más seguidores de nuestro país, Andrés Millán</b>, se mostraba especialmente molesto por una de las últimas decisiones de la Agencia Tributaria. Estamos hablando de una qu",
-    "date": "19 Dec 2026 21:40:00 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/02/23/699c1148281bf.jpeg",
-    "url": "https://www.mundodeportivo.com/actualidad/20261219/1004265039/andres-millan-abogado-hacienda-acaba-confirmar-todos-padres-abuelos-espana-dejarle-dinero-hijo-donacion-pronto-vigilara-dinero-le-mandes-amigo-comer-dnr-dct.html"
    }
   ],
   "errors": [],
