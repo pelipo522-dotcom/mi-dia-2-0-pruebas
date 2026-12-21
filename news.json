@@ -1,12 +1,20 @@
 {
  "version": 1,
- "generatedAt": "2026-12-20T23:57:14.195Z",
+ "generatedAt": "2026-12-21T01:49:05.393Z",
  "home": {
   "sections": [
    {
     "key": "malaga",
     "title": "Málaga y provincia",
     "items": [
+     {
+      "title": "SEAT 850 o el arte de convivir en una España que empezaba a cambiar",
+      "url": "https://www.diariosur.es/motor/reportajes/seat-850-arte-convivir-espana-empezaba-cambiar-20261220095000-nt.html",
+      "date": "Mon, 21 Dec 2026 01:38:17 +0100",
+      "source": "Santiago de Garnica Cortezo",
+      "image": "https://s2.ppllstatics.com/abc/www/multimedia/motor/2026/12/20/850-1-RJuKFExwXRyX8ftbit5C3UI-1200x840@diario_abc.jpg",
+      "description": "Técnicamente era un heredero del 600, al que superaba en comodidad y amplitud, aunque nunca le destronaría"
+     },
      {
       "title": "20 años de la guerra de México contra el narco: más de medio millón de muertos y 135.000 desaparecidos",
       "url": "https://www.diariosur.es/internacional/anos-guerra-mexico-narco-medio-millon-muertos-20261213003705-ntrc.html",
@@ -22,14 +30,6 @@
       "source": "Lucía Boned",
       "image": "https://s3.ppllstatics.com/rc/www/multimedia/loteria/2026/12/21/1200x672v2-kx0G-U40886328773gyB-1200x672@RC.jpg",
       "description": "Estas navidades averigua cuáles son tus posibilidades en el sorteo nacional y cómo de cerca estás de esos 400.000 euros"
-     },
-     {
-      "title": "Howard Buffett, el heredero 'desheredado'",
-      "url": "https://www.diariosur.es/economia/howard-buffett-heredero-desheredado-20261220132312-ntrc.html",
-      "date": "Mon, 21 Dec 2026 00:31:51 +0100",
-      "source": "Ixone Díaz Landaluce",
-      "image": "https://s1.ppllstatics.com/rc/www/multimedia/economia/2026/12/20/HowardGBuffettCorn-RR8VNUY6UpITM7iItIAyiZK-1200x840@RC.jpg",
-      "description": "'Solo' recibirá 20 millones de una fortuna de más de 160.000. El hijo de Warren Buffett siempre supo que no podía contar con el dinero familiar. Por eso, quiso ser granjero. Y fotógrafo, filántropo, sheriff..."
      }
     ],
     "sourcesOk": 3,
@@ -40,6 +40,14 @@
     "key": "andalucia",
     "title": "Andalucía",
     "items": [
+     {
+      "title": "Andalucía alcanza su récord histórico de facturación industrial desde 2010 - Cadiznoticias",
+      "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxPNm5TWm44eVV2bUpQelJyekY3MmhiaGZpekE3T0RIakotbGJTRzFPamhJRk9vWmJBY0l6d1h2Z2V4SndkMmdrRTRhako1Wi1kbndrOElfV29xZ3BORTB4bnRyOUdZMmJoZ0V3dmI4RzdrbWhhcVBhUi00eUlqeTBlTjAyd2xHYWF3TWxTb2NwWHpkVVNoMU4zQlBmUDFLWFV5UkE?oc=5",
+      "date": "Mon, 21 Dec 2026 01:29:20 GMT",
+      "source": "Cadiznoticias",
+      "image": "",
+      "description": "<a href=\"https://news.google.com/rss/articles/CBMiogFBVV95cUxPNm5TWm44eVV2bUpQelJyekY3MmhiaGZpekE3T0RIakotbGJTRzFPamhJRk9vWmJBY0l6d1h2Z2V4SndkMmdrRTRhako1Wi1kbndrOElfV29xZ3BORTB4bnRyOUdZMmJoZ0V3dmI4RzdrbWhhcVBhUi00eUlqeTBlTjAyd2xHYWF3TWxTb2NwWHpkVVNoMU4zQlBmUD"
+     },
      {
       "title": "Galería gráfica del Abierto Internacional de Andalucía de remo - Diario de Sevilla",
       "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxNeWJzMGJiRXhWb25uMnMxa1BLbmFsaW9WWV9SM0JCR3hNcGx6TXlVQmVGLVZYMmJZbU5pUUw0eUQyb2JWbi1LYjJGNzdUQ2JnY1VDQVpTS2xqVExYRHVtVk5ZRmlhZHg0MTRtczJldjRCcTgta0E3MWZOUG9oRGJEaExNTU1lRTh2YkFENG15c1ZWYloxMVYzdjMyQzhnZ3FwODFhbTBYWnh4NDRRenc?oc=5",
@@ -55,14 +63,6 @@
       "source": "elDiario.es",
       "image": "",
       "description": "<a href=\"https://news.google.com/rss/articles/CBMirwFBVV95cUxOTWJ0aFE4TjgzalowbXBodzJwbWVJSGphbnd5MDBGdS1RR1pQSWhiWWJVQW1YaUtFNHVaOURfRng3Qnp1R2NVYm5ac0s2enNPdFJkcjNsVkJXQld6ZlJycHBGWU9nVWZ5Yl93TnVCakcxOGxlekQ4MExDNXhpTktmWXNRQjA5ek5ZQ0M4RGx1RDQ3d3lkWEh4WVdXV2"
-     },
-     {
-      "title": "\"Andalucía por el Mundo\" llega a Lille, una 'isla' en el norte de Francia - Canal Sur",
-      "url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxNQklEWnZ3dG1DM0lqcXMzRXJZdFpVT3hRclZTbVpPV1RRV0FlbWlEcEVCS21BOVI3em5tMTdnd0FMa3V3ZW5MVkg3UWwtMjdWT0ZGaXluS1REN2VPQUVVRTlOQUhxS2YzVmtYTlN6c0JHUWFuSFdSREdDdVNwWmVEancxNTBBLVNzWERfY0lrMzlVWE0?oc=5",
-      "date": "Sun, 20 Dec 2026 22:39:00 GMT",
-      "source": "Canal Sur",
-      "image": "",
-      "description": "<a href=\"https://news.google.com/rss/articles/CBMikwFBVV95cUxNQklEWnZ3dG1DM0lqcXMzRXJZdFpVT3hRclZTbVpPV1RRV0FlbWlEcEVCS21BOVI3em5tMTdnd0FMa3V3ZW5MVkg3UWwtMjdWT0ZGaXluS1REN2VPQUVVRTlOQUhxS2YzVmtYTlN6c0JHUWFuSFdSREdDdVNwWmVEancxNTBBLVNzWERfY0lrMzlVWE0?oc=5\" targ"
      }
     ],
     "sourcesOk": 2,
@@ -104,11 +104,81 @@
    }
   ],
   "partial": false,
-  "savedAt": 1797811034195
+  "savedAt": 1797817745393
  },
  "sports": {
-  "fetchedAt": "2026-12-20T23:57:14.195Z",
+  "fetchedAt": "2026-12-21T01:49:05.393Z",
   "items": [
+   {
+    "id": "MARCA-https://www.marca.com/futbol/album/2026/12/21/portadas-dia.html",
+    "publisher": "MARCA",
+    "sport": "Otros",
+    "title": "El feliz día de Mbappé, indignación en Valencia...",
+    "summary": "Así vienen los periódicos deportivos de este lunes 21 de diciembre de 2026.",
+    "date": "Mon, 21 Dec 2026 02:07:59 +0100",
+    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/21/6b287b1306eab.jpeg",
+    "url": "https://www.marca.com/futbol/album/2026/12/21/portadas-dia.html"
+   },
+   {
+    "id": "AS · Fútbol-https://chile.as.com/videos/invitado-de-tevez-entro-a-la-cancha-y-los-hinchas-quisieron-burlarse-de-el-pero-quedaron-en-ridiculo-por-esto-f202612-v/",
+    "publisher": "AS · Fútbol",
+    "sport": "Fútbol",
+    "title": "Invitado de Tévez entró a la cancha y los hinchas quisieron burlarse de él, pero quedaron en ridículo por esto",
+    "summary": "Los fanáticos cantaron ‘el que no salta es un inglés’ cuando Ryan Giggs ingresó a La Bombonera. Sin embargo, se olvidaron de que el zurdo es galés.",
+    "date": "Mon, 21 Dec 2026 00:11:18 GMT",
+    "image": "https://vdmedia.as.com/mcv/diarioas/multimedia/20261221/1251696_000542_video_1200.mp4",
+    "url": "https://chile.as.com/videos/invitado-de-tevez-entro-a-la-cancha-y-los-hinchas-quisieron-burlarse-de-el-pero-quedaron-en-ridiculo-por-esto-f202612-v/"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/futbol/real-madrid/2026/12/21/mourinho-confiesa-juega-vin-video.html",
+    "publisher": "MARCA",
+    "sport": "Otros",
+    "title": "Mourinho confiesa por qué no juega más Vini",
+    "summary": "",
+    "date": "Mon, 21 Dec 2026 01:09:10 +0100",
+    "image": "https://www.dailymotion.com/crawler/video/xc7253a",
+    "url": "https://www.marca.com/futbol/real-madrid/2026/12/21/mourinho-confiesa-juega-vin-video.html"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/futbol/real-madrid/2026/12/21/mourinho-senala-prensa-video.html",
+    "publisher": "MARCA",
+    "sport": "Otros",
+    "title": "Mourinho señala a la prensa",
+    "summary": "",
+    "date": "Mon, 21 Dec 2026 01:00:59 +0100",
+    "image": "https://www.dailymotion.com/crawler/video/xc725qe",
+    "url": "https://www.marca.com/futbol/real-madrid/2026/12/21/mourinho-senala-prensa-video.html"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/futbol/real-madrid/2026/12/21/partido-perfecto-thibaut-courtois-jornada-video.html",
+    "publisher": "MARCA",
+    "sport": "Otros",
+    "title": "El partido perfecto de Thibaut Courtois de cada jornada",
+    "summary": "",
+    "date": "Mon, 21 Dec 2026 00:57:15 +0100",
+    "image": "https://www.dailymotion.com/crawler/video/xc724vq",
+    "url": "https://www.marca.com/futbol/real-madrid/2026/12/21/partido-perfecto-thibaut-courtois-jornada-video.html"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/futbol/bundesliga/2026/12/21/comporto-grinch-olise-villancico-bayern-video.html",
+    "publisher": "MARCA",
+    "sport": "Otros",
+    "title": "¿Por qué se comportó como el Grinch Olise en el villancico del Bayern?",
+    "summary": "",
+    "date": "Mon, 21 Dec 2026 00:51:06 +0100",
+    "image": "https://www.dailymotion.com/crawler/video/xc72gk2",
+    "url": "https://www.marca.com/futbol/bundesliga/2026/12/21/comporto-grinch-olise-villancico-bayern-video.html"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/futbol/real-madrid/2026/12/21/mourinho-denuncia-existencia-mano-negra-laliga-video.html",
+    "publisher": "MARCA",
+    "sport": "Fútbol",
+    "title": "Mourinho denuncia la existencia de una ‘mano negra’ en LaLiga",
+    "summary": "",
+    "date": "Mon, 21 Dec 2026 00:48:41 +0100",
+    "image": "https://www.dailymotion.com/crawler/video/xc72gqy",
+    "url": "https://www.marca.com/futbol/real-madrid/2026/12/21/mourinho-denuncia-existencia-mano-negra-laliga-video.html"
+   },
    {
     "id": "MARCA-https://www.marca.com/futbol/real-madrid/2026/12/21/mourinho-decision-extraordinariamente-dificil-mi-me-duele-corazon-video.html",
     "publisher": "MARCA",
@@ -208,16 +278,6 @@
     "date": "20 Dec 2026 23:54:35 +0100",
     "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/20/6b285c7ba85cb.jpeg",
     "url": "https://www.mundodeportivo.com/futbol/real-madrid/20261220/1004265452/me-duele-corazon-vinicius.html"
-   },
-   {
-    "id": "AS · Fútbol-https://as.com/futbol/videos/le-salio-del-alma-la-tajante-respuesta-de-mourinho-sobre-vinicius-f202612-v/",
-    "publisher": "AS · Fútbol",
-    "sport": "Fútbol",
-    "title": "Le salió del alma: la tajante respuesta de Mourinho sobre Vinicius",
-    "summary": "José Mourinho volvió a ser preguntado por Vinicius y su respuesta dejó este momento de hartazgo del entrenador portugués.",
-    "date": "Sun, 20 Dec 2026 22:53:51 GMT",
-    "image": "https://vdmedia.as.com/mcv/diarioas/multimedia/20261220/1251677_224007_video_1200.mp4",
-    "url": "https://as.com/futbol/videos/le-salio-del-alma-la-tajante-respuesta-de-mourinho-sobre-vinicius-f202612-v/"
    },
    {
     "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/real-madrid/20261220/1004265450/diego-villares-segundo-gol-penaliza.html",
@@ -640,6 +700,16 @@
     "url": "https://www.marca.com/baloncesto/acb/2026/12/20/madrid-gana-gran-batalla-zaragoza-seguir-invicto.html"
    },
    {
+    "id": "MARCA-https://www.marca.com/futbol/atletico/2026/12/20/referira-chol-video.html",
+    "publisher": "MARCA",
+    "sport": "Otros",
+    "title": "¿A qué se referirá el Cholo?",
+    "summary": "",
+    "date": "Sun, 20 Dec 2026 21:21:56 +0100",
+    "image": "https://www.dailymotion.com/crawler/video/xc719s6",
+    "url": "https://www.marca.com/futbol/atletico/2026/12/20/referira-chol-video.html"
+   },
+   {
     "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/20261220/1004265394/sporting-rompe-leganes-racha-seis-jornadas-ganar.html",
     "publisher": "Mundo Deportivo",
     "sport": "Otros",
@@ -1038,76 +1108,6 @@
     "date": "20 Dec 2026 19:52:24 +0100",
     "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/20/6b28132f9e670.jpeg",
     "url": "https://www.mundodeportivo.com/baloncesto/acb/20261220/1004265341/1x1-barca-surne-bilbao.html"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/balonmano/20261220/1004265361/28-18-paliza-recital-ganar-oro-europeo-53-acierto-porteria.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Otros",
-    "title": "28-18: Paliza con recital para ganar el oro europeo, 53% de acierto en portería",
-    "summary": "<b>Francia </b>ha conseguido en <b>Katowice (Polonia)</b> su segundo oro europeo de balonmano femenino tras dar un recital defensivo ante <b>Alemania </b>(28-18) con un acierto del 53% en portería: <b>Laura Glauser </b>fue elegida la MVP de la final gracias a ",
-    "date": "20 Dec 2026 19:51:51 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/20/6b282c79ead43.jpeg",
-    "url": "https://www.mundodeportivo.com/balonmano/20261220/1004265361/28-18-paliza-recital-ganar-oro-europeo-53-acierto-porteria.html"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/elotromundo/mascotas/20261220/1004265357/israel-perez-veterinario-nunca-reganes-descubres-minutos-no-relacionar-enfado-hizo-anteriormente-dct.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Otros",
-    "title": "Israel Pérez, veterinario: \"Nunca lo regañes si lo descubres después. Él no va a relacionar tu enfado con lo que hizo\"",
-    "summary": "Que un <b>perro haga sus necesidades </b>dentro de casa puede convertirse en una situación frustrante para muchos propietarios, especialmente cuando ocurre de manera repetida. Sin embargo, castigar al animal después de encontrar una caca en el suelo no suele s",
-    "date": "20 Dec 2026 19:49:36 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/09/22/6ab26ebcda608.jpeg",
-    "url": "https://www.mundodeportivo.com/elotromundo/mascotas/20261220/1004265357/israel-perez-veterinario-nunca-reganes-descubres-minutos-no-relacionar-enfado-hizo-anteriormente-dct.html"
-   },
-   {
-    "id": "MARCA-https://www.marca.com/futbol/real-madrid/2026/12/20/historia-detras-tarta-ester-exposito-felicitado-mbappe-cumpleanos-video.html",
-    "publisher": "MARCA",
-    "sport": "Otros",
-    "title": "La historia detrás de la tarta con la que Ester Expósito ha felicitado a Mbappé por su cumpleaños",
-    "summary": "",
-    "date": "Sun, 20 Dec 2026 19:46:49 +0100",
-    "image": "https://www.dailymotion.com/crawler/video/xc70ir2",
-    "url": "https://www.marca.com/futbol/real-madrid/2026/12/20/historia-detras-tarta-ester-exposito-felicitado-mbappe-cumpleanos-video.html"
-   },
-   {
-    "id": "AS · Motor-https://as.com/motor/mas_motor/desvelado-el-coche-espanol-para-el-mundial-f202612-n/",
-    "publisher": "AS · Motor",
-    "sport": "Motor",
-    "title": "Desvelado el coche español para el Mundial",
-    "summary": "El vehículo desarrollado por RMC Motorsport ya tiene fisonomía. Su espectacular carrocería entremezcla líneas de compacto y coupé.",
-    "date": "Sun, 20 Dec 2026 18:43:10 GMT",
-    "image": "https://img.asmedia.epimg.net/resizer/v2/JMCXV47DQ5FN3MJZWMEJUDCKGY.jpg?auth=07cbc95c7a6b8709e8182b4a3579a7fd4b57935943ba582ad1ccd64f9598e033",
-    "url": "https://as.com/motor/mas_motor/desvelado-el-coche-espanol-para-el-mundial-f202612-n/"
-   },
-   {
-    "id": "MARCA-https://www.marca.com/futbol/atletico/2026/12/20/marcos-llorente-responde-pitos-video.html",
-    "publisher": "MARCA",
-    "sport": "Otros",
-    "title": "Marcos Llorente responde a los pitos",
-    "summary": "",
-    "date": "Sun, 20 Dec 2026 19:41:55 +0100",
-    "image": "https://www.dailymotion.com/crawler/video/xc70j9i",
-    "url": "https://www.marca.com/futbol/atletico/2026/12/20/marcos-llorente-responde-pitos-video.html"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/premier-league/20261220/1004265334/arsenal-united.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Fútbol",
-    "title": "3-2: Arteta hunde a Pochettino en el último lugar de la Premier",
-    "summary": "El <b>Arsenal</b>, campeón y líder de la Premier, hundió al <b>Manchester United </b>en el último lugar de la Premier League tras ganar un partido que bien pudo acabar en empate (3-2). Los 'diablos rojos' comparecieron en el Emirates como colistas, ya que el <",
-    "date": "20 Dec 2026 19:36:59 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/20/6b281f5170b94.jpeg",
-    "url": "https://www.mundodeportivo.com/futbol/premier-league/20261220/1004265334/arsenal-united.html"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/baloncesto/acb/20261220/1004265343/92-91-punter-rescata-barca-crisis.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Baloncesto",
-    "title": "92-91: Ni Punter rescata al Barça de la crisis",
-    "summary": "El <b>Barça </b>dejó escapar una victoria que tenía encarrilada en Miribilla tras caer ante el <b>Surne Bilbao Basket</b> (92-91). El conjunto azulgrana llegó a dominar por nueve puntos al inicio del último cuarto, pero se bloqueó en el tramo decisivo y permit",
-    "date": "20 Dec 2026 19:36:00 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/20/6b28158d41b82.jpeg",
-    "url": "https://www.mundodeportivo.com/baloncesto/acb/20261220/1004265343/92-91-punter-rescata-barca-crisis.html"
    }
   ],
   "errors": [],
