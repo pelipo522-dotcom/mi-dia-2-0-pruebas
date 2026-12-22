@@ -61,3 +61,13 @@ test("elección de voz en español con nombre claro", () => {
   assert.match(quiz, /quizAudioVoice/);
   assert.match(quiz, /Contenido leído/);
 });
+
+test("resumen legible: apartados en negrita y referencias internas en color", () => {
+  assert.match(quiz, /Leer el resumen del tema 1/);
+  assert.match(quiz, /resumen-apartado/);
+  assert.match(quiz, /ref-cita/);
+  const css = fs.readFileSync(new URL("../styles.css", import.meta.url), "utf8");
+  assert.match(css, /\.resumen-apartado\{[^}]*font-weight:800/);
+  assert.match(css, /\.ref-cita\{color:#b34724/);
+  assert.match(css, /body\.dark \.ref-cita/);
+});

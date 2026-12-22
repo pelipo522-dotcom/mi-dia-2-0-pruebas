@@ -1567,6 +1567,35 @@ function voiceSelectHtml() {
   return "<div class=\"field\"><label for=\"quizAudioVoice\">Voz en español</label>" +
     "<select id=\"quizAudioVoice\" style=\"font-size:16px;min-height:44px\">" + options + "</select>" + help + "</div>";
 }
+/* Patrón visual de resúmenes (Josemi, 2026-12-22): apartados en negrita y
+   referencias bibliográficas internas (autores y años) en color cálido. */
+var RESUMEN_AUTORES = ["Ángel Alonso Cortés","Alonso Cortés","J. Dubois","Dubois","Martínez Celdrán","Dell Hymes","Hymes","Chomsky","Sapir","Bühler","Jakobson","Saussure","Coseriu","Eco","Martinet","Grice","Lyons","Berlo","Caravedo","Hochkett","Humboldt","Levin","Serrano","Whitney"];
+function colorCitas(text) {
+  var out = esc(text);
+  RESUMEN_AUTORES.forEach(function (a) {
+    out = out.split(a).join('<span class="ref-cita">' + a + '</span>');
+  });
+  return out.replace(/(\(\d{4}(?:-\d{4})?\))/g, '<span class="ref-cita">$1</span>');
+}
+function resumenHtml() {
+  return TEMA1_RESUMEN_AUDIO.map(function (p, i) {
+    if (i === 0) return '<h4 class="resumen-titulo">' + esc(p) + '</h4>';
+    var m = p.match(/^(Introducción|Conclusión|Referencias bibliográficas|A\.\d|A|B|C\.\d|C)\.\s+(?:([^.]{3,80})\.\s+)?/);
+    if (m) {
+      var head = m[1] + '.' + (m[2] ? ' ' + m[2] + '.' : '');
+      var rest = p.slice(m[0].length);
+      return '<h4 class="resumen-apartado">' + esc(head) + '</h4>' +
+        (rest ? '<p class="resumen-p">' + colorCitas(rest) + '</p>' : '');
+    }
+    return '<p class="resumen-p">' + colorCitas(p) + '</p>';
+  }).join('');
+}
+function resumenCard() {
+  return '<section class="card"><h3>📖 Leer el resumen del tema 1</h3>' +
+    '<p class="muted">Resumen de 4 páginas con introducción, conclusión y referencias bibliográficas. Los apartados van en negrita y las referencias internas (autores y años) en color, igual que en el PDF.</p>' +
+    '<details><summary style="min-height:44px;cursor:pointer"><b>Desplegar el resumen completo</b></summary>' +
+    resumenHtml() + '</details></section>';
+}
 function audioCard() {
   var a = state.audio;
   var rates = [0.8, 1, 1.15, 1.3].map(function (r) {
@@ -1648,6 +1677,7 @@ function render() {
       "</section>";
     if (opos) {
       html += audioCard();
+      html += resumenCard();
       html += "<section class=\"card\"><h3>✍️ Desarrollo corto · Tema 1 (20 preguntas)</h3>" +
         "<p class=\"muted\">20 preguntas concretas de tu temario. Piensa tu respuesta en pocas líneas y despliega la respuesta modelo con sus puntos clave para autoevaluarte.</p>" +
         PILOT_TEMA1_DEV.map(function (t, i) {

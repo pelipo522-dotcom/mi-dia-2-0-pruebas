@@ -1,9 +1,13 @@
 Mi Todo — preview-release
 Fecha: 2026-12-22
-Build: 2.0.0-test.114
+Build: 2.0.0-test.115
 Rama: mi-dia-2-0
 
-Cambios de esta versión (resumen del Tema 1 en 4 páginas con referencias):
+Cambios de esta versión (formato del resumen del Tema 1):
+- Apartados del resumen en negrita y referencias bibliográficas internas (autores y años) en color cálido, en el PDF de 4 páginas y en la nueva tarjeta «📖 Leer el resumen del tema 1» de Quiz → Oposiciones, legible en claro y oscuro. Patrón visual para todos los resúmenes.
+- La escucha no cambia.
+
+Cambios de la versión anterior (resumen del Tema 1 en 4 páginas con referencias):
 - Resumen del Tema 1 ampliado a 4 páginas: introducción, desarrollo por apartados con más respiro y citas, conclusión y apartado final de referencias bibliográficas (21 obras citadas en tu temario; donde un dato no constaba, referencia mínima sin inventar ediciones).
 - La escucha del resumen en la app incluye introducción, conclusión y referencias como apartado final de consulta.
 - Patrón definitivo para todos los temas: 80 test + 20 desarrollo, corrección en la app, resumen de 4 páginas con introducción, conclusión y referencias, audio completo y elección de voz.

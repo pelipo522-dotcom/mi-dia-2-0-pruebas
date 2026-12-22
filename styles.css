@@ -1413,3 +1413,7 @@ input[type="month"]{min-height:44px;font-size:16px}
 .calendar-day small{overflow-wrap:anywhere;line-height:1.3}
 .weekday{padding:8px 2px}
 .eyebrow,.side-label{letter-spacing:1.2px}
+
+/* Resúmenes de oposiciones: apartados en negrita, referencias internas en color cálido */
+.resumen-titulo{font-size:16px;margin:14px 0 8px;color:#7a2e14}.resumen-apartado{font-size:15px;font-weight:800;margin:16px 0 6px;color:#7a2e14}.resumen-p{font-size:14px;line-height:1.65;margin:0 0 10px;text-align:justify}.ref-cita{color:#b34724;font-weight:700}
+body.dark .resumen-titulo,body.dark .resumen-apartado{color:#f0b48f}body.dark .ref-cita{color:#f2a56b}
