@@ -1,5 +1,5 @@
 /* Temas completos de oposiciones (registro TEMAS_COMPLETOS): temas
-   1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 15, 16, 17, 18, 19, 20, 30, 32 y 33 con 80 test + 20 desarrollo, selector, práctica,
+   1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 15, 16, 17, 18, 19, 20, 30, 32, 33, 34, 35 y 36 con 80 test + 20 desarrollo, selector, práctica,
    examen, repaso por tema, audio por tema y resumen legible con
    apartados en negrita y citas en color. Solo datos ficticios de
    repaso; el contenido es el generado para la app. */
@@ -28,8 +28,8 @@ function fakeRoot() {
 }
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-test("registro de temas completos: 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 15, 16, 17, 18, 19, 20, 30, 32 y 33 con 80 test + 20 desarrollo", () => {
-  assert.deepEqual(TEMAS.map((t) => t.numero), [1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 15, 16, 17, 18, 19, 20, 30, 32, 33]);
+test("registro de temas completos: 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 15, 16, 17, 18, 19, 20, 30, 32, 33, 34, 35 y 36 con 80 test + 20 desarrollo", () => {
+  assert.deepEqual(TEMAS.map((t) => t.numero), [1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 15, 16, 17, 18, 19, 20, 30, 32, 33, 34, 35, 36]);
   const titulos = {
     2: "Tendencias actuales en la lingüística",
     4: "Lenguaje verbal y lenguajes no verbales en la comunicación humana. Relaciones",
@@ -48,7 +48,10 @@ test("registro de temas completos: 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 15, 16, 17, 1
     20: "Expresión de la aserción, la objeción, la opinión, el deseo y la exhortación",
     30: "El texto argumentativo. Estructuras y técnicas",
     32: "La comprensión y expresión de textos escritos. Bases lingüísticas, psicológicas y pedagógicas",
-    33: "El discurso literario como producto lingüístico, estético y social. Los recursos expresivos de la literatura. Estilística y Retórica"
+    33: "El discurso literario como producto lingüístico, estético y social. Los recursos expresivos de la literatura. Estilística y Retórica",
+    34: "Análisis y crítica literaria. Métodos, instrumentos y técnicas",
+    35: "Didáctica de la literatura. La educación literaria",
+    36: "El género literario. Teoría de los géneros"
   };
   for (const tema of TEMAS) {
     if (titulos[tema.numero]) assert.equal(tema.titulo, titulos[tema.numero]);
@@ -76,9 +79,9 @@ test("registro de temas completos: 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 15, 16, 17, 1
   }
 });
 
-test("banco: 1808 = 288 genéricas + 80 por tema completo, con tema y título correctos", () => {
+test("banco: 2048 = 288 genéricas + 80 por tema completo, con tema y título correctos", () => {
   const OPOS = Quiz._test.OPOS_QUESTIONS;
-  assert.equal(OPOS.length, 1808);
+  assert.equal(OPOS.length, 2048);
   for (const tema of TEMAS) {
     const delTema = OPOS.filter((q) => q.id.startsWith("op" + tema.numero + "p-"));
     assert.equal(delTema.length, 80, "tema " + tema.numero);
@@ -97,7 +100,7 @@ test("banco: 1808 = 288 genéricas + 80 por tema completo, con tema y título co
 });
 
 test("pickTemaCompleto: examen de 80 sin repetir y repaso solo de falladas de ese tema", () => {
-  for (const numero of [2, 4, 5, 6, 7, 8, 9, 10, 11, 15, 16, 17, 18, 19, 20, 30, 32, 33]) {
+  for (const numero of [2, 4, 5, 6, 7, 8, 9, 10, 11, 15, 16, 17, 18, 19, 20, 30, 32, 33, 34, 35, 36]) {
     const exam = Quiz.pickTemaCompleto(numero, 80, () => 0.42, [], false);
     assert.equal(exam.length, 80);
     assert.equal(new Set(exam.map((q) => q.id)).size, 80);
@@ -134,6 +137,9 @@ test("audio por tema: resumen, preguntas y respuestas troceados; clave del tema 
   assert.equal(Quiz._test.audioKeyFor(30), "mi-dia-quiz-audio-tema30");
   assert.equal(Quiz._test.audioKeyFor(32), "mi-dia-quiz-audio-tema32");
   assert.equal(Quiz._test.audioKeyFor(33), "mi-dia-quiz-audio-tema33");
+  assert.equal(Quiz._test.audioKeyFor(34), "mi-dia-quiz-audio-tema34");
+  assert.equal(Quiz._test.audioKeyFor(35), "mi-dia-quiz-audio-tema35");
+  assert.equal(Quiz._test.audioKeyFor(36), "mi-dia-quiz-audio-tema36");
   for (const tema of TEMAS) {
     for (const kind of ["resumen", "preguntas", "respuestas"]) {
       const chunks = Quiz._test.audioChunksFor(kind, tema.numero);
@@ -183,6 +189,12 @@ test("resumen legible: apartados en negrita y citas de autores y obras en color"
   assert.match(Quiz._test.resumenHtml(Quiz._test.temaCompleto(32)), /ref-cita">Flower</);
   assert.match(Quiz._test.resumenHtml(Quiz._test.temaCompleto(33)), /ref-cita">Sol Saporta</);
   assert.match(Quiz._test.resumenHtml(Quiz._test.temaCompleto(33)), /ref-cita">Raman Selden</);
+  assert.match(Quiz._test.resumenHtml(Quiz._test.temaCompleto(34)), /ref-cita">José María Pozuelo Yvancos|ref-cita">María Pozuelo Yvancos|ref-cita">Pozuelo Yvancos</);
+  assert.match(Quiz._test.resumenHtml(Quiz._test.temaCompleto(34)), /resumen-apartado">El formalismo ruso\.</);
+  assert.match(Quiz._test.resumenHtml(Quiz._test.temaCompleto(35)), /ref-cita">Gloria Garcia Rivera</);
+  assert.match(Quiz._test.resumenHtml(Quiz._test.temaCompleto(35)), /ref-cita">Díez Borque</);
+  assert.match(Quiz._test.resumenHtml(Quiz._test.temaCompleto(36)), /ref-cita">Rafael Lapesa|ref-cita">Lapesa</);
+  assert.match(Quiz._test.resumenHtml(Quiz._test.temaCompleto(36)), /ref-cita">Aristóteles</);
   /* Apartados numerados del tema 10 y compuestos del 9 y el 11 en negrita. */
   assert.match(Quiz._test.resumenHtml(Quiz._test.temaCompleto(10)), /resumen-apartado">4\.1\. Variedades geográficas\.</);
   assert.match(Quiz._test.resumenHtml(Quiz._test.temaCompleto(9)), /resumen-apartado">B\.1\. Fonética\. Variables atlánticas\.</);
@@ -199,7 +211,7 @@ test("selector de tema completo: práctica, examen, repaso, audio y desarrollo d
     reviewOposiciones: [{ id: "op2p-03", fails: 1 }, { id: "op1p-07", fails: 2 }]
   });
   root.click({ "data-quiz-mode": "oposiciones" });
-  assert.match(root.innerHTML, /1808 preguntas \(288 genéricas/);
+  assert.match(root.innerHTML, /2048 preguntas \(288 genéricas/);
   assert.match(root.innerHTML, /id="quizTemaCompleto"/);
   assert.match(root.innerHTML, /Tema 2 · Tendencias actuales en la lingüística/);
   assert.match(root.innerHTML, /Tema 4 · Lenguaje verbal y lenguajes no verbales/);
@@ -243,7 +255,7 @@ test("selector de tema completo: práctica, examen, repaso, audio y desarrollo d
   const root3 = fakeRoot();
   Quiz.mount(root3, { toast: () => {}, esc, reviewOposiciones: [{ id: "op7p-80", fails: 1 }] });
   root3.click({ "data-quiz-mode": "oposiciones" });
-  assert.match(root3.innerHTML, /1808 preguntas \(288 genéricas/);
+  assert.match(root3.innerHTML, /2048 preguntas \(288 genéricas/);
   assert.match(root3.innerHTML, /Tema 6 · El proceso de comunicación\. La situación comunicativa/);
   assert.match(root3.innerHTML, /Tema 7 · Las lenguas de España\. Formación y evolución\. Sus variedades dialectales/);
   assert.match(root3.innerHTML, /Tema 8 · Bilingüismo y diglosia\. Lenguas en contacto\. La normalización lingüística/);
@@ -267,7 +279,7 @@ test("selector de tema completo: práctica, examen, repaso, audio y desarrollo d
   const root4 = fakeRoot();
   Quiz.mount(root4, { toast: () => {}, esc, reviewOposiciones: [{ id: "op11p-80", fails: 1 }] });
   root4.click({ "data-quiz-mode": "oposiciones" });
-  assert.match(root4.innerHTML, /1808 preguntas \(288 genéricas/);
+  assert.match(root4.innerHTML, /2048 preguntas \(288 genéricas/);
   assert.match(root4.innerHTML, /Tema 9 · El español de América\. El español en el mundo: situación y perspectivas de difusión/);
   assert.match(root4.innerHTML, /Tema 10 · La lengua como sistema\. La norma lingüística\. Las variedades sociales y funcionales de la lengua/);
   assert.match(root4.innerHTML, /Tema 11 · Fonética y fonología\. El sistema fonológico del español y sus variantes más significativas/);
@@ -291,7 +303,7 @@ test("selector de tema completo: práctica, examen, repaso, audio y desarrollo d
   const root5 = fakeRoot();
   Quiz.mount(root5, { toast: () => {}, esc, reviewOposiciones: [{ id: "op17p-80", fails: 1 }] });
   root5.click({ "data-quiz-mode": "oposiciones" });
-  assert.match(root5.innerHTML, /1808 preguntas \(288 genéricas/);
+  assert.match(root5.innerHTML, /2048 preguntas \(288 genéricas/);
   assert.match(root5.innerHTML, /Tema 15 · El sintagma verbal/);
   assert.match(root5.innerHTML, /Tema 16 · Relaciones sintácticas: sujeto y predicado/);
   assert.match(root5.innerHTML, /Tema 17 · La oración: constituyentes, estructura y modalidades\. La proposición/);
@@ -315,7 +327,7 @@ test("selector de tema completo: práctica, examen, repaso, audio y desarrollo d
   const root6 = fakeRoot();
   Quiz.mount(root6, { toast: () => {}, esc, reviewOposiciones: [{ id: "op20p-80", fails: 1 }] });
   root6.click({ "data-quiz-mode": "oposiciones" });
-  assert.match(root6.innerHTML, /1808 preguntas \(288 genéricas/);
+  assert.match(root6.innerHTML, /2048 preguntas \(288 genéricas/);
   assert.match(root6.innerHTML, /Tema 18 · Elementos lingüísticos para la expresión de la cantidad, la cualidad y el grado/);
   assert.match(root6.innerHTML, /Tema 19 · Elementos lingüísticos para la expresión del tiempo, el espacio y el modo/);
   assert.match(root6.innerHTML, /Tema 20 · Expresión de la aserción, la objeción, la opinión, el deseo y la exhortación/);
@@ -339,7 +351,7 @@ test("selector de tema completo: práctica, examen, repaso, audio y desarrollo d
   const root7 = fakeRoot();
   Quiz.mount(root7, { toast: () => {}, esc, reviewOposiciones: [{ id: "op33p-80", fails: 1 }] });
   root7.click({ "data-quiz-mode": "oposiciones" });
-  assert.match(root7.innerHTML, /1808 preguntas \(288 genéricas/);
+  assert.match(root7.innerHTML, /2048 preguntas \(288 genéricas/);
   assert.match(root7.innerHTML, /Tema 30 · El texto argumentativo\. Estructuras y técnicas/);
   assert.match(root7.innerHTML, /Tema 32 · La comprensión y expresión de textos escritos/);
   assert.match(root7.innerHTML, /Tema 33 · El discurso literario como producto lingüístico/);
@@ -358,4 +370,28 @@ test("selector de tema completo: práctica, examen, repaso, audio y desarrollo d
   assert.match(root7.innerHTML, /Repasar falladas del tema 33 \(1\)/);
   root7.click({ "data-quiz-action": "start-tema-repaso" });
   assert.match(root7.innerHTML, /Pregunta 1 de 1 · Tema 33 ·/);
+
+  /* Temas 34, 35 y 36 en el selector, con sus tarjetas completas. */
+  const root8 = fakeRoot();
+  Quiz.mount(root8, { toast: () => {}, esc, reviewOposiciones: [{ id: "op36p-80", fails: 1 }] });
+  root8.click({ "data-quiz-mode": "oposiciones" });
+  assert.match(root8.innerHTML, /2048 preguntas \(288 genéricas/);
+  assert.match(root8.innerHTML, /Tema 34 · Análisis y crítica literaria\. Métodos, instrumentos y técnicas/);
+  assert.match(root8.innerHTML, /Tema 35 · Didáctica de la literatura\. La educación literaria/);
+  assert.match(root8.innerHTML, /Tema 36 · El género literario\. Teoría de los géneros/);
+  for (const numero of [34, 35, 36]) {
+    root8.change("quizTemaCompleto", String(numero));
+    assert.match(root8.innerHTML, new RegExp("Tema " + numero + " completo · 80 test \\+ 20 desarrollo"));
+    assert.match(root8.innerHTML, new RegExp("Practicar tema " + numero + " · 10 preguntas"));
+    assert.match(root8.innerHTML, new RegExp("Examen tema " + numero + " · 80 preguntas"));
+    assert.match(root8.innerHTML, new RegExp("🎧 Escuchar el tema " + numero));
+    assert.match(root8.innerHTML, new RegExp("📖 Leer el resumen del tema " + numero));
+    assert.match(root8.innerHTML, new RegExp("Desarrollo corto · Tema " + numero + " \\(20 preguntas\\)"));
+    assert.match(root8.innerHTML, /data-go="audiolibro"/);
+  }
+  /* Repaso del tema 36: solo su fallada. */
+  root8.change("quizTemaCompleto", "36");
+  assert.match(root8.innerHTML, /Repasar falladas del tema 36 \(1\)/);
+  root8.click({ "data-quiz-action": "start-tema-repaso" });
+  assert.match(root8.innerHTML, /Pregunta 1 de 1 · Tema 36 ·/);
 });

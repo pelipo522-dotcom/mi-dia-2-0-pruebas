@@ -260,7 +260,7 @@ test("pickOposiciones devuelve 10 sin repetir y filtra por bloque de temas", () 
       "Pregunta fuera del bloque " + block.id);
   }
   assert.equal(Quiz.pickOposiciones(10, "bloque-inventado").length, 0);
-  assert.equal(Quiz.pickOposiciones(2000, "todos", seededRng(4)).length, OPOS.length);
+  assert.equal(Quiz.pickOposiciones(3000, "todos", seededRng(4)).length, OPOS.length);
 });
 
 test("shuffleOptions conserva tema y explicación en oposiciones", () => {
@@ -292,7 +292,7 @@ test("mount ofrece el selector de modo y el bloque de temas en oposiciones", () 
   root.click({ "data-quiz-mode": "oposiciones" });
   assert.match(root.innerHTML, /quizBlock/);
   assert.match(root.innerHTML, /Todos los temas \(1-72\)/);
-  assert.match(root.innerHTML, /1808 preguntas \(288 genéricas, 4 por cada uno de los 72 temas, más 80 por cada tema completo desde tu temario: temas 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 15, 16, 17, 18, 19, 20, 30, 32, 33\)/);
+  assert.match(root.innerHTML, /2048 preguntas \(288 genéricas, 4 por cada uno de los 72 temas, más 80 por cada tema completo desde tu temario: temas 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 15, 16, 17, 18, 19, 20, 30, 32, 33, 34, 35, 36\)/);
   for (const block of Quiz._test.BLOCKS) {
     assert.ok(root.innerHTML.includes(block.label), "Falta el bloque " + block.id);
   }

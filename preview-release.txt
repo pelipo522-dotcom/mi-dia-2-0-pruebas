@@ -1,9 +1,17 @@
 Mi Todo — preview-release
 Fecha: 2026-12-22
-Build: 2.0.0-test.120
+Build: 2.0.0-test.121
 Rama: mi-dia-2-0
 
-Cambios de esta versión (temas 30, 32 y 33 completos):
+Cambios de esta versión (temas 34, 35 y 36 completos):
+- Quiz → Oposiciones: nuevos temas completos desde tu temario, el 34 «Análisis y crítica literaria. Métodos, instrumentos y técnicas», el 35 «Didáctica de la literatura. La educación literaria» y el 36 «El género literario. Teoría de los géneros», con 80 test + 20 desarrollo corto cada uno. El banco pasa de 1808 a 2048 preguntas (288 genéricas + 80 por tema completo: 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 15, 16, 17, 18, 19, 20, 30, 32, 33, 34, 35 y 36).
+- Selector de tema completo en Oposiciones: para el tema elegido, practicar 10, examen de 80 con nota, repasar solo sus falladas, desarrollo corto (20) con respuesta modelo y puntos clave, y corrección inmediata al tocar una opción, igual que en los temas anteriores.
+- Escuchar cada tema completo: resumen, 100 preguntas con opciones y 100 respuestas con justificación y explicación de fallo, con elección de voz en español, velocidad, pausa y posición guardada por tema. El tema extenso se sigue añadiendo en Audiolibro, cifrado solo en tu iPhone; el temario nunca se sube a la app pública.
+- Resumen legible de cada tema con apartados en negrita y citas internas en color cálido (claro y oscuro), y PDF de resumen de 4 páginas de los temas 34, 35 y 36 con el mismo formato que los anteriores.
+- Tus datos no se tocan: identificadores y repaso guardado intactos, también los de los temas anteriores.
+- Service Worker actualizado a v191.
+
+Cambios de la versión anterior (temas 30, 32 y 33 completos):
 - Quiz → Oposiciones: nuevos temas completos desde tu temario, el 30 «El texto argumentativo. Estructuras y técnicas», el 32 «La comprensión y expresión de textos escritos. Bases lingüísticas, psicológicas y pedagógicas» y el 33 «El discurso literario como producto lingüístico, estético y social. Los recursos expresivos de la literatura. Estilística y Retórica», con 80 test + 20 desarrollo corto cada uno. El banco pasa de 1568 a 1808 preguntas (288 genéricas + 80 por tema completo: 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 15, 16, 17, 18, 19, 20, 30, 32 y 33).
 - Selector de tema completo en Oposiciones: para el tema elegido, practicar 10, examen de 80 con nota, repasar solo sus falladas, desarrollo corto (20) con respuesta modelo y puntos clave, y corrección inmediata al tocar una opción, igual que en los temas anteriores.
 - Escuchar cada tema completo: resumen, 100 preguntas con opciones y 100 respuestas con justificación y explicación de fallo, con elección de voz en español, velocidad, pausa y posición guardada por tema. El tema extenso se sigue añadiendo en Audiolibro, cifrado solo en tu iPhone; el temario nunca se sube a la app pública.
