@@ -1,4 +1,4 @@
-/* Auditoría 4 (accesibilidad, test.110): texto mínimo legible de 11 px,
+/* Auditoría 4 (accesibilidad, test.111): texto mínimo legible de 11 px,
    inputs de Dietas a 16 px (sin autozoom de iOS), selectores de filtro
    de 44 px con fondo de tema, estrellas de 44 px, enlaces en línea
    tocables y pista de scroll en tablas anchas. Solo lectura de fuentes,

@@ -1,4 +1,4 @@
-/* Pulido final de textos (test.110): plurales sin «(s)», «En línea» en
+/* Pulido final de textos (test.111): plurales sin «(s)», «En línea» en
    Lotería, toast breve que se retira al navegar, nombres accesibles en
    español en los formularios y atribución de OpenStreetMap en español. */
 import test from "node:test";
@@ -50,9 +50,9 @@ test("sin Leaflet y atribución de OpenStreetMap en español", () => {
   assert.match(placesMap, /© colaboradores de OpenStreetMap/);
 });
 
-test("versión test.110 y caché v180 coherentes", () => {
-  assert.match(app, /APP_BUILD="2\.0\.0-test\.110"/);
-  assert.match(sw, /mi-dia-2-0-v180/);
+test("versión test.111 y caché v181 coherentes", () => {
+  assert.match(app, /APP_BUILD="2\.0\.0-test\.111"/);
+  assert.match(sw, /mi-dia-2-0-v181/);
   assert.match(html, /app\.js\?v=140/);
-  assert.match(release, /Build: 2\.0\.0-test\.110/);
+  assert.match(release, /Build: 2\.0\.0-test\.111/);
 });

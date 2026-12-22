@@ -1,7 +1,13 @@
 Mi Todo — preview-release
-Fecha: 2026-12-19
-Build: 2.0.0-test.110
+Fecha: 2026-12-22
+Build: 2.0.0-test.111
 Rama: mi-dia-2-0
+
+Cambios de esta versión (piloto oposiciones Tema 1):
+- Quiz oposiciones: 25 preguntas tipo test nuevas del Tema 1 generadas desde tu temario (banco 288 a 313), con explicación y repaso espaciado.
+- Nueva tarjeta «Desarrollo corto · Tema 1 piloto»: 10 preguntas concretas con respuesta modelo y puntos clave para autoevaluarte.
+- Service Worker actualizado a v181.
+
 
 Cambios de esta versión (pulido final de textos):
 - Plurales correctos en toda la app: ya no se lee «1 elemento(s)» ni «1 PDF(s)»; cada cantidad lleva su singular o plural en español.

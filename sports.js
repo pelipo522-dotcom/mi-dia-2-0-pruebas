@@ -71,8 +71,8 @@ function isCacheFresh(fetchedAt,maxAgeMs,now=Date.now()){
 function clockSuspectCache(fetchedAt,now=Date.now()){
  return cacheAgeMs(fetchedAt,now)<-CLOCK_SKEW_MS;
 }
-function clockSuspectNote(fetchedAt){
- return clockSuspectCache(fetchedAt)
+function clockSuspectNote(fetchedAt,now){
+ return clockSuspectCache(fetchedAt,now)
   ? " La fecha guardada ("+new Date(fetchedAt).toLocaleString("es-ES")+") es posterior a la hora de tu dispositivo: el reloj puede estar atrasado. Comprueba la fecha y la hora en los ajustes del dispositivo."
   : "";
 }

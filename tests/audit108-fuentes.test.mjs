@@ -1,4 +1,4 @@
-/* Auditoría 4 · test.110: fuentes externas.
+/* Auditoría 4 · test.111: fuentes externas.
    - Goleadores: respuesta ESPN 200 con tablas vacías no sobrescribe
      la última buena (E-3); tablas parciales conservadas y declaradas.
    - Cachés con fecha futura no son frescas (E-6) en Deportes y
@@ -74,7 +74,7 @@ test("Deportes: fecha futura no es fresca; tolerancia de 5 minutos", () => {
   assert.equal(P.isCacheFresh(iso(NOW + 2 * 3600000), 6 * 3600000, NOW), false);
   assert.equal(P.isCacheFresh("no es fecha", 30 * 60000, NOW), false);
   assert.equal(P.clockSuspectCache(iso(NOW + 3600000), NOW), true);
-  assert.match(P.clockSuspectNote(iso(NOW + 3600000)), /reloj puede estar atrasado/);
+  assert.match(P.clockSuspectNote(iso(NOW + 3600000), NOW), /reloj puede estar atrasado/);
   assert.equal(P.isLeadersCacheFresh({ fetchedAt: iso(NOW + 3600000) }, NOW), false);
   assert.equal(P.isLeadersCacheFresh({ fetchedAt: iso(NOW - 10 * 60000) }, NOW), true);
 });

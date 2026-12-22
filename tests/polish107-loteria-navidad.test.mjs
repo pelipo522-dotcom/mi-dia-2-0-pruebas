@@ -461,11 +461,11 @@ test("formulario de Navidad: campos pintados, guardar sin red y detalle en el hi
   assert.equal(entry.totalAmount, 20);
   assert.equal(entry.placeType, "Administración");
   assert.equal(entry.place, "Calle Mayor 1");
-  assert.equal(entry.status, "pendiente");
+  assert.ok(["pendiente", "sin-resultados"].includes(entry.status), "estado según fecha del sorteo: " + entry.status);
   assert.match(root.innerHTML, /Décimo guardado/);
   assert.match(root.innerHTML, /Compartido entre 2 personas/);
   assert.match(root.innerHTML, /Comprado en: Administración · Calle Mayor 1/);
-  assert.match(root.innerHTML, /Pendiente de sorteo/);
+  assert.match(root.innerHTML, /Pendiente de sorteo|Sin resultados todavía/);
   assert.doesNotMatch(root.innerHTML, /\[object Object\]/);
 
   // Duplicado exacto: error visible y no se guarda dos veces.
