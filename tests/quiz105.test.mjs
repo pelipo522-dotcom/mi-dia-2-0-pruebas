@@ -52,13 +52,13 @@ function fakeRoot() {
 
 /* ---------- Banco ampliado ---------- */
 
-test("banco de oposiciones: 313 preguntas (288 + 25 piloto tema 1), 4 por tema salvo tema 1 con 29", () => {
+test("banco de oposiciones: 368 preguntas (288 + 80 tema 1), 4 por tema salvo tema 1 con 84", () => {
   assert.equal(Quiz._test.TOPICS.length, 72);
-  assert.equal(OPOS.length, 313);
+  assert.equal(OPOS.length, 368);
   const byTopic = {};
   OPOS.forEach((q) => { byTopic[q.topic] = (byTopic[q.topic] || 0) + 1; });
   for (let tema = 1; tema <= 72; tema++) {
-    assert.equal(byTopic[tema], tema === 1 ? 29 : 4, "El tema " + tema + " tiene " + byTopic[tema]);
+    assert.equal(byTopic[tema], tema === 1 ? 84 : 4, "El tema " + tema + " tiene " + byTopic[tema]);
   }
 });
 
@@ -225,7 +225,7 @@ test("mount declara en oposiciones cuántas preguntas quedan por repasar", () =>
     reviewOposiciones: [{ id: "op42-1", fails: 1 }, { id: "op50-3", fails: 2 }]
   });
   root.click({ "data-quiz-mode": "oposiciones" });
-  assert.match(root.innerHTML, /313 preguntas \(4 por cada uno de los 72 temas, más 25 del piloto del tema 1/);
+  assert.match(root.innerHTML, /368 preguntas \(4 por cada uno de los 72 temas, más 80 del tema 1/);
   assert.match(root.innerHTML, /Repaso espaciado: te quedan <b>2 preguntas falladas por repasar<\/b>/);
 });
 

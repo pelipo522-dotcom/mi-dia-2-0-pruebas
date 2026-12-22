@@ -87,7 +87,7 @@ test("los datos y adjuntos cifrados siguen usando IndexedDB", () => {
 });
 
 test("la caché del service worker corresponde a la versión enlazada", () => {
-  assert.match(sw, /mi-dia-2-0-v181/);
+  assert.match(sw, /mi-dia-2-0-v182/);
   assert.ok(html.includes("styles.css?v=62"));
   assert.ok(html.includes("app.js?v=140"));
 });
@@ -166,7 +166,7 @@ test("bienestar resume sueño y actividad y documenta el límite de Apple Salud 
 });
 
 test("la versión de prueba y la caché se incrementan al ampliar hábitos", () => {
-  assert.match(sw, /mi-dia-2-0-v181/);
+  assert.match(sw, /mi-dia-2-0-v182/);
   assert.ok(html.includes("app.js?v=140"));
 });
 
@@ -183,7 +183,7 @@ test("el módulo Deportes integra fuentes públicas y caché en la configuració
   assert.match(html, /sports\.js\?v=33/);
   assert.match(app, /MiDiaSports\.mount\(sportsRoot/);
   assert.match(app, /function sportsPage\(\)\{return '<div id="sportsHubRoot"><\/div>'\}/);
-  assert.match(sw, /mi-dia-2-0-v181/);
+  assert.match(sw, /mi-dia-2-0-v182/);
   assert.match(sw, /"\.\/sports\.js"/);
   assert.match(sports, /NEWS_FEEDS/);
   assert.match(sports, /proxy\.cors\.dev/);
@@ -1387,9 +1387,9 @@ test("Inicio muestra conexión y último guardado, y el resumen semanal", () => 
   assert.match(css, /\.status-dot\.offline/);
 });
 
-test("la versión 2.0.0-test.111 y la caché v181 son coherentes", () => {
-  assert.match(app, /const APP_BUILD="2\.0\.0-test\.111"/);
-  assert.match(sw, /mi-dia-2-0-v181/);
+test("la versión 2.0.0-test.112 y la caché v182 son coherentes", () => {
+  assert.match(app, /const APP_BUILD="2\.0\.0-test\.112"/);
+  assert.match(sw, /mi-dia-2-0-v182/);
   assert.ok(html.includes("app.js?v=140"));
   assert.ok(html.includes("styles.css?v=62"));
   assert.match(sw, /"\.\/app\.js\?v=140"/);
@@ -1494,7 +1494,7 @@ test("test.95: los nueve módulos nuevos están en el menú, con página y monta
   assert.match(sw, /"\.\/media\.js\?v=5"/);
   assert.match(sw, /"\.\/class-receipt\.js\?v=2"/);
   for (const f of ["finance96.js", "scheduling.js", "attendance.js", "swaps.js", "trips96.js", "diary96.js", "lottery96.js", "news96.js", "store-prices.js", "places-map.js", "whatsapp-share.js", "backup97.js", "weather7.js", "currency.js", "accent97.js", "music.js", "sudoku.js", "memory.js", "quiz.js", "games.js", "decide.js", "gas.js"]) {
-    const v = { "finance96.js": 5, "scheduling.js": 5, "sudoku.js": 4, "gas.js": 7, "attendance.js": 7, "swaps.js": 4, "places-map.js": 7, "backup97.js": 8, "quiz.js": 7, "games.js": 5, "diary96.js": 3, "news96.js": 5, "trips96.js": 3, "store-prices.js": 4, "lottery96.js": 3, "whatsapp-share.js": 3, "music.js": 4 }[f] || 2;
+    const v = { "finance96.js": 5, "scheduling.js": 5, "sudoku.js": 4, "gas.js": 7, "attendance.js": 7, "swaps.js": 4, "places-map.js": 7, "backup97.js": 8, "quiz.js": 8, "games.js": 5, "diary96.js": 3, "news96.js": 5, "trips96.js": 3, "store-prices.js": 4, "lottery96.js": 3, "whatsapp-share.js": 3, "music.js": 4 }[f] || 2;
     assert.ok(html.includes("./" + f + "?v=" + v), "Falta el script " + f + " en index.html");
     assert.match(sw, new RegExp('"\\./' + f.replace(".", "\\.") + '\\?v=' + v + '"'), "Falta " + f + " en el Service Worker");
   }
@@ -1611,8 +1611,8 @@ test("test.96: asistencia, intercambios y precios por tienda montan y guardan", 
 });
 
 test("test.102: se conservan el aviso de copia, el tiempo a 7 días, el conversor, el acento, la música, los juegos y «A suertes»", () => {
-  assert.match(app, /2\.0\.0-test\.111/);
-  assert.match(sw, /mi-dia-2-0-v181/);
+  assert.match(app, /2\.0\.0-test\.112/);
+  assert.match(sw, /mi-dia-2-0-v182/);
   assert.ok(html.includes("app.js?v=140"));
   assert.ok(html.includes("styles.css?v=62"));
   /* 53 · Aviso de copia de seguridad */
@@ -1655,7 +1655,7 @@ test("test.102: se conservan el aviso de copia, el tiempo a 7 días, el converso
   assert.ok(app.includes("window.MiDiaGas.mount"));
   assert.ok(app.includes("gasFavorites:[]"));
   for (const f of ["backup97.js", "weather7.js", "currency.js", "accent97.js", "music.js", "sudoku.js", "memory.js", "quiz.js", "games.js", "decide.js", "gas.js"]) {
-    const v = { "sudoku.js": 4, "gas.js": 7, "backup97.js": 8, "quiz.js": 7, "games.js": 5, "music.js": 4 }[f] || 2;
+    const v = { "sudoku.js": 4, "gas.js": 7, "backup97.js": 8, "quiz.js": 8, "games.js": 5, "music.js": 4 }[f] || 2;
     assert.ok(html.includes("./" + f + "?v=" + v), "Falta el script " + f + " en index.html");
     assert.ok(sw.includes('"./' + f + '?v=' + v + '"'), "Falta " + f + " en el Service Worker");
   }

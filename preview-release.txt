@@ -1,7 +1,15 @@
 Mi Todo — preview-release
 Fecha: 2026-12-22
-Build: 2.0.0-test.111
+Build: 2.0.0-test.112
 Rama: mi-dia-2-0
+
+Cambios de esta versión (Tema 1 completo: 80 test + 20 desarrollo):
+- Quiz oposiciones: el Tema 1 pasa a 80 preguntas tipo test desde tu temario (banco 313 a 368), corregidas al momento al tocar una opción, con respuesta correcta, explicación, puntuación y repaso de falladas.
+- Nuevos modos del Tema 1: práctica de 10, examen completo de 80 con nota final y repaso solo de falladas del tema.
+- Desarrollo corto del Tema 1: 20 preguntas con respuesta modelo y puntos clave para autoevaluarte.
+- Escuchar el tema 1: resumen, 100 preguntas con opciones y 100 respuestas con justificación y explicación de fallo, con la voz en español del dispositivo, pausa, parada, velocidad y posición guardada y elección de voz en español (también en Audiolibro). El tema extenso se escucha añadiendo tu PDF en Audiolibro, cifrado solo en tu iPhone.
+- Service Worker actualizado a v182.
+
 
 Cambios de esta versión (piloto oposiciones Tema 1):
 - Quiz oposiciones: 25 preguntas tipo test nuevas del Tema 1 generadas desde tu temario (banco 288 a 313), con explicación y repaso espaciado.

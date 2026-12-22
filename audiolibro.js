@@ -215,6 +215,27 @@ function pickVoice(voices, preferredUri) {
   return es.find(function (v) { return /^es[-_]ES$/i.test(String(v.lang || "")); }) || es[0];
 }
 
+
+function voiceRegionLabel(lang) {
+  var code = String(lang || "").replace("_", "-").toLowerCase();
+  var map = {
+    "es-es": "España", "es-mx": "México", "es-us": "Estados Unidos",
+    "es-ar": "Argentina", "es-cl": "Chile", "es-co": "Colombia",
+    "es-pe": "Perú", "es-ve": "Venezuela", "es-419": "Latinoamérica"
+  };
+  return map[code] || code;
+}
+function voiceLabel(v) {
+  var name = String((v && v.name) || "Voz en español");
+  var known = {
+    "Mónica": "femenina", "Monica": "femenina", "Paulina": "femenina",
+    "Marisol": "femenina", "Lucía": "femenina", "Lucia": "femenina",
+    "Jorge": "masculina", "Diego": "masculina", "Carlos": "masculina",
+    "Juan": "masculina"
+  };
+  var first = name.split(/[\s(]/)[0];
+  return name + " · " + voiceRegionLabel(v && v.lang) + (known[first] ? " · " + known[first] : "");
+}
 function clampRate(rate) {
   var r = Number(rate);
   return RATES.indexOf(r) >= 0 ? r : 1;
@@ -896,7 +917,7 @@ function playerHtml() {
   var voiceOptions = '<option value="">Automática (voz en español del sistema)</option>' + voices.map(function (v) {
     var value = v.voiceURI || v.name;
     return '<option value="' + esc(value) + '"' + (book.voiceURI === value ? " selected" : "") + ">" +
-      esc(v.name) + " (" + esc(v.lang) + ")</option>";
+      esc(voiceLabel(v)) + "</option>";
   }).join("");
   var head = '<div class="section-head"><div><h3>🎧 ' + esc(book.title) + "</h3><p>" +
     formatBytes(book.size) + " · " + book.pages+" "+plural(book.pages,"página","páginas")+"" +
@@ -941,9 +962,9 @@ function playerHtml() {
       '<div class="field"><label for="audiobookVoice">Voz en español</label><select id="audiobookVoice" data-audiobook-voice>' +
         voiceOptions + "</select>" +
         (allVoices.length && !voices.length
-          ? '<small class="audiobook-error">⚠️ No hay ninguna voz en español instalada en este dispositivo.</small>'
+          ? '<small class="audiobook-error">⚠️ No hay ninguna voz en español instalada en este dispositivo. Descárgala en Ajustes del iPhone → Accesibilidad → Contenido leído → Voces → Español.</small>'
           : voices.length <= 1
-            ? '<small class="muted">Tu dispositivo ofrece ' + voices.length + " voz en español; si instalas más en los ajustes del sistema aparecerán aquí.</small>"
+            ? '<small class="muted">Tu dispositivo ofrece ' + voices.length + " voz en español. Para descargar más voces: Ajustes del iPhone → Accesibilidad → Contenido leído → Voces → Español; las que descargues aparecerán aquí.</small>"
             : "") +
       "</div>" +
       '<div class="field"><label for="audiobookGoPage">Ir a la página</label><div class="audiobook-gopage">' +
@@ -1203,7 +1224,7 @@ window.MiDiaAudiolibro = Object.freeze({
   hasReadableText: hasReadableText,
   parseOcrPages: parseOcrPages,
   spanishVoices: spanishVoices,
-  pickVoice: pickVoice,
+  pickVoice: pickVoice, voiceLabel: voiceLabel,
   clampRate: clampRate,
   restorePosition: restorePosition,
   bookProgress: bookProgress,

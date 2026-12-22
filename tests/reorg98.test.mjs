@@ -161,10 +161,10 @@ test("compartir «Cuéntame mi día» y tono del encabezado según la hora", () 
   assert.ok(app.includes('class="welcome-strip"') || html.includes('class="welcome-strip"'), "Falta el elemento .welcome-strip");
 });
 
-test("APP_BUILD es test.111, la caché es v181 y las notas son coherentes", () => {
-  assert.match(app, /const APP_BUILD="2\.0\.0-test\.111"/);
-  assert.match(sw, /mi-dia-2-0-v181/);
-  assert.ok(release.includes("Build: 2.0.0-test.111"), "preview-release.txt debe decir test.111");
+test("APP_BUILD es test.112, la caché es v182 y las notas son coherentes", () => {
+  assert.match(app, /const APP_BUILD="2\.0\.0-test\.112"/);
+  assert.match(sw, /mi-dia-2-0-v182/);
+  assert.ok(release.includes("Build: 2.0.0-test.112"), "preview-release.txt debe decir test.112");
   assert.ok(release.includes("48 preguntas"), "La nota del Quiz debe decir 48 preguntas");
   assert.ok(!release.includes("49 preguntas"), "No debe quedar «49 preguntas» en las notas");
   assert.ok(release.includes("Reorganización del directorio"), "Las notas de test.99 deben seguir mencionando la reorganización");
