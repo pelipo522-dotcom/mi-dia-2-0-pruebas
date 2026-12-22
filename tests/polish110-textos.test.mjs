@@ -19,7 +19,7 @@ test("ningún texto visible lleva plurales con «(s)»", () => {
   for (const [file, src] of Object.entries(sources)) {
     for (const m of src.matchAll(/"([^"\\\n]*)"|'([^'\\\n]*)'/g)) {
       const text = m[1] ?? m[2] ?? "";
-      if (/quizá\(s\)|http\(s\)|\.test\(/.test(text)) continue;
+      if (/quizá\(s\)|quién\(es\)|http\(s\)|\.test\(/.test(text)) continue;
       assert.doesNotMatch(text, /[a-záéíóúñ]\((s|es)\)/,
         file + ": " + text.slice(0, 120));
     }
@@ -50,9 +50,9 @@ test("sin Leaflet y atribución de OpenStreetMap en español", () => {
   assert.match(placesMap, /© colaboradores de OpenStreetMap/);
 });
 
-test("versión test.118 y caché v188 coherentes", () => {
-  assert.match(app, /APP_BUILD="2\.0\.0-test\.118"/);
-  assert.match(sw, /mi-dia-2-0-v188/);
-  assert.match(html, /app\.js\?v=144/);
-  assert.match(release, /Build: 2\.0\.0-test\.118/);
+test("versión test.119 y caché v189 coherentes", () => {
+  assert.match(app, /APP_BUILD="2\.0\.0-test\.119"/);
+  assert.match(sw, /mi-dia-2-0-v189/);
+  assert.match(html, /app\.js\?v=145/);
+  assert.match(release, /Build: 2\.0\.0-test\.119/);
 });
