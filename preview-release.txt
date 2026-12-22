@@ -1,9 +1,17 @@
 Mi Todo — preview-release
 Fecha: 2026-12-22
-Build: 2.0.0-test.127
+Build: 2.0.0-test.128
 Rama: mi-dia-2-0
 
-Cambios de esta versión (temas 59, 60 y 61 completos):
+Cambios de esta versión (temas 62, 63 y 64 completos):
+- Quiz → Oposiciones: nuevos temas completos desde tu temario, el 62 «Las vanguardias literarias europeas y españolas. Relaciones», el 63 «La lírica en el grupo poético del 27» y el 64 «La novela española en la primera mitad del siglo XX», con 80 test + 20 desarrollo corto cada uno. El banco pasa de 3488 a 3728 preguntas (288 genéricas + 80 por tema completo: 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 15, 16, 17, 18, 19, 20, 30, 32, 33, 34, 35, 36, 37, 39, 40, 41, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63 y 64).
+- Selector de tema completo en Oposiciones: para el tema elegido, practicar 10, examen de 80 con nota, repasar solo sus falladas, desarrollo corto (20) con respuesta modelo y puntos clave, y corrección inmediata al tocar una opción, igual que en los temas anteriores.
+- Escuchar cada tema completo: resumen, 100 preguntas con opciones y 100 respuestas con justificación y explicación de fallo, con elección de voz en español, velocidad, pausa y posición guardada por tema. El tema extenso se sigue añadiendo en Audiolibro, cifrado solo en tu iPhone; el temario nunca se sube a la app pública.
+- Resumen legible de cada tema con apartados en negrita y citas internas en color cálido (claro y oscuro), y PDF de resumen de 4 páginas de los temas 62, 63 y 64 con el mismo formato que los anteriores.
+- Tus datos no se tocan: identificadores y repaso guardado intactos, también los de los temas anteriores.
+- Service Worker actualizado a v198.
+
+Cambios de la versión anterior (temas 59, 60 y 61 completos):
 - Quiz → Oposiciones: nuevos temas completos desde tu temario, el 59 «El realismo en la novela de Benito Pérez Galdós», el 60 «Modernismo y 98 como fenómeno histórico, social y estético» y el 61 «La renovación de la lírica española: final de siglo XIX y principios del XX», con 80 test + 20 desarrollo corto cada uno. El banco pasa de 3248 a 3488 preguntas (288 genéricas + 80 por tema completo: 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 15, 16, 17, 18, 19, 20, 30, 32, 33, 34, 35, 36, 37, 39, 40, 41, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60 y 61).
 - Selector de tema completo en Oposiciones: para el tema elegido, practicar 10, examen de 80 con nota, repasar solo sus falladas, desarrollo corto (20) con respuesta modelo y puntos clave, y corrección inmediata al tocar una opción, igual que en los temas anteriores.
 - Escuchar cada tema completo: resumen, 100 preguntas con opciones y 100 respuestas con justificación y explicación de fallo, con elección de voz en español, velocidad, pausa y posición guardada por tema. El tema extenso se sigue añadiendo en Audiolibro, cifrado solo en tu iPhone; el temario nunca se sube a la app pública.
