@@ -52,13 +52,13 @@ function fakeRoot() {
 
 /* ---------- Banco ampliado ---------- */
 
-test("banco de oposiciones: 2768 preguntas (288 genéricas + 80 por tema completo 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 15, 16, 17, 18, 19, 20, 30, 32, 33, 34, 35, 36, 37, 39, 40, 41, 48, 49, 50, 51 y 52)", () => {
+test("banco de oposiciones: 3008 preguntas (288 genéricas + 80 por tema completo 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 15, 16, 17, 18, 19, 20, 30, 32, 33, 34, 35, 36, 37, 39, 40, 41, 48, 49, 50, 51, 52, 53, 54 y 55)", () => {
   assert.equal(Quiz._test.TOPICS.length, 72);
-  assert.equal(OPOS.length, 2768);
+  assert.equal(OPOS.length, 3008);
   const byTopic = {};
   OPOS.forEach((q) => { byTopic[q.topic] = (byTopic[q.topic] || 0) + 1; });
   for (let tema = 1; tema <= 72; tema++) {
-    assert.equal(byTopic[tema], [1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 15, 16, 17, 18, 19, 20, 30, 32, 33, 34, 35, 36, 37, 39, 40, 41, 48, 49, 50, 51, 52].includes(tema) ? 84 : 4, "El tema " + tema + " tiene " + byTopic[tema]);
+    assert.equal(byTopic[tema], [1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 15, 16, 17, 18, 19, 20, 30, 32, 33, 34, 35, 36, 37, 39, 40, 41, 48, 49, 50, 51, 52, 53, 54, 55].includes(tema) ? 84 : 4, "El tema " + tema + " tiene " + byTopic[tema]);
   }
 });
 
@@ -186,7 +186,7 @@ test("pickOposiciones sin repaso (o con repaso vacío) sigue funcionando como an
   const sinRepaso = Quiz.pickOposiciones(10, "todos", seededRng(11));
   const repasoVacio = Quiz.pickOposiciones(10, "todos", seededRng(11), []);
   assert.deepEqual(sinRepaso.map((q) => q.id), repasoVacio.map((q) => q.id));
-  assert.equal(Quiz.pickOposiciones(3000, "todos", seededRng(4),
+  assert.equal(Quiz.pickOposiciones(4000, "todos", seededRng(4),
     [{ id: "op42-1", fails: 1 }]).length, OPOS.length);
   assert.equal(Quiz.pickOposiciones(10, "bloque-inventado", seededRng(4),
     [{ id: "op42-1", fails: 1 }]).length, 0);
@@ -235,7 +235,7 @@ test("mount declara en oposiciones cuántas preguntas quedan por repasar", () =>
     reviewOposiciones: [{ id: "op42-1", fails: 1 }, { id: "op50-3", fails: 2 }]
   });
   root.click({ "data-quiz-mode": "oposiciones" });
-  assert.match(root.innerHTML, /2768 preguntas \(288 genéricas, 4 por cada uno de los 72 temas, más 80 por cada tema completo desde tu temario: temas 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 15, 16, 17, 18, 19, 20, 30, 32, 33, 34, 35, 36, 37, 39, 40, 41, 48, 49, 50, 51, 52\)/);
+  assert.match(root.innerHTML, /3008 preguntas \(288 genéricas, 4 por cada uno de los 72 temas, más 80 por cada tema completo desde tu temario: temas 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 15, 16, 17, 18, 19, 20, 30, 32, 33, 34, 35, 36, 37, 39, 40, 41, 48, 49, 50, 51, 52, 53, 54, 55\)/);
   assert.match(root.innerHTML, /Repaso espaciado: te quedan <b>2 preguntas falladas por repasar<\/b>/);
 });
 
