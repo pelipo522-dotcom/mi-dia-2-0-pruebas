@@ -1,5 +1,5 @@
 /* Temas completos de oposiciones (registro TEMAS_COMPLETOS): temas
-   1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 15, 16, 17, 18, 19, 20, 30, 32, 33, 34, 35, 36, 37, 39, 40, 41, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 66, 67 y 68 con 80 test + 20 desarrollo, selector, práctica,
+   1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 15, 16, 17, 18, 19, 20, 30, 32, 33, 34, 35, 36, 37, 39, 40, 41, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 66, 67, 68, 69 y 72 con 80 test + 20 desarrollo, selector, práctica,
    examen, repaso por tema, audio por tema y resumen legible con
    apartados en negrita y citas en color. Solo datos ficticios de
    repaso; el contenido es el generado para la app. */
@@ -28,8 +28,8 @@ function fakeRoot() {
 }
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-test("registro de temas completos: 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 15, 16, 17, 18, 19, 20, 30, 32, 33, 34, 35, 36, 37, 39, 40, 41, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 66, 67 y 68 con 80 test + 20 desarrollo", () => {
-  assert.deepEqual(TEMAS.map((t) => t.numero), [1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 15, 16, 17, 18, 19, 20, 30, 32, 33, 34, 35, 36, 37, 39, 40, 41, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 66, 67, 68]);
+test("registro de temas completos: 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 15, 16, 17, 18, 19, 20, 30, 32, 33, 34, 35, 36, 37, 39, 40, 41, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 66, 67, 68, 69 y 72 con 80 test + 20 desarrollo", () => {
+  assert.deepEqual(TEMAS.map((t) => t.numero), [1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 15, 16, 17, 18, 19, 20, 30, 32, 33, 34, 35, 36, 37, 39, 40, 41, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 66, 67, 68, 69, 72]);
   const titulos = {
     2: "Tendencias actuales en la lingüística",
     4: "Lenguaje verbal y lenguajes no verbales en la comunicación humana. Relaciones",
@@ -75,7 +75,9 @@ test("registro de temas completos: 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 15, 16, 17, 1
     64: "La novela española en la primera mitad del siglo XX",
     66: "Nuevos modelos narrativos en España a partir de 1940",
     67: "La narrativa hispanoamericana en el siglo XX",
-    68: "La poesía española a partir de 1940"
+    68: "La poesía española a partir de 1940",
+    69: "La poesía hispanoamericana en el siglo XX",
+    72: "La literatura catalana, gallega y vasca. Obras más importantes y situación actual"
   };
   for (const tema of TEMAS) {
     if (titulos[tema.numero]) assert.equal(tema.titulo, titulos[tema.numero]);
@@ -103,9 +105,9 @@ test("registro de temas completos: 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 15, 16, 17, 1
   }
 });
 
-test("banco: 3968 = 288 genéricas + 80 por tema completo, con tema y título correctos", () => {
+test("banco: 4128 = 288 genéricas + 80 por tema completo, con tema y título correctos", () => {
   const OPOS = Quiz._test.OPOS_QUESTIONS;
-  assert.equal(OPOS.length, 3968);
+  assert.equal(OPOS.length, 4128);
   for (const tema of TEMAS) {
     const delTema = OPOS.filter((q) => q.id.startsWith("op" + tema.numero + "p-"));
     assert.equal(delTema.length, 80, "tema " + tema.numero);
@@ -292,7 +294,7 @@ test("selector de tema completo: práctica, examen, repaso, audio y desarrollo d
     reviewOposiciones: [{ id: "op2p-03", fails: 1 }, { id: "op1p-07", fails: 2 }]
   });
   root.click({ "data-quiz-mode": "oposiciones" });
-  assert.match(root.innerHTML, /3968 preguntas \(288 genéricas/);
+  assert.match(root.innerHTML, /4128 preguntas \(288 genéricas/);
   assert.match(root.innerHTML, /id="quizTemaCompleto"/);
   assert.match(root.innerHTML, /Tema 2 · Tendencias actuales en la lingüística/);
   assert.match(root.innerHTML, /Tema 4 · Lenguaje verbal y lenguajes no verbales/);
@@ -336,7 +338,7 @@ test("selector de tema completo: práctica, examen, repaso, audio y desarrollo d
   const root3 = fakeRoot();
   Quiz.mount(root3, { toast: () => {}, esc, reviewOposiciones: [{ id: "op7p-80", fails: 1 }] });
   root3.click({ "data-quiz-mode": "oposiciones" });
-  assert.match(root3.innerHTML, /3968 preguntas \(288 genéricas/);
+  assert.match(root3.innerHTML, /4128 preguntas \(288 genéricas/);
   assert.match(root3.innerHTML, /Tema 6 · El proceso de comunicación\. La situación comunicativa/);
   assert.match(root3.innerHTML, /Tema 7 · Las lenguas de España\. Formación y evolución\. Sus variedades dialectales/);
   assert.match(root3.innerHTML, /Tema 8 · Bilingüismo y diglosia\. Lenguas en contacto\. La normalización lingüística/);
@@ -360,7 +362,7 @@ test("selector de tema completo: práctica, examen, repaso, audio y desarrollo d
   const root4 = fakeRoot();
   Quiz.mount(root4, { toast: () => {}, esc, reviewOposiciones: [{ id: "op11p-80", fails: 1 }] });
   root4.click({ "data-quiz-mode": "oposiciones" });
-  assert.match(root4.innerHTML, /3968 preguntas \(288 genéricas/);
+  assert.match(root4.innerHTML, /4128 preguntas \(288 genéricas/);
   assert.match(root4.innerHTML, /Tema 9 · El español de América\. El español en el mundo: situación y perspectivas de difusión/);
   assert.match(root4.innerHTML, /Tema 10 · La lengua como sistema\. La norma lingüística\. Las variedades sociales y funcionales de la lengua/);
   assert.match(root4.innerHTML, /Tema 11 · Fonética y fonología\. El sistema fonológico del español y sus variantes más significativas/);
@@ -384,7 +386,7 @@ test("selector de tema completo: práctica, examen, repaso, audio y desarrollo d
   const root5 = fakeRoot();
   Quiz.mount(root5, { toast: () => {}, esc, reviewOposiciones: [{ id: "op17p-80", fails: 1 }] });
   root5.click({ "data-quiz-mode": "oposiciones" });
-  assert.match(root5.innerHTML, /3968 preguntas \(288 genéricas/);
+  assert.match(root5.innerHTML, /4128 preguntas \(288 genéricas/);
   assert.match(root5.innerHTML, /Tema 15 · El sintagma verbal/);
   assert.match(root5.innerHTML, /Tema 16 · Relaciones sintácticas: sujeto y predicado/);
   assert.match(root5.innerHTML, /Tema 17 · La oración: constituyentes, estructura y modalidades\. La proposición/);
@@ -408,7 +410,7 @@ test("selector de tema completo: práctica, examen, repaso, audio y desarrollo d
   const root6 = fakeRoot();
   Quiz.mount(root6, { toast: () => {}, esc, reviewOposiciones: [{ id: "op20p-80", fails: 1 }] });
   root6.click({ "data-quiz-mode": "oposiciones" });
-  assert.match(root6.innerHTML, /3968 preguntas \(288 genéricas/);
+  assert.match(root6.innerHTML, /4128 preguntas \(288 genéricas/);
   assert.match(root6.innerHTML, /Tema 18 · Elementos lingüísticos para la expresión de la cantidad, la cualidad y el grado/);
   assert.match(root6.innerHTML, /Tema 19 · Elementos lingüísticos para la expresión del tiempo, el espacio y el modo/);
   assert.match(root6.innerHTML, /Tema 20 · Expresión de la aserción, la objeción, la opinión, el deseo y la exhortación/);
@@ -432,7 +434,7 @@ test("selector de tema completo: práctica, examen, repaso, audio y desarrollo d
   const root7 = fakeRoot();
   Quiz.mount(root7, { toast: () => {}, esc, reviewOposiciones: [{ id: "op33p-80", fails: 1 }] });
   root7.click({ "data-quiz-mode": "oposiciones" });
-  assert.match(root7.innerHTML, /3968 preguntas \(288 genéricas/);
+  assert.match(root7.innerHTML, /4128 preguntas \(288 genéricas/);
   assert.match(root7.innerHTML, /Tema 30 · El texto argumentativo\. Estructuras y técnicas/);
   assert.match(root7.innerHTML, /Tema 32 · La comprensión y expresión de textos escritos/);
   assert.match(root7.innerHTML, /Tema 33 · El discurso literario como producto lingüístico/);
@@ -456,7 +458,7 @@ test("selector de tema completo: práctica, examen, repaso, audio y desarrollo d
   const root8 = fakeRoot();
   Quiz.mount(root8, { toast: () => {}, esc, reviewOposiciones: [{ id: "op36p-80", fails: 1 }] });
   root8.click({ "data-quiz-mode": "oposiciones" });
-  assert.match(root8.innerHTML, /3968 preguntas \(288 genéricas/);
+  assert.match(root8.innerHTML, /4128 preguntas \(288 genéricas/);
   assert.match(root8.innerHTML, /Tema 34 · Análisis y crítica literaria\. Métodos, instrumentos y técnicas/);
   assert.match(root8.innerHTML, /Tema 35 · Didáctica de la literatura\. La educación literaria/);
   assert.match(root8.innerHTML, /Tema 36 · El género literario\. Teoría de los géneros/);
@@ -480,7 +482,7 @@ test("selector de tema completo: práctica, examen, repaso, audio y desarrollo d
   const root9 = fakeRoot();
   Quiz.mount(root9, { toast: () => {}, esc, reviewOposiciones: [{ id: "op40p-80", fails: 1 }] });
   root9.click({ "data-quiz-mode": "oposiciones" });
-  assert.match(root9.innerHTML, /3968 preguntas \(288 genéricas/);
+  assert.match(root9.innerHTML, /4128 preguntas \(288 genéricas/);
   assert.match(root9.innerHTML, /Tema 37 · Los géneros narrativos/);
   assert.match(root9.innerHTML, /Tema 39 · El teatro: texto dramático y espectáculo/);
   assert.match(root9.innerHTML, /Tema 40 · El ensayo\. El periodismo y su irrupción en la literatura/);
@@ -504,7 +506,7 @@ test("selector de tema completo: práctica, examen, repaso, audio y desarrollo d
   const root10 = fakeRoot();
   Quiz.mount(root10, { toast: () => {}, esc, reviewOposiciones: [{ id: "op49p-80", fails: 1 }] });
   root10.click({ "data-quiz-mode": "oposiciones" });
-  assert.match(root10.innerHTML, /3968 preguntas \(288 genéricas/);
+  assert.match(root10.innerHTML, /4128 preguntas \(288 genéricas/);
   assert.match(root10.innerHTML, /Tema 41 · Las fuentes y los orígenes de la literatura occidental\. La Biblia\. Los clásicos grecolatinos/);
   assert.match(root10.innerHTML, /Tema 48 · La lírica renacentista en Fray Luis de León, San Juan de la Cruz y Santa Teresa de Jesús/);
   assert.match(root10.innerHTML, /Tema 49 · La novela en los Siglos de Oro\. La picaresca\. El Lazarillo de Tormes/);
@@ -528,7 +530,7 @@ test("selector de tema completo: práctica, examen, repaso, audio y desarrollo d
   const root11 = fakeRoot();
   Quiz.mount(root11, { toast: () => {}, esc, reviewOposiciones: [{ id: "op52p-80", fails: 1 }] });
   root11.click({ "data-quiz-mode": "oposiciones" });
-  assert.match(root11.innerHTML, /3968 preguntas \(288 genéricas/);
+  assert.match(root11.innerHTML, /4128 preguntas \(288 genéricas/);
   assert.match(root11.innerHTML, /Tema 50 · El Quijote/);
   assert.match(root11.innerHTML, /Tema 51 · La lírica en el Barroco\. Góngora, Quevedo y Lope de Vega/);
   assert.match(root11.innerHTML, /Tema 52 · La creación del teatro nacional\. Lope de Vega/);
@@ -552,7 +554,7 @@ test("selector de tema completo: práctica, examen, repaso, audio y desarrollo d
   const root12 = fakeRoot();
   Quiz.mount(root12, { toast: () => {}, esc, reviewOposiciones: [{ id: "op55p-80", fails: 1 }] });
   root12.click({ "data-quiz-mode": "oposiciones" });
-  assert.match(root12.innerHTML, /3968 preguntas \(288 genéricas/);
+  assert.match(root12.innerHTML, /4128 preguntas \(288 genéricas/);
   assert.match(root12.innerHTML, /Tema 53 · Evolución del teatro barroco: Calderón de la Barca y Tirso de Molina/);
   assert.match(root12.innerHTML, /Tema 54 · Los teatros nacionales de Inglaterra y Francia en el Barroco\. Relaciones y diferencias con el teatro español/);
   assert.match(root12.innerHTML, /Tema 55 · La literatura en el siglo XVIII/);
@@ -576,7 +578,7 @@ test("selector de tema completo: práctica, examen, repaso, audio y desarrollo d
   const root13 = fakeRoot();
   Quiz.mount(root13, { toast: () => {}, esc, reviewOposiciones: [{ id: "op58p-80", fails: 1 }] });
   root13.click({ "data-quiz-mode": "oposiciones" });
-  assert.match(root13.innerHTML, /3968 preguntas \(288 genéricas/);
+  assert.match(root13.innerHTML, /4128 preguntas \(288 genéricas/);
   assert.match(root13.innerHTML, /Tema 56 · Formas originarias del ensayo literario\. Evolución en los siglos XVIII y XIX\. El ensayo en el siglo XX/);
   assert.match(root13.innerHTML, /Tema 57 · El movimiento romántico y sus repercusiones en España/);
   assert.match(root13.innerHTML, /Tema 58 · Realismo y Naturalismo en la novela del siglo XIX/);
@@ -600,7 +602,7 @@ test("selector de tema completo: práctica, examen, repaso, audio y desarrollo d
   const root14 = fakeRoot();
   Quiz.mount(root14, { toast: () => {}, esc, reviewOposiciones: [{ id: "op61p-80", fails: 1 }] });
   root14.click({ "data-quiz-mode": "oposiciones" });
-  assert.match(root14.innerHTML, /3968 preguntas \(288 genéricas/);
+  assert.match(root14.innerHTML, /4128 preguntas \(288 genéricas/);
   assert.match(root14.innerHTML, /Tema 59 · El realismo en la novela de Benito Pérez Galdós/);
   assert.match(root14.innerHTML, /Tema 60 · Modernismo y 98 como fenómeno histórico, social y estético/);
   assert.match(root14.innerHTML, /Tema 61 · La renovación de la lírica española: final de siglo XIX y principios del XX/);
@@ -626,7 +628,7 @@ test("selector de tema completo: práctica, examen, repaso, audio y desarrollo d
   const root15 = fakeRoot();
   Quiz.mount(root15, { toast: () => {}, esc, reviewOposiciones: [{ id: "op64p-80", fails: 1 }] });
   root15.click({ "data-quiz-mode": "oposiciones" });
-  assert.match(root15.innerHTML, /3968 preguntas \(288 genéricas/);
+  assert.match(root15.innerHTML, /4128 preguntas \(288 genéricas/);
   assert.match(root15.innerHTML, /Tema 62 · Las vanguardias literarias europeas y españolas\. Relaciones/);
   assert.match(root15.innerHTML, /Tema 63 · La lírica en el grupo poético del 27/);
   assert.match(root15.innerHTML, /Tema 64 · La novela española en la primera mitad del siglo XX/);
@@ -652,7 +654,7 @@ test("selector de tema completo: práctica, examen, repaso, audio y desarrollo d
   const root16 = fakeRoot();
   Quiz.mount(root16, { toast: () => {}, esc, reviewOposiciones: [{ id: "op68p-80", fails: 1 }] });
   root16.click({ "data-quiz-mode": "oposiciones" });
-  assert.match(root16.innerHTML, /3968 preguntas \(288 genéricas/);
+  assert.match(root16.innerHTML, /4128 preguntas \(288 genéricas/);
   assert.match(root16.innerHTML, /Tema 66 · Nuevos modelos narrativos en España a partir de 1940/);
   assert.match(root16.innerHTML, /Tema 67 · La narrativa hispanoamericana en el siglo XX/);
   assert.match(root16.innerHTML, /Tema 68 · La poesía española a partir de 1940/);
@@ -673,4 +675,30 @@ test("selector de tema completo: práctica, examen, repaso, audio y desarrollo d
   assert.match(root16.innerHTML, /Repasar falladas del tema 68 \(1\)/);
   root16.click({ "data-quiz-action": "start-tema-repaso" });
   assert.match(root16.innerHTML, /Pregunta 1 de 1 · Tema 68 ·/);
+
+  /* Temas 69 y 72 en el selector, con sus tarjetas completas
+     (última tanda de los 48 recibidos). */
+  const root17 = fakeRoot();
+  Quiz.mount(root17, { toast: () => {}, esc, reviewOposiciones: [{ id: "op72p-80", fails: 1 }] });
+  root17.click({ "data-quiz-mode": "oposiciones" });
+  assert.match(root17.innerHTML, /4128 preguntas \(288 genéricas/);
+  assert.match(root17.innerHTML, /Tema 69 · La poesía hispanoamericana en el siglo XX/);
+  assert.match(root17.innerHTML, /Tema 72 · La literatura catalana, gallega y vasca\. Obras más importantes y situación actual/);
+  for (const numero of [69, 72]) {
+    root17.change("quizTemaCompleto", String(numero));
+    assert.match(root17.innerHTML, new RegExp("Tema " + numero + " completo · 80 test \\+ 20 desarrollo"));
+    assert.match(root17.innerHTML, new RegExp("Practicar tema " + numero + " · 10 preguntas"));
+    assert.match(root17.innerHTML, new RegExp("Examen tema " + numero + " · 80 preguntas"));
+    assert.match(root17.innerHTML, new RegExp("🎧 Escuchar el tema " + numero));
+    assert.match(root17.innerHTML, new RegExp("📖 Leer el resumen del tema " + numero));
+    assert.match(root17.innerHTML, new RegExp("Desarrollo corto · Tema " + numero + " \\(20 preguntas\\)"));
+    assert.match(root17.innerHTML, /data-go="audiolibro"/);
+    assert.match(root17.innerHTML, /resumen-apartado/);
+    assert.match(root17.innerHTML, /ref-cita/);
+  }
+  /* Repaso del tema 72: solo su fallada. */
+  root17.change("quizTemaCompleto", "72");
+  assert.match(root17.innerHTML, /Repasar falladas del tema 72 \(1\)/);
+  root17.click({ "data-quiz-action": "start-tema-repaso" });
+  assert.match(root17.innerHTML, /Pregunta 1 de 1 · Tema 72 ·/);
 });
