@@ -52,13 +52,13 @@ function fakeRoot() {
 
 /* ---------- Banco ampliado ---------- */
 
-test("banco de oposiciones: 848 preguntas (288 genéricas + 80 por tema completo 1, 2, 4, 5, 6, 7 y 8)", () => {
+test("banco de oposiciones: 1088 preguntas (288 genéricas + 80 por tema completo 1, 2, 4, 5, 6, 7, 8, 9, 10 y 11)", () => {
   assert.equal(Quiz._test.TOPICS.length, 72);
-  assert.equal(OPOS.length, 848);
+  assert.equal(OPOS.length, 1088);
   const byTopic = {};
   OPOS.forEach((q) => { byTopic[q.topic] = (byTopic[q.topic] || 0) + 1; });
   for (let tema = 1; tema <= 72; tema++) {
-    assert.equal(byTopic[tema], [1, 2, 4, 5, 6, 7, 8].includes(tema) ? 84 : 4, "El tema " + tema + " tiene " + byTopic[tema]);
+    assert.equal(byTopic[tema], [1, 2, 4, 5, 6, 7, 8, 9, 10, 11].includes(tema) ? 84 : 4, "El tema " + tema + " tiene " + byTopic[tema]);
   }
 });
 
@@ -186,7 +186,7 @@ test("pickOposiciones sin repaso (o con repaso vacío) sigue funcionando como an
   const sinRepaso = Quiz.pickOposiciones(10, "todos", seededRng(11));
   const repasoVacio = Quiz.pickOposiciones(10, "todos", seededRng(11), []);
   assert.deepEqual(sinRepaso.map((q) => q.id), repasoVacio.map((q) => q.id));
-  assert.equal(Quiz.pickOposiciones(900, "todos", seededRng(4),
+  assert.equal(Quiz.pickOposiciones(1200, "todos", seededRng(4),
     [{ id: "op42-1", fails: 1 }]).length, OPOS.length);
   assert.equal(Quiz.pickOposiciones(10, "bloque-inventado", seededRng(4),
     [{ id: "op42-1", fails: 1 }]).length, 0);
@@ -235,7 +235,7 @@ test("mount declara en oposiciones cuántas preguntas quedan por repasar", () =>
     reviewOposiciones: [{ id: "op42-1", fails: 1 }, { id: "op50-3", fails: 2 }]
   });
   root.click({ "data-quiz-mode": "oposiciones" });
-  assert.match(root.innerHTML, /848 preguntas \(288 genéricas, 4 por cada uno de los 72 temas, más 80 por cada tema completo desde tu temario: temas 1, 2, 4, 5, 6, 7, 8\)/);
+  assert.match(root.innerHTML, /1088 preguntas \(288 genéricas, 4 por cada uno de los 72 temas, más 80 por cada tema completo desde tu temario: temas 1, 2, 4, 5, 6, 7, 8, 9, 10, 11\)/);
   assert.match(root.innerHTML, /Repaso espaciado: te quedan <b>2 preguntas falladas por repasar<\/b>/);
 });
 

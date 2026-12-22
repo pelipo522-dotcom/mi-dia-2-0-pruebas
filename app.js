@@ -1,6 +1,6 @@
 "use strict";
 (() => {
-const APP_BUILD="2.0.0-test.116";
+const APP_BUILD="2.0.0-test.117";
 let updateAvailableBuild=null,updateDismissed=false;
 /* Festivos calculados por año (test.106): year.js reproduce la lista oficial 2027 y calcula otros años declarándolo. */
 const officialHolidays2027=globalThis.MiDiaYear?globalThis.MiDiaYear.holidaysForYear(2027):[];
@@ -2932,6 +2932,7 @@ function advisorNextTip(){
    reales de la versión nueva. Se guarda la última versión vista en local. */
 let releaseNotesOpen=false;
 const RELEASE_NOTES=[
+"Oposiciones: temas 9, 10 y 11 completos desde tu temario (80 test + 20 desarrollo cada uno): el 9 «El español de América. El español en el mundo: situación y perspectivas de difusión», el 10 «La lengua como sistema. La norma lingüística. Las variedades sociales y funcionales de la lengua» y el 11 «Fonética y fonología. El sistema fonológico del español y sus variantes más significativas». En Quiz → Oposiciones eliges el tema completo y puedes practicar 10, hacer el examen de 80 con nota, repasar sus falladas, estudiar el desarrollo corto y escuchar resumen, preguntas y respuestas con tu voz y posición guardada por tema. Banco: 1088 preguntas. Ojo: los datos demográficos del tema 9 son de 1997/1999 y se declaran fechados, no actuales.",
 "Oposiciones: temas 6, 7 y 8 completos desde tu temario (80 test + 20 desarrollo cada uno): el 6 «El proceso de comunicación. La situación comunicativa», el 7 «Las lenguas de España. Formación y evolución. Sus variedades dialectales» y el 8 «Bilingüismo y diglosia. Lenguas en contacto. La normalización lingüística». En Quiz → Oposiciones eliges el tema completo y puedes practicar 10, hacer el examen de 80 con nota, repasar sus falladas, estudiar el desarrollo corto y escuchar resumen, preguntas y respuestas con tu voz y posición guardada por tema. El banco pasa a 848 preguntas. Ojo: tu temario del tema 7 llega truncado en el aragonés, así que el contenido se limita a lo que trae, sin inventar el resto.",
 "Oposiciones: temas 2, 4 y 5 completos desde tu temario (80 test + 20 desarrollo cada uno). En Quiz → Oposiciones eliges el tema completo y puedes practicar 10, hacer el examen de 80 con nota, repasar sus falladas, estudiar el desarrollo corto y escuchar resumen, preguntas y respuestas con tu voz y posición guardada por tema. Banco: 608 preguntas.",
 "Resúmenes con formato: apartados en negrita y citas de autores y obras en color, al leer el resumen de cada tema completo en la app y en los PDF de 4 páginas. La escucha no cambia.",
