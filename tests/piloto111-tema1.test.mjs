@@ -24,6 +24,8 @@ test("tema 1 completo: 80 test y 20 desarrollo con modelo y puntos clave", () =>
   }
   assert.match(quiz, /Desarrollo corto · Tema 1 \(20 preguntas\)/);
   assert.match(quiz, /Examen tema 1 · 80 preguntas/);
+  assert.equal(Quiz._test.PILOT_TEMA1_TEST.filter(q => q.apartado === "Introducción").length, 2);
+  assert.equal(Quiz._test.PILOT_TEMA1_TEST.filter(q => q.apartado === "Conclusiones").length, 2);
 });
 test("pickTema1: examen de 80 sin repetir y repaso solo de falladas del tema 1", () => {
   const exam = Quiz.pickTema1(80, () => 0.42, [], false);
@@ -38,6 +40,8 @@ test("pickTema1: examen de 80 sin repetir y repaso solo de falladas del tema 1",
 
 test("audio tema 1: resumen, preguntas y respuestas troceados para escuchar", () => {
   assert.ok(Quiz._test.TEMA1_RESUMEN_AUDIO.length >= 10);
+  assert.ok(Quiz._test.TEMA1_RESUMEN_AUDIO.some(p => p.startsWith("Introducción.")));
+  assert.ok(Quiz._test.TEMA1_RESUMEN_AUDIO.some(p => p.startsWith("Conclusiones.")));
   for (const kind of ["resumen", "preguntas", "respuestas"]) {
     const chunks = Quiz._test.audioChunksFor(kind);
     assert.ok(chunks.length > 20, kind);

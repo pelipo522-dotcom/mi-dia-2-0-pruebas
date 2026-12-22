@@ -1,7 +1,14 @@
 Mi Todo — preview-release
 Fecha: 2026-12-22
-Build: 2.0.0-test.112
+Build: 2.0.0-test.113
 Rama: mi-dia-2-0
+
+Cambios de esta versión (Tema 1 con introducción y conclusiones):
+- Resumen del Tema 1: nueva Introducción rotulada (presentación, relevancia para la oposición y el aula, y estructura A, B y C.1-C.3) y nuevas Conclusiones rotuladas (síntesis, idea clave de las competencias y cierre aplicable al aula), redactadas desde tu temario porque el tema no traía esos apartados. El resumen sigue en 3 páginas y la escucha del resumen las incluye.
+- Preguntas del Tema 1: se mantienen 80 test + 20 desarrollo; 4 preguntas test menores se sustituyen por 2 de Introducción y 2 de Conclusiones, con corrección y explicación al momento.
+- Patrón para los demás temas: si un tema no trae introducción ni conclusiones, se redactan desde su propio temario y se integran igual en resumen, escucha y preguntas.
+- Service Worker actualizado a v183.
+
 
 Cambios de esta versión (Tema 1 completo: 80 test + 20 desarrollo):
 - Quiz oposiciones: el Tema 1 pasa a 80 preguntas tipo test desde tu temario (banco 313 a 368), corregidas al momento al tocar una opción, con respuesta correcta, explicación, puntuación y repaso de falladas.
