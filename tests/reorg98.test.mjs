@@ -131,8 +131,8 @@ test("Ajustes incluye el selector de accesos y el tamaño de texto", () => {
 
 test("index.html carga quotes.js antes de app.js y app.js lleva ?v=133", () => {
   assert.ok(html.includes('<script src="./quotes.js?v=2" defer></script>'), "Falta quotes.js?v=2 en index.html");
-  assert.ok(html.includes('<script src="./app.js?v=149" defer></script>'), "app.js debe llevar ?v=133");
-  assert.ok(html.indexOf("quotes.js?v=2") < html.indexOf("app.js?v=149"), "quotes.js debe cargarse antes de app.js");
+  assert.ok(html.includes('<script src="./app.js?v=150" defer></script>'), "app.js debe llevar ?v=133");
+  assert.ok(html.indexOf("quotes.js?v=2") < html.indexOf("app.js?v=150"), "quotes.js debe cargarse antes de app.js");
   assert.ok(html.includes("styles.css?v=63"), "styles.css debe llevar ?v=57");
   assert.ok(sw.includes('"./quotes.js?v=2"'), "sw.js debe incluir quotes.js en la caché opcional");
 });
@@ -161,10 +161,10 @@ test("compartir «Cuéntame mi día» y tono del encabezado según la hora", () 
   assert.ok(app.includes('class="welcome-strip"') || html.includes('class="welcome-strip"'), "Falta el elemento .welcome-strip");
 });
 
-test("APP_BUILD es test.123, la caché es v193 y las notas son coherentes", () => {
-  assert.match(app, /const APP_BUILD="2\.0\.0-test\.123"/);
-  assert.match(sw, /mi-dia-2-0-v193/);
-  assert.ok(release.includes("Build: 2.0.0-test.123"), "preview-release.txt debe decir test.123");
+test("APP_BUILD es test.124, la caché es v194 y las notas son coherentes", () => {
+  assert.match(app, /const APP_BUILD="2\.0\.0-test\.124"/);
+  assert.match(sw, /mi-dia-2-0-v194/);
+  assert.ok(release.includes("Build: 2.0.0-test.124"), "preview-release.txt debe decir test.124");
   assert.ok(release.includes("48 preguntas"), "La nota del Quiz debe decir 48 preguntas");
   assert.ok(!release.includes("49 preguntas"), "No debe quedar «49 preguntas» en las notas");
   assert.ok(release.includes("Reorganización del directorio"), "Las notas de test.99 deben seguir mencionando la reorganización");
