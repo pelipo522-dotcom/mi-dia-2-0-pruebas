@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generatedAt": "2026-12-22T04:09:52.936Z",
+ "generatedAt": "2026-12-22T05:11:14.451Z",
  "home": {
   "sections": [
    {
@@ -8,28 +8,28 @@
     "title": "Málaga y provincia",
     "items": [
      {
+      "title": "Málaga concentra la cuarta parte de la licitación de obra pública en Andalucía este año",
+      "url": "https://www.diariosur.es/malaga/malaga-explica-cuarta-parte-licitacion-obra-publica-20261221054515-nt.html",
+      "date": "Tue, 22 Dec 2026 05:45:16 +0100",
+      "source": "Cristina Vallejo",
+      "image": "https://s3.ppllstatics.com/diariosur/www/multimedia/local/2026/12/21/image_20261221144720-RIqBD6L4EJb8rVstSDlY0LJ-1200x840@Diario%20Sur.png",
+      "description": "La provincia es la sexta del ránking nacional, pese a contabilizar inversiones un 14,5% por debajo de las registradas en 2025 por estas mismas fechas"
+     },
+     {
+      "title": "Pánico en un bloque de Málaga tras el tercer fuego en el mismo piso: «Duermes pensando si habrá un cuarto»",
+      "url": "https://www.diariosur.es/sucesos/panico-bloque-malaga-tras-tercer-incendio-piso-20261221054500-nt.html",
+      "date": "Tue, 22 Dec 2026 05:45:01 +0100",
+      "source": "Irene Quirante",
+      "image": "https://s1.ppllstatics.com/diariosur/www/multimedia/sucesos/2026/12/21/foto_sur_14bTBeqrxKroYrL3fQbo8vorq9w8MAOUy_1797871609275-RVYkEzQxCc9Q8TebGEASWfM-1200x840@Diario%20Sur.jpg",
+      "description": "El incendio daña otras dos casas y obliga a desalojarlas tras originarse en la vivienda de una vecina de 66 años que, según su entorno, sufre síndrome de Diógenes y rechaza toda ayuda"
+     },
+     {
       "title": "Cómo la guerra de Putin está destrozando a Rusia",
       "url": "https://www.diariosur.es/internacional/guerra-putin-destrozando-rusia-20261222011924-nt.html",
       "date": "Tue, 22 Dec 2026 01:20:43 +0100",
       "source": "The Economist",
       "image": "https://s3.ppllstatics.com/abc/www/multimedia/internacional/2026/12/22/vveconomist_1200x840-k0cG-U40935719371y8B-1200x840@diario_abc.jpg",
       "description": "Al intentar destruir Ucrania, el déspota ruso ha herido gravemente a su propio país"
-     },
-     {
-      "title": "La DGT sufre un ciberataque que provocará limitaciones temporales en algunos servicios",
-      "url": "https://www.diariosur.es/sucesos/dgt-sufre-ciberataque-limitaciones-temporales-servicios-20261221165731-nt.html",
-      "date": "Tue, 22 Dec 2026 00:45:30 +0100",
-      "source": "SUR",
-      "image": "https://s1.ppllstatics.com/diariosur/www/multimedia/sucesos/2026/12/21/153253025-kcGI-U40993308813JjH-1200x840@Diario%20Sur.JPG",
-      "description": "El restablecimiento de los servicios se realizará de manera progresiva, conforme se verifiquen las condiciones necesarias para garantizar su funcionamiento seguro"
-     },
-     {
-      "title": "El Banco Central Europeo aconseja guardar efectivo ante posibles ciberataques bancarios",
-      "url": "https://www.diariosur.es/economia/mibolsillo/banco-central-europeo-aconseja-guardar-efectivo-ante-20261221195803-nt.html",
-      "date": "Tue, 22 Dec 2026 00:44:59 +0100",
-      "source": "Europa Press",
-      "image": "https://s2.ppllstatics.com/diariosur/www/multimedia/noticias/2026/12/21/banco-central-europeo-k8bD-U409974625180uB-1200x840@Diario%20Sur.jpg",
-      "description": "«La gente no debe temer que su dinero desaparezca», pero debe «prepararse para retrasos e interrupciones», ha asegurado un directivo de la institución en una entrevista"
      }
     ],
     "sourcesOk": 3,
@@ -41,12 +41,20 @@
     "title": "Andalucía",
     "items": [
      {
-      "title": "Andalucía gana 15.600 personas activas con discapacidad en cuatro años - Cadiznoticias",
-      "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxPNGRJRGVkUzRaUTRwZE9YdWxKcU8zWnpfcURnTUc0ZVE4WlhTNXVjWlVxc0IydlRzam1sU0VVdUo1VmZ6X0t1c05wWVMzdjhVRU9kZHlwS3BySFhDd2hlZF83VFJQeTFndEJ4LTJwamRRU053MnB5U1hlbFdQMG04UDZLZDVENEtVZjQzaXhEbFA2cFRwaWRuQVBWMmk?oc=5",
-      "date": "Tue, 22 Dec 2026 03:15:34 GMT",
-      "source": "Cadiznoticias",
+      "title": "El empleo en el turismo en Andalucía supera el porcentaje previo a la pandemia - La Razón",
+      "url": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxNLUs5MnFCU0JYTkxOSEtHXzJJODlpOTFueDRHdFBEMHYxVzdVaDRzWDFLc1JOSDM5QnZJNkFpYzJfWHpWQmZ2eld5VllManRadHp3bGxJRTdlRkpNbHA1bXE0T1JfbGk0aWtwT0FOaEZFc1EwcDZ0NWI5aXE4QXNmdlhnUUtub0N1WU1GaTkzT1ZndTFCdWI5RE1za3N4Vjc4eWpURVJ5aGY3eXcyTFJEelpXclppN09yMWc2V085YVE1cGNJOXdKR9IB3AFBVV95cUxPd0VjUFk0OUQtQ205bTlZSnBDVFhzWUFUQk5kaWk4TXBZemlKam1hcE1oY1RlREl3ZmZHY3FBWGN1ZU5ZVW5COHhpdzYtUm9YZExIX2FSSEJ1MjdVOHF3RFAwRE1NeFlubTBBU2M4cmVMRi1JVjBNWkdOT1VhRW13dmxDdlBjSWExMDRZeVRWNE91aHp1ZngyNy10VVpTQS1YNlBmSUtsTEROa2ZqaHJINlU5ZElEU1pyTmFCM0wtTE95d0diRmdSQ3p6bzJUNW5ZempYT3NfUS1IWWNz?oc=5",
+      "date": "Tue, 22 Dec 2026 05:00:56 GMT",
+      "source": "La Razón",
       "image": "",
-      "description": "<a href=\"https://news.google.com/rss/articles/CBMinAFBVV95cUxPNGRJRGVkUzRaUTRwZE9YdWxKcU8zWnpfcURnTUc0ZVE4WlhTNXVjWlVxc0IydlRzam1sU0VVdUo1VmZ6X0t1c05wWVMzdjhVRU9kZHlwS3BySFhDd2hlZF83VFJQeTFndEJ4LTJwamRRU053MnB5U1hlbFdQMG04UDZLZDVENEtVZjQzaXhEbFA2cFRwaWRuQVBWMm"
+      "description": "<a href=\"https://news.google.com/rss/articles/CBMiyAFBVV95cUxNLUs5MnFCU0JYTkxOSEtHXzJJODlpOTFueDRHdFBEMHYxVzdVaDRzWDFLc1JOSDM5QnZJNkFpYzJfWHpWQmZ2eld5VllManRadHp3bGxJRTdlRkpNbHA1bXE0T1JfbGk0aWtwT0FOaEZFc1EwcDZ0NWI5aXE4QXNmdlhnUUtub0N1WU1GaTkzT1ZndTFCdWI5RE1za3"
+     },
+     {
+      "title": "Hasta 20.000 euros por ser tribunal en una OPE: Andalucía regulará las dietas de médicos y enfermeros - Redacción Médica",
+      "url": "https://news.google.com/rss/articles/CBMi-wFBVV95cUxPckVzZkszZjVvbm43Sm5ydFNWUkhxNVFUNVg0QTRBV2JOcDg4V1c5eVpEcmtnNlNuRjdBd0dfYjV1TjZYS0tGS18tM0pPLXRLYjNvc1ZPQlRuTjh3VWtUSk9CTXljTVhaYUlsMl9kdGpPVzlyaERNdlZKNnVCUURoQmo2Z1hvMDlaN3ZYZXBZT0pvNm9PeHA3Z1ZudjhOSDVIUmVDZFJLYW5EZjlNM3RHeFFkWTVlYmNtbFZDMnJ6UWNEenZkSGFxS0JHYjlRY3dsb29nSVFaa0d6aEtQdGJ1NlJfTjZaX3pESk9RdUkzMngwdlRIemhReWtLMNIBgAJBVV95cUxQcXF0OTJQTE9ocy12b0RIbnlUdTJiXzcwTlR4dzJNT2NjX3dMQk5ZS3dJazNYNTZDT3d6bVVtdmk4SG94ZTVnNm90UVZmTktPLUZFV3REOHF3alJ4eXVOVkttQldIQkU1Znd4c3ZzVWRXeXd0YVFXWHRqM05DVTNkRkRYZGhLSURNS2hlMkE5YmpmTXlxb09GWG9QYW94bTdJNXYxY2FvOVBXUzJCeVFleEpUeXMtbXhfN3Y3Rk5jVDVoTldTS2M5ZU1sZVJqZ1FkZ0VUT1RQS2tSajlxRWxicUxQVnRiMTNKQ1ZTUkZnSGc2bHJtV2xick9INDA5UWJP?oc=5",
+      "date": "Tue, 22 Dec 2026 04:05:00 GMT",
+      "source": "Redacción Médica",
+      "image": "",
+      "description": "<a href=\"https://news.google.com/rss/articles/CBMi-wFBVV95cUxPckVzZkszZjVvbm43Sm5ydFNWUkhxNVFUNVg0QTRBV2JOcDg4V1c5eVpEcmtnNlNuRjdBd0dfYjV1TjZYS0tGS18tM0pPLXRLYjNvc1ZPQlRuTjh3VWtUSk9CTXljTVhaYUlsMl9kdGpPVzlyaERNdlZKNnVCUURoQmo2Z1hvMDlaN3ZYZXBZT0pvNm9PeHA3Z1Zudj"
      },
      {
       "title": "Andalucía 360: El neurocirujano almeriense que cruza fronteras para salvar vidas - Canal Sur",
@@ -55,14 +63,6 @@
       "source": "Canal Sur",
       "image": "",
       "description": "<a href=\"https://news.google.com/rss/articles/CBMisAFBVV95cUxOd0ZRbVd6eXJsemNaemlkdEFHQlk0ZUV2djJrUTlIUEdNRGxGTGtmWkE4LUJtd0VPNFhWOXJzZ1ZybDJHZEFwYVp6MHV1RXl6Rm9HbTFBall3ME1VQnFCTWdWRzBBVktyNDk3Rk5zOFllU05ZdWw2OW92eExRUVQxR2JZZVpac1QtNjNDZkJxSzhLRkZMcXpFbFdUSn"
-     },
-     {
-      "title": "Andalucía 360: De tener que aguar los biberones de sus hijos a ser un empresario de éxito - Canal Sur",
-      "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxQNGllMHQxWUZxRlhFdGdnS05lR3FLZ0Y5QkRoaFdKMDRCUmFJQ1ZLZktBUW0zUEFFU3FCakNJVTE2d0k0NkU4VmJwU0k5MWsyeFVoRWdVOUt4Y3l6RGtreGlCMTNqaFY4ZU1mR05aV0pId0d6RS1nbEtPdWIxMERpbDZhUkppRzRKU1g2YURkUS1CMFVRSmgyNTRhYzRvUWFwbXhYTQ?oc=5",
-      "date": "Tue, 22 Dec 2026 00:00:00 GMT",
-      "source": "Canal Sur",
-      "image": "",
-      "description": "<a href=\"https://news.google.com/rss/articles/CBMipAFBVV95cUxQNGllMHQxWUZxRlhFdGdnS05lR3FLZ0Y5QkRoaFdKMDRCUmFJQ1ZLZktBUW0zUEFFU3FCakNJVTE2d0k0NkU4VmJwU0k5MWsyeFVoRWdVOUt4Y3l6RGtreGlCMTNqaFY4ZU1mR05aV0pId0d6RS1nbEtPdWIxMERpbDZhUkppRzRKU1g2YURkUS1CMFVRSmgyNTRhYz"
      }
     ],
     "sourcesOk": 2,
@@ -74,28 +74,28 @@
     "title": "España",
     "items": [
      {
-      "title": "La UE insta a EEUU a dialogar antes de que entre en vigor la Ley MATCH de control de exportaciones de hardware",
-      "url": "https://www.europapress.es/internacional/noticia-ue-insta-eeuu-dialogar-antes-vigor-ley-match-control-exportaciones-hardware-20261222035053.html",
-      "date": "Tue, 22 Dec 2026 02:50:53 GMT",
-      "source": "Europa Press",
-      "image": "https://img.europapress.es/fotoweb/fotonoticia_20261222035053_120.jpg",
-      "description": "La Unión Europea (UE) ha lamentado la aprobación este lunes en el Congreso de Estados unidos de la Ley de Alineación Multilateral de Controles Tecnológicos sobre Hardware (MATCH, por sus siglas en inglés) y ha instado a Washington a dialogar con los Veintisiet"
+      "title": "Previsión meteorológica para este martes Madrid: nevadas en cotas altas de la Sierra y rachas muy fuertes de viento",
+      "url": "https://www.eldiario.es/madrid/somos/prevision-meteorologica-martes-madrid-nevadas-cotas-altas-sierra-rachas-fuertes-viento-pm_1_13751620.html",
+      "date": "Tue, 22 Dec 2026 05:01:48 +0000",
+      "source": "Gadea Plaza",
+      "image": "https://static.eldiario.es/clip/8a5a76b0-11a1-4009-92e7-e8f220e6953c_16-9-discover-aspect-ratio_default_0_x1661y116.jpg",
+      "description": "Las temperaturas subirán ligeramente, con máximas de 13 grados en Aranjuez y mínimas de 3 en este municipio y en Navalcarnero Madrid cierra un trimestre marcado por una huelga educativa encallada y con alumnos sin notas Martes con nieves y fuertes vientos en l"
      },
      {
-      "title": "La Guardia Revolucionaria iraní ataca un sistema antiaéreo Patriot de EEUU en la base kuwaití de Alí al Salem",
-      "url": "https://www.europapress.es/internacional/noticia-guardia-revolucionaria-irani-ataca-sistema-antiaereo-patriot-eeuu-base-kuwaiti-ali-salem-20261222011406.html",
-      "date": "Tue, 22 Dec 2026 00:14:06 GMT",
-      "source": "Europa Press",
-      "image": "https://img.europapress.es/fotoweb/fotonoticia_20261222011406_120.jpg",
-      "description": "El bombardeo llega tras los anuncios del Ejército iraní de la interceptación de dos drones estadounidenses, uno de ellos con capacidad ofensiva"
+      "title": "El papel de Tragsa en el exterminio de jabalíes en Catalunya",
+      "url": "https://www.eldiario.es/caballodenietzsche/papel-tragsa-exterminio-jabalies-catalunya_132_13726328.html",
+      "date": "Tue, 22 Dec 2026 05:01:48 +0000",
+      "source": "Yaima Servidio Ferrando",
+      "image": "https://static.eldiario.es/clip/3eedf4ed-a0f8-4114-b9f9-a0a3bedd4e56_16-9-discover-aspect-ratio_default_0.jpg",
+      "description": "La plataforma SOS Senglars reclama transparencia sobre el operativo del llamado \"control poblacional\" de los jabalíes en Cataluña. ¿Cómo se lleva a cabo la ejecución del operativo? ¿Cuáles son los procedimientos, quién los supervisa, se respetan los protocolos"
      },
      {
-      "title": "El PSOE pacta ceder un puesto a ERC en la Mesa del Congreso y otro a Frente Amplio en la del Senado",
-      "url": "https://www.europapress.es/nacional/noticia-psoe-cedera-puesto-erc-mesa-congreso-otro-frente-amplio-senado-20261221231017.html",
-      "date": "Mon, 21 Dec 2026 22:10:17 GMT",
-      "source": "Europa Press",
-      "image": "https://img.europapress.es/fotoweb/fotonoticia_20261221231017_120.jpg",
-      "description": "El Partido Socialista ha decidido finalmente ceder a Esquerra Republicana uno de los cuatro puestos a los que optará en la Mesa del Congreso y a Frente Amplio uno de los tres a los que aspira en la Mesa del Senado, según han informado a Europa Press fuentes pa"
+      "title": "El temporal de lluvia y viento sigue este martes y obliga a activar avisos en casi toda España",
+      "url": "https://www.eldiario.es/sociedad/el-tiempo/temporal-lluvia-viento-sigue-martes-obliga-activar-avisos-espana-pm_1_13751068.html",
+      "date": "Tue, 22 Dec 2026 05:01:47 +0000",
+      "source": "Gadea Plaza",
+      "image": "https://static.eldiario.es/clip/d18529b7-1070-42b0-923d-992c6d3bd82f_16-9-discover-aspect-ratio_default_0_x2280y1176.jpg",
+      "description": "Se esperan precipitaciones en la mayoría de la Península y Baleares, aunque menos probables en zonas del sudoeste y extremo sudeste peninsulares Exploradores españoles llegan hasta la estatua de Lenin en el punto más remoto de la Antártida: “Esto es otro plane"
      }
     ],
     "sourcesOk": 3,
@@ -104,11 +104,41 @@
    }
   ],
   "partial": false,
-  "savedAt": 1797912592936
+  "savedAt": 1797916274451
  },
  "sports": {
-  "fetchedAt": "2026-12-22T04:09:52.936Z",
+  "fetchedAt": "2026-12-22T05:11:14.451Z",
   "items": [
+   {
+    "id": "MARCA-https://www.marca.com/ciclismo/2026/12/22/llega-dia-d-oscar-freire-hablo-juez-me-apretaba-ahogarme-veia-me-iban-matar.html",
+    "publisher": "MARCA",
+    "sport": "Otros",
+    "title": "Llega el día 'D' para Óscar Freire, que habló ante el juez: “Me apretaba para ahogarme, veía que me iban a matar”",
+    "summary": "Sale a la luz la declaración del tricampeón del mundo, que admite haber entrado en la vivienda de su expareja, pero sostiene que fue él quien sufrió una agresión: este martes comparecerá desde la prisión de El Dueso",
+    "date": "Tue, 22 Dec 2026 06:05:52 +0100",
+    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/21/6b29a8448dab7.png",
+    "url": "https://www.marca.com/ciclismo/2026/12/22/llega-dia-d-oscar-freire-hablo-juez-me-apretaba-ahogarme-veia-me-iban-matar.html"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/futbol/2026/12/22/luis-milla-me-cae-baba-viendo-jugamos.html",
+    "publisher": "MARCA",
+    "sport": "Fútbol",
+    "title": "Luis Milla: \"Se me cae la baba viendo cómo jugamos\"",
+    "summary": "ALuis Milla Manzanares (Madrid, 1994) nadie le regaló nada a pesar de ser hijo de futbolista.",
+    "date": "Tue, 22 Dec 2026 06:05:24 +0100",
+    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/22/6b29b74d1d887.jpeg",
+    "url": "https://www.marca.com/futbol/2026/12/22/luis-milla-me-cae-baba-viendo-jugamos.html"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/loteria/loteria-navidad/2026/12/22/6b29fbb506320bee022015a6-directo.html",
+    "publisher": "MARCA",
+    "sport": "Otros",
+    "title": "2.870 millones de euros en premios, unos 98 millones más que en 2025",
+    "summary": "Sigue en vivo y en directo el Sorteo Extraordinario de Lotería de Navidad 2026 con todos los décimos y premios",
+    "date": "Tue, 22 Dec 2026 05:38:54 +0100",
+    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/files/fp/uploads/2026/12/22/6b2a035c5ad52.r_d.953-510-0.jpeg",
+    "url": "https://www.marca.com/loteria/loteria-navidad/2026/12/22/6b29fbb506320bee022015a6-directo.html"
+   },
    {
     "id": "MARCA-https://www.marca.com/futbol/2026/12/22/neymar-renueva-santos.html",
     "publisher": "MARCA",
@@ -498,16 +528,6 @@
     "date": "21 Dec 2026 20:58:26 +0100",
     "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/02/12/698e13bd218fc.jpeg",
     "url": "https://www.mundodeportivo.com/actualidad/20261221/1004265791/confirmado-justicia-determina-irse-hora-punto-trabajo-motivo-despido-disciplinario-apoya-estatuto-trabajadores-dct.html"
-   },
-   {
-    "id": "MARCA-https://www.marca.com/tiramillas/sociedad/2026/12/21/cucurella-sorprende-trent-nombre-famoso-le-gustaria-cenar-navidad-hablar-negocios.html",
-    "publisher": "MARCA",
-    "sport": "Otros",
-    "title": "Cucurella sorprende a Trent con el nombre del famoso con el que le gustaría cenar esta Navidad: \"Voy a hablar con él de negocios\"",
-    "summary": "El lateral español causó las risas de su compañero con su respuesta",
-    "date": "Mon, 21 Dec 2026 20:56:34 +0100",
-    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/21/6b2982df544f4.jpeg",
-    "url": "https://www.marca.com/tiramillas/sociedad/2026/12/21/cucurella-sorprende-trent-nombre-famoso-le-gustaria-cenar-navidad-hablar-negocios.html"
    },
    {
     "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/rcd-espanyol/20261221/1004265789/edu-exposito-operado-exito-no-me-detener.html",
@@ -1088,26 +1108,6 @@
     "date": "21 Dec 2026 17:32:32 +0100",
     "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/10/22/6ada7a7c83b41.jpeg",
     "url": "https://www.mundodeportivo.com/futbol/fc-barcelona/20261221/1004265726/ter-stegen-vuelve-sentirse-decisivo.html"
-   },
-   {
-    "id": "AS · Fútbol-https://as.com/futbol/internacional/united-ruina-total-f202612-n/",
-    "publisher": "AS · Fútbol",
-    "sport": "Fútbol",
-    "title": "Lo nunca visto en el United",
-    "summary": "El Manchester United pasa uno de los peores momentos de su centenaria historia. Son colistas y la amenaza del descenso es real. La fractura interna es más seria de lo que parece.",
-    "date": "Mon, 21 Dec 2026 16:27:33 GMT",
-    "image": "https://vdmedia.as.com/mcv/diarioas/multimedia/20261220/1251637_184059_video_1200.mp4",
-    "url": "https://as.com/futbol/internacional/united-ruina-total-f202612-n/"
-   },
-   {
-    "id": "MARCA-https://www.marca.com/territorioapuestas/casinos/slots-online-tragaperras/2026/12/21/oferta-exclusiva-tonybet-lectores-marca-llevate-60-giros-gratis-deposito-slots-mega-fire-blaze-playtech.html",
-    "publisher": "MARCA",
-    "sport": "Otros",
-    "title": "¡Oferta exclusiva de Tonybet para lectores de MARCA! Llévate 60 giros gratis sin depósito para las slots Mega Fire Blaze de Playtech",
-    "summary": "Del 21 al 31 de diciembre de 2026, regístrate a través de MARCA y desbloquea dos packs de 30 tiradas de bono en Mega Fire Blaze: Big Circus! y Mega Fire Blaze: 3 Wizards",
-    "date": "Mon, 21 Dec 2026 17:26:33 +0100",
-    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/21/6b2952215a21b.png",
-    "url": "https://www.marca.com/territorioapuestas/casinos/slots-online-tragaperras/2026/12/21/oferta-exclusiva-tonybet-lectores-marca-llevate-60-giros-gratis-deposito-slots-mega-fire-blaze-playtech.html"
    }
   ],
   "errors": [],
