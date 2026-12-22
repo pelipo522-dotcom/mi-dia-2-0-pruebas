@@ -1,9 +1,18 @@
 Mi Todo — preview-release
 Fecha: 2026-12-22
-Build: 2.0.0-test.115
+Build: 2.0.0-test.116
 Rama: mi-dia-2-0
 
-Cambios de esta versión (temas 2, 4 y 5 completos y formato de resúmenes):
+Cambios de esta versión (temas 6, 7 y 8 completos):
+- Quiz → Oposiciones: nuevos temas completos desde tu temario, el 6 «El proceso de comunicación. La situación comunicativa», el 7 «Las lenguas de España. Formación y evolución. Sus variedades dialectales» y el 8 «Bilingüismo y diglosia. Lenguas en contacto. La normalización lingüística», con 80 test + 20 desarrollo corto cada uno. El banco pasa de 608 a 848 preguntas (288 genéricas + 80 por tema completo: 1, 2, 4, 5, 6, 7 y 8).
+- Selector de tema completo en Oposiciones: para el tema elegido, practicar 10, examen de 80 con nota, repasar solo sus falladas, desarrollo corto (20) con respuesta modelo y puntos clave, y corrección inmediata al tocar una opción, igual que en los temas anteriores.
+- Escuchar cada tema completo: resumen, 100 preguntas con opciones y 100 respuestas con justificación y explicación de fallo, con elección de voz en español, velocidad, pausa y posición guardada por tema. El tema extenso se sigue añadiendo en Audiolibro, cifrado solo en tu iPhone; el temario nunca se sube a la app pública.
+- Resumen legible de cada tema con apartados en negrita y citas internas en color cálido (claro y oscuro), y PDF de resumen de 4 páginas de los temas 6, 7 y 8 con el mismo formato que los anteriores.
+- Ojo con el tema 7: tu temario llega truncado en el aragonés (apartado D.3.1), así que preguntas, desarrollo y resumen se limitan a lo que trae, sin inventar el resto.
+- Tus datos no se tocan: identificadores y repaso guardado intactos, también los de los temas anteriores.
+- Service Worker actualizado a v186.
+
+Cambios de la versión anterior (temas 2, 4 y 5 completos y formato de resúmenes):
 - Quiz → Oposiciones: nuevos temas completos desde tu temario, el 2 «Tendencias actuales en la lingüística», el 4 «Lenguaje verbal y lenguajes no verbales en la comunicación humana. Relaciones» y el 5 «Los medios de comunicación hoy: información, opinión, persuasión. La publicidad», con 80 test + 20 desarrollo corto cada uno. El banco pasa de 368 a 608 preguntas (288 genéricas + 80 por tema completo: 1, 2, 4 y 5).
 - Selector de tema completo en Oposiciones: para el tema elegido, practicar 10, examen de 80 con nota, repasar solo sus falladas, desarrollo corto (20) con respuesta modelo y puntos clave, y corrección inmediata al tocar una opción, igual que en el tema 1.
 - Escuchar cada tema completo: resumen, 100 preguntas con opciones y 100 respuestas con justificación y explicación de fallo, con elección de voz en español, velocidad, pausa y posición guardada por tema. El tema extenso se sigue añadiendo en Audiolibro, cifrado solo en tu iPhone; el temario nunca se sube a la app pública.

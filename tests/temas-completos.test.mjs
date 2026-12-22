@@ -1,5 +1,5 @@
 /* Temas completos de oposiciones (registro TEMAS_COMPLETOS): temas
-   1, 2, 4 y 5 con 80 test + 20 desarrollo, selector, práctica,
+   1, 2, 4, 5, 6, 7 y 8 con 80 test + 20 desarrollo, selector, práctica,
    examen, repaso por tema, audio por tema y resumen legible con
    apartados en negrita y citas en color. Solo datos ficticios de
    repaso; el contenido es el generado para la app. */
@@ -28,12 +28,15 @@ function fakeRoot() {
 }
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-test("registro de temas completos: 1, 2, 4 y 5 con 80 test + 20 desarrollo", () => {
-  assert.deepEqual(TEMAS.map((t) => t.numero), [1, 2, 4, 5]);
+test("registro de temas completos: 1, 2, 4, 5, 6, 7 y 8 con 80 test + 20 desarrollo", () => {
+  assert.deepEqual(TEMAS.map((t) => t.numero), [1, 2, 4, 5, 6, 7, 8]);
   const titulos = {
     2: "Tendencias actuales en la lingüística",
     4: "Lenguaje verbal y lenguajes no verbales en la comunicación humana. Relaciones",
-    5: "Los medios de comunicación hoy: información, opinión, persuasión. La publicidad"
+    5: "Los medios de comunicación hoy: información, opinión, persuasión. La publicidad",
+    6: "El proceso de comunicación. La situación comunicativa",
+    7: "Las lenguas de España. Formación y evolución. Sus variedades dialectales",
+    8: "Bilingüismo y diglosia. Lenguas en contacto. La normalización lingüística"
   };
   for (const tema of TEMAS) {
     if (titulos[tema.numero]) assert.equal(tema.titulo, titulos[tema.numero]);
@@ -61,9 +64,9 @@ test("registro de temas completos: 1, 2, 4 y 5 con 80 test + 20 desarrollo", () 
   }
 });
 
-test("banco: 608 = 288 genéricas + 80 por tema completo, con tema y título correctos", () => {
+test("banco: 848 = 288 genéricas + 80 por tema completo, con tema y título correctos", () => {
   const OPOS = Quiz._test.OPOS_QUESTIONS;
-  assert.equal(OPOS.length, 608);
+  assert.equal(OPOS.length, 848);
   for (const tema of TEMAS) {
     const delTema = OPOS.filter((q) => q.id.startsWith("op" + tema.numero + "p-"));
     assert.equal(delTema.length, 80, "tema " + tema.numero);
@@ -82,7 +85,7 @@ test("banco: 608 = 288 genéricas + 80 por tema completo, con tema y título cor
 });
 
 test("pickTemaCompleto: examen de 80 sin repetir y repaso solo de falladas de ese tema", () => {
-  for (const numero of [2, 4, 5]) {
+  for (const numero of [2, 4, 5, 6, 7, 8]) {
     const exam = Quiz.pickTemaCompleto(numero, 80, () => 0.42, [], false);
     assert.equal(exam.length, 80);
     assert.equal(new Set(exam.map((q) => q.id)).size, 80);
@@ -104,6 +107,9 @@ test("audio por tema: resumen, preguntas y respuestas troceados; clave del tema 
   assert.equal(Quiz._test.audioKeyFor(1), "mi-dia-quiz-audio-tema1");
   assert.equal(Quiz._test.audioKeyFor(2), "mi-dia-quiz-audio-tema2");
   assert.equal(Quiz._test.audioKeyFor(5), "mi-dia-quiz-audio-tema5");
+  assert.equal(Quiz._test.audioKeyFor(6), "mi-dia-quiz-audio-tema6");
+  assert.equal(Quiz._test.audioKeyFor(7), "mi-dia-quiz-audio-tema7");
+  assert.equal(Quiz._test.audioKeyFor(8), "mi-dia-quiz-audio-tema8");
   for (const tema of TEMAS) {
     for (const kind of ["resumen", "preguntas", "respuestas"]) {
       const chunks = Quiz._test.audioChunksFor(kind, tema.numero);
@@ -132,6 +138,9 @@ test("resumen legible: apartados en negrita y citas de autores y obras en color"
   assert.match(Quiz._test.resumenHtml(Quiz._test.temaCompleto(2)), /ref-cita">Saussure</);
   assert.match(Quiz._test.resumenHtml(Quiz._test.temaCompleto(4)), /ref-cita">Coseriu</);
   assert.match(Quiz._test.resumenHtml(Quiz._test.temaCompleto(5)), /ref-cita">Van Dijk</);
+  assert.match(Quiz._test.resumenHtml(Quiz._test.temaCompleto(6)), /ref-cita">L\. Bloomfield</);
+  assert.match(Quiz._test.resumenHtml(Quiz._test.temaCompleto(7)), /ref-cita">Rafael Lapesa</);
+  assert.match(Quiz._test.resumenHtml(Quiz._test.temaCompleto(8)), /ref-cita">Michelena</);
 });
 
 test("selector de tema completo: práctica, examen, repaso, audio y desarrollo del tema elegido", () => {
@@ -141,7 +150,7 @@ test("selector de tema completo: práctica, examen, repaso, audio y desarrollo d
     reviewOposiciones: [{ id: "op2p-03", fails: 1 }, { id: "op1p-07", fails: 2 }]
   });
   root.click({ "data-quiz-mode": "oposiciones" });
-  assert.match(root.innerHTML, /608 preguntas \(288 genéricas/);
+  assert.match(root.innerHTML, /848 preguntas \(288 genéricas/);
   assert.match(root.innerHTML, /id="quizTemaCompleto"/);
   assert.match(root.innerHTML, /Tema 2 · Tendencias actuales en la lingüística/);
   assert.match(root.innerHTML, /Tema 4 · Lenguaje verbal y lenguajes no verbales/);
@@ -180,4 +189,28 @@ test("selector de tema completo: práctica, examen, repaso, audio y desarrollo d
   assert.match(root2.innerHTML, /Repasar falladas del tema 5 \(0\)/);
   root2.click({ "data-quiz-action": "start-tema-80" });
   assert.match(root2.innerHTML, /Pregunta 1 de 80 · Tema 5 ·/);
+
+  /* Temas 6, 7 y 8 en el selector, con sus tarjetas completas. */
+  const root3 = fakeRoot();
+  Quiz.mount(root3, { toast: () => {}, esc, reviewOposiciones: [{ id: "op7p-80", fails: 1 }] });
+  root3.click({ "data-quiz-mode": "oposiciones" });
+  assert.match(root3.innerHTML, /848 preguntas \(288 genéricas/);
+  assert.match(root3.innerHTML, /Tema 6 · El proceso de comunicación\. La situación comunicativa/);
+  assert.match(root3.innerHTML, /Tema 7 · Las lenguas de España\. Formación y evolución\. Sus variedades dialectales/);
+  assert.match(root3.innerHTML, /Tema 8 · Bilingüismo y diglosia\. Lenguas en contacto\. La normalización lingüística/);
+  for (const numero of [6, 7, 8]) {
+    root3.change("quizTemaCompleto", String(numero));
+    assert.match(root3.innerHTML, new RegExp("Tema " + numero + " completo · 80 test \\+ 20 desarrollo"));
+    assert.match(root3.innerHTML, new RegExp("Practicar tema " + numero + " · 10 preguntas"));
+    assert.match(root3.innerHTML, new RegExp("Examen tema " + numero + " · 80 preguntas"));
+    assert.match(root3.innerHTML, new RegExp("🎧 Escuchar el tema " + numero));
+    assert.match(root3.innerHTML, new RegExp("📖 Leer el resumen del tema " + numero));
+    assert.match(root3.innerHTML, new RegExp("Desarrollo corto · Tema " + numero + " \\(20 preguntas\\)"));
+    assert.match(root3.innerHTML, /data-go="audiolibro"/);
+  }
+  /* Repaso del tema 7: solo su fallada (la última, del aragonés). */
+  root3.change("quizTemaCompleto", "7");
+  assert.match(root3.innerHTML, /Repasar falladas del tema 7 \(1\)/);
+  root3.click({ "data-quiz-action": "start-tema-repaso" });
+  assert.match(root3.innerHTML, /Pregunta 1 de 1 · Tema 7 ·/);
 });
