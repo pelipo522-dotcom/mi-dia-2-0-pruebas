@@ -52,13 +52,13 @@ function fakeRoot() {
 
 /* ---------- Banco ampliado ---------- */
 
-test("banco de oposiciones: 368 preguntas (288 + 80 tema 1), 4 por tema salvo tema 1 con 84", () => {
+test("banco de oposiciones: 608 preguntas (288 genéricas + 80 por tema completo 1, 2, 4 y 5)", () => {
   assert.equal(Quiz._test.TOPICS.length, 72);
-  assert.equal(OPOS.length, 368);
+  assert.equal(OPOS.length, 608);
   const byTopic = {};
   OPOS.forEach((q) => { byTopic[q.topic] = (byTopic[q.topic] || 0) + 1; });
   for (let tema = 1; tema <= 72; tema++) {
-    assert.equal(byTopic[tema], tema === 1 ? 84 : 4, "El tema " + tema + " tiene " + byTopic[tema]);
+    assert.equal(byTopic[tema], [1, 2, 4, 5].includes(tema) ? 84 : 4, "El tema " + tema + " tiene " + byTopic[tema]);
   }
 });
 
@@ -72,12 +72,22 @@ test("los ids originales op<tema>-1 y op<tema>-2 se conservan y las nuevas son -
   assert.equal(ids.size, OPOS.length, "Hay ids repetidos en el banco de oposiciones");
 });
 
-test("sin enunciados duplicados en el banco ampliado ni contra cultura general", () => {
+test("sin enunciados duplicados, salvo solapes entre temas completos distintos", () => {
+  /* Los temas completos comparten epígrafes (p. ej. productividad y
+     creatividad en los temas 1 y 4): el mismo enunciado puede salir
+     en dos temas completos con opciones distintas, pero nunca dentro
+     del mismo tema ni contra el banco genérico o cultura general. */
   const seen = new Map();
   for (const q of QUESTIONS.concat(OPOS)) {
     const key = normalizeText(q.q);
-    assert.ok(!seen.has(key), "Pregunta duplicada: " + q.id + " y " + seen.get(key));
-    seen.set(key, q.id);
+    if (seen.has(key)) {
+      const prev = seen.get(key);
+      const temaDe = (id) => { const m = id.match(/^op(\d+)p-/); return m ? Number(m[1]) : null; };
+      assert.ok(temaDe(q.id) && temaDe(prev) && temaDe(q.id) !== temaDe(prev),
+        "Pregunta duplicada: " + q.id + " y " + prev);
+    } else {
+      seen.set(key, q.id);
+    }
   }
 });
 
@@ -176,7 +186,7 @@ test("pickOposiciones sin repaso (o con repaso vacío) sigue funcionando como an
   const sinRepaso = Quiz.pickOposiciones(10, "todos", seededRng(11));
   const repasoVacio = Quiz.pickOposiciones(10, "todos", seededRng(11), []);
   assert.deepEqual(sinRepaso.map((q) => q.id), repasoVacio.map((q) => q.id));
-  assert.equal(Quiz.pickOposiciones(500, "todos", seededRng(4),
+  assert.equal(Quiz.pickOposiciones(700, "todos", seededRng(4),
     [{ id: "op42-1", fails: 1 }]).length, OPOS.length);
   assert.equal(Quiz.pickOposiciones(10, "bloque-inventado", seededRng(4),
     [{ id: "op42-1", fails: 1 }]).length, 0);
@@ -225,7 +235,7 @@ test("mount declara en oposiciones cuántas preguntas quedan por repasar", () =>
     reviewOposiciones: [{ id: "op42-1", fails: 1 }, { id: "op50-3", fails: 2 }]
   });
   root.click({ "data-quiz-mode": "oposiciones" });
-  assert.match(root.innerHTML, /368 preguntas \(4 por cada uno de los 72 temas, más 80 del tema 1/);
+  assert.match(root.innerHTML, /608 preguntas \(288 genéricas, 4 por cada uno de los 72 temas, más 80 por cada tema completo desde tu temario: temas 1, 2, 4, 5\)/);
   assert.match(root.innerHTML, /Repaso espaciado: te quedan <b>2 preguntas falladas por repasar<\/b>/);
 });
 

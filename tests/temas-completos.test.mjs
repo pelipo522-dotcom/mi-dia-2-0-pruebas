@@ -1,0 +1,183 @@
+/* Temas completos de oposiciones (registro TEMAS_COMPLETOS): temas
+   1, 2, 4 y 5 con 80 test + 20 desarrollo, selector, práctica,
+   examen, repaso por tema, audio por tema y resumen legible con
+   apartados en negrita y citas en color. Solo datos ficticios de
+   repaso; el contenido es el generado para la app. */
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+const quiz = fs.readFileSync(new URL("../quiz.js", import.meta.url), "utf8");
+globalThis.window = globalThis;
+eval(quiz);
+const Quiz = globalThis.MiDiaQuiz;
+const TEMAS = Quiz._test.TEMAS_COMPLETOS;
+
+function fakeRoot() {
+  const handlers = {};
+  return {
+    innerHTML: "",
+    classList: { add() {} },
+    addEventListener(type, fn) { handlers[type] = fn; },
+    isConnected: true,
+    click(attrs) {
+      const el = { getAttribute: (k) => (k in attrs ? attrs[k] : null) };
+      handlers.click({ target: { closest: () => el } });
+    },
+    change(id, value) { handlers.change({ target: { id, value } }); }
+  };
+}
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+test("registro de temas completos: 1, 2, 4 y 5 con 80 test + 20 desarrollo", () => {
+  assert.deepEqual(TEMAS.map((t) => t.numero), [1, 2, 4, 5]);
+  const titulos = {
+    2: "Tendencias actuales en la lingüística",
+    4: "Lenguaje verbal y lenguajes no verbales en la comunicación humana. Relaciones",
+    5: "Los medios de comunicación hoy: información, opinión, persuasión. La publicidad"
+  };
+  for (const tema of TEMAS) {
+    if (titulos[tema.numero]) assert.equal(tema.titulo, titulos[tema.numero]);
+    assert.equal(tema.test.length, 80, "tema " + tema.numero);
+    assert.equal(tema.dev.length, 20, "tema " + tema.numero);
+    const ids = new Set();
+    tema.test.forEach((q, i) => {
+      assert.equal(q.id, "op" + tema.numero + "p-" + String(i + 1).padStart(2, "0"));
+      assert.ok(!ids.has(q.id)); ids.add(q.id);
+      assert.equal(q.options.length, 4);
+      assert.equal(new Set(q.options).size, 4);
+      assert.ok(q.answer >= 0 && q.answer < 4);
+      assert.ok(q.explanation.trim().length >= 30, q.id);
+      assert.ok(q.apartado, q.id);
+    });
+    tema.dev.forEach((d, i) => {
+      assert.equal(d.id, "op" + tema.numero + "d-" + String(i + 1).padStart(2, "0"));
+      assert.ok(d.model.length > 50, d.id);
+      assert.ok(d.points.length >= 3, d.id);
+    });
+    assert.ok(tema.resumenAudio.length >= 10, "resumen tema " + tema.numero);
+    assert.ok(tema.resumenAudio.some((p) => p.startsWith("Introducción")), "introducción tema " + tema.numero);
+    assert.ok(tema.resumenAudio.some((p) => /^Conclusi/.test(p)), "conclusión tema " + tema.numero);
+    assert.ok(tema.resumenAudio.some((p) => p.startsWith("Referencias bibliográficas")), "referencias tema " + tema.numero);
+  }
+});
+
+test("banco: 608 = 288 genéricas + 80 por tema completo, con tema y título correctos", () => {
+  const OPOS = Quiz._test.OPOS_QUESTIONS;
+  assert.equal(OPOS.length, 608);
+  for (const tema of TEMAS) {
+    const delTema = OPOS.filter((q) => q.id.startsWith("op" + tema.numero + "p-"));
+    assert.equal(delTema.length, 80, "tema " + tema.numero);
+    for (const q of delTema) {
+      assert.equal(q.topic, tema.numero, q.id);
+      assert.equal(q.topicTitle, Quiz._test.TOPICS[tema.numero - 1], q.id);
+      assert.ok(q.explanation.startsWith("Tema " + tema.numero + " ("), q.id);
+    }
+  }
+  /* Los ids genéricos y los del tema 1 se conservan intactos. */
+  const ids = new Set(OPOS.map((q) => q.id));
+  for (let tema = 1; tema <= 72; tema++) {
+    for (const n of [1, 2, 3, 4]) assert.ok(ids.has("op" + tema + "-" + n));
+  }
+  assert.ok(ids.has("op1p-01") && ids.has("op1p-80"));
+});
+
+test("pickTemaCompleto: examen de 80 sin repetir y repaso solo de falladas de ese tema", () => {
+  for (const numero of [2, 4, 5]) {
+    const exam = Quiz.pickTemaCompleto(numero, 80, () => 0.42, [], false);
+    assert.equal(exam.length, 80);
+    assert.equal(new Set(exam.map((q) => q.id)).size, 80);
+    assert.ok(exam.every((q) => q.id.startsWith("op" + numero + "p-")));
+    const practica = Quiz.pickTemaCompleto(numero, 10, () => 0.42, [], false);
+    assert.equal(practica.length, 10);
+  }
+  const review = Quiz.pickTemaCompleto(4, 80, () => 0.42, [
+    { id: "op4p-07", fails: 2 }, { id: "op2p-07", fails: 1 },
+    { id: "op1p-07", fails: 1 }, { id: "op4p-80", fails: 1 }
+  ], true);
+  assert.deepEqual(review.map((q) => q.id), ["op4p-07", "op4p-80"]);
+  assert.deepEqual(Quiz.pickTemaCompleto(3, 10, () => 0.42, [], false), []);
+  /* Compatibilidad con el tema 1. */
+  assert.equal(Quiz.pickTema1(80, () => 0.42, [], false).length, 80);
+});
+
+test("audio por tema: resumen, preguntas y respuestas troceados; clave del tema 1 intacta", () => {
+  assert.equal(Quiz._test.audioKeyFor(1), "mi-dia-quiz-audio-tema1");
+  assert.equal(Quiz._test.audioKeyFor(2), "mi-dia-quiz-audio-tema2");
+  assert.equal(Quiz._test.audioKeyFor(5), "mi-dia-quiz-audio-tema5");
+  for (const tema of TEMAS) {
+    for (const kind of ["resumen", "preguntas", "respuestas"]) {
+      const chunks = Quiz._test.audioChunksFor(kind, tema.numero);
+      assert.ok(chunks.length > 20, tema.numero + " " + kind);
+      assert.ok(chunks.every((c) => c.length <= 320), tema.numero + " " + kind);
+      assert.ok(chunks[0].includes("Tema " + tema.numero), tema.numero + " " + kind);
+    }
+  }
+  assert.deepEqual(Quiz._test.audioChunksFor("resumen", 3), []);
+});
+
+test("resumen legible: apartados en negrita y citas de autores y obras en color", () => {
+  const css = fs.readFileSync(new URL("../styles.css", import.meta.url), "utf8");
+  assert.match(css, /\.resumen-apartado\{[^}]*font-weight:800/);
+  assert.match(css, /\.ref-cita\{color:#b34724/);
+  assert.match(css, /body\.dark \.ref-cita\{color:#f2a56b\}/);
+  assert.match(css, /body\.dark \.resumen-apartado/);
+  for (const tema of TEMAS) {
+    const html = Quiz._test.resumenHtml(tema);
+    assert.ok((html.match(/resumen-apartado/g) || []).length >= 10, "apartados tema " + tema.numero);
+    assert.ok((html.match(/ref-cita/g) || []).length >= 25, "citas tema " + tema.numero);
+    assert.match(html, /Introducción\./);
+    assert.match(html, /Referencias bibliográficas\./);
+  }
+  /* Citas concretas conocidas de cada tema nuevo. */
+  assert.match(Quiz._test.resumenHtml(Quiz._test.temaCompleto(2)), /ref-cita">Saussure</);
+  assert.match(Quiz._test.resumenHtml(Quiz._test.temaCompleto(4)), /ref-cita">Coseriu</);
+  assert.match(Quiz._test.resumenHtml(Quiz._test.temaCompleto(5)), /ref-cita">Van Dijk</);
+});
+
+test("selector de tema completo: práctica, examen, repaso, audio y desarrollo del tema elegido", () => {
+  const root = fakeRoot();
+  Quiz.mount(root, {
+    toast: () => {}, esc,
+    reviewOposiciones: [{ id: "op2p-03", fails: 1 }, { id: "op1p-07", fails: 2 }]
+  });
+  root.click({ "data-quiz-mode": "oposiciones" });
+  assert.match(root.innerHTML, /608 preguntas \(288 genéricas/);
+  assert.match(root.innerHTML, /id="quizTemaCompleto"/);
+  assert.match(root.innerHTML, /Tema 2 · Tendencias actuales en la lingüística/);
+  assert.match(root.innerHTML, /Tema 4 · Lenguaje verbal y lenguajes no verbales/);
+  assert.match(root.innerHTML, /Tema 5 · Los medios de comunicación hoy/);
+  assert.match(root.innerHTML, /Examen tema 1 · 80 preguntas/);
+  assert.match(root.innerHTML, /Repasar falladas del tema 1 \(1\)/);
+  assert.match(root.innerHTML, /🎧 Escuchar el tema 1/);
+  assert.match(root.innerHTML, /📖 Leer el resumen del tema 1/);
+  assert.match(root.innerHTML, /Desarrollo corto · Tema 1 \(20 preguntas\)/);
+
+  root.change("quizTemaCompleto", "2");
+  assert.match(root.innerHTML, /Tema 2 completo · 80 test \+ 20 desarrollo/);
+  assert.match(root.innerHTML, /Practicar tema 2 · 10 preguntas/);
+  assert.match(root.innerHTML, /Examen tema 2 · 80 preguntas/);
+  assert.match(root.innerHTML, /Repasar falladas del tema 2 \(1\)/);
+  assert.match(root.innerHTML, /🎧 Escuchar el tema 2/);
+  assert.match(root.innerHTML, /📖 Leer el resumen del tema 2/);
+  assert.match(root.innerHTML, /Desarrollo corto · Tema 2 \(20 preguntas\)/);
+  assert.match(root.innerHTML, /data-go="audiolibro"/);
+
+  /* Repaso del tema 2: solo su fallada, con corrección inmediata. */
+  root.click({ "data-quiz-action": "start-tema-repaso" });
+  assert.match(root.innerHTML, /Pregunta 1 de 1 · Tema 2 ·/);
+  root.click({ "data-quiz-option": "0" });
+  assert.match(root.innerHTML, /quiz-explanation/);
+  assert.match(root.innerHTML, /Tema 2 · Teorías lingüísticas actuales/);
+
+  /* Tema no completo: el selector lo ignora sin romper la pantalla. */
+  const root2 = fakeRoot();
+  Quiz.mount(root2, { toast: () => {}, esc, reviewOposiciones: [] });
+  root2.click({ "data-quiz-mode": "oposiciones" });
+  root2.change("quizTemaCompleto", "3");
+  assert.match(root2.innerHTML, /Examen tema 1 · 80 preguntas/);
+  root2.change("quizTemaCompleto", "5");
+  assert.match(root2.innerHTML, /Examen tema 5 · 80 preguntas/);
+  assert.match(root2.innerHTML, /Repasar falladas del tema 5 \(0\)/);
+  root2.click({ "data-quiz-action": "start-tema-80" });
+  assert.match(root2.innerHTML, /Pregunta 1 de 80 · Tema 5 ·/);
+});

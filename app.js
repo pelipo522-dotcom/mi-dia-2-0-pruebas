@@ -2932,6 +2932,8 @@ function advisorNextTip(){
    reales de la versión nueva. Se guarda la última versión vista en local. */
 let releaseNotesOpen=false;
 const RELEASE_NOTES=[
+"Oposiciones: temas 2, 4 y 5 completos desde tu temario (80 test + 20 desarrollo cada uno). En Quiz → Oposiciones eliges el tema completo y puedes practicar 10, hacer el examen de 80 con nota, repasar sus falladas, estudiar el desarrollo corto y escuchar resumen, preguntas y respuestas con tu voz y posición guardada por tema. Banco: 608 preguntas.",
+"Resúmenes con formato: apartados en negrita y citas de autores y obras en color, al leer el resumen de cada tema completo en la app y en los PDF de 4 páginas. La escucha no cambia.",
 "Oposiciones, Tema 1: el resumen pasa a 4 páginas, con introducción, desarrollo con citas, conclusión y referencias bibliográficas al final. La escucha del resumen incluye todo eso. Queda como patrón para los demás temas.",
 "Gasolineras arreglado: el Ministerio cambió la dirección oficial de precios y la app seguía pidiendo la antigua. Ahora pide la nueva, tu ubicación se ve siempre (o el motivo si no), y Actualizar nunca se queda muerto. Si la fuente cae, se conserva la última tabla con su fecha.",
 "Botón «← Volver» en todas las secciones y módulos: marcha atrás a la pantalla anterior o a Inicio, sin perder formularios a medias sin avisar.",

@@ -22,8 +22,8 @@ test("tema 1 completo: 80 test y 20 desarrollo con modelo y puntos clave", () =>
     assert.ok(d.model.length > 50);
     assert.ok(d.points.length >= 3);
   }
-  assert.match(quiz, /Desarrollo corto · Tema 1 \(20 preguntas\)/);
-  assert.match(quiz, /Examen tema 1 · 80 preguntas/);
+  assert.match(quiz, /Desarrollo corto · Tema " \+ temaSel\.numero \+ " \(20 preguntas\)/);
+  assert.match(quiz, /Examen tema " \+ tema\.numero \+ " · 80 preguntas/);
   assert.equal(Quiz._test.PILOT_TEMA1_TEST.filter(q => q.apartado === "Introducción").length, 2);
   assert.equal(Quiz._test.PILOT_TEMA1_TEST.filter(q => q.apartado === "Conclusiones").length, 2);
 });
@@ -63,7 +63,7 @@ test("elección de voz en español con nombre claro", () => {
 });
 
 test("resumen legible: apartados en negrita y referencias internas en color", () => {
-  assert.match(quiz, /Leer el resumen del tema 1/);
+  assert.match(quiz, /Leer el resumen del tema " \+ tema\.numero/);
   assert.match(quiz, /resumen-apartado/);
   assert.match(quiz, /ref-cita/);
   const css = fs.readFileSync(new URL("../styles.css", import.meta.url), "utf8");

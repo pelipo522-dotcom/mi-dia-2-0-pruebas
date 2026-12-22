@@ -3,9 +3,13 @@ Fecha: 2026-12-22
 Build: 2.0.0-test.115
 Rama: mi-dia-2-0
 
-Cambios de esta versión (formato del resumen del Tema 1):
-- Apartados del resumen en negrita y referencias bibliográficas internas (autores y años) en color cálido, en el PDF de 4 páginas y en la nueva tarjeta «📖 Leer el resumen del tema 1» de Quiz → Oposiciones, legible en claro y oscuro. Patrón visual para todos los resúmenes.
-- La escucha no cambia.
+Cambios de esta versión (temas 2, 4 y 5 completos y formato de resúmenes):
+- Quiz → Oposiciones: nuevos temas completos desde tu temario, el 2 «Tendencias actuales en la lingüística», el 4 «Lenguaje verbal y lenguajes no verbales en la comunicación humana. Relaciones» y el 5 «Los medios de comunicación hoy: información, opinión, persuasión. La publicidad», con 80 test + 20 desarrollo corto cada uno. El banco pasa de 368 a 608 preguntas (288 genéricas + 80 por tema completo: 1, 2, 4 y 5).
+- Selector de tema completo en Oposiciones: para el tema elegido, practicar 10, examen de 80 con nota, repasar solo sus falladas, desarrollo corto (20) con respuesta modelo y puntos clave, y corrección inmediata al tocar una opción, igual que en el tema 1.
+- Escuchar cada tema completo: resumen, 100 preguntas con opciones y 100 respuestas con justificación y explicación de fallo, con elección de voz en español, velocidad, pausa y posición guardada por tema. El tema extenso se sigue añadiendo en Audiolibro, cifrado solo en tu iPhone; el temario nunca se sube a la app pública.
+- Formato de todos los resúmenes: apartados en negrita y referencias bibliográficas internas (autores y obras citados) en color cálido, en la tarjeta «📖 Leer el resumen» de cada tema completo en la app (legible en claro y oscuro) y en los PDF de resumen de 4 páginas de los temas 1, 2, 4 y 5. La escucha no cambia.
+- Tus datos no se tocan: identificadores y repaso guardado intactos, también los del tema 1.
+- Service Worker actualizado a v185.
 
 Cambios de la versión anterior (resumen del Tema 1 en 4 páginas con referencias):
 - Resumen del Tema 1 ampliado a 4 páginas: introducción, desarrollo por apartados con más respiro y citas, conclusión y apartado final de referencias bibliográficas (21 obras citadas en tu temario; donde un dato no constaba, referencia mínima sin inventar ediciones).
