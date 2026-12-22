@@ -1,7 +1,14 @@
 Mi Todo — preview-release
 Fecha: 2026-12-22
-Build: 2.0.0-test.113
+Build: 2.0.0-test.114
 Rama: mi-dia-2-0
+
+Cambios de esta versión (resumen del Tema 1 en 4 páginas con referencias):
+- Resumen del Tema 1 ampliado a 4 páginas: introducción, desarrollo por apartados con más respiro y citas, conclusión y apartado final de referencias bibliográficas (21 obras citadas en tu temario; donde un dato no constaba, referencia mínima sin inventar ediciones).
+- La escucha del resumen en la app incluye introducción, conclusión y referencias como apartado final de consulta.
+- Patrón definitivo para todos los temas: 80 test + 20 desarrollo, corrección en la app, resumen de 4 páginas con introducción, conclusión y referencias, audio completo y elección de voz.
+- Service Worker actualizado a v184.
+
 
 Cambios de esta versión (Tema 1 con introducción y conclusiones):
 - Resumen del Tema 1: nueva Introducción rotulada (presentación, relevancia para la oposición y el aula, y estructura A, B y C.1-C.3) y nuevas Conclusiones rotuladas (síntesis, idea clave de las competencias y cierre aplicable al aula), redactadas desde tu temario porque el tema no traía esos apartados. El resumen sigue en 3 páginas y la escucha del resumen las incluye.

@@ -362,7 +362,7 @@ test("sin confirm()/prompt()/alert() nativos en el flujo y versión intacta", ()
   assert.doesNotMatch(dietBlock, /(?<![\w.])confirm\s*\(/);
   assert.doesNotMatch(dietBlock, /(?<![\w.])prompt\s*\(/);
   assert.doesNotMatch(dietBlock, /(?<![\w.])alert\s*\(/);
-  assert.match(app, /const APP_BUILD="2\.0\.0-test\.113";/);
+  assert.match(app, /const APP_BUILD="2\.0\.0-test\.114";/);
 });
 
 test("estilos del diálogo con objetivos táctiles de 44 px", () => {

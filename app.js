@@ -1,6 +1,6 @@
 "use strict";
 (() => {
-const APP_BUILD="2.0.0-test.113";
+const APP_BUILD="2.0.0-test.114";
 let updateAvailableBuild=null,updateDismissed=false;
 /* Festivos calculados por año (test.106): year.js reproduce la lista oficial 2027 y calcula otros años declarándolo. */
 const officialHolidays2027=globalThis.MiDiaYear?globalThis.MiDiaYear.holidaysForYear(2027):[];
@@ -2932,6 +2932,7 @@ function advisorNextTip(){
    reales de la versión nueva. Se guarda la última versión vista en local. */
 let releaseNotesOpen=false;
 const RELEASE_NOTES=[
+"Oposiciones, Tema 1: el resumen pasa a 4 páginas, con introducción, desarrollo con citas, conclusión y referencias bibliográficas al final. La escucha del resumen incluye todo eso. Queda como patrón para los demás temas.",
 "Gasolineras arreglado: el Ministerio cambió la dirección oficial de precios y la app seguía pidiendo la antigua. Ahora pide la nueva, tu ubicación se ve siempre (o el motivo si no), y Actualizar nunca se queda muerto. Si la fuente cae, se conserva la última tabla con su fecha.",
 "Botón «← Volver» en todas las secciones y módulos: marcha atrás a la pantalla anterior o a Inicio, sin perder formularios a medias sin avisar.",
 "Inicio enlazado: toca tareas, próximos eventos, avisos, hábitos o tarjetas y vas a su sitio. Y en próximos eventos puedes finalizar una tarea desde ahí: desaparece del bloque y queda finalizada en la Agenda.",

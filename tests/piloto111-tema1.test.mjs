@@ -41,12 +41,14 @@ test("pickTema1: examen de 80 sin repetir y repaso solo de falladas del tema 1",
 test("audio tema 1: resumen, preguntas y respuestas troceados para escuchar", () => {
   assert.ok(Quiz._test.TEMA1_RESUMEN_AUDIO.length >= 10);
   assert.ok(Quiz._test.TEMA1_RESUMEN_AUDIO.some(p => p.startsWith("Introducción.")));
-  assert.ok(Quiz._test.TEMA1_RESUMEN_AUDIO.some(p => p.startsWith("Conclusiones.")));
+  assert.ok(Quiz._test.TEMA1_RESUMEN_AUDIO.some(p => p.startsWith("Conclusión.")));
   for (const kind of ["resumen", "preguntas", "respuestas"]) {
     const chunks = Quiz._test.audioChunksFor(kind);
     assert.ok(chunks.length > 20, kind);
     assert.ok(chunks.every(c => c.length <= 320), kind);
   }
+  assert.ok(Quiz._test.TEMA1_RESUMEN_AUDIO.some(p => p.startsWith("Referencias bibliográficas.")));
+  assert.match(quiz, /cuatro páginas/);
   assert.match(quiz, /Escuchar resumen/);
   assert.match(quiz, /Escuchar preguntas/);
   assert.match(quiz, /Escuchar respuestas/);
