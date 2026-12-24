@@ -1437,3 +1437,35 @@ body.dark .resumen-titulo,body.dark .resumen-apartado{color:#f0b48f}body.dark .r
 .pdf-viewer-panel footer{flex-wrap:wrap;gap:8px}
 .pdf-viewer-panel footer .btn{min-height:44px}
 @media(max-width:520px){.pdf-viewer-toolbar{padding:8px 10px}.pdf-viewer-indicator{order:-1;width:100%;text-align:center}.pdf-viewer-panel footer .btn{flex:1 1 40%}}
+
+/* Esquema, comentario, ortografía y glosario de oposiciones (test.133).
+   Apartados en negrita y referencias en color como los resúmenes;
+   legible en claro y oscuro; controles >=44px e inputs 16px en línea. */
+.esquema-card{border:2px solid #b34724;background:linear-gradient(180deg,rgba(179,71,36,.06),transparent 220px),var(--surface)}
+body.dark .esquema-card{border-color:#f2a56b;background:linear-gradient(180deg,rgba(242,165,107,.10),transparent 220px),var(--surface)}
+.esquema-titulo{font-size:21px!important;line-height:1.3}
+.esquema-arbol{margin-top:16px;border-left:3px solid #b34724;padding-left:14px;display:grid;gap:4px}
+body.dark .esquema-arbol{border-left-color:#f2a56b}
+.esquema-nodo{padding:8px 10px;border-radius:12px;box-shadow:inset 4px 0 0 #b34724}
+body.dark .esquema-nodo{box-shadow:inset 4px 0 0 #f2a56b}
+.esquema-nodo-clave{background:var(--surface2)}
+.esquema-nivel-1{margin-left:14px}
+.esquema-nivel-2{margin-left:30px}
+.esquema-nivel-3{margin-left:44px}
+.esquema-apartado{margin:2px 0 4px!important;font-size:16px}
+.esquema-ideas{margin:4px 0 2px;padding-left:18px;font-size:14px;line-height:1.6}
+.esquema-ideas li{margin:3px 0}
+.comentario-texto{margin:14px 0;padding:16px 18px;border-left:4px solid var(--accent);background:var(--surface2);border-radius:0 14px 14px 0;font-family:Georgia,serif;font-size:16px;line-height:1.7;overflow-wrap:anywhere}
+.comentario-texto p{margin:0 0 10px}
+.comentario-texto p:last-child{margin-bottom:0}
+.glosario-tarjeta{display:grid;gap:12px;width:100%;min-height:190px;text-align:left;padding:20px;border-radius:18px;border:2px solid var(--accent);background:var(--surface2);color:var(--text);cursor:pointer}
+.glosario-etiqueta{font-size:12px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--accent-dark)}
+.glosario-cara{font-size:18px;line-height:1.55;font-weight:650;white-space:pre-line;overflow-wrap:anywhere}
+.glosario-detalle{font-size:13px;line-height:1.55;color:var(--muted)}
+.glosario-pista{font-size:12px;color:var(--muted);font-weight:700}
+@media(max-width:650px){
+ .esquema-nivel-1{margin-left:6px}
+ .esquema-nivel-2{margin-left:14px}
+ .esquema-nivel-3{margin-left:20px}
+ .glosario-cara{font-size:16px}
+}

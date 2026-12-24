@@ -125,7 +125,9 @@ test("corrección al entregar: nota, porcentaje, blancos y revisión", () => {
 
 test("plan: progreso desde cero, sin inventar datos anteriores", () => {
   let data = Quiz.normalizeStudyData(null);
-  assert.deepEqual(data, { v: 1, temas: {}, simulacros: [] });
+  assert.deepEqual(data, { v: 2, temas: {}, simulacros: [],
+    glosarioSabidas: [], ortografia: { vistas: 0, aciertos: 0, falladas: [] },
+    comentario: {} });
   const rec = Quiz.studyRecommendations(data, []);
   assert.deepEqual(rec.repaso, []);
   assert.equal(rec.sinTocar.length, 48);
@@ -191,7 +193,9 @@ test("actualización desde test.131: repaso y puntuaciones intactos", async () =
     "mi-dia-quiz-best": JSON.stringify({ points: 80, correct: 7, date: "2026-12-19" })
   });
   const study = await Quiz.loadStudyAsync(storage, fakeSecurity);
-  assert.deepEqual(study.data, { v: 1, temas: {}, simulacros: [] },
+  assert.deepEqual(study.data, { v: 2, temas: {}, simulacros: [],
+    glosarioSabidas: [], ortografia: { vistas: 0, aciertos: 0, falladas: [] },
+    comentario: {} },
     "sin clave de estudio (test.131) el plan empieza de cero declarado");
   const review = await Quiz.loadReviewAsync(storage, fakeSecurity);
   assert.deepEqual(review.review, [{ id: "op1p-01", fails: 2 }]);
@@ -272,17 +276,17 @@ test("UI: simulacro sin corrección hasta entregar y plan visible", async () => 
   }
 });
 
-test("versión test.132, SW v202 y pins coherentes", () => {
-  assert.ok(app.includes('APP_BUILD="2.0.0-test.132"'));
+test("versión test.133, SW v203 y pins coherentes", () => {
+  assert.ok(app.includes('APP_BUILD="2.0.0-test.133"'));
   assert.ok(app.includes('"mi-dia-quiz-estudio-oposiciones"'),
     "el borrado total también elimina el plan de estudio");
-  assert.match(sw, /mi-dia-2-0-v202/);
-  assert.ok(index.includes("quiz.js?v=27"));
-  assert.ok(index.includes("app.js?v=158"));
-  assert.ok(sw.includes('"./quiz.js?v=27"'));
-  assert.ok(sw.includes('"./app.js?v=158"'));
-  assert.ok(release.includes("Build: 2.0.0-test.132"));
-  assert.ok(release.includes("Simulacro de examen"));
+  assert.match(sw, /mi-dia-2-0-v203/);
+  assert.ok(index.includes("quiz.js?v=28"));
+  assert.ok(index.includes("app.js?v=159"));
+  assert.ok(sw.includes('"./quiz.js?v=28"'));
+  assert.ok(sw.includes('"./app.js?v=159"'));
+  assert.ok(release.includes("Build: 2.0.0-test.133"));
+  assert.ok(release.includes("Esquema del tema"));
   assert.ok(!/window\.confirm|[^.\w]confirm\(/.test(quizSrc),
     "sin diálogos nativos: solo el diálogo propio de la app");
   assert.ok(quizSrc.includes("mi-dia-quiz-estudio-oposiciones"));
