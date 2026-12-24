@@ -607,7 +607,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .item-action,.icon-btn{min-width:44px;min-height:44px}
 .item-action{display:inline-flex;align-items:center;justify-content:center}
 /* --- Fix 2026-12-09: custom in-app confirm dialog (logic lives in app.js) --- */
-.confirm-dialog{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:18px;background:rgba(24,35,28,.55)}
+.confirm-dialog{position:fixed;inset:0;z-index:1100;display:grid;place-items:center;padding:18px;background:rgba(24,35,28,.55)}
 .confirm-dialog[hidden]{display:none}
 .confirm-dialog-card{width:min(420px,100%);background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:22px;padding:23px;box-shadow:0 24px 70px rgba(23,37,29,.35)}
 .confirm-dialog-card h2{font-family:Georgia,serif;font-weight:500;font-size:22px;margin:0 0 8px}
@@ -1417,3 +1417,23 @@ input[type="month"]{min-height:44px;font-size:16px}
 /* Resúmenes de oposiciones: apartados en negrita, referencias internas en color cálido */
 .resumen-titulo{font-size:16px;margin:14px 0 8px;color:#7a2e14}.resumen-apartado{font-size:15px;font-weight:800;margin:16px 0 6px;color:#7a2e14}.resumen-p{font-size:14px;line-height:1.65;margin:0 0 10px;text-align:justify}.ref-cita{color:#b34724;font-weight:700}
 body.dark .resumen-titulo,body.dark .resumen-apartado{color:#f0b48f}body.dark .ref-cita{color:#f2a56b}
+
+
+/* Visor de PDF dentro de la app (test.131): Audiolibro y Documentos.
+   Controles táctiles >=44px e input >=16px (sin zoom de Safari). */
+.pdf-viewer-panel{width:min(920px,100%)}
+.pdf-viewer-back{min-height:44px;flex-shrink:0}
+.pdf-viewer-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line)}
+.pdf-viewer-toolbar .btn{min-height:44px;min-width:44px}
+.pdf-viewer-indicator{font-weight:700;font-size:14px;white-space:nowrap}
+.pdf-viewer-gopage,.pdf-viewer-zoom{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pdf-viewer-gopage input{width:96px;min-height:44px;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--text)}
+.pdf-viewer-zoom span{min-width:52px;text-align:center;font-weight:700;font-size:14px}
+.pdf-viewer-content{flex:1;min-height:0;overflow:auto;padding:12px;background:var(--surface2);-webkit-overflow-scrolling:touch}
+.pdf-viewer-canvas[hidden],.pdf-viewer-status[hidden],.pdf-viewer-error[hidden]{display:none}
+.pdf-viewer-canvas{display:block;margin:0 auto;background:#fff;box-shadow:0 4px 24px rgba(0,0,0,.18);max-width:none}
+.pdf-viewer-status{font-weight:600;line-height:1.5;text-align:center;padding:18px 8px}
+.pdf-viewer-error{color:var(--danger,#b3261e);font-weight:600;line-height:1.55;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.pdf-viewer-panel footer{flex-wrap:wrap;gap:8px}
+.pdf-viewer-panel footer .btn{min-height:44px}
+@media(max-width:520px){.pdf-viewer-toolbar{padding:8px 10px}.pdf-viewer-indicator{order:-1;width:100%;text-align:center}.pdf-viewer-panel footer .btn{flex:1 1 40%}}

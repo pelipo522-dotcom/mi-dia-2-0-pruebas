@@ -49,6 +49,17 @@ function bookProgress(book) {
   return Math.max(0, Math.min(100, Math.round(((page + 1) / pages) * 100)));
 }
 
+/* Página inicial del visor de PDF (test.131): la de escucha actual
+   si es el documento abierto, o la posición guardada si no. Abrir
+   el visor no cambia ni la posición ni el estado de lectura. */
+function viewPdfInitialPage(book, selectedId, currentPage) {
+  if (book && selectedId === book.id && Number.isFinite(Number(currentPage))) {
+    return Math.max(1, Math.floor(Number(currentPage)) + 1);
+  }
+  var page = book && book.position ? Math.floor(Number(book.position.page) || 0) : 0;
+  return Math.max(1, page + 1);
+}
+
 function sortBooks(items, mode) {
   var list = (Array.isArray(items) ? items : []).slice();
   if (mode === "recent") list.sort(function (a, b) { return String(b.addedAt || "").localeCompare(String(a.addedAt || "")) || naturalCompare(a.title, b.title); });
@@ -800,6 +811,31 @@ async function openBook(id) {
   if (player && player.scrollIntoView) player.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
+/* «Ver PDF» (test.131): abre el PDF original ya guardado cifrado en
+   el visor de la app (app.js, PDF.js empaquetado). No se pausa la
+   voz ni se toca la posición: el visor es una capa y al volver se
+   sigue exactamente donde se estaba. */
+async function viewBookPdf(id) {
+  var book = state.items.find(function (b) { return b.id === id; });
+  if (!book) { state.error = "No se encuentra ese documento en tu biblioteca."; render(); return; }
+  if (!api || typeof api.viewPdf !== "function") {
+    state.error = "El visor de PDF no está disponible en esta instalación. Actualiza la aplicación cuando tengas conexión y vuelve a intentarlo.";
+    render(); return;
+  }
+  state.error = "";
+  try {
+    await api.viewPdf({
+      attachmentId: book.attachmentId,
+      title: book.title,
+      initialPage: viewPdfInitialPage(book, state.selectedId, state.page)
+    });
+  } catch (error) {
+    state.error = "No se ha podido abrir el visor de PDF de «" + book.title + "»: " +
+      ((error && error.message) || "error desconocido") + ". Tu posición de escucha no se ha tocado.";
+    render();
+  }
+}
+
 async function deleteBook(id) {
   var book = state.items.find(function (b) { return b.id === id; });
   if (!book) return;
@@ -999,6 +1035,7 @@ function libraryListHtml() {
       '<div class="item-controls">' +
         '<button type="button" class="btn ' + (book.id === state.selectedId ? "secondary" : "primary") + '" data-audiobook-open="' + esc(book.id) + '">' +
           (book.id === state.selectedId ? "Abierto" : "🎧 Escuchar") + "</button>" +
+        '<button type="button" class="btn secondary" data-audiobook-view-pdf="' + esc(book.id) + '" aria-label="Ver PDF de ' + esc(book.title) + '">👁 Ver PDF</button>' +
         '<button type="button" class="item-action" data-audiobook-delete="' + esc(book.id) + '" aria-label="Borrar ' + esc(book.title) + '">🗑️ Borrar</button>' +
       "</div></article>";
   }).join("") + "</div>";
@@ -1014,7 +1051,8 @@ function render() {
     '<input id="audiobookPicker" type="file" accept="application/pdf,.pdf" multiple hidden>' +
     '<section class="card audiobook-privacy"><h3>🔒 Privado y local</h3>' +
     "<p>El PDF no sale de tu dispositivo: se guarda cifrado en este dispositivo, el texto se extrae aquí y la voz es la del sistema. " +
-    "Puedes añadir varios PDF de golpe (por ejemplo, tema-01…tema-72): la biblioteca se ordena por número.</p>" +
+    "Puedes añadir varios PDF de golpe (por ejemplo, tema-01…tema-72): la biblioteca se ordena por número. " +
+    "Con «Ver PDF» en cada documento de Mi biblioteca abres el PDF original en el visor de la app (páginas y zoom), empezando por tu página de escucha y sin perderla al volver.</p>" +
     '<p data-audiobook-storage class="audiobook-storage' + (state.storage ? " level-" + state.storage.level : "") + '">' +
       esc(state.storage ? state.storage.text : "Comprobando el espacio local…") + "</p>" +
     '<p class="muted" data-audiobook-backup-warning>' +
@@ -1050,7 +1088,7 @@ function renderPlayer() {
 
 async function onClick(event) {
   var t = event.target && event.target.closest ? event.target.closest(
-    "[data-audiobook-open],[data-audiobook-delete],[data-audiobook-play],[data-audiobook-pause]," +
+    "[data-audiobook-open],[data-audiobook-view-pdf],[data-audiobook-delete],[data-audiobook-play],[data-audiobook-pause]," +
     "[data-audiobook-stop],[data-audiobook-prev],[data-audiobook-next],[data-audiobook-gopage]," +
     "[data-audiobook-ocr],[data-audiobook-cancel]") : null;
   if (!t) return;
@@ -1063,6 +1101,7 @@ async function onClick(event) {
     return;
   }
   if (t.hasAttribute("data-audiobook-open")) { await openBook(t.getAttribute("data-audiobook-open")); return; }
+  if (t.hasAttribute("data-audiobook-view-pdf")) { await viewBookPdf(t.getAttribute("data-audiobook-view-pdf")); return; }
   if (t.hasAttribute("data-audiobook-delete")) { await deleteBook(t.getAttribute("data-audiobook-delete")); return; }
   if (t.hasAttribute("data-audiobook-ocr")) { await runOcr(); return; }
   if (t.hasAttribute("data-audiobook-play")) {
@@ -1228,6 +1267,7 @@ window.MiDiaAudiolibro = Object.freeze({
   clampRate: clampRate,
   restorePosition: restorePosition,
   bookProgress: bookProgress,
+  viewPdfInitialPage: viewPdfInitialPage,
   pdfErrorMessage: pdfErrorMessage,
   speechErrorMessage: speechErrorMessage,
   validatePdfMeta: validatePdfMeta,

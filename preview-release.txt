@@ -1,9 +1,16 @@
 Mi Todo — preview-release
-Fecha: 2026-12-22
-Build: 2.0.0-test.130
+Fecha: 2026-12-24
+Build: 2.0.0-test.131
 Rama: mi-dia-2-0
 
-Cambios de esta versión (temas 69 y 72 completos; última tanda de los 48 temas recibidos):
+Cambios de esta versión (visor de PDF en Audiolibro y en Documentos y archivos):
+- Audiolibro → Mi biblioteca: cada documento tiene ahora el botón «👁 Ver PDF», que abre el PDF original guardado cifrado en tu dispositivo en un visor dentro de la app, empezando por tu página de escucha. Al pulsar «Volver» sigues exactamente donde estabas: ni la posición ni el estado de lectura se tocan, y no hay que volver a subir el archivo.
+- Documentos y archivos: los PDF guardados se abren con «Ver PDF» en el mismo visor, tanto en los adjuntos de «Mis documentos» como en la «Biblioteca de archivos». El resto de formatos mantiene su vista previa o descarga de siempre, declarado en la propia pantalla.
+- Visor: página anterior/siguiente con indicador «Página X de N», ir a una página concreta, zoom (acercar, alejar y «Ajustar»), descargar el archivo y reconocer texto (OCR local) sin salir del visor. Se dibuja con el PDF.js empaquetado, todo local; si un PDF no se puede abrir (dañado o con contraseña) el error se ve dentro del visor, nunca en silencio. La antigua vista previa de PDF en un marco, que en iPhone solo mostraba la primera página, queda sustituida por este visor en toda la app.
+- Tus datos no se tocan: identificadores, biblioteca, posiciones de escucha y repaso guardado intactos; prueba de actualización desde test.130 con datos ficticios en la suite.
+- Service Worker actualizado a v201.
+
+Cambios de la versión anterior (temas 69 y 72 completos; última tanda de los 48 temas recibidos):
 - Quiz → Oposiciones: nuevos temas completos desde tu temario, el 69 «La poesía hispanoamericana en el siglo XX» y el 72 «La literatura catalana, gallega y vasca. Obras más importantes y situación actual», con 80 test + 20 desarrollo corto cada uno. El banco pasa de 3968 a 4128 preguntas (288 genéricas + 80 por tema completo: 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 15, 16, 17, 18, 19, 20, 30, 32, 33, 34, 35, 36, 37, 39, 40, 41, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 66, 67, 68, 69 y 72). Con esta tanda quedan completos y publicados los 48 temas recibidos; faltan los 24 aún no recibidos (3, 12, 13, 14, 21-29, 31, 38, 42-47, 65, 70 y 71), que se harán igual cuando los pases.
 - Selector de tema completo en Oposiciones: para el tema elegido, practicar 10, examen de 80 con nota, repasar solo sus falladas, desarrollo corto (20) con respuesta modelo y puntos clave, y corrección inmediata al tocar una opción, igual que en los temas anteriores.
 - Escuchar cada tema completo: resumen, 100 preguntas con opciones y 100 respuestas con justificación y explicación de fallo, con elección de voz en español, velocidad, pausa y posición guardada por tema. El tema extenso se sigue añadiendo en Audiolibro, cifrado solo en tu iPhone; el temario nunca se sube a la app pública.
