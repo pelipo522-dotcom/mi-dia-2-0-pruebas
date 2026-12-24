@@ -50,9 +50,9 @@ test("sin Leaflet y atribución de OpenStreetMap en español", () => {
   assert.match(placesMap, /© colaboradores de OpenStreetMap/);
 });
 
-test("versión test.139 y caché v209 coherentes", () => {
-  assert.match(app, /APP_BUILD="2\.0\.0-test\.139"/);
-  assert.match(sw, /mi-dia-2-0-v209/);
-  assert.match(html, /app.js\?v=165/);
-  assert.match(release, /Build: 2\.0\.0-test\.139/);
+test("versión test.140 y caché v210 coherentes", () => {
+  assert.match(app, /APP_BUILD="2\.0\.0-test\.140"/);
+  assert.match(sw, /mi-dia-2-0-v210/);
+  assert.match(html, /app.js\?v=166/);
+  assert.match(release, /Build: 2\.0\.0-test\.140/);
 });
