@@ -91,7 +91,18 @@
    tarjetas relámpago. Todo se deriva de lo ya generado de cada
    tema; los 24 no recibidos entrarán cuando Josemi los pase.
    Añadir un lote nuevo solo exige sumar sus números al registro y
-   su entrada de relaciones/aula: la interfaz no se rehace. */
+   su entrada de relaciones/aula: la interfaz no se rehace.
+   Voz para estudiar (test.141): examen oral (pregunta de
+   desarrollo leída en voz alta, respuesta hablada con
+   reconocimiento del navegador si lo ofrece —declarado antes de
+   usarlo, con alternativa sin transcripción— y autoevaluación
+   por puntos clave), dictado corregido al momento (frases de los
+   resúmenes y palabras del banco de ortografía) y repaso en el
+   coche (pregunta, pausa y respuesta leídas, avance automático
+   y comandos de voz opcionales en la pausa, con el límite iOS
+   de pantalla bloqueada declarado). Ningún audio ni ninguna
+   transcripción se graba, envía o guarda por código de la app:
+   solo contadores y autoevaluaciones en el guardado cifrado. */
 (function () {
 "use strict";
 
@@ -1868,6 +1879,66 @@ function normalizeStudyData(data) {
       };
     });
     if (Object.keys(desarrollo).length) out.desarrollo = desarrollo;
+  }
+  /* test.141: voz (examen oral, dictado y coche). Campo OPCIONAL
+     como diario/desarrollo: los datos de test.140 no lo traen y
+     no se añade hasta que hay actividad de voz. Solo contadores
+     y puntos clave marcados: nunca audio ni transcripciones. */
+  if (data.voz && typeof data.voz === "object" &&
+      !Array.isArray(data.voz)) {
+    var voz = { oral: {},
+      dictado: { vistas: 0, aciertos: 0, falladas: [] },
+      coche: { sesiones: 0, preguntas: 0 } };
+    if (data.voz.oral && typeof data.voz.oral === "object") {
+      Object.keys(data.voz.oral).slice(0, 2000).forEach(function (key) {
+        var m = key.match(/^(\d+)-(\d+)$/);
+        if (!m) return;
+        var temaVoz = temaCompleto(Number(m[1]));
+        var idxVoz = Number(m[2]);
+        if (!temaVoz || idxVoz < 0 || idxVoz >= temaVoz.dev.length) return;
+        var totalVoz = temaVoz.dev[idxVoz].points.length;
+        var regVoz = data.voz.oral[key] || {};
+        var puntosVoz = [];
+        if (Array.isArray(regVoz.puntos)) {
+          regVoz.puntos.forEach(function (n) {
+            n = Number(n);
+            if (Number.isInteger(n) && n >= 0 && n < totalVoz &&
+                puntosVoz.indexOf(n) < 0) puntosVoz.push(n);
+          });
+          puntosVoz.sort(function (a, b) { return a - b; });
+        }
+        voz.oral[key] = { puntos: puntosVoz, total: totalVoz,
+          nota: totalVoz
+            ? Math.round((puntosVoz.length / totalVoz) * 100) / 10 : 0,
+          date: typeof regVoz.date === "string"
+            ? regVoz.date.slice(0, 30) : "" };
+      });
+    }
+    if (data.voz.dictado && typeof data.voz.dictado === "object") {
+      voz.dictado.vistas = studyInt(data.voz.dictado.vistas, 1000000);
+      voz.dictado.aciertos = Math.min(
+        studyInt(data.voz.dictado.aciertos, 1000000),
+        voz.dictado.vistas);
+      if (Array.isArray(data.voz.dictado.falladas)) {
+        var seenDic = {};
+        data.voz.dictado.falladas.forEach(function (id) {
+          if (typeof id === "string" &&
+              /^dic-[fp]-[a-z0-9-]+$/.test(id) && !seenDic[id] &&
+              voz.dictado.falladas.length < 2000) {
+            seenDic[id] = true;
+            voz.dictado.falladas.push(id);
+          }
+        });
+      }
+    }
+    if (data.voz.coche && typeof data.voz.coche === "object") {
+      voz.coche.sesiones = studyInt(data.voz.coche.sesiones, 1000000);
+      voz.coche.preguntas = studyInt(data.voz.coche.preguntas, 10000000);
+    }
+    if (Object.keys(voz.oral).length || voz.dictado.vistas ||
+        voz.coche.sesiones) {
+      out.voz = voz;
+    }
   }
   return out;
 }
@@ -4161,6 +4232,209 @@ function recordDesarrollo(data, temaNumero, index, puntos, segundos, iso) {
 }
 
 
+/* ---------- Voz para estudiar oposiciones (test.141) ----------
+   Tres modos pedidos por Josemi el 2026-12-24: examen oral,
+   dictado corregido al momento y repaso en el coche. Todo el
+   contenido sale de lo ya generado de sus 48 temas completos
+   (preguntas de desarrollo, frases de los resúmenes y banco de
+   ortografía): no se inventa ningún hecho nuevo.
+   Privacidad (LOPD): la lectura en voz alta usa la voz del
+   dispositivo. El reconocimiento de voz, si el navegador lo
+   ofrece, es del sistema: según el dispositivo podría procesar
+   el audio fuera de la app, así que la interfaz lo declara antes
+   de usarlo y siempre ofrece responder sin transcripción. Por
+   código de Mi Todo no se envía, graba ni guarda ningún audio ni
+   ninguna transcripción: la transcripción vive solo en memoria
+   durante la sesión y se puede borrar en pantalla. Lo único que
+   se guarda (cifrado, como el resto del plan) son contadores y
+   la autoevaluación oral por puntos clave. */
+function reconocimientoCtor(win) {
+  var w = win || (typeof window !== "undefined" ? window : null);
+  if (!w) return null;
+  return w.SpeechRecognition || w.webkitSpeechRecognition || null;
+}
+/* Comando hablado del modo coche, tolerante a tildes y a frases
+   cortas («siguiente, por favor»). Sin comando claro devuelve "". */
+function comandoVoz(texto) {
+  var t = " " + sinAcentos(texto).replace(/[^a-zñ ]/g, " ") + " ";
+  if (/ (para|parar|detente|termina|terminar|stop) /.test(t)) return "para";
+  if (/ (repite|repetir) /.test(t) || t.indexOf(" otra vez ") >= 0) {
+    return "repite";
+  }
+  if (/ (respuesta|solucion) /.test(t)) return "respuesta";
+  if (/ (siguiente|continua|continuar|otra) /.test(t)) return "siguiente";
+  return "";
+}
+/* Pregunta de desarrollo al azar para el examen oral: del tema
+   elegido o, con numero 0, de cualquiera de los temas completos. */
+function pickOral(numero, rng) {
+  var random = typeof rng === "function" ? rng : Math.random;
+  var tema = Number(numero) ? temaCompleto(numero)
+    : TEMAS_COMPLETOS[Math.floor(random() * TEMAS_COMPLETOS.length)];
+  if (!tema || !tema.dev.length) return null;
+  var index = Math.floor(random() * tema.dev.length);
+  return { tema: tema.numero, index: index, pregunta: tema.dev[index] };
+}
+/* Preguntas tipo test para el repaso en el coche: del tema
+   elegido o mezcladas de todos los temas completos. */
+function cocheItems(numero, n, rng) {
+  var count = Number(n);
+  if (!Number.isFinite(count) || count < 1) count = 10;
+  var pool;
+  if (Number(numero)) {
+    if (!temaCompleto(numero)) return [];
+    var prefix = "op" + Number(numero) + "p-";
+    pool = OPOS_QUESTIONS.filter(function (q) {
+      return q.id.indexOf(prefix) === 0;
+    });
+  } else {
+    pool = poolTemasCompletos(temasCompletosNumeros());
+  }
+  return shuffleCopy(pool, rng).slice(0, Math.min(count, pool.length));
+}
+var dictadoCache = {};
+/* Banco de dictado derivado, sin texto nuevo:
+   - frases: frases de los resúmenes ya generados, de 45 a 150
+     caracteres, sin cifras (un año dictado es ambiguo), sin
+     comillas, paréntesis ni abreviaturas, para que lo dictado
+     tenga una única escritura razonable.
+   - palabras: la forma correcta de los ejercicios de ortografía
+     de una sola palabra, con su explicación de la norma. */
+function dictadoPool(tipo, numero) {
+  var key = (tipo === "palabras" ? "palabras" : "frases") + "|" +
+    Number(numero || 0);
+  if (dictadoCache[key]) return dictadoCache[key];
+  var pool = [];
+  if (tipo === "palabras") {
+    ORTOGRAFIA.forEach(function (item) {
+      var palabra = item.options[item.answer];
+      if (!/^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]{3,}$/.test(palabra)) return;
+      pool.push({ id: "dic-p-" + item.id, tipo: "palabras", tema: 0,
+        texto: palabra, explicacion: item.explicacion });
+    });
+  } else {
+    var temas = Number(numero) ? [temaCompleto(numero)].filter(Boolean)
+      : TEMAS_COMPLETOS;
+    temas.forEach(function (tema) {
+      var n = 0;
+      frasesDelResumen(tema).forEach(function (frase) {
+        if (frase.length < 45 || frase.length > 150) return;
+        if (!/^[A-ZÁÉÍÓÚÑ¿]/.test(frase)) return;
+        if (!/[.!?]$/.test(frase)) return;
+        if (/\d/.test(frase)) return;
+        if (/[«»"()\[\]—–:;…\/]/.test(frase)) return;
+        if (/\b[A-ZÁÉÍÓÚÑ]\./.test(frase)) return;
+        if (/\b(pp|ed|vol|cap|núm|art|etc)\./i.test(frase)) return;
+        n++;
+        pool.push({ id: "dic-f-" + tema.numero + "-" + n,
+          tipo: "frases", tema: tema.numero, texto: frase,
+          explicacion: "Frase tal como consta en tu resumen del " +
+            "tema " + tema.numero + " («" + tema.titulo + "»)." });
+      });
+    });
+  }
+  dictadoCache[key] = pool;
+  return pool;
+}
+function pickDictado(tipo, numero, rng, evitarId) {
+  var pool = dictadoPool(tipo, numero);
+  if (!pool.length) return null;
+  var random = typeof rng === "function" ? rng : Math.random;
+  var item = pool[Math.floor(random() * pool.length)];
+  if (pool.length > 1 && evitarId && item.id === evitarId) {
+    item = pool[(pool.indexOf(item) + 1) % pool.length];
+  }
+  return item;
+}
+function limpiarDictado(texto) {
+  return String(texto || "").replace(/\s+/g, " ").trim()
+    .replace(/^[«"“]+/, "").replace(/[»"”]+$/, "").trim();
+}
+/* Corrección del dictado al momento: compara palabra a palabra.
+   No penaliza mayúscula inicial ni el punto final, y distingue
+   el fallo de tilde del de palabra o puntuación para explicarlo. */
+function corregirDictado(esperado, escrito) {
+  var esp = limpiarDictado(esperado);
+  var esc2 = limpiarDictado(escrito);
+  function sinPuntoFinal(t) { return t.replace(/[.!?]+$/, ""); }
+  var correcto = sinPuntoFinal(esp).toLowerCase() ===
+    sinPuntoFinal(esc2).toLowerCase() && esc2.length > 0;
+  var palabrasEsp = sinPuntoFinal(esp).split(" ").filter(Boolean);
+  var palabrasEsc = sinPuntoFinal(esc2).split(" ").filter(Boolean);
+  var diferencias = [];
+  var total = Math.max(palabrasEsp.length, palabrasEsc.length);
+  for (var i = 0; i < total; i++) {
+    var a = palabrasEsp[i] || "";
+    var b = palabrasEsc[i] || "";
+    if (a.toLowerCase() === b.toLowerCase()) continue;
+    var tipo = "palabra";
+    if (!b) tipo = "falta";
+    else if (!a) tipo = "sobra";
+    else if (a.replace(/[.,;:!?¿¡]/g, "").toLowerCase() ===
+        b.replace(/[.,;:!?¿¡]/g, "").toLowerCase()) tipo = "puntuacion";
+    else if (sinAcentos(a.replace(/[.,;:!?¿¡]/g, "")) ===
+        sinAcentos(b.replace(/[.,;:!?¿¡]/g, ""))) tipo = "tilde";
+    diferencias.push({ posicion: i + 1, esperada: a, escrita: b,
+      tipo: tipo });
+  }
+  return { correcto: correcto, esperado: esp, escrito: esc2,
+    diferencias: diferencias };
+}
+function vozVacia() {
+  return { oral: {}, dictado: { vistas: 0, aciertos: 0, falladas: [] },
+    coche: { sesiones: 0, preguntas: 0 } };
+}
+function asegurarVoz(out) {
+  if (!out.voz) out.voz = vozVacia();
+  return out.voz;
+}
+/* Autoevaluación del examen oral: solo los puntos clave marcados
+   (nunca la transcripción), en el mismo guardado cifrado. */
+function recordVozOral(data, numero, index, puntos, iso) {
+  var out = normalizeStudyData(data);
+  var tema = temaCompleto(numero);
+  var idx = Number(index);
+  if (!tema || !Number.isInteger(idx) || idx < 0 ||
+      idx >= tema.dev.length) return out;
+  var total = tema.dev[idx].points.length;
+  var marcados = [];
+  (Array.isArray(puntos) ? puntos : []).forEach(function (n) {
+    n = Number(n);
+    if (Number.isInteger(n) && n >= 0 && n < total &&
+        marcados.indexOf(n) < 0) marcados.push(n);
+  });
+  marcados.sort(function (a, b) { return a - b; });
+  asegurarVoz(out).oral[tema.numero + "-" + idx] = {
+    puntos: marcados, total: total,
+    nota: total ? Math.round((marcados.length / total) * 100) / 10 : 0,
+    date: typeof iso === "string" ? iso.slice(0, 30) : ""
+  };
+  touchDiario(out, iso, { actividad: 1, tema: tema.numero });
+  return out;
+}
+function recordDictado(data, itemId, correcto, iso) {
+  var out = normalizeStudyData(data);
+  if (!/^dic-[fp]-[a-z0-9-]+$/.test(String(itemId || ""))) return out;
+  var dictado = asegurarVoz(out).dictado;
+  dictado.vistas += 1;
+  if (correcto) dictado.aciertos += 1;
+  var idx = dictado.falladas.indexOf(itemId);
+  if (correcto && idx >= 0) dictado.falladas.splice(idx, 1);
+  if (!correcto && idx < 0) dictado.falladas.push(itemId);
+  touchDiario(out, iso, { actividad: 1 });
+  return out;
+}
+function recordCoche(data, preguntas, iso) {
+  var out = normalizeStudyData(data);
+  var n = studyInt(preguntas, 10000);
+  if (!n) return out;
+  var coche = asegurarVoz(out).coche;
+  coche.sesiones += 1;
+  coche.preguntas += n;
+  touchDiario(out, iso, { actividad: 1 });
+  return out;
+}
+
 /* ---------- Interfaz ---------- */
 var api = {};
 var rootEl = null;
@@ -4217,8 +4491,17 @@ var state = {
     revelado: false, marcados: [], guardado: "", empezadoEn: 0,
     timer: { running: false, paused: false, deadline: 0,
       leftSeconds: 0, finished: false } },
-  audio: { tema: 1, kind: "", chunks: [], index: 0, playing: false, paused: false, rate: 1, voiceURI: "", status: "", error: "" }
+  audio: { tema: 1, kind: "", chunks: [], index: 0, playing: false, paused: false, rate: 1, voiceURI: "", status: "", error: "" },
+  voz: null
 };
+state.voz = { oral: { tema: 0, numero: 0, index: -1, fase: "inicio",
+    transcripcion: "", escuchando: false, conTranscripcion: null,
+    marcados: [], status: "", error: "", guardado: "" },
+  dictado: { tema: 0, tipo: "frases", item: null, escrito: "",
+    corregido: null, hablando: false, status: "", error: "" },
+  coche: { tema: 0, total: 10, pausa: 15, comandos: false, items: [],
+    index: 0, fase: "inicio", pausado: false, restante: 0,
+    completadas: 0, registrada: false, status: "", error: "" } };
 var reviewWriteChain = Promise.resolve();
 var studyWriteChain = Promise.resolve();
 var examTimerId = null;
@@ -6676,6 +6959,783 @@ function resetDesarrollo(keepTema) {
 }
 
 
+/* ---------- Interfaz de voz (test.141) ---------- */
+var vozRec = null;
+var vozGen = 0;
+var cocheTimerId = null;
+function vozEstadoInicial() {
+  return {
+    oral: { tema: 0, numero: 0, index: -1, fase: "inicio",
+      transcripcion: "", escuchando: false, conTranscripcion: null,
+      marcados: [], status: "", error: "", guardado: "" },
+    dictado: { tema: 0, tipo: "frases", item: null, escrito: "",
+      corregido: null, hablando: false, status: "", error: "" },
+    coche: { tema: 0, total: 10, pausa: 15, comandos: false,
+      items: [], index: 0, fase: "inicio", pausado: false,
+      restante: 0, completadas: 0, registrada: false,
+      status: "", error: "" }
+  };
+}
+function synthVoz() {
+  return (typeof window !== "undefined" && window.speechSynthesis)
+    ? window.speechSynthesis : null;
+}
+function pararReconocimiento() {
+  if (vozRec) {
+    try { vozRec.onresult = null; vozRec.onerror = null;
+      vozRec.onend = null; vozRec.abort(); } catch (e) { /* ya parado */ }
+    vozRec = null;
+  }
+  state.voz.oral.escuchando = false;
+}
+function pararCocheTimer() {
+  if (cocheTimerId !== null && typeof clearTimeout !== "undefined") {
+    clearTimeout(cocheTimerId);
+  }
+  cocheTimerId = null;
+}
+/* Para toda la voz de estos modos (y la de escucha/resumen semanal
+   si se pide): ningún modo habla encima de otro. */
+function stopVoz() {
+  vozGen++;
+  pararReconocimiento();
+  pararCocheTimer();
+  var synth = synthVoz();
+  if (synth) synth.cancel();
+  state.voz.dictado.hablando = false;
+  if (state.voz.coche.fase === "pregunta" ||
+      state.voz.coche.fase === "pausa" ||
+      state.voz.coche.fase === "respuesta") {
+    state.voz.coche.fase = "parado";
+    state.voz.coche.pausado = false;
+  }
+}
+function errorReconocimiento(codigo) {
+  var mapa = {
+    "not-allowed": "El navegador no tiene permiso para usar el " +
+      "micrófono. Revisa el permiso de micrófono de Safari en " +
+      "Ajustes del iPhone, o responde en voz alta sin transcripción.",
+    "service-not-allowed": "El sistema no permite el reconocimiento " +
+      "de voz en esta página. Responde en voz alta sin transcripción: " +
+      "la autoevaluación por puntos clave funciona igual.",
+    "audio-capture": "No se ha encontrado micrófono disponible. " +
+      "Responde en voz alta sin transcripción o revisa el micrófono.",
+    "no-speech": "No se ha oído ninguna respuesta. Acércate al " +
+      "micrófono y pulsa otra vez, o responde sin transcripción.",
+    "network": "El reconocimiento de voz del sistema ha fallado " +
+      "(puede necesitar conexión). No se ha guardado nada; responde " +
+      "sin transcripción o inténtalo de nuevo.",
+    "language-not-supported": "El reconocimiento no admite español " +
+      "en este dispositivo. Responde en voz alta sin transcripción.",
+    "aborted": "Reconocimiento detenido."
+  };
+  return mapa[codigo] || ("El reconocimiento de voz ha fallado (" +
+    (codigo || "error desconocido") + "). No se ha guardado nada; " +
+    "puedes responder en voz alta sin transcripción.");
+}
+/* Lee un texto con la voz en español elegida (la misma de la
+   escucha de temas). onDone solo si termina de verdad; si no hay
+   voz, onError lo declara: nunca un fallo silencioso. */
+function speakVoz(texto, onDone, onError, rate) {
+  var synth = synthVoz();
+  if (!synth || typeof SpeechSynthesisUtterance !== "function") {
+    if (onError) onError("Este navegador no puede leer en voz alta. " +
+      "Prueba con Safari actualizado en tu iPhone; el texto queda " +
+      "visible en pantalla.");
+    return false;
+  }
+  var found = spanishVoice(synth);
+  if (found.any && !found.voice) {
+    if (onError) onError("No hay una voz en español en este " +
+      "dispositivo. Añádela en Ajustes de iOS, Accesibilidad, " +
+      "Contenido leído, Voces, Español, y vuelve a intentarlo.");
+    return false;
+  }
+  var chunks = [];
+  (String(texto || "").match(/[^.!?]+[.!?]+\s*|[^.!?]+$/g) || [])
+    .forEach(function (parte) {
+    var p = parte.trim();
+    while (p.length > 220) {
+      var cut = p.lastIndexOf(" ", 220);
+      if (cut < 80) cut = 220;
+      chunks.push(p.slice(0, cut));
+      p = p.slice(cut).trim();
+    }
+    if (p) chunks.push(p);
+  });
+  if (!chunks.length) {
+    if (onError) onError("No hay texto para leer en voz alta.");
+    return false;
+  }
+  var gen = vozGen;
+  var i = 0;
+  function siguiente() {
+    if (gen !== vozGen) return;
+    if (i >= chunks.length) { if (onDone) onDone(); return; }
+    var utter = new SpeechSynthesisUtterance(chunks[i]);
+    utter.lang = "es-ES";
+    if (found.voice) utter.voice = found.voice;
+    utter.rate = rate || state.audio.rate || 1;
+    utter.onend = function () { i++; siguiente(); };
+    utter.onerror = function (ev) {
+      if (gen !== vozGen) return;
+      if (ev && (ev.error === "canceled" ||
+          ev.error === "interrupted")) return;
+      if (onError) onError("La voz se ha interrumpido. Pulsa el " +
+        "botón de escuchar para reintentarlo.");
+    };
+    synth.speak(utter);
+  }
+  siguiente();
+  return true;
+}
+function temaOpcionesConAzar(selected, etiquetaAzar) {
+  return "<option value=\"0\"" + (selected === 0 ? " selected" : "") +
+    ">" + esc(etiquetaAzar) + "</option>" + temaCompletoOptions(selected);
+}
+function vozStats() {
+  return (state.study && state.study.voz) || vozVacia();
+}
+
+/* ----- 1. Examen oral ----- */
+function oralPregunta() {
+  var o = state.voz.oral;
+  var tema = temaCompleto(o.numero);
+  return tema && o.index >= 0 ? tema.dev[o.index] : null;
+}
+function startOral() {
+  stopVoz(); stopAudio(true); stopSemana(true);
+  var pick = pickOral(state.voz.oral.tema, null);
+  if (!pick) {
+    state.voz.oral.error = "No hay preguntas de desarrollo de ese " +
+      "tema. Elige otro tema completo.";
+    render(); return;
+  }
+  var o = state.voz.oral;
+  o.numero = pick.tema; o.index = pick.index; o.fase = "pregunta";
+  o.transcripcion = ""; o.conTranscripcion = null; o.marcados = [];
+  o.error = ""; o.guardado = "";
+  o.status = "Escucha la pregunta del tema " + pick.tema + "…";
+  render();
+  speakVoz("Examen oral. Tema " + pick.tema + ", apartado " +
+    pick.pregunta.apartado + ". Pregunta. " + pick.pregunta.q +
+    " Responde en voz alta cuando termine la pregunta.",
+    function () {
+      if (state.voz.oral.fase !== "pregunta") return;
+      state.voz.oral.fase = "responder";
+      state.voz.oral.status = "Tu turno: responde en voz alta, " +
+        "como ante el tribunal. Elige cómo quieres hacerlo.";
+      render();
+    },
+    function (msg) {
+      state.voz.oral.fase = "responder";
+      state.voz.oral.error = msg;
+      state.voz.oral.status = "La pregunta está escrita abajo: " +
+        "responde en voz alta igualmente.";
+      render();
+    });
+}
+function oralEscucharPregunta() {
+  var pregunta = oralPregunta();
+  if (!pregunta) return;
+  stopVoz(); stopAudio(true); stopSemana(true);
+  state.voz.oral.error = "";
+  state.voz.oral.status = "Repitiendo la pregunta…";
+  render();
+  speakVoz("Tema " + state.voz.oral.numero + ", apartado " +
+    pregunta.apartado + ". " + pregunta.q,
+    function () {
+      state.voz.oral.status = "Tu turno: responde en voz alta.";
+      render();
+    },
+    function (msg) { state.voz.oral.error = msg; render(); });
+}
+function oralReconocer() {
+  var Ctor = reconocimientoCtor();
+  var o = state.voz.oral;
+  if (!Ctor) {
+    o.error = "Este navegador no ofrece reconocimiento de voz, así " +
+      "que no puede transcribir tu respuesta. Responde en voz alta " +
+      "sin transcripción y autoevalúate con los puntos clave.";
+    render(); return;
+  }
+  stopVoz(); stopAudio(true); stopSemana(true);
+  o.error = ""; o.conTranscripcion = true; o.escuchando = true;
+  o.status = "🎙️ Escuchando… habla con calma; pulsa «He terminado» " +
+    "al acabar. La transcripción solo vive en esta pantalla.";
+  render();
+  var rec;
+  try {
+    rec = new Ctor();
+    rec.lang = "es-ES";
+    rec.continuous = true;
+    rec.interimResults = true;
+  } catch (e) {
+    o.escuchando = false;
+    o.error = errorReconocimiento("");
+    render(); return;
+  }
+  vozRec = rec;
+  var finalText = o.transcripcion ? o.transcripcion + " " : "";
+  rec.onresult = function (ev) {
+    var interim = "";
+    for (var i = ev.resultIndex; i < ev.results.length; i++) {
+      var texto = ev.results[i][0].transcript;
+      if (ev.results[i].isFinal) finalText += texto + " ";
+      else interim += texto;
+    }
+    o.transcripcion = (finalText + interim).replace(/\s+/g, " ").trim()
+      .slice(0, 8000);
+    var el = rootEl && rootEl.querySelector
+      ? rootEl.querySelector("#quizOralTranscripcion") : null;
+    if (el) el.textContent = o.transcripcion || "…";
+    else render();
+  };
+  rec.onerror = function (ev) {
+    if (vozRec !== rec) return;
+    pararReconocimiento();
+    if (ev && ev.error === "aborted") return;
+    o.error = errorReconocimiento(ev && ev.error);
+    o.status = "Puedes reintentarlo o responder sin transcripción.";
+    render();
+  };
+  rec.onend = function () {
+    if (vozRec !== rec) return;
+    vozRec = null;
+    o.escuchando = false;
+    if (o.fase === "responder") {
+      o.status = o.transcripcion
+        ? "Transcripción lista (solo en esta pantalla). Cuando " +
+          "quieras, mira los puntos clave y autoevalúate."
+        : "El reconocimiento ha terminado sin texto. Reinténtalo o " +
+          "responde sin transcripción.";
+      render();
+    }
+  };
+  try { rec.start(); }
+  catch (e) {
+    pararReconocimiento();
+    o.error = errorReconocimiento("");
+    render();
+  }
+}
+function oralTerminarRespuesta() {
+  pararReconocimiento();
+  state.voz.oral.fase = "revelado";
+  state.voz.oral.status = "Compara tu respuesta con la respuesta " +
+    "modelo y marca los puntos clave que hayas dicho.";
+  render();
+}
+function oralEscucharPuntos() {
+  var pregunta = oralPregunta();
+  if (!pregunta) return;
+  stopVoz(); stopAudio(true); stopSemana(true);
+  state.voz.oral.error = "";
+  state.voz.oral.status = "Escuchando la respuesta modelo y los " +
+    "puntos clave…";
+  render();
+  speakVoz("Respuesta modelo. " + pregunta.model + " Puntos clave. " +
+    pregunta.points.map(function (p, i) {
+      return "Punto " + (i + 1) + ". " + p;
+    }).join(" "),
+    function () {
+      state.voz.oral.status = "Marca los puntos clave que hayas " +
+        "dicho y guarda tu autoevaluación.";
+      render();
+    },
+    function (msg) { state.voz.oral.error = msg; render(); });
+}
+function examenOralCard() {
+  var o = state.voz.oral;
+  var pregunta = oralPregunta();
+  var recDisponible = !!reconocimientoCtor();
+  var stats = vozStats();
+  var hechas = Object.keys(stats.oral).length;
+  var html = "<section class=\"card\"><h3>🎙️ Examen oral</h3>" +
+    "<p class=\"muted\">La app te pregunta en voz alta una de las 20 " +
+    "preguntas de desarrollo de tus temas completos, respondes " +
+    "hablando y después ves y escuchas la respuesta modelo y sus " +
+    "puntos clave para autoevaluarte. " +
+    (hechas ? "Llevas autoevaluadas " + hechas +
+      " preguntas en oral. " : "") +
+    "La voz es la elegida abajo, la misma de la escucha de temas. " +
+    (recDisponible
+      ? "Este navegador ofrece reconocimiento de voz del sistema: " +
+        "si lo usas, tu respuesta se transcribe solo en pantalla " +
+        "(Mi Todo no graba ni guarda audio ni transcripción), " +
+        "pero ese reconocimiento, según el dispositivo, podría " +
+        "procesar el audio fuera de la app. También puedes " +
+        "responder sin transcripción."
+      : "Este navegador no ofrece reconocimiento de voz, así que " +
+        "no puede transcribir tu respuesta: responderás en voz " +
+        "alta sin transcripción y te autoevaluarás con los " +
+        "puntos clave, igual de bien.") + "</p>" +
+    "<div class=\"form-grid\">" +
+    "<div class=\"field\"><label for=\"quizOralTema\">Tema</label>" +
+    "<select id=\"quizOralTema\" style=\"font-size:16px;min-height:44px\">" +
+    temaOpcionesConAzar(o.tema,
+      "Al azar entre los " + TEMAS_COMPLETOS.length + " temas completos") +
+    "</select></div>" + voiceSelectHtml("quizOralVoice") + "</div>" +
+    "<div class=\"toolbar\" style=\"flex-wrap:wrap;gap:8px\">" +
+    "<button type=\"button\" class=\"btn primary\" data-quiz-action=\"oral-start\" style=\"min-height:44px\">🎙️ Pregúntame en voz alta</button>" +
+    (pregunta
+      ? "<button type=\"button\" class=\"btn secondary\" data-quiz-action=\"oral-repetir\" style=\"min-height:44px\">🔁 Repetir pregunta</button>"
+      : "") +
+    "</div>";
+  if (o.error) {
+    html += "<p class=\"muted\" role=\"alert\">⚠️ " + esc(o.error) + "</p>";
+  }
+  if (o.status) {
+    html += "<p class=\"muted\" role=\"status\">" + esc(o.status) + "</p>";
+  }
+  if (pregunta && o.fase !== "inicio") {
+    html += "<p><b>Tema " + o.numero + " · Apartado " +
+      esc(pregunta.apartado) + ".</b> " + esc(pregunta.q) + "</p>";
+  }
+  if (pregunta && (o.fase === "responder" || o.fase === "pregunta")) {
+    html += "<p class=\"muted\"><b>Antes de responder:</b> " +
+      (recDisponible
+        ? "este navegador ofrece reconocimiento de voz del sistema. " +
+          "Mi Todo no graba, envía ni guarda tu audio ni la " +
+          "transcripción (solo vive en esta pantalla y puedes " +
+          "borrarla), pero el reconocimiento del sistema, según el " +
+          "dispositivo, podría procesar el audio fuera de la app. " +
+          "Si prefieres que no, responde en voz alta sin " +
+          "transcripción: la autoevaluación es la misma."
+        : "este navegador no ofrece reconocimiento de voz, así que " +
+          "no puede transcribir tu respuesta. No pasa nada: " +
+          "responde en voz alta sin transcripción y autoevalúate " +
+          "con los puntos clave.") + "</p>" +
+      "<div class=\"toolbar\" style=\"flex-wrap:wrap;gap:8px\">";
+    if (recDisponible && !o.escuchando) {
+      html += "<button type=\"button\" class=\"btn primary\" data-quiz-action=\"oral-reconocer\" style=\"min-height:44px\">🎙️ Responder y transcribir</button>";
+    }
+    if (o.escuchando) {
+      html += "<button type=\"button\" class=\"btn primary\" data-quiz-action=\"oral-terminar\" style=\"min-height:44px\">⏹ He terminado de responder</button>";
+    }
+    html += "<button type=\"button\" class=\"btn secondary\" data-quiz-action=\"oral-sin-transcripcion\" style=\"min-height:44px\">🗣️ Responder sin transcripción</button>" +
+      "</div>";
+    if (o.conTranscripcion || o.transcripcion) {
+      html += "<h4>Tu respuesta transcrita (solo en esta pantalla)</h4>" +
+        "<p id=\"quizOralTranscripcion\" style=\"font-size:16px;line-height:1.5\">" +
+        esc(o.transcripcion || "…") + "</p>" +
+        "<div class=\"toolbar\" style=\"flex-wrap:wrap;gap:8px\">" +
+        "<button type=\"button\" class=\"btn secondary\" data-quiz-action=\"oral-borrar-transcripcion\" style=\"min-height:44px\">🗑️ Borrar transcripción</button>" +
+        "<button type=\"button\" class=\"btn primary\" data-quiz-action=\"oral-terminar\" style=\"min-height:44px\">Ver puntos clave y autoevaluarme</button>" +
+        "</div>";
+    }
+  }
+  if (pregunta && o.fase === "revelado") {
+    var nota = pregunta.points.length
+      ? Math.round((o.marcados.length / pregunta.points.length) * 100) / 10
+      : 0;
+    if (o.transcripcion) {
+      html += "<h4>Tu respuesta transcrita (solo en esta pantalla)</h4>" +
+        "<p style=\"font-size:16px;line-height:1.5\">" +
+        esc(o.transcripcion) + "</p>" +
+        "<div class=\"toolbar\"><button type=\"button\" class=\"btn secondary\" data-quiz-action=\"oral-borrar-transcripcion\" style=\"min-height:44px\">🗑️ Borrar transcripción</button></div>";
+    }
+    html += "<h4>Respuesta modelo</h4><p>" + esc(pregunta.model) +
+      "</p><div class=\"toolbar\" style=\"flex-wrap:wrap;gap:8px\">" +
+      "<button type=\"button\" class=\"btn secondary\" data-quiz-action=\"oral-escuchar-puntos\" style=\"min-height:44px\">🔊 Escuchar respuesta y puntos clave</button></div>" +
+      "<h4>Marca los puntos clave que hayas dicho</h4>" +
+      pregunta.points.map(function (punto, i) {
+        return "<label style=\"display:flex;gap:10px;align-items:flex-start;min-height:44px;padding:8px 0\">" +
+          "<input type=\"checkbox\" id=\"quizOralPunto" + i +
+          "\" style=\"width:24px;height:24px;flex:none\"" +
+          (o.marcados.indexOf(i) >= 0 ? " checked" : "") + ">" +
+          "<span>" + esc(punto) + "</span></label>";
+      }).join("") +
+      "<p role=\"status\"><b>Nota orientativa: " +
+      String(nota).replace(".", ",") + " sobre 10</b> (" +
+      o.marcados.length + " de " + pregunta.points.length +
+      " puntos clave marcados).</p>" +
+      "<div class=\"toolbar\" style=\"flex-wrap:wrap;gap:8px\">" +
+      "<button type=\"button\" class=\"btn primary\" data-quiz-action=\"oral-guardar\" style=\"min-height:44px\">Guardar autoevaluación</button>" +
+      "<button type=\"button\" class=\"btn secondary\" data-quiz-action=\"oral-start\" style=\"min-height:44px\">🎙️ Otra pregunta oral</button>" +
+      "</div>" +
+      (o.guardado
+        ? "<p class=\"muted\" role=\"status\">" + esc(o.guardado) + "</p>"
+        : "");
+  }
+  return html + "</section>";
+}
+
+/* ----- 2. Dictado corregido al momento ----- */
+function dictadoHablar(lento) {
+  var d = state.voz.dictado;
+  if (!d.item) return;
+  stopVoz(); stopAudio(true); stopSemana(true);
+  d.error = ""; d.hablando = true;
+  d.status = lento ? "Repitiendo despacio… escribe lo que oigas."
+    : "Dictando… escribe lo que oigas, con sus tildes y su puntuación.";
+  render();
+  var texto = d.item.tipo === "palabras"
+    ? "Escribe la palabra. " + d.item.texto + ". Repito. " + d.item.texto + "."
+    : d.item.texto;
+  speakVoz(texto,
+    function () {
+      d.hablando = false;
+      d.status = "Dictado terminado. Escríbelo y pulsa «Corregir» " +
+        "cuando lo tengas; puedes repetirlo las veces que quieras.";
+      render();
+    },
+    function (msg) {
+      d.hablando = false;
+      d.error = msg;
+      d.status = "Sin voz no hay dictado: no se muestra el texto " +
+        "para no darte la respuesta. Revisa la voz en español.";
+      render();
+    }, lento ? 0.8 : null);
+}
+function startDictado() {
+  var d = state.voz.dictado;
+  var item = pickDictado(d.tipo, d.tipo === "frases" ? d.tema : 0,
+    null, d.item && d.item.id);
+  if (!item) {
+    d.error = "No hay material de dictado con esa selección. " +
+      "Elige otro tema o el tipo «Frases de tus resúmenes».";
+    render(); return;
+  }
+  d.item = item; d.escrito = ""; d.corregido = null;
+  dictadoHablar(false);
+}
+function dictadoCard() {
+  var d = state.voz.dictado;
+  var stats = vozStats().dictado;
+  var poolFrases = dictadoPool("frases", 0).length;
+  var poolPalabras = dictadoPool("palabras", 0).length;
+  var html = "<section class=\"card\"><h3>✍️ Dictado corregido al momento</h3>" +
+    "<p class=\"muted\">La app te dicta con tu voz en español y tú " +
+    "escribes: al pulsar «Corregir» te marca al momento cada " +
+    "diferencia (tilde, palabra o puntuación) con su explicación. " +
+    "Las frases salen tal cual de los resúmenes de tus temas (" +
+    poolFrases + " frases sin cifras ni abreviaturas, para que la " +
+    "escritura sea inequívoca) y las palabras del banco de " +
+    "ortografía (" + poolPalabras + "). Tu registro: " +
+    stats.vistas + " dictados corregidos · " + stats.aciertos +
+    " perfectos · " + stats.falladas.length +
+    " con fallos pendientes, guardado cifrado.</p>" +
+    "<div class=\"form-grid\">" +
+    "<div class=\"field\"><label for=\"quizDictadoTipo\">Tipo de dictado</label>" +
+    "<select id=\"quizDictadoTipo\" style=\"font-size:16px;min-height:44px\">" +
+    "<option value=\"frases\"" + (d.tipo === "frases" ? " selected" : "") +
+    ">Frases de tus resúmenes</option>" +
+    "<option value=\"palabras\"" +
+    (d.tipo === "palabras" ? " selected" : "") +
+    ">Palabras (ortografía)</option></select></div>" +
+    "<div class=\"field\"><label for=\"quizDictadoTema\">Tema de las frases</label>" +
+    "<select id=\"quizDictadoTema\" style=\"font-size:16px;min-height:44px\"" +
+    (d.tipo === "palabras" ? " disabled" : "") + ">" +
+    temaOpcionesConAzar(d.tema, "Todos los temas completos") +
+    "</select></div></div>" +
+    "<div class=\"toolbar\" style=\"flex-wrap:wrap;gap:8px\">" +
+    "<button type=\"button\" class=\"btn primary\" data-quiz-action=\"dictado-start\" style=\"min-height:44px\">" +
+    (d.item ? "✍️ Nuevo dictado" : "✍️ Empezar dictado") + "</button>" +
+    (d.item
+      ? "<button type=\"button\" class=\"btn secondary\" data-quiz-action=\"dictado-repetir\" style=\"min-height:44px\">🔁 Repetir</button>" +
+        "<button type=\"button\" class=\"btn secondary\" data-quiz-action=\"dictado-lento\" style=\"min-height:44px\">🐢 Repetir despacio</button>"
+      : "") +
+    "</div>";
+  if (d.error) {
+    html += "<p class=\"muted\" role=\"alert\">⚠️ " + esc(d.error) + "</p>";
+  }
+  if (d.status) {
+    html += "<p class=\"muted\" role=\"status\">" + esc(d.status) + "</p>";
+  }
+  if (d.item) {
+    html += "<div class=\"field\"><label for=\"quizDictadoEscrito\">" +
+      "Escribe aquí el dictado</label>" +
+      "<textarea id=\"quizDictadoEscrito\" rows=\"3\" maxlength=\"600\" " +
+      "style=\"font-size:16px;width:100%\" placeholder=\"Escribe lo " +
+      "que oigas, con sus tildes…\" autocapitalize=\"sentences\">" +
+      esc(d.escrito) + "</textarea></div>" +
+      "<div class=\"toolbar\" style=\"flex-wrap:wrap;gap:8px\">" +
+      "<button type=\"button\" class=\"btn primary\" data-quiz-action=\"dictado-corregir\" style=\"min-height:44px\">✓ Corregir al momento</button>" +
+      "</div>";
+  }
+  if (d.item && d.corregido) {
+    var r = d.corregido;
+    html += "<h4>" + (r.correcto
+      ? "🎉 Dictado perfecto, sin una falta."
+      : "Corrección: " + r.diferencias.length +
+        (r.diferencias.length === 1 ? " diferencia." : " diferencias.")) +
+      "</h4><p><b>Texto dictado:</b> «" + esc(r.esperado) + "»</p>" +
+      "<p><b>Lo que escribiste:</b> «" + esc(r.escrito) + "»</p>";
+    if (r.diferencias.length) {
+      var etiquetas = { tilde: "tilde", palabra: "palabra distinta",
+        falta: "te falta", sobra: "te sobra",
+        puntuacion: "puntuación" };
+      html += "<ul>" + r.diferencias.map(function (dif) {
+        return "<li>Palabra " + dif.posicion + " (" +
+          esc(etiquetas[dif.tipo] || dif.tipo) + "): era «" +
+          esc(dif.esperada || "—") + "» y escribiste «" +
+          esc(dif.escrita || "—") + "».</li>";
+      }).join("") + "</ul>";
+    }
+    html += "<p class=\"muted\">" + esc(d.item.explicacion) + "</p>" +
+      "<div class=\"toolbar\"><button type=\"button\" class=\"btn primary\" data-quiz-action=\"dictado-start\" style=\"min-height:44px\">✍️ Siguiente dictado</button></div>";
+  }
+  return html + "</section>";
+}
+
+/* ----- 3. Repaso en el coche ----- */
+function cochePreguntaTexto(q, i, total) {
+  return "Pregunta " + (i + 1) + " de " + total + ". Tema " +
+    q.topic + ". " + q.q + " Opción a. " + q.options[0] +
+    " Opción b. " + q.options[1] + " Opción c. " + q.options[2] +
+    " Opción d. " + q.options[3] +
+    " Piensa tu respuesta en voz alta.";
+}
+function cocheRespuestaTexto(q) {
+  return "La respuesta correcta es la opción " + "abcd"[q.answer] +
+    ". " + q.options[q.answer] + " Justificación. " +
+    String(q.explanation || "").replace(/^Tema \d+ \([^)]*\): /, "");
+}
+function cocheRegistrar() {
+  var c = state.voz.coche;
+  if (c.registrada || !c.completadas) return;
+  c.registrada = true;
+  if (!state.studyLoading) {
+    state.study = recordCoche(state.study, c.completadas, nowIso());
+    persistStudy();
+  }
+}
+function cocheFin(mensaje) {
+  var c = state.voz.coche;
+  stopVoz();
+  c.fase = "fin"; c.pausado = false;
+  cocheRegistrar();
+  c.status = mensaje + " Preguntas completadas: " + c.completadas +
+    " de " + c.items.length + ".";
+  render();
+}
+function cocheSiguientePregunta() {
+  var c = state.voz.coche;
+  if (c.index >= c.items.length) {
+    cocheFin("Repaso en el coche terminado. ¡Buen viaje!");
+    return;
+  }
+  var q = c.items[c.index];
+  c.fase = "pregunta"; c.pausado = false; c.error = "";
+  c.status = "Pregunta " + (c.index + 1) + " de " + c.items.length +
+    " (tema " + q.topic + "). Escucha y responde en voz alta; no " +
+    "toques la pantalla conduciendo.";
+  render();
+  speakVoz(cochePreguntaTexto(q, c.index, c.items.length),
+    function () { cochePausa(); },
+    function (msg) {
+      c.error = msg;
+      c.status = "La voz se ha detenido; el repaso no sigue solo " +
+        "para no perderte preguntas. Revisa la voz y pulsa Empezar.";
+      c.fase = "parado";
+      cocheRegistrar();
+      render();
+    });
+}
+function cochePausa() {
+  var c = state.voz.coche;
+  if (c.fase !== "pregunta" && c.fase !== "pausa") return;
+  c.fase = "pausa"; c.pausado = false; c.restante = c.pausa;
+  c.status = "Piensa tu respuesta… en " + c.pausa +
+    " segundos oirás la correcta." +
+    (c.comandos && reconocimientoCtor()
+      ? " Puedes decir «respuesta», «siguiente», «repite» o «para»."
+      : "");
+  render();
+  cocheArmarTimer();
+  if (c.comandos) cocheEscucharComando();
+}
+function cocheArmarTimer() {
+  var c = state.voz.coche;
+  pararCocheTimer();
+  if (typeof setTimeout === "undefined") { cocheRespuesta(); return; }
+  var gen = vozGen;
+  c.deadline = Date.now() + Math.max(1, c.restante) * 1000;
+  cocheTimerId = setTimeout(function () {
+    if (gen !== vozGen || c.fase !== "pausa" || c.pausado) return;
+    cocheRespuesta();
+  }, Math.max(1, c.restante) * 1000);
+}
+function cocheEscucharComando() {
+  var Ctor = reconocimientoCtor();
+  var c = state.voz.coche;
+  if (!Ctor || c.fase !== "pausa") return;
+  var rec;
+  try {
+    rec = new Ctor();
+    rec.lang = "es-ES";
+    rec.continuous = false;
+    rec.interimResults = false;
+  } catch (e) { return; }
+  vozRec = rec;
+  rec.onresult = function (ev) {
+    var texto = "";
+    for (var i = 0; i < ev.results.length; i++) {
+      texto += ev.results[i][0].transcript + " ";
+    }
+    var comando = comandoVoz(texto);
+    if (!comando || c.fase !== "pausa") return;
+    pararReconocimiento();
+    if (comando === "para") {
+      cocheFin("Repaso detenido por tu comando de voz.");
+    } else if (comando === "repite") {
+      pararCocheTimer();
+      c.fase = "pregunta";
+      cocheSiguientePregunta();
+    } else {
+      cocheRespuesta();
+    }
+  };
+  rec.onerror = function (ev) {
+    if (vozRec !== rec) return;
+    vozRec = null;
+    if (ev && ev.error !== "aborted" && ev.error !== "no-speech" &&
+        c.fase === "pausa") {
+      c.error = "Los comandos de voz han fallado (" +
+        errorReconocimiento(ev.error) + ") El repaso sigue solo, " +
+        "con su pausa automática.";
+      render();
+    }
+  };
+  rec.onend = function () { if (vozRec === rec) vozRec = null; };
+  try { rec.start(); } catch (e) { vozRec = null; }
+}
+function cocheRespuesta() {
+  var c = state.voz.coche;
+  if (c.fase !== "pausa" && c.fase !== "pregunta") return;
+  pararCocheTimer();
+  pararReconocimiento();
+  var q = c.items[c.index];
+  if (!q) { cocheFin("Repaso en el coche terminado."); return; }
+  c.fase = "respuesta"; c.pausado = false;
+  c.status = "Respuesta de la pregunta " + (c.index + 1) +
+    ": opción " + "abcd"[q.answer] + ". " + q.options[q.answer];
+  render();
+  speakVoz(cocheRespuestaTexto(q),
+    function () {
+      c.completadas++;
+      c.index++;
+      cocheSiguientePregunta();
+    },
+    function (msg) {
+      c.error = msg;
+      c.fase = "parado";
+      cocheRegistrar();
+      render();
+    });
+}
+function startCoche() {
+  stopVoz(); stopAudio(true); stopSemana(true);
+  var c = state.voz.coche;
+  c.items = cocheItems(c.tema, c.total, null);
+  c.index = 0; c.completadas = 0; c.registrada = false;
+  c.error = "";
+  if (!c.items.length) {
+    c.error = "No hay preguntas tipo test de ese tema. Elige otro " +
+      "tema completo o «Todos».";
+    c.fase = "inicio";
+    render(); return;
+  }
+  c.fase = "pregunta";
+  c.status = "Repaso en el coche: " + c.items.length +
+    " preguntas, pausa de " + c.pausa + " segundos para responder " +
+    "en voz alta antes de oír la correcta. Deja la pantalla " +
+    "desbloqueada y no la toques conduciendo.";
+  render();
+  speakVoz("Repaso en el coche. " + c.items.length +
+    " preguntas. Escucha, responde en voz alta y después oirás la " +
+    "respuesta correcta con su justificación. Empezamos.",
+    function () { cocheSiguientePregunta(); },
+    function (msg) {
+      c.error = msg; c.fase = "parado"; render();
+    });
+}
+function cocheCard() {
+  var c = state.voz.coche;
+  var recDisponible = !!reconocimientoCtor();
+  var stats = vozStats().coche;
+  var enMarcha = c.fase === "pregunta" || c.fase === "pausa" ||
+    c.fase === "respuesta";
+  var html = "<section class=\"card\"><h3>🚗 Repaso en el coche</h3>" +
+    "<p class=\"muted\">Todo por voz, sin tocar la pantalla: la app " +
+    "lee la pregunta con sus opciones, espera tu pausa para que " +
+    "respondas en voz alta y después lee la respuesta correcta " +
+    "con su justificación, y sigue sola con la siguiente. " +
+    (stats.sesiones ? "Llevas " + stats.sesiones +
+      " sesiones y " + stats.preguntas + " preguntas en el coche. "
+      : "") +
+    "<b>Seguridad y límite de iOS:</b> prepara el repaso antes de " +
+    "arrancar y no toques la pantalla conduciendo. Deja el iPhone " +
+    "desbloqueado y con la app en pantalla: si bloqueas la " +
+    "pantalla o cambias de app, iOS puede pausar la voz y el " +
+    "repaso se detiene donde esté; al volver, pulsa Empezar para " +
+    "una sesión nueva.</p>" +
+    "<div class=\"form-grid\">" +
+    "<div class=\"field\"><label for=\"quizCocheTema\">Tema</label>" +
+    "<select id=\"quizCocheTema\" style=\"font-size:16px;min-height:44px\">" +
+    temaOpcionesConAzar(c.tema, "Todos los temas completos mezclados") +
+    "</select></div>" +
+    "<div class=\"field\"><label for=\"quizCocheTotal\">Preguntas</label>" +
+    "<select id=\"quizCocheTotal\" style=\"font-size:16px;min-height:44px\">" +
+    [10, 20, 30].map(function (n) {
+      return "<option value=\"" + n + "\"" +
+        (c.total === n ? " selected" : "") + ">" + n +
+        " preguntas</option>";
+    }).join("") + "</select></div>" +
+    "<div class=\"field\"><label for=\"quizCochePausa\">Pausa para responder</label>" +
+    "<select id=\"quizCochePausa\" style=\"font-size:16px;min-height:44px\">" +
+    [10, 15, 20, 30].map(function (n) {
+      return "<option value=\"" + n + "\"" +
+        (c.pausa === n ? " selected" : "") + ">" + n +
+        " segundos</option>";
+    }).join("") + "</select></div>" +
+    "<div class=\"field\"><label for=\"quizCocheComandos\" style=\"display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px\">" +
+    "<input id=\"quizCocheComandos\" type=\"checkbox\"" +
+    (c.comandos ? " checked" : "") +
+    (recDisponible ? "" : " disabled") +
+    " style=\"width:24px;height:24px\"> Comandos de voz en la pausa " +
+    "(«respuesta», «siguiente», «repite», «para»)</label>" +
+    (recDisponible
+      ? "<small>El reconocimiento es del sistema y, según el " +
+        "dispositivo, podría procesar el audio fuera de la app; " +
+        "Mi Todo no graba ni guarda nada. Si no lo activas, el " +
+        "repaso avanza solo con la pausa automática.</small>"
+      : "<small>Este navegador no ofrece reconocimiento de voz, " +
+        "así que no hay comandos hablados: el repaso avanza solo " +
+        "con la pausa automática, sin tocar nada.</small>") +
+    "</div></div>" +
+    "<div class=\"toolbar\" style=\"flex-wrap:wrap;gap:8px\">" +
+    "<button type=\"button\" class=\"btn primary\" data-quiz-action=\"coche-start\" style=\"min-height:56px;font-size:16px\">🚗 Empezar repaso</button>" +
+    (enMarcha
+      ? "<button type=\"button\" class=\"btn secondary\" data-quiz-action=\"coche-pausa\" style=\"min-height:56px;font-size:16px\">" +
+        (c.pausado ? "▶ Seguir" : "⏸ Pausar") + "</button>" +
+        "<button type=\"button\" class=\"btn secondary\" data-quiz-action=\"coche-siguiente\" style=\"min-height:56px;font-size:16px\">⏭ " +
+        (c.fase === "respuesta" ? "Siguiente pregunta"
+          : "Oír la respuesta") + "</button>" +
+        "<button type=\"button\" class=\"btn secondary\" data-quiz-action=\"coche-parar\" style=\"min-height:56px;font-size:16px\">⏹ Parar</button>"
+      : "") +
+    "</div>";
+  if (c.error) {
+    html += "<p class=\"muted\" role=\"alert\">⚠️ " + esc(c.error) + "</p>";
+  }
+  if (c.status) {
+    html += "<p class=\"muted\" role=\"status\">" + esc(c.status) + "</p>";
+  }
+  if (enMarcha && c.items[c.index]) {
+    var q = c.items[c.index];
+    html += "<p><b>Pregunta " + (c.index + 1) + " de " +
+      c.items.length + " · Tema " + q.topic + ".</b> " + esc(q.q) +
+      "</p><p class=\"muted\">a) " + esc(q.options[0]) + "<br>b) " +
+      esc(q.options[1]) + "<br>c) " + esc(q.options[2]) + "<br>d) " +
+      esc(q.options[3]) + "</p>";
+  }
+  return html + "</section>";
+}
+function vozCards() {
+  return examenOralCard() + dictadoCard() + cocheCard();
+}
+
 function render() {
   if (!rootEl) return;
   var html = "";
@@ -6731,6 +7791,7 @@ function render() {
       html += rachaSemanaExportCard();
       html += ahorcadoCard();
       html += desarrolloCard();
+      html += vozCards();
       html += comentarioCard();
       html += ortografiaCard();
       html += glosarioCard();
@@ -6746,7 +7807,7 @@ function render() {
         }).join("") + "</section>";
     }
     html += "<section class=\"card\"><h3>Privacidad</h3>" +
-      "<p class=\"muted\">El juego es solo tuyo y no sale de este dispositivo: tu lista de repaso de oposiciones (solo los identificadores de las preguntas falladas y cuántas veces), tu plan de estudio (progreso y tiempo por tema, historial de simulacros, tarjetas del glosario marcadas, fallos de ortografía, autoevaluación del comentario guiado, diario por días, racha y objetivo, partidas de ahorcado y autoevaluaciones de desarrollo) se guarda cifrado con tu clave, y las mejores puntuaciones se guardan sin cifrar en este dispositivo. " + esc(REVIEW_BACKUP_NOTE) + " Nada se envía a ningún servidor.</p></section>";
+      "<p class=\"muted\">El juego es solo tuyo y no sale de este dispositivo: tu lista de repaso de oposiciones (solo los identificadores de las preguntas falladas y cuántas veces), tu plan de estudio (progreso y tiempo por tema, historial de simulacros, tarjetas del glosario marcadas, fallos de ortografía, autoevaluación del comentario guiado, diario por días, racha y objetivo, partidas de ahorcado, autoevaluaciones de desarrollo y de examen oral, registro de dictado y sesiones de repaso en el coche; nunca audio ni transcripciones) se guarda cifrado con tu clave, y las mejores puntuaciones se guardan sin cifrar en este dispositivo. " + esc(REVIEW_BACKUP_NOTE) + " Nada se envía a ningún servidor.</p></section>";
     rootEl.innerHTML = html;
     return;
   }
@@ -7058,6 +8119,8 @@ function onClick(e) {
       var temaAzar = TEMAS_COMPLETOS[
         Math.floor(Math.random() * TEMAS_COMPLETOS.length)];
       resetDesarrollo(false);
+  stopVoz();
+  state.voz = vozEstadoInicial();
       state.desarrollo.tema = temaAzar.numero;
       state.desarrollo.index =
         Math.floor(Math.random() * temaAzar.dev.length);
@@ -7111,6 +8174,124 @@ function onClick(e) {
     }
     render();
     return;
+  }
+  if (action === "oral-start") { startOral(); return; }
+  if (action === "oral-repetir") { oralEscucharPregunta(); return; }
+  if (action === "oral-reconocer") { oralReconocer(); return; }
+  if (action === "oral-sin-transcripcion") {
+    pararReconocimiento();
+    state.voz.oral.conTranscripcion = false;
+    state.voz.oral.error = "";
+    state.voz.oral.status = "Responde en voz alta, sin " +
+      "transcripción. Cuando termines, pulsa «Ver puntos clave».";
+    render(); return;
+  }
+  if (action === "oral-terminar") { oralTerminarRespuesta(); return; }
+  if (action === "oral-borrar-transcripcion") {
+    state.voz.oral.transcripcion = "";
+    state.voz.oral.status = "Transcripción borrada de esta pantalla. " +
+      "No estaba guardada en ningún sitio.";
+    toast(state.voz.oral.status);
+    render(); return;
+  }
+  if (action === "oral-escuchar-puntos") { oralEscucharPuntos(); return; }
+  if (action === "oral-guardar") {
+    if (state.studyLoading) {
+      toast("Espera un instante: estamos cargando tus datos de estudio cifrados.");
+      return;
+    }
+    state.study = recordVozOral(state.study, state.voz.oral.numero,
+      state.voz.oral.index, state.voz.oral.marcados, nowIso());
+    persistStudy();
+    var regOral = state.study.voz.oral[
+      state.voz.oral.numero + "-" + state.voz.oral.index];
+    state.voz.oral.guardado = "✓ Autoevaluación oral guardada " +
+      "cifrada: " + regOral.puntos.length + " de " + regOral.total +
+      " puntos clave (nota orientativa " +
+      String(regOral.nota).replace(".", ",") + " sobre 10). " +
+      "La transcripción no se ha guardado.";
+    toast(state.voz.oral.guardado);
+    render(); return;
+  }
+  if (action === "dictado-start") { startDictado(); return; }
+  if (action === "dictado-repetir") { dictadoHablar(false); return; }
+  if (action === "dictado-lento") { dictadoHablar(true); return; }
+  if (action === "dictado-corregir") {
+    var dic = state.voz.dictado;
+    if (!dic.item) return;
+    if (!limpiarDictado(dic.escrito)) {
+      dic.error = "Escribe primero el dictado en el cuadro: sin " +
+        "texto no hay nada que corregir y no se registra ningún fallo.";
+      render(); return;
+    }
+    if (state.studyLoading) {
+      toast("Espera un instante: estamos cargando tus datos de estudio cifrados.");
+      return;
+    }
+    dic.error = "";
+    dic.corregido = corregirDictado(dic.item.texto, dic.escrito);
+    state.study = recordDictado(state.study, dic.item.id,
+      dic.corregido.correcto, nowIso());
+    persistStudy();
+    dic.status = dic.corregido.correcto
+      ? "Corregido: perfecto. Queda registrado cifrado."
+      : "Corregido al momento: mira cada diferencia y su explicación.";
+    render(); return;
+  }
+  if (action === "coche-start") { startCoche(); return; }
+  if (action === "coche-parar") {
+    cocheFin("Repaso en el coche parado.");
+    return;
+  }
+  if (action === "coche-siguiente") {
+    var cocheSig = state.voz.coche;
+    if (cocheSig.fase === "respuesta") {
+      vozGen++;
+      var synthSig = synthVoz();
+      if (synthSig) synthSig.cancel();
+      cocheSig.completadas++;
+      cocheSig.index++;
+      cocheSiguientePregunta();
+    } else if (cocheSig.fase === "pregunta" ||
+        cocheSig.fase === "pausa") {
+      vozGen++;
+      var synthSig2 = synthVoz();
+      if (synthSig2) synthSig2.cancel();
+      cocheSig.fase = "pausa";
+      cocheRespuesta();
+    }
+    return;
+  }
+  if (action === "coche-pausa") {
+    var cocheP = state.voz.coche;
+    var synthP = synthVoz();
+    if (cocheP.pausado) {
+      cocheP.pausado = false;
+      if (cocheP.fase === "pausa") {
+        cocheArmarTimer();
+        if (cocheP.comandos) cocheEscucharComando();
+        cocheP.status = "Seguimos: en " + cocheP.restante +
+          " segundos oirás la respuesta correcta.";
+      } else {
+        if (synthP && synthP.resume) synthP.resume();
+        cocheP.status = "Seguimos con el repaso en el coche.";
+      }
+    } else {
+      cocheP.pausado = true;
+      if (cocheP.fase === "pausa") {
+        cocheP.restante = Math.max(1, Math.round(
+          ((cocheP.deadline || Date.now()) - Date.now()) / 1000));
+        pararCocheTimer();
+        pararReconocimiento();
+        cocheP.status = "Pausa: te quedan " + cocheP.restante +
+          " segundos para responder. Pulsa Seguir cuando quieras.";
+      } else {
+        if (synthP && synthP.pause) synthP.pause();
+        cocheP.status = "Voz en pausa. Pulsa Seguir para continuar " +
+          "donde iba.";
+      }
+    }
+    render(); return;
   }
   if (action === "audio-stop") { stopAudio(false); render(); return; }
   if (action === "exam-prev" || action === "exam-next") {
@@ -7170,6 +8351,54 @@ function onClick(e) {
 function onChange(e) {
   var t = e.target;
   if (!t) return;
+  if (t.id === "quizOralTema") {
+    var oralTema = Number(t.value);
+    if (oralTema !== 0 && !temaCompleto(oralTema)) return;
+    state.voz.oral.tema = oralTema;
+    render(); return;
+  }
+  if (t.id === "quizDictadoTema") {
+    var dicTema = Number(t.value);
+    if (dicTema !== 0 && !temaCompleto(dicTema)) return;
+    state.voz.dictado.tema = dicTema;
+    render(); return;
+  }
+  if (t.id === "quizDictadoTipo") {
+    if (["frases", "palabras"].indexOf(t.value) < 0) return;
+    state.voz.dictado.tipo = t.value;
+    render(); return;
+  }
+  if (t.id === "quizCocheTema") {
+    var cocheTema = Number(t.value);
+    if (cocheTema !== 0 && !temaCompleto(cocheTema)) return;
+    state.voz.coche.tema = cocheTema;
+    render(); return;
+  }
+  if (t.id === "quizCocheTotal") {
+    if ([10, 20, 30].indexOf(Number(t.value)) < 0) return;
+    state.voz.coche.total = Number(t.value);
+    render(); return;
+  }
+  if (t.id === "quizCochePausa") {
+    if ([10, 15, 20, 30].indexOf(Number(t.value)) < 0) return;
+    state.voz.coche.pausa = Number(t.value);
+    render(); return;
+  }
+  if (t.id === "quizCocheComandos") {
+    state.voz.coche.comandos = !!t.checked && !!reconocimientoCtor();
+    render(); return;
+  }
+  if (/^quizOralPunto\d+$/.test(t.id || "")) {
+    var oralPunto = Number(t.id.replace("quizOralPunto", ""));
+    var oralMarcados = state.voz.oral.marcados.slice();
+    var oralPos = oralMarcados.indexOf(oralPunto);
+    if (t.checked && oralPos < 0) oralMarcados.push(oralPunto);
+    if (!t.checked && oralPos >= 0) oralMarcados.splice(oralPos, 1);
+    oralMarcados.sort(function (a, b) { return a - b; });
+    state.voz.oral.marcados = oralMarcados;
+    state.voz.oral.guardado = "";
+    render(); return;
+  }
   if (t.id === "quizCategory") {
     if (t.value !== "Todas" && CATEGORIES.indexOf(t.value) < 0) return;
     state.category = t.value;
@@ -7262,7 +8491,8 @@ function onChange(e) {
     state.secciones.volteada = false;
     render();
   } else if (t.id === "quizAudioVoice" || t.id === "quizEsquemaVoice" ||
-      t.id === "quizRefVoice" || t.id === "quizSeccionesVoice") {
+      t.id === "quizRefVoice" || t.id === "quizSeccionesVoice" ||
+      t.id === "quizOralVoice") {
     state.audio.voiceURI = t.value || "";
     saveAudioPosition();
     if (state.audio.playing) playAudio(state.audio.kind, state.audio.tema);
@@ -7361,7 +8591,9 @@ function onChange(e) {
 function onInput(e) {
   var t = e.target;
   if (!t) return;
-  if (t.id === "quizDesarrolloDraft") {
+  if (t.id === "quizDictadoEscrito") {
+    state.voz.dictado.escrito = String(t.value || "").slice(0, 600);
+  } else if (t.id === "quizDesarrolloDraft") {
     state.desarrollo.borrador = String(t.value || "").slice(0, 6000);
   } else if (t.id === "quizComentarioDraft") {
     state.comentario.borradores[
@@ -7510,7 +8742,7 @@ function mount(root, deps) {
   }
   loadAudioPosition(1);
   if (typeof window !== "undefined" && window.addEventListener && !window._quizAudioStopBound) {
-    window.addEventListener("mi-todo:stop-speech", function () { stopAudio(true); stopSemana(true); });
+    window.addEventListener("mi-todo:stop-speech", function () { stopAudio(true); stopSemana(true); stopVoz(); });
     if (window.speechSynthesis && window.speechSynthesis.addEventListener) {
       window.speechSynthesis.addEventListener("voiceschanged", function () {
         if (rootEl && rootEl.isConnected && state.mode === "oposiciones") render();
@@ -7598,6 +8830,16 @@ window.MiDiaQuiz = Object.freeze({
   ahorcadoEstado: ahorcadoEstado,
   recordAhorcado: recordAhorcado,
   recordDesarrollo: recordDesarrollo,
+  reconocimientoCtor: reconocimientoCtor,
+  comandoVoz: comandoVoz,
+  pickOral: pickOral,
+  cocheItems: cocheItems,
+  dictadoPool: dictadoPool,
+  pickDictado: pickDictado,
+  corregirDictado: corregirDictado,
+  recordVozOral: recordVozOral,
+  recordDictado: recordDictado,
+  recordCoche: recordCoche,
   dayKeyFromIso: dayKeyFromIso,
   shiftDayKey: shiftDayKey,
   REVIEW_BACKUP_NOTE: REVIEW_BACKUP_NOTE,
