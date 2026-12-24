@@ -1,6 +1,6 @@
 "use strict";
 (() => {
-const APP_BUILD="2.0.0-test.133";
+const APP_BUILD="2.0.0-test.134";
 let updateAvailableBuild=null,updateDismissed=false;
 /* Festivos calculados por año (test.106): year.js reproduce la lista oficial 2027 y calcula otros años declarándolo. */
 const officialHolidays2027=globalThis.MiDiaYear?globalThis.MiDiaYear.holidaysForYear(2027):[];
@@ -3138,6 +3138,7 @@ function advisorNextTip(){
    reales de la versión nueva. Se guarda la última versión vista en local. */
 let releaseNotesOpen=false;
 const RELEASE_NOTES=[
+"📚 Referencias bibliográficas y webgráficas: en Quiz → Oposiciones, todas las referencias extraídas de tu temario (781 bibliográficas y 7 webgráficas entre los 48 temas completos), primero por tema con bibliografía y webgrafía separadas y después por bloques sin repetir obras, buscables por autor u obra y escuchables por tema. Las incompletas constan tal cual y los enlaces antiguos se declaran.",
 "🗺️ Esquema del tema: en Quiz → Oposiciones, arriba del todo, el mapa completo de cada tema completo (introducción, apartados en negrita con sus ideas clave y conclusión, referencias en color), con selector de tema y escucha con tu voz.",
 "✍️ Comentario de texto guiado: Manrique, Garcilaso, Quevedo, Bécquer, Cervantes y un texto argumentativo generado, paso a paso con preguntas guía, borrador, respuesta modelo, autoevaluación guardada cifrada y temporizador opcional.",
 "🔤 Ortografía y acentuación: tandas de 10 ejercicios corregidos al momento con explicación (acentuación, b/v, g/j, h, ll/y, puntuación y forma correcta), con repaso de solo falladas guardado cifrado.",

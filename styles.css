@@ -1469,3 +1469,9 @@ body.dark .esquema-nodo{box-shadow:inset 4px 0 0 #f2a56b}
  .esquema-nivel-3{margin-left:20px}
  .glosario-cara{font-size:16px}
 }
+
+/* Referencias bibliográficas y webgráficas (test.134): apartados en
+   negrita y referencias en color, como en los resúmenes. */
+.ref-lista{margin:8px 0 14px;padding-left:22px}
+.ref-item{font-size:14px;line-height:1.6;margin:6px 0;overflow-wrap:anywhere}
+.ref-item .ref-cita{font-weight:600}

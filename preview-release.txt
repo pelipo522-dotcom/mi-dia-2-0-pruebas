@@ -1,9 +1,17 @@
 Mi Todo — preview-release
 Fecha: 2026-12-24
-Build: 2.0.0-test.133
+Build: 2.0.0-test.134
 Rama: mi-dia-2-0
 
-Cambios de esta versión (esquema de cada tema, comentario de texto guiado, ortografía y glosario):
+Cambios de esta versión (referencias bibliográficas y webgráficas exhaustivas desde tu temario):
+- Quiz → Oposiciones → «📚 Referencias bibliográficas y webgráficas»: 781 referencias bibliográficas y 7 webgráficas extraídas de los 48 PDF de tu temario. Solo el tema 10 trae apartado de bibliografía como tal; en el resto se han recogido las citas completas del cuerpo (autor y obra con año y/o lugar, editorial, revista o páginas), además de las referencias incompletas tal como constan, declaradas en la propia entrada. Tu temario no se publica: solo entran las referencias extraídas.
+- Primero por tema: selector con los 48 temas completos y su contador, bibliografía y webgrafía separadas, apartados en negrita y referencias en color como en los resúmenes. Si un tema no trae webgrafía en su PDF, se declara en pantalla (solo constan recursos web en los temas 1, 40 y 52; los enlaces del tema 1 son antiguos y sin https, y se marcan como tales sin sustituirlos).
+- Después, bibliografía general por bloques del temario (Lengua y gramática: 224 obras sin repetir de 261 citas; Texto, géneros y retórica: 152 de 168; Medieval y Siglos de Oro: 118 de 120; Del siglo XVIII a hoy: 218 de 232), deduplicada indicando en qué temas aparece cada obra.
+- Buscable por autor u obra en los 48 temas (sin acentos) y escuchable por tema con la voz en español que elijas, pausa y parada, con la posición guardada como el resto de escuchas.
+- Tus datos no se tocan: identificadores, repaso guardado, plan e historial, glosario, ortografía, comentario, mejores puntuaciones y posiciones de escucha de test.133 intactos, con prueba de actualización desde test.133 con datos ficticios en la suite.
+- Service Worker actualizado a v204.
+
+Cambios de la versión anterior (esquema de cada tema, comentario de texto guiado, ortografía y glosario):
 - Quiz → Oposiciones → «🗺️ Esquema del tema», arriba del todo y protagonista: el mapa completo de cada uno de los 48 temas completos de un vistazo (introducción, apartados en negrita con sus ideas clave breves y conclusión, con las referencias en color como en los resúmenes, legible en claro y oscuro), derivado de tu resumen. Con selector de tema completo y botón «Escuchar esquema» con la voz en español que elijas, pausa y parada.
 - Quiz → Oposiciones → «✍️ Comentario de texto guiado»: Jorge Manrique, Garcilaso, Quevedo, Bécquer y Cervantes (fragmentos breves de dominio público correctamente atribuidos) y un texto argumentativo generado, declarado como tal. Cinco pasos (localización, tema y estructura, análisis formal, contenido e interpretación, conclusión y valoración) con preguntas guía, borrador por paso, respuesta modelo desplegable, autoevaluación guardada cifrada y temporizador opcional (15, 30 o 45 minutos).
 - Quiz → Oposiciones → «🔤 Ortografía y acentuación»: tandas de 10 ejercicios corregidos al momento con explicación según la norma académica (RAE), banco de 84 ejercicios por categorías (acentuación, b/v, g/j, h, ll/y, puntuación y forma correcta), puntuación, repaso de fallos de la tanda y modo «repasar solo falladas» con tus fallos guardados cifrados.
