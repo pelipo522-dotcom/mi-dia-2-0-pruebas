@@ -7003,6 +7003,386 @@ function tribunalResumen(data) {
   };
 }
 
+
+/* ---------- Repaso de última semana (test.146): plan intensivo
+   automático de los 7 días anteriores al examen, solo con los
+   datos locales reales ya guardados y cifrados: falladas
+   pendientes (con su apartado), acierto por tema, última vez que
+   se tocó cada tema, temas sin tocar e intentos de tribunal con
+   apartados «a repasar». El plan no se guarda: se recalcula en
+   pantalla desde esos datos, así que al acertar falladas o hacer
+   un tribunal el plan cambia solo. Lo único que puede guardarse
+   desde aquí es la fecha de examen, en el mismo campo cifrado
+   del calendario de test.144. Si no hay datos suficientes para
+   personalizar (menos de 20 preguntas vistas, menos de 5
+   falladas pendientes y ningún tribunal), el plan se declara
+   genérico y reparte temas de todos los bloques sin fingir que
+   son «lo más flojo» de Josemi. Nunca se inventa progreso. */
+
+function fijarFechaExamen(data, fecha, hoyKey) {
+  var out = normalizeStudyData(data);
+  if (!fechaCalendarioValida(fecha)) return out;
+  var hoy = fechaCalendarioValida(hoyKey) ? hoyKey : todayDayKey();
+  var previo = out.calendario;
+  return setCalendario(out, {
+    examen: fecha,
+    inicio: previo && previo.inicio ? previo.inicio : hoy,
+    incluirPendientes: previo ? previo.incluirPendientes : false,
+    ritmo: previo ? previo.ritmo : 0,
+    hechos: previo ? previo.hechos.slice() : []
+  });
+}
+
+function planUltimaSemana(data, review, hoyKey) {
+  var study = normalizeStudyData(data);
+  var hoy = fechaCalendarioValida(hoyKey) ? hoyKey : todayDayKey();
+  var stats = estadisticasFallos(study, review, hoy);
+  var trib = tribunalResumen(study);
+
+  /* Falladas pendientes por tema y apartado, con fallos
+     acumulados, desde la lista de repaso cifrada. */
+  var pendPorTema = {};
+  var apartadosMap = {};
+  normalizeReview(review).forEach(function (entry) {
+    var q = OPOS_BY_ID[entry.id];
+    if (!q || !temaCompleto(q.topic) ||
+        q.id.indexOf("op" + q.topic + "p-") !== 0) return;
+    if (!pendPorTema[q.topic]) {
+      pendPorTema[q.topic] = { pendientes: 0, fallos: 0 };
+    }
+    pendPorTema[q.topic].pendientes += 1;
+    pendPorTema[q.topic].fallos += entry.fails;
+    var apartado = q.apartado || "Sin apartado";
+    var clave = q.topic + "|" + apartado;
+    if (!apartadosMap[clave]) {
+      apartadosMap[clave] = { tema: q.topic, apartado: apartado,
+        pendientes: 0, fallos: 0 };
+    }
+    apartadosMap[clave].pendientes += 1;
+    apartadosMap[clave].fallos += entry.fails;
+  });
+  var apartadosFlojos = Object.keys(apartadosMap).map(function (clave) {
+    return apartadosMap[clave];
+  }).sort(function (a, b) {
+    return b.fallos - a.fallos || b.pendientes - a.pendientes ||
+      a.tema - b.tema;
+  });
+  var apartadoTopPorTema = {};
+  apartadosFlojos.forEach(function (a) {
+    if (!apartadoTopPorTema[a.tema]) apartadoTopPorTema[a.tema] = a;
+  });
+
+  /* Intentos de tribunal por tema: apartados a repasar y última
+     nota orientativa registrada. */
+  var tribPorTema = {};
+  (study.tribunal ? study.tribunal.intentos : []).forEach(
+    function (intento) {
+      if (!tribPorTema[intento.tema]) {
+        tribPorTema[intento.tema] = { intentos: 0, repasar: 0,
+          ultimaNota: null, ultimaFecha: "" };
+      }
+      var reg = tribPorTema[intento.tema];
+      reg.intentos += 1;
+      reg.ultimaNota = intento.nota;
+      reg.ultimaFecha = intento.date || "";
+      intento.apartados.forEach(function (a) {
+        if (a.valor === "repasar") reg.repasar += 1;
+      });
+    });
+
+  var temasInfo = TEMAS_COMPLETOS.map(function (tema) {
+    var t = study.temas[String(tema.numero)] || null;
+    var seen = t ? t.seen : 0;
+    var correct = t ? t.correct : 0;
+    var seconds = t ? t.seconds : 0;
+    var last = t && fechaCalendarioValida(
+      String(t.last || "").slice(0, 10))
+      ? String(t.last).slice(0, 10) : "";
+    var pend = pendPorTema[tema.numero] ||
+      { pendientes: 0, fallos: 0 };
+    var tribTema = tribPorTema[tema.numero] || null;
+    var sinTocar = !seen && !seconds && !pend.pendientes &&
+      !tribTema;
+    var diasSin = last ? diasEntreFechas(last, hoy) : null;
+    var pct = seen ? Math.round((correct / seen) * 100) : null;
+    var motivos = [];
+    var score = 0;
+    if (pend.pendientes) {
+      score += Math.min(pend.pendientes, 15) * 4 +
+        Math.min(Math.max(pend.fallos - pend.pendientes, 0), 10);
+      motivos.push(pend.pendientes +
+        (pend.pendientes === 1
+          ? " fallada pendiente" : " falladas pendientes") +
+        " (" + pend.fallos +
+        (pend.fallos === 1 ? " fallo" : " fallos") + ")");
+      var top = apartadoTopPorTema[tema.numero];
+      if (top) {
+        motivos.push("apartado más flojo: " + top.apartado +
+          " (" + top.pendientes + " pendientes)");
+      }
+    }
+    if (seen >= 5) {
+      score += (100 - pct) * 0.35;
+      if (pct < 70) {
+        motivos.push(pct + " % de acierto (" + correct + " de " +
+          seen + ")");
+      }
+    } else if (seen > 0) {
+      score += (100 - pct) * 0.1;
+      motivos.push("solo " + seen +
+        (seen === 1 ? " pregunta vista" : " preguntas vistas") +
+        ": acierto aún poco fiable");
+    }
+    if (sinTocar) {
+      score += 22;
+      motivos.push("sin tocar todavía");
+    } else if (diasSin !== null && diasSin > 21) {
+      score += Math.min(18, (diasSin - 21) * 0.5);
+      motivos.push("sin repasar desde hace " + diasSin + " días");
+    } else if (!last && (seen || seconds)) {
+      motivos.push("sin fecha de último repaso registrada");
+    }
+    if (tribTema && tribTema.repasar) {
+      score += Math.min(24, tribTema.repasar * 6);
+      motivos.push(tribTema.repasar +
+        (tribTema.repasar === 1
+          ? " apartado de tribunal a repasar"
+          : " apartados de tribunal a repasar"));
+    }
+    if (tribTema && tribTema.ultimaNota !== null &&
+        tribTema.ultimaNota < 5) {
+      score += 8;
+      motivos.push("último tribunal: nota orientativa " +
+        String(tribTema.ultimaNota).replace(".", ",") +
+        " sobre 10");
+    }
+    return { tema: tema.numero, titulo: tema.titulo, seen: seen,
+      correct: correct, pctAcierto: pct, seconds: seconds,
+      last: last, diasSinRepasar: diasSin, sinTocar: sinTocar,
+      pendientes: pend.pendientes, fallosPendientes: pend.fallos,
+      apartadoTop: apartadoTopPorTema[tema.numero] || null,
+      tribunal: tribTema, score: Math.round(score * 10) / 10,
+      motivos: motivos };
+  });
+  var porTema = {};
+  temasInfo.forEach(function (info) { porTema[info.tema] = info; });
+  var ranking = temasInfo.slice().sort(function (a, b) {
+    return b.score - a.score || b.pendientes - a.pendientes ||
+      a.tema - b.tema;
+  });
+
+  var suficiente = stats.totalSeen >= 20 ||
+    stats.totalPendientes >= 5 || trib.intentos >= 1;
+  var generico = !suficiente;
+
+  /* Foco de cada día: lo más flojo según tus datos, o un reparto
+     genérico declarado entre bloques si no hay datos bastantes. */
+  var foco;
+  if (generico) {
+    var porBloque = BLOCKS.map(function (bloque) {
+      return temasCompletosEnBloque(bloque.id);
+    });
+    var ordenGenerico = [];
+    var maxBloque = 0;
+    porBloque.forEach(function (lista) {
+      if (lista.length > maxBloque) maxBloque = lista.length;
+    });
+    for (var bi = 0; bi < maxBloque; bi++) {
+      porBloque.forEach(function (lista) {
+        if (lista[bi]) ordenGenerico.push(lista[bi]);
+      });
+    }
+    foco = ordenGenerico.map(function (n) { return porTema[n]; });
+  } else {
+    foco = ranking;
+  }
+
+  var sinTocar = temasInfo.filter(function (info) {
+    return info.sinTocar;
+  }).map(function (info) { return info.tema; });
+  var olvidados = temasInfo.filter(function (info) {
+    return !info.sinTocar && info.diasSinRepasar !== null &&
+      info.diasSinRepasar > 21;
+  }).sort(function (a, b) {
+    return b.diasSinRepasar - a.diasSinRepasar || a.tema - b.tema;
+  }).slice(0, 8).map(function (info) {
+    return { tema: info.tema, diasSinRepasar: info.diasSinRepasar,
+      last: info.last };
+  });
+
+  /* Ventana del plan según la fecha de examen del calendario. */
+  var examen = study.calendario &&
+    fechaCalendarioValida(study.calendario.examen)
+    ? study.calendario.examen : "";
+  var diasRestantes = examen ? diasEntreFechas(hoy, examen) : null;
+  var estado, inicio, numDias, aviso;
+  if (!examen) {
+    estado = "sin-fecha";
+    inicio = hoy;
+    numDias = 7;
+    aviso = "Aún no has fijado la fecha de examen: el plan de " +
+      "abajo es de 7 días desde hoy, provisional. Fija la fecha " +
+      "y el plan se colocará en los 7 días anteriores al examen.";
+  } else if (diasRestantes <= 0) {
+    estado = diasRestantes === 0 ? "examen-hoy" : "examen-pasado";
+    inicio = hoy;
+    numDias = 0;
+    aviso = diasRestantes === 0
+      ? "Tu examen es hoy: ya no hay semana de repaso que " +
+        "planificar. ¡A por él, compadre!"
+      : "La fecha de examen guardada ya pasó: fija la nueva " +
+        "fecha y el plan se recalculará para su última semana.";
+  } else {
+    /* Siempre los 7 días anteriores al examen: si ya estás
+       dentro de esa semana, los días pasados quedan marcados
+       como pasados y el foco es desde hoy. */
+    inicio = shiftDayKey(examen, -7);
+    numDias = 7;
+    estado = hoy < inicio ? "previa" : "en-curso";
+    aviso = estado === "previa"
+      ? "Tu última semana empieza el " + formatStudyDate(inicio) +
+        ": esto es una vista previa con tus datos de hoy y se " +
+        "recalculará sola según avances."
+      : "Estás en tu última semana: quedan " + diasRestantes +
+        (diasRestantes === 1 ? " día" : " días") +
+        " para el examen, los días ya pasados quedan marcados " +
+        "y el plan se recalcula con tus datos cada vez que " +
+        "entras. Céntrate en hoy y en adelante.";
+  }
+  if (generico) {
+    aviso += " Datos insuficientes para personalizar (hacen " +
+      "falta al menos 20 preguntas vistas, 5 falladas pendientes " +
+      "o un intento de tribunal): el reparto de temas es " +
+      "GENÉRICO, entre bloques, y no afirma que sean tus temas " +
+      "más flojos. En cuanto practiques, el plan pasará a salir " +
+      "de tus datos reales.";
+  }
+
+  function sesion(tipo, info, minutos, detalle) {
+    return { tipo: tipo, tema: info ? info.tema : 0,
+      tituloTema: info ? info.titulo : "",
+      apartado: tipo === "falladas" && info && info.apartadoTop
+        ? info.apartadoTop.apartado : "",
+      minutos: minutos, detalle: detalle };
+  }
+  function motivoDe(info) {
+    return generico
+      ? "tema del reparto genérico entre bloques"
+      : (info.motivos.length ? info.motivos.join(" · ")
+        : "tema de los mejor llevados: repaso de mantenimiento");
+  }
+  var temaTribunal = null;
+  ranking.forEach(function (info) {
+    if (!temaTribunal && info.tribunal && info.tribunal.repasar) {
+      temaTribunal = info;
+    }
+  });
+  if (!temaTribunal) temaTribunal = foco[0];
+
+  var dias = [];
+  for (var i = 0; i < numDias; i++) {
+    var fecha = shiftDayKey(inicio, i);
+    var esVispera = !!examen && fecha === shiftDayKey(examen, -1);
+    var a = foco[(i * 2) % foco.length];
+    var b = foco[(i * 2 + 1) % foco.length];
+    var sesiones = [];
+    var etiqueta = "ataque a lo más flojo";
+    sesiones.push(sesion("expres", a, 5,
+      "Repaso exprés de 5 minutos del tema " + a.tema + " (" +
+      motivoDe(a) + "). Léelo o escúchalo entero."));
+    if (a.pendientes > 0) {
+      sesiones.push(sesion("falladas", a,
+        Math.min(30, Math.max(10, a.pendientes * 2)),
+        "Repasar las " + a.pendientes +
+        " falladas pendientes del tema " + a.tema +
+        (a.apartadoTop
+          ? ", empezando por el apartado " +
+            a.apartadoTop.apartado : "") +
+        ". Las que aciertes salen de tu lista y el plan se " +
+        "recalcula."));
+    } else if (stats.totalPendientes > 0 && i % 2 === 0) {
+      sesiones.push(sesion("falladas", null, 20,
+        "Repasar falladas pendientes de todos los temas (te " +
+        "quedan " + stats.totalPendientes + " en total)."));
+    } else {
+      sesiones.push(sesion("tarjetas", a, 10,
+        "Tarjetas relámpago del tema " + a.tema +
+        ": piensa cada respuesta antes de voltear."));
+    }
+    if (esVispera) {
+      etiqueta = "víspera ligera";
+      sesiones.push(sesion("tarjetas", b, 10,
+        "Tarjetas relámpago del tema " + b.tema + " (" +
+        motivoDe(b) + "), sin cargar más."));
+      sesiones.push(sesion("dictado", b, 10,
+        "Dictado corto con frases del tema " + b.tema +
+        " y a descansar: mañana es el examen."));
+    } else if (i === 2 && numDias >= 5) {
+      etiqueta = "simulacro";
+      sesiones.push(sesion("simulacro", null, 60,
+        "Simulacro de examen de 50 preguntas en 60 minutos, " +
+        "con tu penalización elegida. Al entregarlo, sus " +
+        "falladas entran en tu repaso y reordenan el plan."));
+      sesiones.push(sesion("oral", b, 15,
+        "Examen oral: una pregunta de desarrollo del tema " +
+        b.tema + " respondida en voz alta y autoevaluada."));
+    } else if (i === 4 && numDias >= 6) {
+      etiqueta = "tribunal";
+      sesiones.push(sesion("tribunal", temaTribunal, 45,
+        "Modo tribunal con el tema " + temaTribunal.tema +
+        " (" + motivoDe(temaTribunal) +
+        "): preparación con guion y exposición cronometrada " +
+        "como la prueba real."));
+      sesiones.push(sesion("dictado", b, 15,
+        "Dictado con frases del tema " + b.tema +
+        ", corregido al momento."));
+    } else {
+      var rotativa = i % 3 === 0 ? "oral"
+        : i % 3 === 1 ? "dictado" : "tarjetas";
+      sesiones.push(sesion(rotativa, b,
+        rotativa === "tarjetas" ? 10 : 15,
+        rotativa === "oral"
+          ? "Examen oral: una pregunta de desarrollo del tema " +
+            b.tema + " (" + motivoDe(b) +
+            ") respondida en voz alta y autoevaluada."
+          : rotativa === "dictado"
+          ? "Dictado con frases del tema " + b.tema + " (" +
+            motivoDe(b) + "), corregido al momento."
+          : "Tarjetas relámpago del tema " + b.tema + " (" +
+            motivoDe(b) + ")."));
+      sesiones.push(sesion("expres", b, 5,
+        "Repaso exprés de 5 minutos del tema " + b.tema +
+        " para cerrar el día."));
+    }
+    var totalMinutos = 0;
+    sesiones.forEach(function (s) { totalMinutos += s.minutos; });
+    dias.push({ numero: i + 1, fecha: fecha, etiqueta: etiqueta,
+      esHoy: fecha === hoy, pasado: fecha < hoy,
+      esVispera: esVispera, sesiones: sesiones,
+      totalMinutos: totalMinutos });
+  }
+
+  return {
+    ok: true, generico: generico, suficiente: suficiente,
+    examen: examen, diasRestantes: diasRestantes, estado: estado,
+    inicio: numDias ? inicio : "", fin: numDias
+      ? shiftDayKey(inicio, numDias - 1) : "",
+    aviso: aviso, dias: dias,
+    resumen: {
+      totalSeen: stats.totalSeen,
+      totalPendientes: stats.totalPendientes,
+      temasConDatos: stats.temasConDatos,
+      sinTocar: sinTocar, sinTocarCount: sinTocar.length,
+      olvidados: olvidados,
+      temasFlojos: generico ? [] : ranking.slice(0, 5),
+      apartadosFlojos: apartadosFlojos.slice(0, 5),
+      tribunalIntentos: trib.intentos,
+      tribunalTemasFlojos: trib.temasFlojos,
+      tribunalApartadosFlojos: trib.apartadosFlojos.slice(0, 5)
+    }
+  };
+}
+
 /* ---------- PDF imprimible de texto (test.144) ----------
    Generador propio, sin dependencias ni red: páginas A4 con texto
    seleccionable y buscable (Helvetica), a partir de bloques
@@ -7339,6 +7719,7 @@ state.lengua = { sintaxis: sintaxisEstadoInicial(),
 state.literatura = literaturaEstadoInicial();
 state.final144 = final144EstadoInicial();
 state.tribunal = tribunalEstadoInicial();
+state.ultimaSemana = ultimaSemanaEstadoInicial();
 state.filtroFalladas = null;
 state.filtroEtiqueta = "";
 var reviewWriteChain = Promise.resolve();
@@ -8554,8 +8935,9 @@ function examHtml() {
 /* ---------- Esquema protagonista del tema (test.133) ---------- */
 
 /* ---------- Estudiar el tema a fondo (test.136-140) ---------- */
-function seccionTemaHtml(numeroSeccion, titulo, cuerpoHtml) {
-  return "<details class=\"seccion-tema\"><summary style=\"min-height:44px;cursor:pointer\">" +
+function seccionTemaHtml(numeroSeccion, titulo, cuerpoHtml, abierta) {
+  return "<details class=\"seccion-tema\"" +
+    (abierta ? " open" : "") + "><summary style=\"min-height:44px;cursor:pointer\">" +
     "<b>" + numeroSeccion + ". " + esc(titulo) + "</b></summary>" +
     "<div class=\"seccion-tema-cuerpo\">" + cuerpoHtml + "</div></details>";
 }
@@ -8568,7 +8950,8 @@ function estudioTemaCard() {
   var tema = temaCompleto(numero) || TEMAS_COMPLETOS[0];
   var disponibles = seccionesTemasDisponibles();
   var a = state.audio;
-  var html = "<section class=\"card estudio-tema-card\">" +
+  var html = "<section class=\"card estudio-tema-card\" " +
+    "id=\"quizEstudioTemaCard\">" +
     "<h3 class=\"estudio-tema-titulo\">🎓 Estudiar el tema a fondo</h3>" +
     "<p class=\"muted\">Las <b>diez secciones de estudio por tema</b> en un solo sitio: " +
     "esquema visual, línea de tiempo, mapa de conceptos, preguntas probables, errores típicos, " +
@@ -8751,7 +9134,8 @@ function estudioTemaCard() {
         return "<p class=\"resumen-p\">" + textoConCitas(para, autores) + "</p>";
       }).join("")
     : seccionVaciaHtml("un repaso exprés");
-  html += seccionTemaHtml(9, "Repaso exprés de 5 minutos", repasoHtml);
+  html += seccionTemaHtml(9, "Repaso exprés de 5 minutos", repasoHtml,
+    state.secciones.abierta === 9);
   /* 10. Tarjetas relámpago. */
   var tarjetas = s.tarjetas;
   var indice = tarjetas.length
@@ -8775,7 +9159,8 @@ function estudioTemaCard() {
       "<button type=\"button\" class=\"btn secondary\" data-quiz-action=\"secciones-tarjeta-next\" " +
       "style=\"min-height:44px\">Siguiente →</button></div>"
     : seccionVaciaHtml("tarjetas relámpago");
-  html += seccionTemaHtml(10, "Tarjetas relámpago del tema", tarjetasHtml);
+  html += seccionTemaHtml(10, "Tarjetas relámpago del tema", tarjetasHtml,
+    state.secciones.abierta === 10);
   return html + "</section>";
 }
 
@@ -10134,7 +10519,8 @@ function examenOralCard() {
   var recDisponible = !!reconocimientoCtor();
   var stats = vozStats();
   var hechas = Object.keys(stats.oral).length;
-  var html = "<section class=\"card\"><h3>🎙️ Examen oral</h3>" +
+  var html = "<section class=\"card\" id=\"quizOralCard\">" +
+    "<h3>🎙️ Examen oral</h3>" +
     "<p class=\"muted\">La app te pregunta en voz alta una de las 20 " +
     "preguntas de desarrollo de tus temas completos, respondes " +
     "hablando y después ves y escuchas la respuesta modelo y sus " +
@@ -10288,7 +10674,8 @@ function dictadoCard() {
   var stats = vozStats().dictado;
   var poolFrases = dictadoPool("frases", 0).length;
   var poolPalabras = dictadoPool("palabras", 0).length;
-  var html = "<section class=\"card\"><h3>✍️ Dictado corregido al momento</h3>" +
+  var html = "<section class=\"card\" id=\"quizDictadoCard\">" +
+    "<h3>✍️ Dictado corregido al momento</h3>" +
     "<p class=\"muted\">La app te dicta con tu voz en español y tú " +
     "escribes: al pulsar «Corregir» te marca al momento cada " +
     "diferencia (tilde, palabra o puntuación) con su explicación. " +
@@ -12144,7 +12531,8 @@ function tribunalNotaActual() {
 function tribunalCard() {
   var tb = state.tribunal;
   var resumen = tribunalResumen(state.study);
-  var html = "<section class=\"card tribunal-card\">" +
+  var html = "<section class=\"card tribunal-card\" " +
+    "id=\"quizTribunalCard\">" +
     "<h3>🎓 Modo tribunal: exposición oral de un tema entero</h3>" +
     "<p class=\"muted\">Como la prueba real: eliges un tema de " +
     "los <b>48 completos</b> o dejas que se sortee, te preparas " +
@@ -12323,6 +12711,311 @@ function tribunalCard() {
     "style=\"min-height:44px\">Otro tribunal</button></div>";
   return html + "</section>";
 }
+
+/* ---------- Repaso de última semana (test.146): interfaz.
+   La tarjeta lee el plan recalculado desde los datos cifrados y
+   enlaza cada sesión con su herramienta ya existente. Fijar la
+   fecha guarda solo esa fecha en el calendario cifrado. */
+function ultimaSemanaEstadoInicial() {
+  return { fechaDraft: null, status: "", error: "" };
+}
+function scrollQuizCard(selector) {
+  var el = rootEl && rootEl.querySelector
+    ? rootEl.querySelector(selector) : null;
+  if (el && el.scrollIntoView) {
+    el.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+}
+function ultimaSesionBoton(s) {
+  var etiquetas = {
+    expres: "⚡ Abrir repaso exprés del tema " + s.tema,
+    falladas: s.tema
+      ? "🔁 Repasar falladas del tema " + s.tema +
+        (s.apartado ? " · apartado " + s.apartado : "")
+      : "🔁 Repasar falladas pendientes",
+    tarjetas: "🃏 Tarjetas del tema " + s.tema,
+    simulacro: "📝 Empezar simulacro de 50 preguntas",
+    tribunal: "🎓 Preparar tribunal del tema " + s.tema,
+    dictado: "✍️ Empezar dictado del tema " + s.tema,
+    oral: "🎙️ Pregunta oral del tema " + s.tema
+  };
+  return "<button type=\"button\" class=\"btn secondary\" " +
+    "data-quiz-action=\"ultima-sesion\" data-quiz-tipo=\"" +
+    esc(s.tipo) + "\" data-quiz-tema=\"" + s.tema + "\"" +
+    (s.apartado
+      ? " data-quiz-apartado=\"" + esc(s.apartado) + "\"" : "") +
+    " style=\"min-height:44px\">" +
+    esc(etiquetas[s.tipo] || "Abrir sesión") + "</button>";
+}
+function ultimaSemanaCard() {
+  var u = state.ultimaSemana;
+  var plan = planUltimaSemana(state.study,
+    state.reviewOposiciones, todayDayKey());
+  var r = plan.resumen;
+  var fechaDraft = u.fechaDraft !== null ? u.fechaDraft
+    : plan.examen;
+  var html = "<section class=\"card ultima-semana-card\">" +
+    "<h3>🏁 Repaso de última semana: plan intensivo de 7 días</h3>" +
+    "<p class=\"muted\">Plan automático para los <b>7 días " +
+    "anteriores a tu examen</b>, construido solo con tus datos " +
+    "locales reales ya guardados y cifrados: falladas " +
+    "pendientes y sus apartados, acierto por tema, temas sin " +
+    "tocar o sin repasar hace tiempo e intentos de tribunal a " +
+    "repasar. <b>Se recalcula solo</b> cada vez que entras: al " +
+    "acertar falladas o hacer un tribunal, el plan cambia. El " +
+    "plan no se guarda; lo único que se guarda desde aquí, " +
+    "cifrado, es la fecha de examen si la fijas.</p>" +
+    "<div class=\"form-grid\"><div class=\"field\">" +
+    "<label for=\"quizUltimaExamen\">Fecha de examen</label>" +
+    "<input id=\"quizUltimaExamen\" type=\"date\" value=\"" +
+    esc(fechaDraft) + "\" style=\"font-size:16px;" +
+    "min-height:44px\"></div></div>" +
+    "<div class=\"toolbar\" style=\"flex-wrap:wrap;gap:8px\">" +
+    "<button type=\"button\" class=\"btn primary\" " +
+    "data-quiz-action=\"ultima-guardar-fecha\" " +
+    "style=\"min-height:44px\">" +
+    (plan.examen ? "Cambiar fecha de examen"
+      : "Fijar fecha de examen") + "</button></div>";
+  if (u.error) {
+    html += "<p role=\"alert\" style=\"margin-top:10px\">⚠️ " +
+      esc(u.error) + "</p>";
+  }
+  if (u.status) {
+    html += "<p class=\"muted\" role=\"status\" " +
+      "style=\"margin-top:10px\">" + esc(u.status) + "</p>";
+  }
+  html += "<p style=\"margin-top:12px\">" +
+    (plan.examen
+      ? "<b>Examen: " + esc(formatStudyDate(plan.examen)) +
+        "</b> · " +
+        (plan.diasRestantes > 0
+          ? "quedan " + plan.diasRestantes +
+            (plan.diasRestantes === 1 ? " día" : " días")
+          : plan.diasRestantes === 0 ? "es hoy"
+          : "la fecha ya pasó") +
+        (plan.dias.length
+          ? " · plan del " + formatStudyDate(plan.inicio) +
+            " al " + formatStudyDate(plan.fin)
+          : "")
+      : "<b>Sin fecha de examen fijada</b> · plan provisional " +
+        "del " + formatStudyDate(plan.inicio) + " al " +
+        formatStudyDate(plan.fin)) +
+    "</p><p class=\"muted\">" + esc(plan.aviso) + "</p>";
+  html += "<div class=\"stats-grid\">" +
+    "<div class=\"stat-card\"><span class=\"stat-icon\">👀</span>" +
+    "<small>Preguntas vistas</small><strong>" + r.totalSeen +
+    "</strong></div>" +
+    "<div class=\"stat-card\"><span class=\"stat-icon\">🔁</span>" +
+    "<small>Falladas pendientes</small><strong>" +
+    r.totalPendientes + "</strong></div>" +
+    "<div class=\"stat-card\"><span class=\"stat-icon\">📚</span>" +
+    "<small>Temas con datos</small><strong>" + r.temasConDatos +
+    " de " + TEMAS_COMPLETOS.length + "</strong></div>" +
+    "<div class=\"stat-card\"><span class=\"stat-icon\">🌱</span>" +
+    "<small>Temas sin tocar</small><strong>" + r.sinTocarCount +
+    "</strong></div></div>";
+  if (plan.generico) {
+    html += "<p><b>Plan genérico declarado:</b> aún no hay " +
+      "datos suficientes para saber qué llevas más flojo, así " +
+      "que los temas se reparten entre bloques sin afirmar " +
+      "que sean tus puntos débiles.</p>";
+  } else {
+    html += "<h4>Lo más flojo según tus datos</h4><ul>" +
+      r.temasFlojos.map(function (info) {
+        return "<li><b>Tema " + info.tema + "</b> · " +
+          esc(info.titulo) + "<br><span class=\"muted\">" +
+          esc(info.motivos.length ? info.motivos.join(" · ")
+            : "de los mejor llevados: mantenimiento") +
+          "</span></li>";
+      }).join("") + "</ul>";
+    if (r.apartadosFlojos.length) {
+      html += "<p class=\"muted\">Apartados con más falladas " +
+        "pendientes: " + r.apartadosFlojos.map(function (a) {
+          return "tema " + a.tema + " · " + esc(a.apartado) +
+            " (" + a.pendientes + ")";
+        }).join("; ") + ".</p>";
+    }
+    if (r.sinTocarCount) {
+      html += "<p class=\"muted\">Temas completos sin tocar " +
+        "todavía (" + r.sinTocarCount + "): " +
+        r.sinTocar.join(", ") + ".</p>";
+    }
+    if (r.olvidados.length) {
+      html += "<p class=\"muted\">Sin repasar hace más de 3 " +
+        "semanas: " + r.olvidados.map(function (o) {
+          return "tema " + o.tema + " (" + o.diasSinRepasar +
+            " días)";
+        }).join(", ") + ".</p>";
+    }
+    if (r.tribunalIntentos) {
+      html += "<p class=\"muted\">Tribunal: " +
+        r.tribunalIntentos +
+        (r.tribunalIntentos === 1 ? " intento" : " intentos") +
+        (r.tribunalApartadosFlojos.length
+          ? "; apartados a repasar: " +
+            r.tribunalApartadosFlojos.map(function (a) {
+              return "tema " + a.tema + " · " + esc(a.titulo) +
+                " (" + a.veces +
+                (a.veces === 1 ? " vez" : " veces") + ")";
+            }).join("; ")
+          : "; ningún apartado marcado a repasar") + ".</p>";
+    } else {
+      html += "<p class=\"muted\">Tribunal: aún no hay " +
+        "intentos guardados; el plan incluye uno para " +
+        "practicar la exposición entera.</p>";
+    }
+  }
+  html += plan.dias.map(function (dia) {
+    var titulo = "Día " + dia.numero + " · " +
+      formatStudyDate(dia.fecha) + " · " + dia.etiqueta +
+      (dia.esHoy ? " · hoy" : dia.pasado ? " · ya pasó" : "") +
+      " · unos " + dia.totalMinutos + " min";
+    return "<details" + (dia.esHoy || dia.numero === 1
+        ? " open" : "") +
+      " style=\"margin:10px 0\"><summary style=\"min-height:44px;" +
+      "cursor:pointer\"><b>" + esc(titulo) + "</b></summary>" +
+      "<ol>" + dia.sesiones.map(function (s) {
+        return "<li style=\"margin:10px 0\"><b>" +
+          s.minutos + " min</b> · " + esc(s.detalle) +
+          (s.tituloTema
+            ? "<br><span class=\"muted\">Tema " + s.tema +
+              ": " + esc(s.tituloTema) + "</span>" : "") +
+          "<br>" + ultimaSesionBoton(s) + "</li>";
+      }).join("") + "</ol></details>";
+  }).join("");
+  return html + "</section>";
+}
+function guardarFechaExamenAccion() {
+  var u = state.ultimaSemana;
+  if (state.studyLoading) {
+    u.error = "Espera un instante: estamos cargando tu plan " +
+      "cifrado; la fecha no se ha guardado todavía.";
+    u.status = "";
+    render();
+    return;
+  }
+  var fecha = u.fechaDraft !== null ? u.fechaDraft
+    : (state.study.calendario
+      ? state.study.calendario.examen : "");
+  if (!fechaCalendarioValida(fecha)) {
+    u.error = "Elige primero la fecha de examen: sin ella no " +
+      "se coloca el plan en tu última semana y no se inventa " +
+      "ninguna.";
+    u.status = "";
+    render();
+    return;
+  }
+  if (diasEntreFechas(todayDayKey(), fecha) < 0) {
+    u.error = "Esa fecha ya pasó: elige la fecha real de tu " +
+      "examen para planificar su última semana.";
+    u.status = "";
+    render();
+    return;
+  }
+  state.study = fijarFechaExamen(state.study, fecha,
+    todayDayKey());
+  persistStudy();
+  u.fechaDraft = null;
+  u.error = "";
+  var plan = planUltimaSemana(state.study,
+    state.reviewOposiciones, todayDayKey());
+  u.status = "✓ Fecha de examen guardada cifrada: " +
+    formatStudyDate(fecha) + ". " + plan.aviso;
+  toast(u.status);
+  render();
+}
+function ultimaSesionAccion(tipo, tema, apartado) {
+  if (state.reviewLoading || state.studyLoading) {
+    toast("Espera un instante: estamos cargando tu repaso y " +
+      "tu plan cifrados.");
+    return;
+  }
+  var numero = Number(tema);
+  if (tipo === "falladas") {
+    if (numero && temaCompleto(numero)) {
+      repasarFiltroAccion(apartado
+        ? { tema: numero, apartado: apartado }
+        : { tema: numero },
+        "el tema " + numero +
+          (apartado ? ", apartado " + apartado : ""));
+    } else {
+      repasarFiltroAccion({}, "tus falladas pendientes");
+    }
+    return;
+  }
+  if (tipo === "simulacro") {
+    state.examCount = 50;
+    state.examMinutes = 60;
+    startExam("simulacro");
+    return;
+  }
+  if (!temaCompleto(numero)) {
+    toast("Esa sesión no tiene un tema completo válido: el " +
+      "plan se ha recalculado, vuelve a abrirlo.");
+    render();
+    return;
+  }
+  if (tipo === "expres" || tipo === "tarjetas") {
+    if (state.audio.playing) stopAudio(true);
+    else saveAudioPosition();
+    state.temaCompleto = numero;
+    state.studyTema = numero;
+    state.secciones.tema = numero;
+    state.secciones.abierta = tipo === "expres" ? 9 : 10;
+    if (tipo === "tarjetas") {
+      state.secciones.tarjeta = 0;
+      state.secciones.volteada = false;
+    }
+    loadAudioPosition(numero);
+    render();
+    scrollQuizCard("#quizEstudioTemaCard");
+    toast(tipo === "expres"
+      ? "⚡ Repaso exprés del tema " + numero +
+        ", abierto en «Estudiar el tema a fondo» (sección 9)."
+      : "🃏 Tarjetas relámpago del tema " + numero +
+        ", abiertas en «Estudiar el tema a fondo» (sección 10).");
+    return;
+  }
+  if (tipo === "tribunal") {
+    if (state.tribunal.fase !== "inicio" &&
+        state.tribunal.fase !== "guardado") {
+      toast("Ya tienes un tribunal en curso: termínalo o " +
+        "descártalo antes de preparar otro.");
+      render();
+      scrollQuizCard("#quizTribunalCard");
+      return;
+    }
+    stopTribunalTimer();
+    var prep = state.tribunal.prepMin;
+    var expo = state.tribunal.expoMin;
+    state.tribunal = tribunalEstadoInicial();
+    state.tribunal.tema = numero;
+    state.tribunal.prepMin = prep;
+    state.tribunal.expoMin = expo;
+    render();
+    scrollQuizCard("#quizTribunalCard");
+    toast("🎓 Tribunal preparado con el tema " + numero +
+      ": revisa los tiempos y pulsa «Empezar tribunal».");
+    return;
+  }
+  if (tipo === "dictado") {
+    state.voz.dictado.tema = numero;
+    state.voz.dictado.tipo = "frases";
+    startDictado();
+    scrollQuizCard("#quizDictadoCard");
+    return;
+  }
+  if (tipo === "oral") {
+    state.voz.oral.tema = numero;
+    startOral();
+    scrollQuizCard("#quizOralCard");
+    return;
+  }
+  toast("Sesión no reconocida: el plan se ha recalculado, " +
+    "vuelve a abrirlo.");
+  render();
+}
+
 function tribunalArmarTimer() {
   stopTribunalTimer();
   if (typeof setInterval !== "undefined") {
@@ -12567,6 +13260,7 @@ function render() {
       html += bloquesFalladasCard();
       html += planCard();
       html += calendarioCard();
+      html += ultimaSemanaCard();
       html += estadisticasCard();
       html += cuadernoCard();
       html += pdfCard();
@@ -12592,7 +13286,7 @@ function render() {
         }).join("") + "</section>";
     }
     html += "<section class=\"card\"><h3>Privacidad</h3>" +
-      "<p class=\"muted\">El juego es solo tuyo y no sale de este dispositivo: tu lista de repaso de oposiciones (solo los identificadores de las preguntas falladas y cuántas veces), tu plan de estudio (progreso y tiempo por tema, historial de simulacros, tarjetas del glosario marcadas, fallos de ortografía, autoevaluación del comentario guiado, diario por días, racha y objetivo, partidas de ahorcado, autoevaluaciones de desarrollo y de examen oral, registro de dictado y sesiones de repaso en el coche —nunca audio ni transcripciones— registro de lengua: oraciones de sintaxis completadas y ejercicios de morfología fallados, y registro de literatura: preguntas de relación acertadas o falladas y puntos clave de comparaciones y textos comentados —nunca tus borradores—, tu calendario hasta el examen con los temas marcados como hechos, la penalización elegida para el simulacro y tus intentos de modo tribunal —tema, tiempos, nota orientativa y valoración por apartado, nunca tus notas de preparación—) se guarda cifrado con tu clave, y las mejores puntuaciones se guardan sin cifrar en este dispositivo. " + esc(REVIEW_BACKUP_NOTE) + " Nada se envía a ningún servidor.</p></section>";
+      "<p class=\"muted\">El juego es solo tuyo y no sale de este dispositivo: tu lista de repaso de oposiciones (solo los identificadores de las preguntas falladas y cuántas veces), tu plan de estudio (progreso y tiempo por tema, historial de simulacros, tarjetas del glosario marcadas, fallos de ortografía, autoevaluación del comentario guiado, diario por días, racha y objetivo, partidas de ahorcado, autoevaluaciones de desarrollo y de examen oral, registro de dictado y sesiones de repaso en el coche —nunca audio ni transcripciones— registro de lengua: oraciones de sintaxis completadas y ejercicios de morfología fallados, y registro de literatura: preguntas de relación acertadas o falladas y puntos clave de comparaciones y textos comentados —nunca tus borradores—, tu calendario hasta el examen con los temas marcados como hechos, la penalización elegida para el simulacro y tus intentos de modo tribunal —tema, tiempos, nota orientativa y valoración por apartado, nunca tus notas de preparación—; tu plan de última semana se recalcula en pantalla desde esos datos y no guarda nada nuevo salvo la fecha de examen si la fijas ahí) se guarda cifrado con tu clave, y las mejores puntuaciones se guardan sin cifrar en este dispositivo. " + esc(REVIEW_BACKUP_NOTE) + " Nada se envía a ningún servidor.</p></section>";
     rootEl.innerHTML = html;
     return;
   }
@@ -12957,6 +13651,15 @@ function onClick(e) {
   }
   if (action === "cal-guardar") { guardarCalendarioAccion(); return; }
   if (action === "cal-borrar") { borrarCalendarioAccion(); return; }
+  if (action === "ultima-guardar-fecha") {
+    guardarFechaExamenAccion(); return;
+  }
+  if (action === "ultima-sesion") {
+    ultimaSesionAccion(t.getAttribute("data-quiz-tipo"),
+      t.getAttribute("data-quiz-tema"),
+      t.getAttribute("data-quiz-apartado"));
+    return;
+  }
   if (action === "cal-estudiar") {
     var calTema = Number(t.getAttribute("data-quiz-tema"));
     if (!temaCompleto(calTema)) return;
@@ -13357,6 +14060,11 @@ function onClick(e) {
 function onChange(e) {
   var t = e.target;
   if (!t) return;
+  if (t.id === "quizUltimaExamen") {
+    state.ultimaSemana.fechaDraft = t.value || "";
+    state.ultimaSemana.error = "";
+    return;
+  }
   if (t.id === "quizTribunalTema") {
     var tbTema = Number(t.value);
     if (tbTema !== 0 && !temaCompleto(tbTema)) return;
@@ -13836,6 +14544,7 @@ function mount(root, deps) {
   state.final144 = final144EstadoInicial();
   stopTribunalTimer();
   state.tribunal = tribunalEstadoInicial();
+  state.ultimaSemana = ultimaSemanaEstadoInicial();
   state.filtroFalladas = null;
   state.filtroEtiqueta = "";
   state.literatura = literaturaEstadoInicial();
@@ -14036,6 +14745,8 @@ window.MiDiaQuiz = Object.freeze({
   guionTribunal: guionTribunal,
   recordTribunal: recordTribunal,
   tribunalResumen: tribunalResumen,
+  planUltimaSemana: planUltimaSemana,
+  fijarFechaExamen: fijarFechaExamen,
   penalizacionDe: penalizacionDe,
   setPenalizacion: setPenalizacion,
   recordComparacion: recordComparacion,
