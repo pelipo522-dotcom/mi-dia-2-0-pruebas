@@ -1,6 +1,6 @@
 "use strict";
 (() => {
-const APP_BUILD="2.0.0-test.131";
+const APP_BUILD="2.0.0-test.132";
 let updateAvailableBuild=null,updateDismissed=false;
 /* Festivos calculados por año (test.106): year.js reproduce la lista oficial 2027 y calcula otros años declarándolo. */
 const officialHolidays2027=globalThis.MiDiaYear?globalThis.MiDiaYear.holidaysForYear(2027):[];
@@ -2272,7 +2272,7 @@ async function removeItem(k,id){const col=collections[k]||k;const a=records(col)
    cifrar (midia20_data), los tipos de cambio (mi-dia-currency-rates-v1)
    y las mejores puntuaciones de los juegos (mi-dia-memory-best,
    mi-dia-quiz-best). El borrado es total, así que van todas fuera. */
-const WIPE_LOCAL_STORAGE_KEYS=["midia20_data","mi-dia-currency-rates-v1","mi-dia-memory-best","mi-dia-quiz-best","mi-dia-quiz-best-oposiciones","mi-dia-quiz-review-oposiciones","mi-dia-palabra-diaria-v1","mi-dia-games-best-v1"];
+const WIPE_LOCAL_STORAGE_KEYS=["midia20_data","mi-dia-currency-rates-v1","mi-dia-memory-best","mi-dia-quiz-best","mi-dia-quiz-best-oposiciones","mi-dia-quiz-review-oposiciones","mi-dia-quiz-estudio-oposiciones","mi-dia-palabra-diaria-v1","mi-dia-games-best-v1"];
 /* Borra el registro de seguridad (keyEnvelope, clave "auth" del store
    "security") antes del deleteDatabase, para que la contraseña maestra
    no sobreviva si el borrado de la base queda bloqueado (test.101, A-14).

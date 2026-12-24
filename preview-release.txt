@@ -1,9 +1,16 @@
 Mi Todo — preview-release
 Fecha: 2026-12-24
-Build: 2.0.0-test.131
+Build: 2.0.0-test.132
 Rama: mi-dia-2-0
 
-Cambios de esta versión (visor de PDF en Audiolibro y en Documentos y archivos):
+Cambios de esta versión (simulacro de examen, examen por bloques, solo falladas y plan de estudio):
+- Quiz → Oposiciones → «Simulacro de examen»: preguntas mezcladas de los 48 temas completos cargados (los temas aún no recibidos no entran), número configurable (25, 50 u 80) y tiempo configurable (sin límite, 30, 60 o 90 minutos) con cuenta atrás visible, aviso en el último minuto y entrega automática al agotarse el tiempo. Sin corrección hasta entregar, como un examen real: puedes cambiar respuestas y moverte entre preguntas. Al entregar, nota X de N con porcentaje y revisión de cada fallo con tu respuesta, la correcta y la explicación. Las falladas y las dejadas en blanco entran en tu repaso espaciado, y la nota queda en el historial de simulacros (fecha, nota y temas que salieron), guardado cifrado en tu dispositivo.
+- Quiz → Oposiciones → «Examen por bloques y solo falladas»: examen con el mismo formato limitado a los temas completos de cada bloque del temario (Lengua y gramática, Texto/géneros/retórica, Medieval y Siglos de Oro, Del siglo XVIII a hoy), y modo «solo falladas de todos los temas» con corrección inmediata para sacarlas de tu repaso acertándolas.
+- Quiz → Oposiciones → «Mi plan de estudio»: progreso por tema completo (preguntas vistas, aciertos, falladas pendientes, última vez estudiado y tiempo acumulado), temas recomendados hoy por falladas pendientes y temas completos aún sin tocar, y temporizador de estudio por tema (iniciar, pausar, terminar y guardar). El progreso se registra desde esta versión, sin inventar lo anterior: donde no haya datos se declara «sin datos aún». Todo se guarda cifrado solo en tu iPhone, como el repaso.
+- Tus datos no se tocan: identificadores, repaso guardado, mejores puntuaciones y posiciones de escucha intactos; prueba de actualización desde test.131 con datos ficticios en la suite.
+- Service Worker actualizado a v202.
+
+Cambios de la versión anterior (visor de PDF en Audiolibro y en Documentos y archivos):
 - Audiolibro → Mi biblioteca: cada documento tiene ahora el botón «👁 Ver PDF», que abre el PDF original guardado cifrado en tu dispositivo en un visor dentro de la app, empezando por tu página de escucha. Al pulsar «Volver» sigues exactamente donde estabas: ni la posición ni el estado de lectura se tocan, y no hay que volver a subir el archivo.
 - Documentos y archivos: los PDF guardados se abren con «Ver PDF» en el mismo visor, tanto en los adjuntos de «Mis documentos» como en la «Biblioteca de archivos». El resto de formatos mantiene su vista previa o descarga de siempre, declarado en la propia pantalla.
 - Visor: página anterior/siguiente con indicador «Página X de N», ir a una página concreta, zoom (acercar, alejar y «Ajustar»), descargar el archivo y reconocer texto (OCR local) sin salir del visor. Se dibuja con el PDF.js empaquetado, todo local; si un PDF no se puede abrir (dañado o con contraseña) el error se ve dentro del visor, nunca en silencio. La antigua vista previa de PDF en un marco, que en iPhone solo mostraba la primera página, queda sustituida por este visor en toda la app.
