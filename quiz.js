@@ -45,7 +45,24 @@
    cifrar. Nada se envía
    a ningún servidor: el módulo no hace
    ninguna petición de red y funciona sin conexión. No usa diálogos
-   nativos del navegador. */
+   nativos del navegador.
+   Simulacro, examen por bloques, solo falladas y plan de estudio
+   (test.132): el simulacro mezcla solo preguntas de los temas
+   completos cargados (los 48 recibidos), con número y tiempo
+   configurables, corrección solo al entregar (manual o automática
+   al agotarse el tiempo) y revisión de fallos; las falladas y las
+   dejadas en blanco entran en el repaso espaciado. El examen por
+   bloques usa los bloques existentes limitados a sus temas
+   completos, y «solo falladas» reúne las pendientes de todos los
+   temas con corrección inmediata. El plan de estudio registra
+   desde test.132 (sin inventar progreso anterior: sin datos se
+   declara «sin datos aún») preguntas vistas, aciertos, última vez
+   y tiempo de estudio por tema completo, recomienda temas por
+   falladas pendientes y temas sin tocar, y guarda el historial de
+   simulacros. Todo ello vive cifrado en localStorage con la clave
+   de la sesión (clave «mi-dia-quiz-estudio-oposiciones», propósito
+   «quiz-estudio-oposiciones»), igual que el repaso; sin
+   MiDiaSecurity (pruebas) se guarda en claro como el resto. */
 (function () {
 "use strict";
 
@@ -58,6 +75,10 @@ var QUESTIONS_PER_GAME = 10;
 var BEST_KEY = "mi-dia-quiz-best";
 var BEST_KEY_OPOSICIONES = "mi-dia-quiz-best-oposiciones";
 var REVIEW_KEY_OPOSICIONES = "mi-dia-quiz-review-oposiciones";
+var STUDY_KEY_OPOSICIONES = "mi-dia-quiz-estudio-oposiciones";
+var STUDY_PURPOSE = "quiz-estudio-oposiciones";
+var EXAM_COUNTS = [25, 50, 80];
+var EXAM_MINUTES = [0, 30, 60, 90];
 
 /* Títulos cortos de los 72 temas del temario oficial estatal de Lengua
    Castellana y Literatura (Profesores de Enseñanza Secundaria), anexo
@@ -1310,7 +1331,8 @@ function saveBestScore(storage, score, mode) {
    estudio de baja sensibilidad y se guarda cifrado (ver abajo). */
 
 var OPOS_IDS = {};
-OPOS_QUESTIONS.forEach(function (q) { OPOS_IDS[q.id] = true; });
+var OPOS_BY_ID = {};
+OPOS_QUESTIONS.forEach(function (q) { OPOS_IDS[q.id] = true; OPOS_BY_ID[q.id] = q; });
 
 /* Deja la lista en forma válida: descarta entradas sin id conocido,
    duplicados y valores imposibles, y la acota al tamaño del banco.
@@ -1478,7 +1500,8 @@ async function loadReviewAsync(storage, security) {
    localStorage cifrado con la clave de esta instalación y las
    puntuaciones/palabra diaria en localStorage de este dispositivo;
    ninguno entra en la copia cifrada ni en las instantáneas. */
-var REVIEW_BACKUP_NOTE = "Tu lista de repaso de oposiciones, tus mejores puntuaciones " +
+var REVIEW_BACKUP_NOTE = "Tu lista de repaso de oposiciones, tu plan de estudio " +
+  "(progreso, tiempo por tema e historial de simulacros), tus mejores puntuaciones " +
   "y tu partida de la palabra diaria (en Juegos) viven solo en este dispositivo: " +
   "no entran en la copia cifrada ni en las instantáneas automáticas. Si cambias de " +
   "iPhone o recreas la protección, el repaso y las puntuaciones empezarán de cero.";
@@ -1554,6 +1577,286 @@ function todayIso() {
   return d.getFullYear() + "-" + m + "-" + day;
 }
 
+
+/* ---------- Simulacro, bloques, falladas y plan (test.132) ----------
+   Funciones puras. El simulacro y el examen por bloques salen solo
+   de los temas completos cargados (preguntas op<N>p-* de
+   TEMAS_COMPLETOS); nunca de las genéricas de temas no recibidos. */
+
+function temasCompletosNumeros() {
+  return TEMAS_COMPLETOS.map(function (t) { return t.numero; });
+}
+
+/* Temas completos dentro de un bloque existente (o todos si blockId
+   es "todos"/vacío). Bloque desconocido: lista vacía. */
+function temasCompletosEnBloque(blockId) {
+  if (!blockId || blockId === "todos") return temasCompletosNumeros();
+  var found = null;
+  BLOCKS.forEach(function (b) { if (b.id === blockId) found = b; });
+  if (!found) return [];
+  return temasCompletosNumeros().filter(function (n) {
+    return n >= found.from && n <= found.to;
+  });
+}
+
+function poolTemasCompletos(numeros) {
+  var set = {};
+  (numeros || []).forEach(function (n) { set[Number(n)] = true; });
+  return OPOS_QUESTIONS.filter(function (q) {
+    return set[q.topic] && q.id.indexOf("op" + q.topic + "p-") === 0;
+  });
+}
+
+/* Mezcla preguntas de los temas completos (de todos, o de los del
+   bloque indicado) sin repetir, repartiendo el azar entre temas:
+   baraja el banco completo del ámbito y corta. */
+function pickSimulacro(n, blockId, rng) {
+  var count = Number(n);
+  if (!Number.isFinite(count) || count < 1) count = 50;
+  var pool = poolTemasCompletos(temasCompletosEnBloque(blockId));
+  return shuffleCopy(pool, rng).slice(0, Math.min(Math.floor(count), pool.length));
+}
+
+/* Solo falladas de todos los temas, en orden de entrada al repaso. */
+function pickFalladas(review, n) {
+  var count = Number(n);
+  if (!Number.isFinite(count) || count < 1) count = 80;
+  var out = [];
+  normalizeReview(review).forEach(function (entry) {
+    if (OPOS_BY_ID[entry.id]) out.push(OPOS_BY_ID[entry.id]);
+  });
+  return out.slice(0, Math.min(Math.floor(count), out.length));
+}
+
+/* Corrige un examen entregado: answers[i] es la opción elegida o -1
+   si quedó en blanco (cuenta como fallo). Devuelve nota, porcentaje
+   y la lista de fallos con lo necesario para revisarlos. */
+function gradeExam(questions, answers) {
+  var list = Array.isArray(questions) ? questions : [];
+  var given = Array.isArray(answers) ? answers : [];
+  var correct = 0, blank = 0, failures = [], temas = {}, temasList = [];
+  list.forEach(function (q, i) {
+    if (q.topic && !temas[q.topic]) { temas[q.topic] = true; temasList.push(q.topic); }
+    var chosen = Number.isFinite(given[i]) ? Math.floor(given[i]) : -1;
+    if (chosen < 0 || chosen >= q.options.length) { blank++; chosen = -1; }
+    if (chosen === q.answer) { correct++; return; }
+    failures.push({ index: i, id: q.id, topic: q.topic || 0,
+      topicTitle: q.topicTitle || "", apartado: q.apartado || "",
+      q: q.q, options: q.options.slice(), answer: q.answer,
+      chosen: chosen, explanation: q.explanation || "" });
+  });
+  temasList.sort(function (a, b) { return a - b; });
+  return { correct: correct, total: list.length, blank: blank,
+    percent: list.length ? Math.round((correct / list.length) * 100) : 0,
+    failures: failures, temas: temasList };
+}
+
+function emptyStudyData() { return { v: 1, temas: {}, simulacros: [] }; }
+
+function studyInt(value, max) {
+  var n = Number(value);
+  if (!Number.isFinite(n) || n < 0) return 0;
+  return Math.min(Math.floor(n), max);
+}
+
+/* Deja los datos de estudio en forma válida: solo temas completos,
+   contadores imposibles recortados, historial acotado a 100. Lo que
+   no encaje se descarta sin tocar el resto. */
+function normalizeStudyData(data) {
+  var out = emptyStudyData();
+  if (!data || typeof data !== "object" || Array.isArray(data)) return out;
+  var valid = {};
+  temasCompletosNumeros().forEach(function (n) { valid[n] = true; });
+  if (data.temas && typeof data.temas === "object") {
+    Object.keys(data.temas).forEach(function (key) {
+      var numero = Number(key);
+      if (!valid[numero]) return;
+      var t = data.temas[key] || {};
+      var seen = studyInt(t.seen, 1000000);
+      var correct = Math.min(studyInt(t.correct, 1000000), seen);
+      var seconds = studyInt(t.seconds, 100000000);
+      var last = typeof t.last === "string" && /^\d{4}-\d{2}-\d{2}/.test(t.last)
+        ? t.last.slice(0, 30) : "";
+      if (seen || seconds || last) {
+        out.temas[String(numero)] = { seen: seen, correct: correct,
+          seconds: seconds, last: last };
+      }
+    });
+  }
+  if (Array.isArray(data.simulacros)) {
+    data.simulacros.forEach(function (entry) {
+      if (!entry || typeof entry !== "object") return;
+      var total = studyInt(entry.total, 10000);
+      if (!total) return;
+      var correct = Math.min(studyInt(entry.correct, 10000), total);
+      var temas = [];
+      if (Array.isArray(entry.temas)) {
+        entry.temas.forEach(function (n) {
+          n = Number(n);
+          if (valid[n] && temas.indexOf(n) < 0) temas.push(n);
+        });
+        temas.sort(function (a, b) { return a - b; });
+      }
+      out.simulacros.push({
+        date: typeof entry.date === "string" ? entry.date.slice(0, 30) : "",
+        kind: entry.kind === "bloque" ? "bloque" : "simulacro",
+        label: typeof entry.label === "string" ? entry.label.slice(0, 120) : "",
+        correct: correct, total: total,
+        percent: Math.round((correct / total) * 100),
+        temas: temas.slice(0, 72),
+        minutes: studyInt(entry.minutes, 10000),
+        auto: entry.auto === true
+      });
+    });
+    out.simulacros = out.simulacros.slice(-100);
+  }
+  return out;
+}
+
+function studyTemaEntry(data, numero) {
+  var key = String(Number(numero));
+  if (!data.temas[key]) data.temas[key] = { seen: 0, correct: 0, seconds: 0, last: "" };
+  return data.temas[key];
+}
+
+/* Registra una respuesta en el progreso del tema (copia nueva). Los
+   temas que no son completos no entran en el plan. */
+function recordStudyAnswer(data, numero, correct, iso) {
+  var out = normalizeStudyData(data);
+  if (!temaCompleto(numero)) return out;
+  var entry = studyTemaEntry(out, numero);
+  entry.seen += 1;
+  if (correct) entry.correct += 1;
+  if (typeof iso === "string" && iso) entry.last = iso.slice(0, 30);
+  return out;
+}
+
+function addStudySeconds(data, numero, seconds, iso) {
+  var out = normalizeStudyData(data);
+  if (!temaCompleto(numero)) return out;
+  var add = studyInt(seconds, 86400);
+  if (!add) return out;
+  var entry = studyTemaEntry(out, numero);
+  entry.seconds += add;
+  if (typeof iso === "string" && iso) entry.last = iso.slice(0, 30);
+  return out;
+}
+
+function addSimulacroHistory(data, entry) {
+  var out = normalizeStudyData(data);
+  out.simulacros.push(entry);
+  return normalizeStudyData(out);
+}
+
+/* Falladas pendientes por tema completo, desde la lista de repaso.
+   El repaso guardado no trae fechas, así que todas las pendientes se
+   consideran para repasar hoy y así se declara en pantalla. */
+function pendingByTema(review) {
+  var counts = {};
+  normalizeReview(review).forEach(function (entry) {
+    var q = OPOS_BY_ID[entry.id];
+    if (q && temaCompleto(q.topic) && q.id.indexOf("op" + q.topic + "p-") === 0) {
+      counts[q.topic] = (counts[q.topic] || 0) + 1;
+    }
+  });
+  return counts;
+}
+
+function studyRecommendations(data, review) {
+  var study = normalizeStudyData(data);
+  var pending = pendingByTema(review);
+  var repaso = Object.keys(pending).map(function (key) {
+    return { tema: Number(key), pending: pending[key] };
+  }).sort(function (a, b) { return b.pending - a.pending || a.tema - b.tema; });
+  var sinTocar = temasCompletosNumeros().filter(function (numero) {
+    var t = study.temas[String(numero)];
+    return !pending[numero] && (!t || (!t.seen && !t.seconds));
+  });
+  var pendientesTotal = 0;
+  repaso.forEach(function (r) { pendientesTotal += r.pending; });
+  return { repaso: repaso.slice(0, 5), sinTocar: sinTocar,
+    pendientesTotal: pendientesTotal };
+}
+
+function formatDuration(seconds) {
+  var total = studyInt(seconds, 100000000);
+  if (total < 60) return total + " s";
+  var minutes = Math.floor(total / 60);
+  if (minutes < 60) return minutes + " min";
+  var hours = Math.floor(minutes / 60);
+  var rest = minutes % 60;
+  return hours + " h" + (rest ? " " + String(rest).padStart(2, "0") + " min" : "");
+}
+
+function formatClock(totalSeconds) {
+  var total = Math.max(0, Math.floor(Number(totalSeconds) || 0));
+  var h = Math.floor(total / 3600), m = Math.floor((total % 3600) / 60), sec = total % 60;
+  var mm = String(m).padStart(2, "0"), ss = String(sec).padStart(2, "0");
+  return h ? h + ":" + mm + ":" + ss : mm + ":" + ss;
+}
+
+function formatStudyDate(iso) {
+  if (typeof iso !== "string") return "";
+  var m = iso.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}))?/);
+  if (!m) return "";
+  return m[3] + "/" + m[2] + "/" + m[1] + (m[4] ? " · " + m[4] + ":" + m[5] : "");
+}
+
+/* Guardado cifrado del plan/historial, mismo patrón que el repaso:
+   con MiDiaSecurity nunca cae a claro si cifrar falla. */
+async function saveStudyAsync(storage, data, security) {
+  var clean = normalizeStudyData(data);
+  try {
+    if (!storage || typeof storage.setItem !== "function") return false;
+    if (!hasSecurityCrypto(security)) {
+      storage.setItem(STUDY_KEY_OPOSICIONES, JSON.stringify(clean));
+      return true;
+    }
+    var envelope = await security.encryptLocalJson(
+      clean, STUDY_PURPOSE, STUDY_KEY_OPOSICIONES);
+    storage.setItem(STUDY_KEY_OPOSICIONES,
+      JSON.stringify({ v: 1, encrypted: true, envelope: envelope }));
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+async function loadStudyAsync(storage, security) {
+  var out = { data: null, warning: "" };
+  try {
+    if (!storage || typeof storage.getItem !== "function") {
+      out.warning = "No se pudo leer tu plan de estudio guardado en este dispositivo; empezará de cero.";
+      return out;
+    }
+    var raw = storage.getItem(STUDY_KEY_OPOSICIONES);
+    if (!raw) { out.data = emptyStudyData(); return out; }
+    var parsed = JSON.parse(raw);
+    if (isEncryptedReview(parsed)) {
+      if (!hasSecurityCrypto(security)) {
+        out.warning = "Tu plan de estudio guardado está cifrado y no se puede leer sin desbloquear Mi Todo; no se ha tocado.";
+        return out;
+      }
+      var plain = await security.decryptLocalJson(
+        parsed.envelope, STUDY_PURPOSE, STUDY_KEY_OPOSICIONES);
+      out.data = normalizeStudyData(plain);
+      return out;
+    }
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+      out.data = normalizeStudyData(parsed);
+      return out;
+    }
+    out.warning = "Tu plan de estudio guardado no tiene un formato válido; empezará de cero y no se ha tocado lo guardado.";
+    return out;
+  } catch (e) {
+    out.data = null;
+    out.warning = "No se pudo leer tu plan de estudio guardado en este dispositivo; empezará de cero y lo guardado no se ha tocado.";
+    return out;
+  }
+}
+
+function nowIso() { return new Date().toISOString(); }
+
 /* ---------- Interfaz ---------- */
 var api = {};
 var rootEl = null;
@@ -1580,9 +1883,24 @@ var state = {
   reviewWarning: "",
   reviewLoading: false,
   reviewUnreadable: false,
+  exam: null,
+  examCount: 50,
+  examMinutes: 60,
+  blockExam: "lengua",
+  blockCount: 25,
+  blockMinutes: 30,
+  study: { v: 1, temas: {}, simulacros: [] },
+  studyLoading: false,
+  studyWarning: "",
+  studyUnreadable: false,
+  studyTema: 1,
+  studyTimer: { running: false, paused: false, tema: 1, startedAt: 0, sessionSeconds: 0 },
   audio: { tema: 1, kind: "", chunks: [], index: 0, playing: false, paused: false, rate: 1, voiceURI: "", status: "", error: "" }
 };
 var reviewWriteChain = Promise.resolve();
+var studyWriteChain = Promise.resolve();
+var examTimerId = null;
+var studyTimerId = null;
 
 /* MiDiaSecurity de la app (cifrado con la clave de la sesión) o el
    inyectado en deps para las pruebas. Sin él no hay clave y se usa
@@ -1670,6 +1988,229 @@ function persistReview() {
   });
 }
 
+
+/* Guarda el plan/historial cifrado, encadenado como el repaso. Si lo
+   guardado no se pudo leer no se sobrescribe; si guardar falla se
+   avisa y los datos siguen vivos en la sesión. */
+function persistStudy() {
+  if (state.studyUnreadable) {
+    toast("Tu plan de estudio guardado no se pudo leer y no se sobrescribirá; el de esta sesión seguirá activo hasta cerrar.");
+    return;
+  }
+  if (typeof localStorage === "undefined") {
+    toast("No se pudo guardar tu plan de estudio en este dispositivo; seguirá activo en esta sesión.");
+    return;
+  }
+  var snapshot = normalizeStudyData(state.study);
+  var security = securityHook();
+  studyWriteChain = studyWriteChain.then(function () {
+    return saveStudyAsync(localStorage, snapshot, security);
+  }).then(function (saved) {
+    if (!saved) toast("No se pudo guardar tu plan de estudio en este dispositivo; seguirá activo en esta sesión.");
+  }).catch(function () {
+    toast("No se pudo guardar tu plan de estudio en este dispositivo; seguirá activo en esta sesión.");
+  });
+}
+
+function recordProgress(question, correct) {
+  if (!question || !temaCompleto(question.topic)) return;
+  if (question.id.indexOf("op" + question.topic + "p-") !== 0) return;
+  state.study = recordStudyAnswer(state.study, question.topic, correct, nowIso());
+  persistStudy();
+}
+
+/* ---------- Examen (simulacro / por bloques) ---------- */
+function stopExamTimer() {
+  if (examTimerId !== null && typeof clearInterval !== "undefined") clearInterval(examTimerId);
+  examTimerId = null;
+}
+function examClockText() {
+  var exam = state.exam;
+  if (!exam) return "";
+  if (!exam.minutes) {
+    return "Sin límite de tiempo · llevas " +
+      formatClock((Date.now() - exam.startedAt) / 1000);
+  }
+  var left = Math.max(0, Math.round((exam.deadline - Date.now()) / 1000));
+  return "⏱ Tiempo restante: " + formatClock(left) +
+    (left <= 60 && left > 0 ? " · ¡Último minuto!" : "");
+}
+function examTick() {
+  var exam = state.exam;
+  if (!exam || exam.submitted) { stopExamTimer(); return; }
+  if (exam.minutes && Date.now() >= exam.deadline) { submitExam(true); return; }
+  if (exam.minutes && !exam.warned &&
+      exam.deadline - Date.now() <= 60000) {
+    exam.warned = true;
+    toast("Queda 1 minuto de examen. Al agotarse el tiempo se entregará automáticamente.");
+  }
+  var el = rootEl && rootEl.querySelector ? rootEl.querySelector("#quizExamClock") : null;
+  if (el) el.textContent = examClockText();
+}
+function startExam(kind) {
+  var isBlock = kind === "bloque";
+  var count = isBlock ? state.blockCount : state.examCount;
+  var minutes = isBlock ? state.blockMinutes : state.examMinutes;
+  var blockId = isBlock ? state.blockExam : "todos";
+  var picked = pickSimulacro(count, blockId, null);
+  if (!picked.length) {
+    toast("No hay temas completos cargados en ese ámbito todavía.");
+    return;
+  }
+  stopExamTimer();
+  var blockLabel = "";
+  BLOCKS.forEach(function (b) { if (b.id === blockId) blockLabel = b.label; });
+  state.exam = {
+    kind: isBlock ? "bloque" : "simulacro",
+    label: isBlock ? "Examen por bloques · " + blockLabel : "Simulacro de examen",
+    questions: picked.map(function (q) { return shuffleOptions(q); }),
+    answers: picked.map(function () { return -1; }),
+    index: 0, minutes: minutes, startedAt: Date.now(),
+    deadline: minutes ? Date.now() + minutes * 60000 : 0,
+    submitted: false, auto: false, warned: false, result: null
+  };
+  state.questions = [];
+  state.finished = false;
+  state.answered = false;
+  state.chosen = -1;
+  if (typeof setInterval !== "undefined") examTimerId = setInterval(examTick, 500);
+  render();
+}
+function submitExam(auto) {
+  var exam = state.exam;
+  if (!exam || exam.submitted) return;
+  stopExamTimer();
+  exam.submitted = true;
+  exam.auto = !!auto;
+  var result = gradeExam(exam.questions, exam.answers);
+  exam.result = result;
+  /* Corrección al entregar: falladas y en blanco entran en el repaso
+     espaciado; las acertadas salen si estaban pendientes. */
+  exam.questions.forEach(function (q, i) {
+    var chosen = exam.answers[i];
+    var correct = chosen === q.answer;
+    state.reviewOposiciones = updateReview(state.reviewOposiciones, q.id, correct);
+    if (chosen >= 0) {
+      state.study = recordStudyAnswer(state.study, q.topic, correct, nowIso());
+    }
+  });
+  persistReview();
+  state.study = addSimulacroHistory(state.study, {
+    date: nowIso(), kind: exam.kind, label: exam.label,
+    correct: result.correct, total: result.total, percent: result.percent,
+    temas: result.temas, minutes: exam.minutes, auto: exam.auto
+  });
+  persistStudy();
+  if (auto) {
+    toast("⏱ Se acabó el tiempo: tu examen se ha entregado automáticamente. Nota: " +
+      result.correct + " de " + result.total + " (" + result.percent + " %).");
+  }
+  render();
+}
+function abandonExam() {
+  var exam = state.exam;
+  if (!exam || exam.submitted) { state.exam = null; render(); return; }
+  var done = function () { stopExamTimer(); state.exam = null; render(); };
+  if (api.confirm) {
+    Promise.resolve(api.confirm(
+      "¿Abandonar el examen sin entregar? No se guardará nota ni entrarán falladas en tu repaso.",
+      "Abandonar examen")).then(function (ok) { if (ok) done(); })
+      .catch(function () { toast("No se pudo abrir la confirmación; el examen sigue en curso."); });
+  } else done();
+}
+function deliverExam() {
+  var exam = state.exam;
+  if (!exam || exam.submitted) return;
+  var blank = exam.answers.filter(function (a) { return a < 0; }).length;
+  if (!blank || !api.confirm) { submitExam(false); return; }
+  Promise.resolve(api.confirm(
+    "Te quedan " + blank + (blank === 1 ? " pregunta" : " preguntas") +
+    " en blanco; cuentan como fallo y entrarán en tu repaso. ¿Entregar así?",
+    "Entregar examen")).then(function (ok) { if (ok) submitExam(false); })
+    .catch(function () { toast("No se pudo abrir la confirmación; el examen sigue en curso."); });
+}
+
+/* ---------- Temporizador de estudio ---------- */
+function studyElapsedSeconds() {
+  var t = state.studyTimer;
+  var live = t.running && t.startedAt
+    ? Math.floor((Date.now() - t.startedAt) / 1000) : 0;
+  return t.sessionSeconds + Math.max(0, live);
+}
+/* Vuelca lo acumulado al total del tema (cifrado) y, si sigue en
+   marcha, reinicia el tramo para no perder más que unos segundos si
+   se sale de la pantalla. */
+function flushStudyTimer(keepRunning) {
+  var t = state.studyTimer;
+  var elapsed = studyElapsedSeconds();
+  var already = t.flushedSeconds || 0;
+  var add = elapsed - already;
+  if (add > 0) {
+    state.study = addStudySeconds(state.study, t.tema, add, nowIso());
+    persistStudy();
+    t.flushedSeconds = elapsed;
+  }
+  if (keepRunning && t.running) {
+    t.sessionSeconds = elapsed;
+    t.startedAt = Date.now();
+  }
+}
+function stopStudyInterval() {
+  if (studyTimerId !== null && typeof clearInterval !== "undefined") clearInterval(studyTimerId);
+  studyTimerId = null;
+}
+function studyTick() {
+  var t = state.studyTimer;
+  if (!t.running) { stopStudyInterval(); return; }
+  var elapsed = studyElapsedSeconds();
+  if (elapsed - (t.flushedSeconds || 0) >= 15) flushStudyTimer(true);
+  var el = rootEl && rootEl.querySelector ? rootEl.querySelector("#quizStudyClock") : null;
+  if (el) el.textContent = formatClock(studyElapsedSeconds());
+}
+function startStudyTimer() {
+  var t = state.studyTimer;
+  if (t.running) return;
+  if (!t.paused || t.tema !== state.studyTema) {
+    t.sessionSeconds = 0;
+    t.flushedSeconds = 0;
+  }
+  t.tema = state.studyTema;
+  t.running = true;
+  t.paused = false;
+  t.startedAt = Date.now();
+  stopStudyInterval();
+  if (typeof setInterval !== "undefined") studyTimerId = setInterval(studyTick, 500);
+  render();
+}
+function pauseStudyTimer() {
+  var t = state.studyTimer;
+  if (!t.running) return;
+  t.sessionSeconds = studyElapsedSeconds();
+  t.running = false;
+  t.paused = true;
+  t.startedAt = 0;
+  stopStudyInterval();
+  flushStudyTimer(false);
+  render();
+}
+function finishStudyTimer() {
+  var t = state.studyTimer;
+  var elapsed = studyElapsedSeconds();
+  t.sessionSeconds = elapsed;
+  t.running = false;
+  t.paused = false;
+  t.startedAt = 0;
+  stopStudyInterval();
+  flushStudyTimer(false);
+  toast(elapsed > 0
+    ? "⏱ Sesión guardada: " + formatDuration(elapsed) + " del tema " + t.tema +
+      " sumados a tu plan de estudio."
+    : "⏱ Temporizador terminado sin tiempo que guardar.");
+  t.sessionSeconds = 0;
+  t.flushedSeconds = 0;
+  render();
+}
+
 function startGame(kind) {
   state.gameKind = kind || "partida";
   state.gameTema = state.temaCompleto;
@@ -1678,6 +2219,8 @@ function startGame(kind) {
     picked = pickTemaCompleto(state.temaCompleto, 10, null, state.reviewOposiciones, false);
   } else if (state.mode === "oposiciones" && state.gameKind === "tema-80") {
     picked = pickTemaCompleto(state.temaCompleto, 80, null, state.reviewOposiciones, false);
+  } else if (state.mode === "oposiciones" && state.gameKind === "falladas") {
+    picked = pickFalladas(state.reviewOposiciones, 80);
   } else if (state.mode === "oposiciones" && state.gameKind === "tema-repaso") {
     picked = pickTemaCompleto(state.temaCompleto, 80, null, state.reviewOposiciones, true);
   } else if (state.mode === "oposiciones") {
@@ -2233,6 +2776,268 @@ function temaCompletoButtons() {
     "</div></div>";
 }
 
+
+/* ---------- Tarjetas de estudio (test.132) ---------- */
+function examCountOptions(selected) {
+  return EXAM_COUNTS.map(function (n) {
+    return "<option value=\"" + n + "\"" + (n === selected ? " selected" : "") +
+      ">" + n + " preguntas</option>";
+  }).join("");
+}
+function examMinutesOptions(selected) {
+  return EXAM_MINUTES.map(function (m) {
+    return "<option value=\"" + m + "\"" + (m === selected ? " selected" : "") + ">" +
+      (m ? m + " minutos" : "Sin límite de tiempo") + "</option>";
+  }).join("");
+}
+function simulacroCard() {
+  var numeros = temasCompletosNumeros();
+  var history = state.study.simulacros.slice(-8).reverse();
+  var html = "<section class=\"card\"><h3>📝 Simulacro de examen</h3>" +
+    "<p class=\"muted\">Como un examen real: preguntas mezcladas de los <b>" +
+    numeros.length + " temas completos cargados</b> (temas " + numeros.join(", ") +
+    "; los temas aún no recibidos no entran), sin corrección hasta entregar. " +
+    "Puedes cambiar tus respuestas y moverte entre preguntas. Si pones tiempo, " +
+    "verás la cuenta atrás, te avisaré en el último minuto y <b>al agotarse se " +
+    "entregará automáticamente</b>. Las falladas y las dejadas en blanco entran " +
+    "en tu repaso espaciado. No cierres el Quiz durante el examen: el borrador " +
+    "no se guarda.</p>" +
+    "<div class=\"form-grid\">" +
+    "<div class=\"field\"><label for=\"quizExamCount\">Número de preguntas</label>" +
+    "<select id=\"quizExamCount\" style=\"font-size:16px;min-height:44px\">" +
+    examCountOptions(state.examCount) + "</select></div>" +
+    "<div class=\"field\"><label for=\"quizExamMinutes\">Tiempo</label>" +
+    "<select id=\"quizExamMinutes\" style=\"font-size:16px;min-height:44px\">" +
+    examMinutesOptions(state.examMinutes) + "</select></div></div>" +
+    "<div class=\"toolbar\" style=\"flex-wrap:wrap;gap:8px\">" +
+    "<button type=\"button\" class=\"btn primary\" data-quiz-action=\"start-simulacro\" style=\"min-height:44px\">Empezar simulacro</button>" +
+    "</div>";
+  if (history.length) {
+    html += "<h4>Historial de simulacros y exámenes por bloques</h4><ul>" +
+      history.map(function (h) {
+        return "<li><b>" + h.correct + " de " + h.total + " (" + h.percent +
+          " %)</b> · " + esc(h.label || (h.kind === "bloque" ? "Examen por bloques" : "Simulacro")) +
+          (h.date ? " · " + esc(formatStudyDate(h.date)) : "") +
+          (h.minutes ? " · " + h.minutes + " min" : " · sin tiempo") +
+          (h.auto ? " · entregado por tiempo" : "") +
+          "<br><span class=\"muted\">Temas que salieron: " +
+          (h.temas.length ? h.temas.join(", ") : "sin datos") + "</span></li>";
+      }).join("") + "</ul>";
+  } else {
+    html += "<p class=\"muted\">Historial de simulacros: sin datos aún. Tu primer " +
+      "simulacro entregado quedará guardado aquí, cifrado en tu dispositivo.</p>";
+  }
+  return html + "</section>";
+}
+function bloquesFalladasCard() {
+  var pending = state.reviewOposiciones.length;
+  var blockTemas = temasCompletosEnBloque(state.blockExam);
+  var html = "<section class=\"card\"><h3>🧩 Examen por bloques y solo falladas</h3>" +
+    "<p class=\"muted\"><b>Examen por bloques:</b> mismo formato de examen " +
+    "(corrección solo al entregar), pero solo con los temas completos del bloque " +
+    "elegido. En el bloque seleccionado entran los temas completos " +
+    (blockTemas.length ? blockTemas.join(", ") : "ninguno todavía") + ".</p>" +
+    "<div class=\"form-grid\">" +
+    "<div class=\"field\"><label for=\"quizBlockExam\">Bloque del temario</label>" +
+    "<select id=\"quizBlockExam\" style=\"font-size:16px;min-height:44px\">" +
+    BLOCKS.map(function (b) {
+      return "<option value=\"" + esc(b.id) + "\"" +
+        (b.id === state.blockExam ? " selected" : "") + ">" + esc(b.label) + "</option>";
+    }).join("") + "</select></div>" +
+    "<div class=\"field\"><label for=\"quizBlockCount\">Número de preguntas</label>" +
+    "<select id=\"quizBlockCount\" style=\"font-size:16px;min-height:44px\">" +
+    examCountOptions(state.blockCount) + "</select></div>" +
+    "<div class=\"field\"><label for=\"quizBlockMinutes\">Tiempo</label>" +
+    "<select id=\"quizBlockMinutes\" style=\"font-size:16px;min-height:44px\">" +
+    examMinutesOptions(state.blockMinutes) + "</select></div></div>" +
+    "<div class=\"toolbar\" style=\"flex-wrap:wrap;gap:8px\">" +
+    "<button type=\"button\" class=\"btn primary\" data-quiz-action=\"start-bloque\" style=\"min-height:44px\">Empezar examen del bloque</button>" +
+    "</div>" +
+    "<p class=\"muted\" style=\"margin-top:14px\"><b>Solo falladas de todos los temas:</b> " +
+    (pending
+      ? "tienes <b>" + pending + (pending === 1 ? " pregunta fallada" : " preguntas falladas") +
+        "</b> pendientes entre todos los temas. Aquí salen solo ellas (hasta 80), " +
+        "con corrección inmediata: al acertarlas salen de tu repaso."
+      : "no tienes preguntas falladas pendientes ahora mismo. Cuando falles alguna, " +
+        "podrás repasar aquí solo las falladas de todos los temas.") + "</p>" +
+    "<div class=\"toolbar\" style=\"flex-wrap:wrap;gap:8px\">" +
+    "<button type=\"button\" class=\"btn secondary\" data-quiz-action=\"start-falladas\" style=\"min-height:44px\"" +
+    (pending ? "" : " disabled") + ">Repasar solo falladas (" + pending + ")</button>" +
+    "</div></section>";
+  return html;
+}
+function planCard() {
+  var rec = studyRecommendations(state.study, state.reviewOposiciones);
+  var pending = pendingByTema(state.reviewOposiciones);
+  var totalSeen = 0, totalCorrect = 0, totalSeconds = 0, conDatos = 0;
+  TEMAS_COMPLETOS.forEach(function (tema) {
+    var t = state.study.temas[String(tema.numero)];
+    if (t) {
+      totalSeen += t.seen; totalCorrect += t.correct; totalSeconds += t.seconds;
+      if (t.seen || t.seconds) conDatos++;
+    }
+  });
+  var timer = state.studyTimer;
+  var html = "<section class=\"card\"><h3>🗓️ Mi plan de estudio</h3>";
+  if (state.studyLoading) {
+    html += "<p class=\"muted\">Cargando tu plan de estudio cifrado…</p>";
+  }
+  if (state.studyWarning) {
+    html += "<p class=\"muted\" role=\"alert\">⚠️ " + esc(state.studyWarning) + "</p>";
+  }
+  html += "<p class=\"muted\">Tu progreso se registra <b>desde ahora</b> (test.132): " +
+    "lo estudiado antes no se inventa. Donde no haya datos verás «sin datos aún». " +
+    "Se cuentan las preguntas de los temas completos que respondes en prácticas, " +
+    "exámenes, simulacros y repasos, y el tiempo del temporizador de abajo. " +
+    "Todo se guarda cifrado solo en tu dispositivo.</p>" +
+    "<div class=\"stats-grid\">" +
+    "<div class=\"stat-card\"><span class=\"stat-icon\">👀</span><small>Preguntas vistas</small><strong>" + totalSeen + "</strong></div>" +
+    "<div class=\"stat-card\"><span class=\"stat-icon\">✅</span><small>Aciertos</small><strong>" + totalCorrect +
+    (totalSeen ? " (" + Math.round((totalCorrect / totalSeen) * 100) + " %)" : "") + "</strong></div>" +
+    "<div class=\"stat-card\"><span class=\"stat-icon\">🔁</span><small>Falladas pendientes</small><strong>" + rec.pendientesTotal + "</strong></div>" +
+    "<div class=\"stat-card\"><span class=\"stat-icon\">⏱️</span><small>Tiempo de estudio</small><strong style=\"font-size:15px\">" +
+    (totalSeconds ? esc(formatDuration(totalSeconds)) : "sin datos aún") + "</strong></div>" +
+    "</div>" +
+    "<h4>Temas recomendados hoy</h4>";
+  if (rec.repaso.length) {
+    html += "<p class=\"muted\">Por repaso espaciado: tus falladas pendientes se " +
+      "consideran para repasar hoy (el repaso guardado no trae fechas). Empieza por:</p><ul>" +
+      rec.repaso.map(function (r) {
+        var tema = temaCompleto(r.tema);
+        return "<li><b>Tema " + r.tema + "</b> · " + esc(tema ? tema.titulo : "") +
+          " — " + r.pending + (r.pending === 1 ? " fallada pendiente" : " falladas pendientes") + "</li>";
+      }).join("") + "</ul>";
+  } else {
+    html += "<p class=\"muted\">Sin falladas pendientes de los temas completos: " +
+      "nada vencido por repasar hoy.</p>";
+  }
+  if (rec.sinTocar.length) {
+    html += "<p class=\"muted\">Temas completos aún sin tocar (" + rec.sinTocar.length +
+      "): " + rec.sinTocar.slice(0, 10).join(", ") +
+      (rec.sinTocar.length > 10 ? "…" : "") +
+      ". Elige uno en «Tema completo» o en el temporizador y empieza por su resumen.</p>";
+  } else {
+    html += "<p class=\"muted\">Ya has tocado los " + TEMAS_COMPLETOS.length +
+      " temas completos cargados. 🎉</p>";
+  }
+  html += "<h4>⏱ Temporizador de estudio</h4>" +
+    "<div class=\"form-grid\"><div class=\"field\"><label for=\"quizStudyTema\">Tema que vas a estudiar</label>" +
+    "<select id=\"quizStudyTema\" style=\"font-size:16px;min-height:44px\"" +
+    (timer.running ? " disabled" : "") + ">" +
+    temaCompletoOptions(state.studyTema) + "</select></div></div>" +
+    "<p style=\"font-size:28px;margin:10px 0\"><b id=\"quizStudyClock\">" +
+    formatClock(studyElapsedSeconds()) + "</b> " +
+    "<span class=\"muted\" style=\"font-size:15px\">" +
+    (timer.running ? "estudiando el tema " + timer.tema + "…"
+      : timer.paused ? "en pausa (tema " + timer.tema + ")"
+      : "listo para empezar") + "</span></p>" +
+    "<div class=\"toolbar\" style=\"flex-wrap:wrap;gap:8px\">" +
+    "<button type=\"button\" class=\"btn primary\" data-quiz-action=\"study-start\" style=\"min-height:44px\"" +
+    (timer.running ? " disabled" : "") + ">" + (timer.paused ? "▶ Seguir" : "▶ Iniciar") + "</button>" +
+    "<button type=\"button\" class=\"btn secondary\" data-quiz-action=\"study-pause\" style=\"min-height:44px\"" +
+    (timer.running ? "" : " disabled") + ">⏸ Pausar</button>" +
+    "<button type=\"button\" class=\"btn secondary\" data-quiz-action=\"study-finish\" style=\"min-height:44px\"" +
+    (timer.running || timer.paused ? "" : " disabled") + ">⏹ Terminar y guardar</button>" +
+    "</div>" +
+    "<p class=\"muted\">El tiempo se suma al tema elegido y se guarda cifrado al " +
+    "pausar, al terminar y cada pocos segundos mientras corre.</p>" +
+    "<h4>Progreso por tema completo (" + conDatos + " con datos de " +
+    TEMAS_COMPLETOS.length + ")</h4>" +
+    "<details><summary style=\"min-height:44px;cursor:pointer\"><b>Ver el progreso de los " +
+    TEMAS_COMPLETOS.length + " temas</b></summary><ul>" +
+    TEMAS_COMPLETOS.map(function (tema) {
+      var t = state.study.temas[String(tema.numero)];
+      var pend = pending[tema.numero] || 0;
+      var line;
+      if (!t && !pend) line = "sin datos aún";
+      else {
+        line = (t && t.seen
+          ? t.seen + " vistas · " + t.correct + " aciertos (" +
+            Math.round((t.correct / t.seen) * 100) + " %)"
+          : "sin preguntas vistas aún") +
+          " · " + pend + (pend === 1 ? " fallada pendiente" : " falladas pendientes") +
+          " · tiempo: " + (t && t.seconds ? formatDuration(t.seconds) : "sin datos aún") +
+          " · última vez: " + (t && t.last ? formatStudyDate(t.last) : "sin datos aún");
+      }
+      return "<li><b>Tema " + tema.numero + "</b> · " + esc(tema.titulo) +
+        "<br><span class=\"muted\">" + esc(line) + "</span></li>";
+    }).join("") + "</ul></details></section>";
+  return html;
+}
+function examHtml() {
+  var exam = state.exam;
+  var html = "";
+  if (exam.submitted) {
+    var r = exam.result;
+    html += "<section class=\"card\"><h3>📝 " + esc(exam.label) + " · Resultado</h3>" +
+      (exam.auto ? "<p role=\"alert\">⏱ <b>Se acabó el tiempo y el examen se entregó automáticamente.</b></p>" : "") +
+      "<p style=\"font-size:20px\"><b>Nota: " + r.correct + " de " + r.total +
+      " (" + r.percent + " %)</b></p>" +
+      "<p class=\"muted\">Respondidas: " + (r.total - r.blank) + " · En blanco: " +
+      r.blank + " (cuentan como fallo) · Temas que salieron: " +
+      r.temas.join(", ") + ". Las falladas y las dejadas en blanco han entrado en " +
+      "tu repaso espaciado (" + state.reviewOposiciones.length +
+      " pendientes en total) y la nota ha quedado en tu historial, cifrado en tu dispositivo.</p>" +
+      "<div class=\"toolbar\" style=\"flex-wrap:wrap;gap:8px\">" +
+      "<button type=\"button\" class=\"btn primary\" data-quiz-action=\"exam-close\" style=\"min-height:44px\">Volver a Oposiciones</button>" +
+      "<button type=\"button\" class=\"btn secondary\" data-quiz-action=\"exam-repeat\" style=\"min-height:44px\">Repetir con preguntas nuevas</button>" +
+      (state.reviewOposiciones.length
+        ? "<button type=\"button\" class=\"btn secondary\" data-quiz-action=\"start-falladas\" style=\"min-height:44px\">Repasar solo falladas (" + state.reviewOposiciones.length + ")</button>"
+        : "") +
+      "</div></section>";
+    if (r.failures.length) {
+      html += "<section class=\"card\"><h3>🔍 Revisión de fallos (" + r.failures.length + ")</h3>" +
+        r.failures.map(function (f) {
+          return "<div style=\"margin:14px 0;padding-top:10px;border-top:1px solid var(--border,#ddd)\">" +
+            "<p style=\"margin:0\"><b>Pregunta " + (f.index + 1) + " · Tema " + f.topic +
+            (f.apartado ? " · Apartado " + esc(f.apartado) : "") + " · " + esc(f.topicTitle) + "</b></p>" +
+            "<p style=\"margin:6px 0\">" + esc(f.q) + "</p>" +
+            "<p class=\"muted\" style=\"margin:4px 0\">Tu respuesta: " +
+            (f.chosen < 0 ? "<b>en blanco</b>" : "«" + esc(f.options[f.chosen]) + "» ✗") + "</p>" +
+            "<p style=\"margin:4px 0\">Respuesta correcta: <b>«" + esc(f.options[f.answer]) + "» ✓</b></p>" +
+            (f.explanation ? "<p class=\"muted\" style=\"margin:4px 0\">" + esc(f.explanation) + "</p>" : "") +
+            "</div>";
+        }).join("") + "</section>";
+    } else {
+      html += "<section class=\"card\"><h3>🎉 Sin fallos</h3><p class=\"muted\">" +
+        "Has acertado todas. Nada nuevo entra en tu repaso.</p></section>";
+    }
+    return html;
+  }
+  var q = exam.questions[exam.index];
+  var answered = exam.answers.filter(function (a) { return a >= 0; }).length;
+  var progress = Math.round((answered / exam.questions.length) * 100);
+  html += "<section class=\"card\"><h3>📝 " + esc(exam.label) + "</h3>" +
+    "<p id=\"quizExamClock\" style=\"font-size:18px;margin:6px 0\"><b>" +
+    esc(examClockText()) + "</b></p>" +
+    "<p class=\"muted\">Pregunta " + (exam.index + 1) + " de " + exam.questions.length +
+    " · Respondidas " + answered + " de " + exam.questions.length +
+    " · Sin corrección hasta entregar: puedes cambiar tu respuesta.</p>" +
+    "<div class=\"progress\" style=\"margin-bottom:14px\"><span style=\"width:" + progress + "%\"></span></div>" +
+    "<p class=\"muted\" style=\"margin:0\">Tema " + q.topic +
+    (q.apartado ? " · Apartado " + esc(q.apartado) : "") + " · " + esc(q.topicTitle) + "</p>" +
+    "<p style=\"font-size:16px;line-height:1.5\"><b>" + esc(q.q) + "</b></p>" +
+    "<div class=\"list\">";
+  q.options.forEach(function (opt, i) {
+    var chosen = exam.answers[exam.index] === i;
+    html += "<button type=\"button\" class=\"btn " + (chosen ? "primary" : "secondary") +
+      " quiz-option-btn\" data-quiz-exam-option=\"" + i +
+      "\" aria-pressed=\"" + (chosen ? "true" : "false") +
+      "\" style=\"text-align:left;justify-content:flex-start;width:100%;padding:13px 16px;font-size:15px;min-height:44px\">" +
+      esc(opt) + (chosen ? " ●" : "") + "</button>";
+  });
+  html += "</div>" +
+    "<div class=\"toolbar\" style=\"flex-wrap:wrap;gap:8px;margin-top:14px\">" +
+    "<button type=\"button\" class=\"btn secondary\" data-quiz-action=\"exam-prev\" style=\"min-height:44px\"" +
+    (exam.index === 0 ? " disabled" : "") + ">← Anterior</button>" +
+    "<button type=\"button\" class=\"btn secondary\" data-quiz-action=\"exam-next\" style=\"min-height:44px\"" +
+    (exam.index === exam.questions.length - 1 ? " disabled" : "") + ">Siguiente →</button>" +
+    "<button type=\"button\" class=\"btn primary\" data-quiz-action=\"exam-deliver\" style=\"min-height:44px\">Entregar examen</button>" +
+    "<button type=\"button\" class=\"btn secondary\" data-quiz-action=\"exam-abandon\" style=\"min-height:44px\">Abandonar</button>" +
+    "</div></section>";
+  return html;
+}
+
 function render() {
   if (!rootEl) return;
   var html = "";
@@ -2241,7 +3046,8 @@ function render() {
     (opos ? "Repasa de memoria los 72 temas de Lengua Castellana y Literatura"
           : "Pon a prueba tu cultura general en partidas de 10 preguntas") +
     "</p></div></div>";
-  if (!state.questions.length || state.finished) html += modeButtons();
+  if (!state.exam && (!state.questions.length || state.finished)) html += modeButtons();
+  if (state.exam) { html += examHtml(); rootEl.innerHTML = html; return; }
   html += "<div class=\"stats-grid\">" +
     "<div class=\"stat-card\"><span class=\"stat-icon\">⭐</span><small>Puntos</small><strong>" + state.score + "</strong></div>" +
     "<div class=\"stat-card\"><span class=\"stat-icon\">✅</span><small>Aciertos</small><strong>" + state.correct + " / " + (state.questions.length || QUESTIONS_PER_GAME) + "</strong></div>" +
@@ -2255,6 +3061,7 @@ function render() {
       var total = state.questions.length;
       html += "<section class=\"card\"><h3>🎉 Resultado final</h3>" +
         "<p>" + esc(resultMessage(state.correct, total, state.mode)) + "</p>" +
+        (state.gameKind === "falladas" ? "<p><b>Repaso de solo falladas terminado.</b> Te quedan " + state.reviewOposiciones.length + " preguntas falladas pendientes entre todos los temas.</p>" : "") +
         (state.gameKind === "tema-80" ? "<p><b>Nota del examen del tema " + state.gameTema + ": " + state.correct + " de " + total + " (" + Math.round((state.correct / total) * 100) + " %).</b> Las falladas quedan en tu repaso.</p>" : "") +
         "<div class=\"stats-grid\" style=\"margin-top:12px\">" +
         "<div class=\"stat-card\"><span class=\"stat-icon\">⭐</span><small>Puntos</small><strong>" + state.score + "</strong></div>" +
@@ -2278,6 +3085,9 @@ function render() {
       "</section>";
     if (opos) {
       var temaSel = temaCompleto(state.temaCompleto) || TEMAS_COMPLETOS[0];
+      html += simulacroCard();
+      html += bloquesFalladasCard();
+      html += planCard();
       html += audioCard(temaSel);
       html += resumenCard(temaSel);
       html += "<section class=\"card\"><h3>✍️ Desarrollo corto · Tema " + temaSel.numero + " (20 preguntas)</h3>" +
@@ -2289,7 +3099,7 @@ function render() {
         }).join("") + "</section>";
     }
     html += "<section class=\"card\"><h3>Privacidad</h3>" +
-      "<p class=\"muted\">El juego es solo tuyo y no sale de este dispositivo: tu lista de repaso de oposiciones (solo los identificadores de las preguntas falladas y cuántas veces) se guarda cifrada con tu clave, y las mejores puntuaciones se guardan sin cifrar en este dispositivo. " + esc(REVIEW_BACKUP_NOTE) + " Nada se envía a ningún servidor.</p></section>";
+      "<p class=\"muted\">El juego es solo tuyo y no sale de este dispositivo: tu lista de repaso de oposiciones (solo los identificadores de las preguntas falladas y cuántas veces), tu plan de estudio (progreso y tiempo por tema) y tu historial de simulacros se guardan cifrados con tu clave, y las mejores puntuaciones se guardan sin cifrar en este dispositivo. " + esc(REVIEW_BACKUP_NOTE) + " Nada se envía a ningún servidor.</p></section>";
     rootEl.innerHTML = html;
     return;
   }
@@ -2351,6 +3161,7 @@ function answer(chosen) {
     if (result.streak > state.bestStreak) state.bestStreak = result.streak;
   }
   state.reviewNote = "";
+  if (state.mode === "oposiciones" && q.topic) recordProgress(q, result.correct);
   if (state.mode === "oposiciones" && q.topic) {
     var wasPending = state.reviewOposiciones.some(function (entry) { return entry.id === q.id; });
     state.reviewOposiciones = updateReview(state.reviewOposiciones, q.id, result.correct);
@@ -2390,7 +3201,7 @@ function finish() {
 
 /* ---------- Eventos ---------- */
 function onClick(e) {
-  var t = e.target && e.target.closest ? e.target.closest("[data-quiz-option],[data-quiz-action],[data-quiz-mode]") : null;
+  var t = e.target && e.target.closest ? e.target.closest("[data-quiz-option],[data-quiz-exam-option],[data-quiz-action],[data-quiz-mode]") : null;
   if (!t) return;
   var mode = t.getAttribute("data-quiz-mode");
   if (mode) {
@@ -2401,7 +3212,20 @@ function onClick(e) {
     state.index = 0; state.score = 0; state.correct = 0;
     state.streak = 0; state.bestStreak = 0;
     state.answered = false; state.chosen = -1; state.gameKind = "partida";
+    stopExamTimer(); state.exam = null;
     render();
+    return;
+  }
+  var examOption = t.getAttribute("data-quiz-exam-option");
+  if (examOption !== null && examOption !== undefined && examOption !== "") {
+    if (state.exam && !state.exam.submitted) {
+      var chosenExam = Number(examOption);
+      var currentQ = state.exam.questions[state.exam.index];
+      if (currentQ && chosenExam >= 0 && chosenExam < currentQ.options.length) {
+        state.exam.answers[state.exam.index] = chosenExam;
+        render();
+      }
+    }
     return;
   }
   var option = t.getAttribute("data-quiz-option");
@@ -2412,14 +3236,54 @@ function onClick(e) {
   }
   if (action === "audio-pause") { pauseAudio(); return; }
   if (action === "audio-stop") { stopAudio(false); render(); return; }
-  if (action === "start" || action === "start-tema-10" || action === "start-tema-80" || action === "start-tema-repaso") {
-    /* No empezar hasta leer el repaso cifrado: una partida sin él
-       podría guardar una lista que pise el repaso anterior. */
-    if (state.reviewLoading) { toast("Espera un instante: estamos cargando tu repaso cifrado."); return; }
+  if (action === "exam-prev" || action === "exam-next") {
+    if (state.exam && !state.exam.submitted) {
+      state.exam.index = Math.max(0, Math.min(state.exam.questions.length - 1,
+        state.exam.index + (action === "exam-next" ? 1 : -1)));
+      render();
+    }
+    return;
+  }
+  if (action === "exam-deliver") { deliverExam(); return; }
+  if (action === "exam-abandon") { abandonExam(); return; }
+  if (action === "exam-close") { stopExamTimer(); state.exam = null; render(); return; }
+  if (action === "exam-repeat") {
+    var repeatKind = state.exam ? state.exam.kind : "simulacro";
+    state.exam = null;
+    if (state.reviewLoading || state.studyLoading) {
+      toast("Espera un instante: estamos cargando tu repaso y tu plan cifrados."); render(); return;
+    }
+    startExam(repeatKind); return;
+  }
+  if (action === "study-start" || action === "study-pause" || action === "study-finish") {
+    if (state.studyLoading) { toast("Espera un instante: estamos cargando tu plan de estudio cifrado."); return; }
+    if (action === "study-start") startStudyTimer();
+    else if (action === "study-pause") pauseStudyTimer();
+    else finishStudyTimer();
+    return;
+  }
+  if (action === "start-simulacro" || action === "start-bloque") {
+    if (state.reviewLoading || state.studyLoading) {
+      toast("Espera un instante: estamos cargando tu repaso y tu plan cifrados."); return;
+    }
+    startExam(action === "start-bloque" ? "bloque" : "simulacro");
+    return;
+  }
+  if (action === "start" || action === "start-tema-10" || action === "start-tema-80" ||
+      action === "start-tema-repaso" || action === "start-falladas") {
+    /* No empezar hasta leer el repaso y el plan cifrados: una partida
+       sin ellos podría guardar datos que pisen los anteriores. */
+    if (state.reviewLoading || state.studyLoading) {
+      toast("Espera un instante: estamos cargando tu repaso y tu plan cifrados."); return;
+    }
     var kind = action === "start" ? "partida" : action.replace("start-", "");
     if (kind === "tema-repaso" && !state.reviewOposiciones.some(function (e) { return e.id.indexOf("op" + state.temaCompleto + "p-") === 0; })) {
       toast("No tienes preguntas falladas del tema " + state.temaCompleto + " por repasar."); return;
     }
+    if (kind === "falladas" && !state.reviewOposiciones.length) {
+      toast("No tienes preguntas falladas pendientes por repasar."); return;
+    }
+    stopExamTimer(); state.exam = null;
     startGame(kind); render();
   }
   else if (action === "next") { next(); }
@@ -2452,6 +3316,30 @@ function onChange(e) {
     else saveAudioPosition();
     state.temaCompleto = numero;
     loadAudioPosition(numero);
+    render();
+  } else if (t.id === "quizExamCount" || t.id === "quizBlockCount") {
+    var examCount = Number(t.value);
+    if (EXAM_COUNTS.indexOf(examCount) < 0) return;
+    if (t.id === "quizExamCount") state.examCount = examCount;
+    else state.blockCount = examCount;
+  } else if (t.id === "quizExamMinutes" || t.id === "quizBlockMinutes") {
+    var examMinutes = Number(t.value);
+    if (EXAM_MINUTES.indexOf(examMinutes) < 0) return;
+    if (t.id === "quizExamMinutes") state.examMinutes = examMinutes;
+    else state.blockMinutes = examMinutes;
+  } else if (t.id === "quizBlockExam") {
+    if (!BLOCKS.some(function (b) { return b.id === t.value; })) return;
+    state.blockExam = t.value;
+    render();
+  } else if (t.id === "quizStudyTema") {
+    var studyNumero = Number(t.value);
+    if (!temaCompleto(studyNumero) || state.studyTimer.running) return;
+    state.studyTema = studyNumero;
+    if (state.studyTimer.paused && state.studyTimer.tema !== studyNumero) {
+      state.studyTimer.paused = false;
+      state.studyTimer.sessionSeconds = 0;
+      state.studyTimer.flushedSeconds = 0;
+    }
     render();
   } else if (t.id === "quizBlock") {
     var ok = t.value === "todos" || BLOCKS.some(function (b) { return b.id === t.value; });
@@ -2487,6 +3375,45 @@ function mount(root, deps) {
   state.reviewWarning = "";
   state.reviewLoading = false;
   state.reviewUnreadable = false;
+  stopExamTimer();
+  state.exam = null;
+  state.examCount = 50;
+  state.examMinutes = 60;
+  state.blockExam = "lengua";
+  state.blockCount = 25;
+  state.blockMinutes = 30;
+  state.study = emptyStudyData();
+  state.studyLoading = false;
+  state.studyWarning = "";
+  state.studyUnreadable = false;
+  state.studyTema = 1;
+  if (state.studyTimer.running) flushStudyTimer(false);
+  stopStudyInterval();
+  state.studyTimer = { running: false, paused: false, tema: 1, startedAt: 0,
+    sessionSeconds: 0, flushedSeconds: 0 };
+  if (typeof localStorage !== "undefined") {
+    state.studyLoading = true;
+    var studyRoot = root;
+    loadStudyAsync(localStorage, securityHook()).then(function (result) {
+      state.studyLoading = false;
+      if (result.data === null) {
+        state.study = emptyStudyData();
+        state.studyUnreadable = true;
+        state.studyWarning = result.warning ||
+          "No se pudo leer tu plan de estudio guardado en este dispositivo; empezará de cero.";
+      } else {
+        state.study = result.data;
+        if (result.warning) state.studyWarning = result.warning;
+      }
+      if (rootEl === studyRoot) render();
+    }).catch(function () {
+      state.studyLoading = false;
+      state.study = emptyStudyData();
+      state.studyUnreadable = true;
+      state.studyWarning = "No se pudo leer tu plan de estudio guardado en este dispositivo; empezará de cero.";
+      if (rootEl === studyRoot) render();
+    });
+  }
   if (api.bestScore && Number.isFinite(api.bestScore.points) && Number.isFinite(api.bestScore.correct)) {
     state.best = { points: api.bestScore.points, correct: api.bestScore.correct, date: api.bestScore.date || "" };
   } else {
@@ -2569,12 +3496,29 @@ window.MiDiaQuiz = Object.freeze({
   loadReviewAsync: loadReviewAsync,
   saveReviewAsync: saveReviewAsync,
   migrateReviewEncryption: migrateReviewEncryption,
+  pickSimulacro: pickSimulacro,
+  pickFalladas: pickFalladas,
+  gradeExam: gradeExam,
+  normalizeStudyData: normalizeStudyData,
+  recordStudyAnswer: recordStudyAnswer,
+  addStudySeconds: addStudySeconds,
+  addSimulacroHistory: addSimulacroHistory,
+  studyRecommendations: studyRecommendations,
+  pendingByTema: pendingByTema,
+  temasCompletosEnBloque: temasCompletosEnBloque,
+  formatDuration: formatDuration,
+  formatClock: formatClock,
+  formatStudyDate: formatStudyDate,
+  loadStudyAsync: loadStudyAsync,
+  saveStudyAsync: saveStudyAsync,
   REVIEW_BACKUP_NOTE: REVIEW_BACKUP_NOTE,
   /* Expuestos solo para pruebas automatizadas (node --test / node --check). */
   _test: { CATEGORIES: CATEGORIES, QUESTIONS: QUESTIONS, OPOS_QUESTIONS: OPOS_QUESTIONS,
     TOPICS: TOPICS, BLOCKS: BLOCKS, MODES: MODES, PILOT_TEMA1_TEST: PILOT_TEMA1_TEST, PILOT_TEMA1_DEV: PILOT_TEMA1_DEV, TEMA1_RESUMEN_AUDIO: TEMA1_RESUMEN_AUDIO, TEMAS_COMPLETOS: TEMAS_COMPLETOS, temaCompleto: temaCompleto, audioChunksFor: audioChunksFor, audioKeyFor: audioKeyFor, resumenHtml: resumenHtml, resumenAutores: resumenAutores, citaSpans: citaSpans, voiceLabel: voiceLabel,
     QUESTIONS_PER_GAME: QUESTIONS_PER_GAME, BEST_KEY: BEST_KEY, BEST_KEY_OPOSICIONES: BEST_KEY_OPOSICIONES,
-    REVIEW_KEY_OPOSICIONES: REVIEW_KEY_OPOSICIONES }
+    REVIEW_KEY_OPOSICIONES: REVIEW_KEY_OPOSICIONES,
+    STUDY_KEY_OPOSICIONES: STUDY_KEY_OPOSICIONES,
+    EXAM_COUNTS: EXAM_COUNTS, EXAM_MINUTES: EXAM_MINUTES }
 });
 
 })();
