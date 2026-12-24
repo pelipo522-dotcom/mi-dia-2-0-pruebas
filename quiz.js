@@ -89,7 +89,7 @@
    referencia), relación con otros temas, aplicación al aula como
    propuestas, repaso exprés de unos cinco minutos escuchable y
    tarjetas relámpago. Todo se deriva de lo ya generado de cada
-   tema; los temas aún no incluidos se declaran en preparación.
+   tema; los 24 no recibidos entrarán cuando Josemi los pase.
    Añadir un lote nuevo solo exige sumar sus números al registro y
    su entrada de relaciones/aula: la interfaz no se rehace. */
 (function () {
@@ -2385,12 +2385,14 @@ function referenciasAudioParas(numero) {
 }
 
 
-/* ---------- Secciones por tema: estudiar a fondo (test.136-139) ----------
+/* ---------- Secciones por tema: estudiar a fondo (test.136-140) ----------
    Lote A: temas 1, 2, 4, 5, 6, 7, 8, 9, 10 y 11. Lote B
    (test.137): temas 15, 16, 17, 18, 19, 20, 30, 32, 33 y 34.
    Lote C (test.138): temas 35, 36, 37, 39, 40, 41, 48, 49, 50
    y 51. Lote D (test.139): temas 52, 53, 54, 55, 56, 57, 58,
-   59, 60 y 61 (40 temas disponibles).
+   59, 60 y 61. Lote E final (test.140): temas 62, 63, 64, 66,
+   67, 68, 69 y 72 (48/48 temas recibidos con secciones; los 24
+   no recibidos entrarán cuando Josemi los pase).
    Cada sección se
    deriva de lo ya generado del tema (resumen, esquema, desarrollo,
    test con sus distractores y explicaciones, y referencias tal
@@ -2402,7 +2404,8 @@ function referenciasAudioParas(numero) {
    entrada por tema en SECCIONES_EXTRA; la interfaz es genérica. */
 var SECCIONES_TEMAS = [1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 15, 16, 17,
   18, 19, 20, 30, 32, 33, 34, 35, 36, 37, 39, 40, 41, 48, 49, 50,
-  51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61];
+  51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 66, 67,
+  68, 69, 72];
 var SECCIONES_EXTRA = {
   "1": {
     relaciones: [
@@ -2923,6 +2926,110 @@ var SECCIONES_EXTRA = {
       "Analizar un poema breve marcando símbolos, métrica y recursos, y relacionarlo con el apartado del tema al que pertenece.",
       "Reescribir unos versos cambiando su registro (más ornamental o más sobrio) y comprobar qué efecto se gana o se pierde en cada versión."
     ]
+  },
+  "62": {
+    relaciones: [
+      { tema: 61, texto: "La renovación de la lírica a finales del XIX y principios del XX es la transición de la que parten las vanguardias." },
+      { tema: 63, texto: "La lírica del grupo poético del 27 recoge en España el impulso vanguardista junto a la tradición." },
+      { tema: 60, texto: "Modernismo y 98 como fenómeno histórico, social y estético da el marco de crisis y renovación previo." },
+      { tema: 69, texto: "La poesía hispanoamericana del siglo XX incluye sus propios movimientos de vanguardia, en diálogo con los europeos." }
+    ],
+    aula: [
+      "Crear en clase un manifiesto breve de un movimiento inventado, con sus rasgos y su rechazo de lo anterior, como hacían las vanguardias del tema.",
+      "Analizar un texto vanguardista breve localizando los rasgos comunes que el tema atribuye a las vanguardias y a qué movimiento apunta cada uno.",
+      "Comparar una vanguardia europea y una española del tema: qué comparten, qué adaptan y qué papel juega Ramón Gómez de la Serna en el caso español."
+    ]
+  },
+  "63": {
+    relaciones: [
+      { tema: 62, texto: "Las vanguardias literarias europeas y españolas son el impulso renovador que el grupo del 27 asume y templa." },
+      { tema: 61, texto: "La renovación de la lírica a principios del XX prepara el terreno poético del grupo del 27." },
+      { tema: 68, texto: "La poesía española a partir de 1940 continúa, tras la guerra, la historia lírica que este tema deja en el 27." },
+      { tema: 52, texto: "El teatro nacional de Lope de Vega y el Siglo de Oro son la tradición clásica que el 27 reivindica." }
+    ],
+    aula: [
+      "Analizar un poema del 27 marcando a la vez el rasgo vanguardista y el rasgo tradicional, para ver la síntesis que caracteriza al grupo.",
+      "Comparar dos autores del 27 del tema atendiendo a temas, imágenes y forma, y situar cada uno en el apartado que le corresponde.",
+      "Escribir una estrofa breve con una imagen vanguardista dentro de una forma clásica, imitando el equilibrio del grupo."
+    ]
+  },
+  "64": {
+    relaciones: [
+      { tema: 59, texto: "El realismo en la novela de Galdós es el modelo del que parte y contra el que reacciona la novela de la primera mitad del XX." },
+      { tema: 60, texto: "Modernismo y 98 como fenómeno histórico, social y estético enmarca la novela noventayochista y la novecentista." },
+      { tema: 66, texto: "Los nuevos modelos narrativos a partir de 1940 continúan esta historia de la novela española tras la guerra." },
+      { tema: 58, texto: "La novela española en el siglo XIX da los antecedentes realistas y naturalistas de las tendencias de este tema." }
+    ],
+    aula: [
+      "Clasificar fragmentos breves de novela de la época según la tendencia del tema a la que pertenezcan, justificando cada elección con rasgos del texto.",
+      "Comparar un pasaje noventayochista y uno novecentista atendiendo a narrador, temas y estilo, y relacionarlo con su apartado.",
+      "Construir la línea de tendencias del tema (noventayochista, costumbrismo, erótica, novecentista, deshumanizada y social) con un autor de ejemplo por tendencia."
+    ]
+  },
+  "66": {
+    relaciones: [
+      { tema: 64, texto: "La novela española en la primera mitad del siglo XX es el tramo anterior de esta misma historia narrativa." },
+      { tema: 67, texto: "La narrativa hispanoamericana del siglo XX es el otro gran foco renovador en español, en diálogo con el español." },
+      { tema: 59, texto: "El realismo galdosiano es el referente frente al que se miden el realismo social y los modelos posteriores." },
+      { tema: 68, texto: "La poesía española a partir de 1940 comparte el marco de posguerra y las décadas que ordenan este tema." }
+    ],
+    aula: [
+      "Ordenar fragmentos o fichas de novelas por década según el esquema del tema (cuarenta, cincuenta, sesenta y actual) justificando cada colocación.",
+      "Analizar un fragmento breve buscando rasgos de obra abierta o de realismo social, según el apartado que se esté trabajando.",
+      "Comparar el tratamiento de un mismo asunto en una novela de posguerra y en una actual del tema, atendiendo a narrador y estructura."
+    ]
+  },
+  "67": {
+    relaciones: [
+      { tema: 66, texto: "Los nuevos modelos narrativos en España a partir de 1940 son el paralelo peninsular de esta renovación hispanoamericana." },
+      { tema: 69, texto: "La poesía hispanoamericana del siglo XX completa, en verso, el panorama literario hispanoamericano del tema." },
+      { tema: 64, texto: "La novela española en la primera mitad del siglo XX comparte el punto de partida postmodernista y las tendencias de época." },
+      { tema: 60, texto: "Modernismo y 98 da el marco finisecular del que arranca el postmodernismo narrativo hispanoamericano." }
+    ],
+    aula: [
+      "Situar autores y obras del tema en su tramo (hasta 1940, a partir de 1940 y finales de siglo) y defender cada colocación con rasgos del propio tema.",
+      "Analizar un fragmento breve de narrativa hispanoamericana localizando los rasgos que el tema atribuye a su etapa.",
+      "Comparar un fragmento hispanoamericano y uno español de la misma década atendiendo a temas, narrador y lenguaje."
+    ]
+  },
+  "68": {
+    relaciones: [
+      { tema: 63, texto: "La lírica del grupo poético del 27 es el antecedente inmediato de la poesía española de posguerra." },
+      { tema: 66, texto: "Los nuevos modelos narrativos a partir de 1940 comparten el marco histórico y las décadas de este tema." },
+      { tema: 69, texto: "La poesía hispanoamericana del siglo XX es el otro gran recorrido lírico en español del siglo." },
+      { tema: 61, texto: "La renovación de la lírica a principios del XX explica de dónde viene la poesía que este tema continúa." }
+    ],
+    aula: [
+      "Clasificar poemas breves por década según el esquema del tema, justificando cada elección con temas, tono y forma.",
+      "Comparar un poema de los cuarenta y uno de los ochenta del tema atendiendo a voz poética, temas y lenguaje.",
+      "Construir la línea de tendencias del tema por décadas con un autor de ejemplo en cada tramo y su rasgo distintivo."
+    ]
+  },
+  "69": {
+    relaciones: [
+      { tema: 67, texto: "La narrativa hispanoamericana del siglo XX completa, en prosa, el panorama que este tema recorre en verso." },
+      { tema: 62, texto: "Las vanguardias literarias europeas y españolas dialogan con los movimientos de vanguardia hispanoamericanos." },
+      { tema: 68, texto: "La poesía española a partir de 1940 es el recorrido lírico peninsular paralelo a la poesía actual de este tema." },
+      { tema: 61, texto: "La renovación de la lírica a finales del XIX y principios del XX enmarca el postmodernismo con el que arranca el tema." }
+    ],
+    aula: [
+      "Situar poemas o autores del tema en su tramo (postmodernismo, vanguardias y superación) defendiendo cada colocación con rasgos del texto.",
+      "Analizar un poema hispanoamericano breve marcando imágenes y temas y relacionándolo con el apartado del tema al que pertenece.",
+      "Comparar un poema de vanguardia hispanoamericano y uno español atendiendo a qué comparten y qué los distingue."
+    ]
+  },
+  "72": {
+    relaciones: [
+      { tema: 7, texto: "Las lenguas de España, su formación y variedades dan la base lingüística de las literaturas catalana, gallega y vasca." },
+      { tema: 8, texto: "El bilingüismo, la diglosia y el contacto de lenguas explican la situación actual que cierra este tema." },
+      { tema: 9, texto: "El español de América y en el mundo sitúa la convivencia del castellano con las demás lenguas peninsulares." },
+      { tema: 60, texto: "Modernismo y 98 como fenómeno histórico y social enmarca el resurgir cultural de las literaturas periféricas." }
+    ],
+    aula: [
+      "Construir un mapa de las tres literaturas del tema con una obra y un autor de ejemplo por literatura, tal como constan en el esquema.",
+      "Analizar un texto breve traducido del catalán, el gallego o el euskera atendiendo a temas y a lo que la traducción conserva o pierde.",
+      "Debatir con datos del tema la situación actual de cada literatura: presencia editorial, enseñanza y uso social."
+    ]
   }
 };
 
@@ -3200,7 +3307,7 @@ function tarjetasTema(numero) {
   return out;
 }
 /* Las diez secciones de un tema del lote, o null si aún no está
-   incluido (la interfaz lo declara en preparación). */
+   incluido (la interfaz declara que entrará cuando se pase). */
 function seccionesTema(numero) {
   if (!temaConSecciones(numero)) return null;
   var tema = temaCompleto(numero);
@@ -5280,7 +5387,7 @@ function examHtml() {
 
 /* ---------- Esquema protagonista del tema (test.133) ---------- */
 
-/* ---------- Estudiar el tema a fondo (test.136-139) ---------- */
+/* ---------- Estudiar el tema a fondo (test.136-140) ---------- */
 function seccionTemaHtml(numeroSeccion, titulo, cuerpoHtml) {
   return "<details class=\"seccion-tema\"><summary style=\"min-height:44px;cursor:pointer\">" +
     "<b>" + numeroSeccion + ". " + esc(titulo) + "</b></summary>" +
@@ -5302,7 +5409,9 @@ function estudioTemaCard() {
     "citas imprescindibles, relación con otros temas, aplicación al aula, repaso exprés de " +
     "cinco minutos y tarjetas relámpago. Todo sale de tu temario y de lo ya generado de cada " +
     "tema, sin inventar fechas ni citas. <b>Ya disponibles: temas " + disponibles.join(", ") +
-    ".</b></p>" +
+    ".</b> Con el lote E final ya están los <b>48 temas recibidos</b> con sus diez " +
+    "secciones. Los 24 temas aún no recibidos (3, 12, 13, 14, 21-29, 31, 38, 42-47, " +
+    "65, 70 y 71) entrarán cuando los pases, con el mismo patrón y sin inventarlos.</p>" +
     "<div class=\"form-grid\"><div class=\"field\">" +
     "<label for=\"quizSeccionesTema\">Tema para estudiar a fondo</label>" +
     "<select id=\"quizSeccionesTema\" class=\"quiz-select\" style=\"font-size:16px;min-height:44px\">" +
@@ -5311,10 +5420,10 @@ function estudioTemaCard() {
   if (!temaConSecciones(tema.numero)) {
     return html + "<p class=\"muted\"><b>Tema " + tema.numero + " · " +
       esc(tema.titulo) + "</b></p>" +
-      "<p>🛠️ Las diez secciones de este tema están <b>en preparación, llegará en la " +
-      "siguiente tanda</b>. Mientras tanto puedes estudiarlo con su esquema, su resumen, " +
-      "sus 80 preguntas de test y sus 20 de desarrollo, como hasta ahora. " +
-      "Temas ya disponibles a fondo: <b>" + disponibles.join(", ") + "</b>.</p></section>";
+      "<p>📥 Este tema aún no está entre los recibidos: <b>entrará cuando lo pases</b>, " +
+      "con sus 80 preguntas de test, sus 20 de desarrollo, su resumen y sus diez " +
+      "secciones, sin inventarlo. Los 48 temas recibidos ya están completos a fondo: " +
+      "<b>" + disponibles.join(", ") + "</b>.</p></section>";
   }
   var s = seccionesTema(tema.numero);
   var autores = resumenAutores(tema);
