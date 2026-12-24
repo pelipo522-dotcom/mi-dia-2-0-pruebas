@@ -1,6 +1,6 @@
 "use strict";
 (() => {
-const APP_BUILD="2.0.0-test.141";
+const APP_BUILD="2.0.0-test.142";
 let updateAvailableBuild=null,updateDismissed=false;
 /* Festivos calculados por año (test.106): year.js reproduce la lista oficial 2027 y calcula otros años declarándolo. */
 const officialHolidays2027=globalThis.MiDiaYear?globalThis.MiDiaYear.holidaysForYear(2027):[];
@@ -3185,6 +3185,8 @@ function advisorNextTip(){
    reales de la versión nueva. Se guarda la última versión vista en local. */
 let releaseNotesOpen=false;
 const RELEASE_NOTES=[
+"🧩 Análisis sintáctico guiado paso a paso: en Quiz → Oposiciones, 18 oraciones de práctica generadas para esta herramienta (no salen de tu temario), graduadas en tres niveles —simples, complementos y construcciones especiales, y subordinadas/coordinadas— con 84 pasos en total. La guía te lleva en orden (verbo, sujeto, predicado y complementos, y subordinadas si las hay): respondes cada paso eligiendo una opción, puedes pedir una pista sin ver la solución y la corrección te explica la norma al momento, paso a paso, sin darte el análisis entero de golpe; al terminar ves y puedes escuchar el análisis completo con tu voz. Tu registro queda guardado cifrado.",
+"🔠 Morfología y conjugaciones: tandas de 10 ejercicios de práctica generados (36 en el banco), corregidos al momento con la explicación de la norma académica: análisis morfológico de palabras, identificación de tiempos, modos y personas con su nombre académico, y formas correctas de verbos irregulares frecuentes. Puedes filtrar por categoría, escuchar cada ejercicio con tu voz y repasar solo las falladas, que quedan guardadas cifradas.",
 "🎙️ Examen oral: en Quiz → Oposiciones, la app te pregunta en voz alta una pregunta de desarrollo de tus temas completos (del tema que elijas o al azar entre los 48), respondes hablando y después ves y escuchas la respuesta modelo y sus puntos clave para autoevaluarte. Si tu navegador ofrece reconocimiento de voz, puedes ver tu respuesta transcrita solo en pantalla —la app te avisa antes de que ese reconocimiento es del sistema y podría procesar el audio fuera de la app— o responder sin transcripción; si no lo ofrece, te lo declara y la autoevaluación funciona igual. Nunca se graba ni se guarda tu audio ni la transcripción.",
 "✍️ Dictado corregido al momento: la app te dicta frases tal cual de los resúmenes de tus temas (439, sin cifras ambiguas) o palabras del banco de ortografía (63), escribes y te corrige al momento marcando cada diferencia de tilde, palabra o puntuación con su explicación. Puedes repetir el dictado, también despacio.",
 "🚗 Repaso en el coche: todo por voz sin tocar la pantalla. Lee la pregunta con sus opciones, espera tu pausa (10-30 segundos) para que respondas en voz alta y lee la respuesta correcta con su justificación, siguiendo solo con la siguiente. Comandos de voz opcionales en la pausa («respuesta», «siguiente», «repite», «para») si tu navegador ofrece reconocimiento. Prepara el repaso antes de arrancar, deja la pantalla desbloqueada y no la toques conduciendo: si bloqueas la pantalla, iOS puede pausar la voz.",
