@@ -78,7 +78,19 @@
    extraídas de los 48 PDF del temario (apartado cuando existe y
    citas completas en el cuerpo), por tema y por bloque
    deduplicado, buscables y escuchables por tema. Solo entran las
-   referencias extraídas, nunca el temario. */
+   referencias extraídas, nunca el temario.
+   Secciones por tema (test.136, lote A: temas 1, 2, 4, 5, 6, 7, 8,
+   9, 10 y 11): «Estudiar el tema a fondo» reúne por tema el esquema
+   ya existente, línea de tiempo con las fechas que constan en su
+   resumen, mapa de conceptos, preguntas probables orientativas,
+   errores típicos de sus distractores y explicaciones, citas que
+   constan entrecomilladas (el resto se declara paráfrasis o
+   referencia), relación con otros temas, aplicación al aula como
+   propuestas, repaso exprés de unos cinco minutos escuchable y
+   tarjetas relámpago. Todo se deriva de lo ya generado de cada
+   tema; los temas aún no incluidos se declaran en preparación.
+   Añadir un lote nuevo solo exige sumar sus números al registro y
+   su entrada de relaciones/aula: la interfaz no se rehace. */
 (function () {
 "use strict";
 
@@ -2371,6 +2383,459 @@ function referenciasAudioParas(numero) {
   return paras;
 }
 
+
+/* ---------- Secciones por tema: estudiar a fondo (test.136) ----------
+   Lote A: temas 1, 2, 4, 5, 6, 7, 8, 9, 10 y 11. Cada sección se
+   deriva de lo ya generado del tema (resumen, esquema, desarrollo,
+   test con sus distractores y explicaciones, y referencias tal
+   como constan): ninguna fecha, cita ni hecho se inventa. Lo único
+   redactado por tema es la relación con otros temas (defendible
+   por el contenido y el bloque) y la aplicación al aula, declarada
+   en la app como propuestas didácticas genéricas. Para añadir el
+   siguiente lote basta sumar sus números a SECCIONES_TEMAS y una
+   entrada por tema en SECCIONES_EXTRA; la interfaz es genérica. */
+var SECCIONES_TEMAS = [1, 2, 4, 5, 6, 7, 8, 9, 10, 11];
+var SECCIONES_EXTRA = {
+  "1": {
+    relaciones: [
+      { tema: 2, texto: "Las tendencias lingüísticas desarrollan con escuelas y autores lo que aquí se presenta: signo, funciones, competencia y actuación." },
+      { tema: 6, texto: "El proceso de comunicación detalla los elementos y la situación que este tema anuncia al definir lenguaje y comunicación." },
+      { tema: 4, texto: "Los lenguajes no verbales amplían la relación entre lenguaje y comunicación más allá de lo verbal." },
+      { tema: 10, texto: "La lengua como sistema y la norma concretan los planos, niveles y unidades esbozados en este tema." }
+    ],
+    aula: [
+      "Analizar mensajes reales del alumnado (un aviso, un meme, una nota) identificando qué función del lenguaje predomina en cada uno y por qué.",
+      "Distinguir en situaciones de clase la competencia lingüística de la comunicativa: saber la regla frente a saber usarla con quién, cuándo y cómo.",
+      "Comparar señales del entorno y comunicación animal con el lenguaje humano para fijar propiedades como la arbitrariedad, el desplazamiento y la reflexividad."
+    ]
+  },
+  "2": {
+    relaciones: [
+      { tema: 1, texto: "Lenguaje y comunicación aporta los conceptos (signo, competencia, funciones) que cada escuela redefine a su manera." },
+      { tema: 10, texto: "Sistema y norma ponen en práctica la tensión entre descripción científica y norma que recorre las escuelas." },
+      { tema: 11, texto: "La fonología de la Escuela de Praga es el terreno donde el estructuralismo logró su unidad más acabada." },
+      { tema: 8, texto: "La sociolingüística enlaza con el bilingüismo, la diglosia y el contacto de lenguas." }
+    ],
+    aula: [
+      "Analizar el mismo ejemplo breve desde dos escuelas (por ejemplo, estructuralismo y pragmática) y comparar qué mira cada una.",
+      "Construir en clase una línea de escuelas con su objeto central: norma, sistema, competencia, función, texto, uso y sociedad.",
+      "Revisar correcciones habituales del aula distinguiendo criterio normativo de descripción científica del uso."
+    ]
+  },
+  "4": {
+    relaciones: [
+      { tema: 1, texto: "Lenguaje y comunicación fundamenta el signo y las funciones que aquí se extienden a los sistemas no verbales." },
+      { tema: 6, texto: "El proceso de comunicación sitúa emisor, receptor, canal y situación también para los códigos no verbales." },
+      { tema: 5, texto: "Medios y publicidad combinan palabra e imagen, como el cómic y el cine de este tema." },
+      { tema: 33, texto: "El discurso literario y la retórica estudian los recursos expresivos que también operan en lo icónico." }
+    ],
+    aula: [
+      "Analizar una viñeta, un anuncio o una escena breve separando lo que aporta la palabra, la imagen, el gesto y el espacio.",
+      "Clasificar señales del centro (prohibiciones, síntomas, símbolos) distinguiendo señal, síntoma, signo y símbolo.",
+      "Debatir con ejemplos si se puede comunicar sin palabras y qué se pierde o se gana en cada código."
+    ]
+  },
+  "5": {
+    relaciones: [
+      { tema: 6, texto: "El proceso de comunicación explica emisor, receptor y situación en los mensajes periodísticos y publicitarios." },
+      { tema: 40, texto: "El ensayo y el periodismo desarrollan históricamente los géneros de opinión aquí clasificados." },
+      { tema: 30, texto: "El texto argumentativo da las técnicas con las que editorial, crítica y publicidad persuaden." },
+      { tema: 4, texto: "Los lenguajes no verbales ayudan a leer la imagen publicitaria y su interacción con el texto." }
+    ],
+    aula: [
+      "Comparar cómo cuentan el mismo hecho una noticia, una crónica y un editorial, marcando información, interpretación y opinión.",
+      "Desmontar un anuncio: qué promete, a quién se dirige y qué recursos persuasivos usa, sin dar por buena su afirmación.",
+      "Reescribir un titular informativo como titular de opinión y al revés, explicando qué cambia."
+    ]
+  },
+  "6": {
+    relaciones: [
+      { tema: 1, texto: "Lenguaje y comunicación presenta los elementos que aquí se estudian uno a uno con su situación." },
+      { tema: 5, texto: "Medios y publicidad son el caso masivo de emisor, receptor y persuasión en situación." },
+      { tema: 4, texto: "Los lenguajes no verbales completan canal, código y contexto del proceso comunicativo." },
+      { tema: 20, texto: "Aserción, opinión, deseo y exhortación desarrollan los actos que el emisor realiza al comunicar." }
+    ],
+    aula: [
+      "Mapear una situación real de clase (pedir un favor, dar una instrucción) con emisor, receptor, mensaje, código, canal y situación.",
+      "Practicar la cortesía reformulando peticiones directas con atenuadores y comparando el efecto en el receptor.",
+      "Detectar ruido y redundancia en un mensaje del centro y proponer cómo hacerlo más claro sin perder información."
+    ]
+  },
+  "7": {
+    relaciones: [
+      { tema: 8, texto: "Bilingüismo y diglosia estudian el contacto y la normalización de las lenguas aquí presentadas." },
+      { tema: 9, texto: "El español de América continúa la expansión del castellano y sus variedades dialectales." },
+      { tema: 10, texto: "Las variedades sociales y funcionales completan las geográficas de este tema." },
+      { tema: 72, texto: "La literatura catalana, gallega y vasca muestra la producción escrita de estas lenguas." }
+    ],
+    aula: [
+      "Trabajar con un mapa de las lenguas de España situando formación, evolución y variedades sin jerarquizarlas.",
+      "Debatir lengua frente a dialecto con los criterios del tema, cuidando el respeto a todas las variedades del alumnado.",
+      "Escuchar o leer muestras breves de variedades dialectales e identificar rasgos con el vocabulario del tema."
+    ]
+  },
+  "8": {
+    relaciones: [
+      { tema: 7, texto: "Las lenguas de España aporta el mapa histórico sobre el que actúan contacto y normalización." },
+      { tema: 10, texto: "Norma y variedades explican el estatus distinto de cada lengua o variedad en sociedad." },
+      { tema: 9, texto: "El español en el mundo plantea el contacto del español con otras lenguas a gran escala." },
+      { tema: 35, texto: "La didáctica de la literatura y la educación literaria conectan con el bilingüismo en el aula." }
+    ],
+    aula: [
+      "Acoger las lenguas del alumnado como recurso: saludos, palabras clave y comparación respetuosa de estructuras.",
+      "Explicar la diglosia con ejemplos de funciones distintas de cada lengua o variedad, sin presentar ninguna como inferior.",
+      "Debatir la normalización lingüística con argumentos del tema y distinguiendo hechos, opiniones y propuestas."
+    ]
+  },
+  "9": {
+    relaciones: [
+      { tema: 7, texto: "Las variedades dialectales peninsulares, en especial la andaluza, están en el origen discutido del español americano." },
+      { tema: 11, texto: "La fonética y la fonología dan las herramientas para describir seseo, yeísmo y demás variables atlánticas." },
+      { tema: 10, texto: "Norma y variedades ayudan a pensar la unidad y la diversidad del español sin un único centro." },
+      { tema: 67, texto: "La narrativa hispanoamericana del siglo XX es la gran muestra literaria de ese español." }
+    ],
+    aula: [
+      "Escuchar variedades americanas y peninsulares identificando rasgos fonéticos y léxicos sin estigmatizar ninguno.",
+      "Trabajar el voseo y el uso de ustedes con ejemplos reales y su valor social según la zona.",
+      "Comparar léxico americano y peninsular para objetos cotidianos y discutir conservación e innovación."
+    ]
+  },
+  "10": {
+    relaciones: [
+      { tema: 1, texto: "Lenguaje y comunicación introduce sistema, niveles y competencia que aquí se ordenan." },
+      { tema: 2, texto: "Las tendencias lingüísticas muestran de dónde vienen sistema, norma y variación social." },
+      { tema: 7, texto: "Las lenguas de España y sus dialectos son las variedades geográficas de este tema." },
+      { tema: 8, texto: "Bilingüismo y diglosia llevan la variación y la norma al contacto de lenguas." }
+    ],
+    aula: [
+      "Adaptar el mismo mensaje a registros distintos (amistoso, escolar, formal) y explicar qué cambia y por qué.",
+      "Trabajar la norma como acuerdo útil para entendernos, sin convertir la variedad de casa en error.",
+      "Identificar sociolectos y estilos en textos breves atendiendo a indicios lingüísticos y a su valor social."
+    ]
+  },
+  "11": {
+    relaciones: [
+      { tema: 2, texto: "La Escuela de Praga y Trubetzkoy fundamentan la fonología que aquí se aplica al español." },
+      { tema: 9, texto: "Las variables fonéticas atlánticas del español de América se describen con este sistema." },
+      { tema: 7, texto: "Los rasgos dialectales peninsulares se apoyan en las oposiciones y variantes aquí estudiadas." },
+      { tema: 10, texto: "Los vulgarismos fonéticos y su estigma social se entienden desde la norma y las variedades." }
+    ],
+    aula: [
+      "Usar pares mínimos para mostrar que cambiar un fonema cambia el significado, y que no todo cambio de sonido lo hace.",
+      "Separar sonido y letra con ejemplos donde una letra suena de dos modos o dos letras suenan igual.",
+      "Trabajar acento y entonación en la lectura en voz alta como propiedades prosódicas, no como adorno."
+    ]
+  }
+};
+function seccionesTemasDisponibles() { return SECCIONES_TEMAS.slice(); }
+function temaConSecciones(numero) {
+  return SECCIONES_TEMAS.indexOf(Number(numero)) >= 0 &&
+    !!temaCompleto(numero);
+}
+/* Selección repartida y determinista: n elementos a lo largo de la
+   lista, en su orden, sin repetir. */
+function repartir(list, count) {
+  var items = (list || []).slice();
+  if (items.length <= count) return items;
+  var out = [], seen = {};
+  for (var i = 0; i < count; i++) {
+    var idx = Math.floor((i * items.length) / count);
+    if (!seen[idx]) { seen[idx] = true; out.push(items[idx]); }
+  }
+  return out;
+}
+function frasesDelResumen(tema) {
+  var frases = [], enReferencias = false;
+  tema.resumenAudio.forEach(function (para, i) {
+    if (enReferencias) return;
+    if (i === 0 && new RegExp("^Tema " + tema.numero + "\\.").test(para)) return;
+    var enc = resumenEncabezado(para);
+    if (enc && /^Referencias/.test(enc[0])) { enReferencias = true; return; }
+    /* Abreviaturas e iniciales protegidas para no partir la frase
+       («21.ª ed.», «pp.», «J. L. Austin») al buscar fechas y citas. */
+    var protegido = String(para)
+      .replace(/\b(pp|ed|vol|cap|núm|art|sr|sra|dr|dra|etc)\./gi, "$1\u0001")
+      .replace(/(\d)\.([ªº])/g, "$1\u0001$2")
+      .replace(/\b([A-ZÁÉÍÓÚÑ])\.(?=\s+[A-ZÁÉÍÓÚÑ])/g, "$1\u0001");
+    var partes = protegido.match(/[^.!?]+[.!?]+["»)]?\s*/g) || [protegido];
+    partes.forEach(function (parte) {
+      var frase = parte.replace(/\u0001/g, ".").trim();
+      if (frase.length >= 35) frases.push(frase);
+    });
+  });
+  return frases;
+}
+/* Línea de tiempo: frases del resumen que traen un año, ordenadas
+   por ese año tal como consta. Si hay muchas, selección repartida
+   por todo el arco de fechas, declarada en la interfaz. */
+function lineaTiempoTema(numero) {
+  var tema = temaCompleto(numero);
+  if (!tema) return [];
+  var seen = {}, entries = [];
+  frasesDelResumen(tema).forEach(function (frase) {
+    var m = frase.match(/\b(1[0-9]{3}|20[0-2][0-9])\b/);
+    if (!m) return;
+    if (!/^[A-ZÁÉÍÓÚÑ¿«0-9]/.test(frase)) return;
+    var texto = frase;
+    if (texto.length > 340) {
+      var posAno = texto.indexOf(m[1]);
+      var desdeAno = Math.max(0, Math.min(posAno - 160, texto.length - 340));
+      texto = (desdeAno > 0 ? "…" : "") +
+        texto.slice(desdeAno, desdeAno + 340).trim() + "…";
+    }
+    var key = m[1] + "|" + texto.slice(0, 60);
+    if (seen[key]) return;
+    seen[key] = true;
+    entries.push({ ano: Number(m[1]), texto: texto });
+  });
+  entries.sort(function (a, b) { return a.ano - b.ano; });
+  return repartir(entries, 16);
+}
+/* Mapa de conceptos: nodos principales del esquema enlazados en el
+   orden del tema, con sus subapartados e ideas clave. El enlace es
+   de estudio (orden del temario), no una afirmación causal nueva. */
+function mapaConceptosTema(numero) {
+  var esquema = esquemaTema(numero);
+  if (!esquema) return [];
+  var nodos = [];
+  esquema.secciones.forEach(function (seccion) {
+    if (seccion.nivel <= 2) {
+      nodos.push({ titulo: seccion.titulo, ideas: seccion.ideas.slice(),
+        subconceptos: [], enlace: "" });
+    } else if (nodos.length) {
+      nodos[nodos.length - 1].subconceptos.push(seccion.titulo);
+    }
+  });
+  nodos.forEach(function (nodo, i) {
+    nodo.enlace = i + 1 < nodos.length ? nodos[i + 1].titulo : "";
+  });
+  return nodos;
+}
+/* Preguntas probables orientativas: primera pregunta de desarrollo
+   de cada apartado central, hasta diez. No es una predicción. */
+function preguntasProbablesTema(numero) {
+  var tema = temaCompleto(numero);
+  if (!tema) return [];
+  var seen = {}, out = [];
+  tema.dev.forEach(function (d) {
+    var grupo = String(d.apartado).split(/[.–-]/)[0];
+    if (!seen[grupo] && out.length < 10) {
+      seen[grupo] = true;
+      out.push({ apartado: d.apartado, q: d.q, points: d.points.slice() });
+    }
+  });
+  if (out.length < 10) {
+    repartir(tema.dev, 20).forEach(function (d) {
+      if (out.length < 10 && !out.some(function (o) { return o.q === d.q; })) {
+        out.push({ apartado: d.apartado, q: d.q, points: d.points.slice() });
+      }
+    });
+  }
+  return out;
+}
+function solapePalabras(a, b) {
+  var setB = {}, common = 0;
+  sinAcentos(b).replace(/[^a-zñ ]/g, " ").split(/\s+/).forEach(
+    function (w) { if (w.length > 3) setB[w] = true; });
+  sinAcentos(a).replace(/[^a-zñ ]/g, " ").split(/\s+/).forEach(
+    function (w) { if (w.length > 3 && setB[w]) common++; });
+  return common;
+}
+/* Errores típicos: ítems del test cuyas explicaciones marcan el
+   fallo o el contraste; el distractor mostrado es el más parecido
+   a la correcta, es decir, la confusión real que el ítem detecta. */
+function erroresTema(numero) {
+  var tema = temaCompleto(numero);
+  if (!tema) return [];
+  var scored = tema.test.map(function (q, i) {
+    var texto = q.q + " " + q.explanation;
+    var score = 0;
+    if (/fallo típico|error típico/i.test(texto)) score += 4;
+    if (/confund|no debe confundirse/i.test(texto)) score += 3;
+    if (/disting|diferenc|frente a|en cambio|mientras que/i.test(texto)) score += 2;
+    if (/el error|falla /i.test(texto)) score += 2;
+    return { q: q, i: i, score: score };
+  }).filter(function (e) { return e.score > 0; });
+  scored.sort(function (a, b) {
+    return b.score - a.score || a.i - b.i;
+  });
+  var out = [], apartados = {};
+  function pushError(entry) {
+    var q = entry.q;
+    var correcta = q.options[q.answer];
+    var distractor = "", best = -1;
+    q.options.forEach(function (opt, i) {
+      if (i === q.answer) return;
+      var overlap = solapePalabras(opt, correcta);
+      if (overlap > best) { best = overlap; distractor = opt; }
+    });
+    var fallo = "";
+    var m = q.explanation.match(/[^.]*?(?:fallo típico|error típico|el error)[^.]*\./i);
+    if (m) fallo = m[0].trim();
+    out.push({ apartado: q.apartado, pregunta: q.q, distractor: distractor,
+      correcta: correcta, fallo: fallo, explicacion: q.explanation });
+  }
+  scored.forEach(function (entry) {
+    if (out.length < 8 && !apartados[entry.q.apartado]) {
+      apartados[entry.q.apartado] = true;
+      pushError(entry);
+    }
+  });
+  scored.forEach(function (entry) {
+    if (out.length < 8 &&
+        !out.some(function (o) { return o.pregunta === entry.q.q; })) {
+      pushError(entry);
+    }
+  });
+  return out;
+}
+/* Citas imprescindibles: fragmentos entrecomillados tal como
+   constan en el resumen, con su frase de contexto para la
+   atribución. Si el tema trae pocos, se completa con referencias
+   bibliográficas tal como constan, declaradas como referencias y
+   no como citas literales. */
+function citasTema(numero) {
+  var tema = temaCompleto(numero);
+  if (!tema) return [];
+  var seen = {}, out = [];
+  frasesDelResumen(tema).forEach(function (frase) {
+    var m = frase.match(/«([^»]{20,220})»/);
+    if (!m) return;
+    var cita = m[1].trim();
+    var key = sinAcentos(cita).slice(0, 60);
+    if (seen[key]) return;
+    seen[key] = true;
+    var contexto = frase;
+    if (contexto.length > 380) {
+      /* Ventana centrada en la cita para no cortarla ni perder su
+         atribución inmediata. */
+      var pos = contexto.indexOf(cita);
+      var desde = Math.max(0, pos - 140);
+      contexto = (desde > 0 ? "…" : "") +
+        contexto.slice(desde, desde + 380).trim() + "…";
+    }
+    out.push({ tipo: "cita", cita: cita, contexto: contexto });
+  });
+  out = repartir(out, 6);
+  if (out.length < 4) {
+    referenciasTema(numero).biblio.slice(0, 4 - out.length)
+      .forEach(function (texto) {
+        out.push({ tipo: "referencia", cita: texto, contexto: "" });
+      });
+  }
+  return out;
+}
+function relacionesTema(numero) {
+  var extra = SECCIONES_EXTRA[String(Number(numero))];
+  if (!extra) return [];
+  return extra.relaciones.map(function (rel) {
+    var otro = temaCompleto(rel.tema);
+    return { tema: rel.tema,
+      titulo: otro ? otro.titulo : TOPICS[rel.tema - 1],
+      completo: !!otro, texto: rel.texto };
+  });
+}
+function aulaTema(numero) {
+  var extra = SECCIONES_EXTRA[String(Number(numero))];
+  return extra ? extra.aula.slice() : [];
+}
+function contarPalabras(texto) {
+  return String(texto || "").split(/\s+/).filter(Boolean).length;
+}
+/* Repaso exprés: guion de unos cinco minutos (unas 650-780
+   palabras leídas a ritmo tranquilo) con la idea clave de cada
+   apartado del esquema, en orden, y cierre con la conclusión. */
+function repasoExpresTema(numero) {
+  var tema = temaCompleto(numero);
+  var esquema = esquemaTema(numero);
+  if (!tema || !esquema) return null;
+  var paras = ["Tema " + tema.numero + ". " + tema.titulo +
+    " Repaso exprés de cinco minutos: el recorrido completo del tema, apartado a apartado, con la idea que debes retener de cada uno."];
+  var candidatas = [];
+  esquema.secciones.forEach(function (seccion) {
+    seccion.ideas.forEach(function (idea, i) {
+      candidatas.push({ titulo: seccion.titulo, idea: idea, primera: i === 0 });
+    });
+  });
+  var usadas = {};
+  function addCandidata(c) {
+    var key = c.titulo + "|" + c.idea.slice(0, 50);
+    if (usadas[key]) return;
+    usadas[key] = true;
+    paras.push(c.titulo + " " + c.idea);
+  }
+  candidatas.filter(function (c) { return c.primera; }).forEach(addCandidata);
+  var idx = 0;
+  while (contarPalabras(paras.join(" ")) < 620 && idx < candidatas.length) {
+    addCandidata(candidatas[idx]);
+    idx++;
+  }
+  /* Temas con esquema breve: se completa con los puntos clave de
+     su desarrollo, en orden, hasta el guion de cinco minutos. */
+  var devIdx = 0;
+  while (contarPalabras(paras.join(" ")) < 620 && devIdx < tema.dev.length) {
+    var dev = tema.dev[devIdx];
+    paras.push("Apartado " + dev.apartado + ". " + dev.points.join(" "));
+    devIdx++;
+  }
+  paras.push("Cierre del repaso: si puedes contar este recorrido sin mirar, con un autor o un ejemplo por apartado, tienes el tema " +
+    tema.numero + " listo para pasar a las preguntas de desarrollo y al examen de ochenta.");
+  var palabras = contarPalabras(paras.join(" "));
+  return { paras: paras, palabras: palabras,
+    minutos: Math.round((palabras / 140) * 10) / 10 };
+}
+/* Tarjetas relámpago: pregunta breve y respuesta breve del tema,
+   mezclando desarrollo (puntos clave) y test (opción correcta). */
+function tarjetasTema(numero) {
+  var tema = temaCompleto(numero);
+  if (!tema) return [];
+  var out = [];
+  repartir(tema.dev, 8).forEach(function (d) {
+    out.push({ etiqueta: "Desarrollo · Apartado " + d.apartado,
+      frente: d.q, reverso: d.points.join(" · ") });
+  });
+  repartir(tema.test, 4).forEach(function (q) {
+    out.push({ etiqueta: "Test · Apartado " + q.apartado,
+      frente: q.q, reverso: q.options[q.answer] });
+  });
+  return out;
+}
+/* Las diez secciones de un tema del lote, o null si aún no está
+   incluido (la interfaz lo declara en preparación). */
+function seccionesTema(numero) {
+  if (!temaConSecciones(numero)) return null;
+  var tema = temaCompleto(numero);
+  return {
+    numero: tema.numero, titulo: tema.titulo,
+    esquema: esquemaTema(numero),
+    lineaTiempo: lineaTiempoTema(numero),
+    mapa: mapaConceptosTema(numero),
+    preguntas: preguntasProbablesTema(numero),
+    errores: erroresTema(numero),
+    citas: citasTema(numero),
+    relaciones: relacionesTema(numero),
+    aula: aulaTema(numero),
+    repaso: repasoExpresTema(numero),
+    tarjetas: tarjetasTema(numero)
+  };
+}
+function repasoExpresAudioParas(numero) {
+  var repaso = repasoExpresTema(numero);
+  return repaso ? repaso.paras : [];
+}
+function citasAudioParas(numero) {
+  var tema = temaCompleto(numero);
+  if (!tema) return [];
+  var paras = ["Tema " + tema.numero +
+    ". Citas imprescindibles para memorizar, tal como constan en tu resumen. Lo que no es cita literal se declara referencia."];
+  citasTema(numero).forEach(function (cita, i) {
+    paras.push(cita.tipo === "cita"
+      ? "Cita " + (i + 1) + ". «" + cita.cita + "». Contexto en tu tema: " + cita.contexto
+      : "Referencia " + (i + 1) + ", tal como consta: " + cita.cita);
+  });
+  return paras;
+}
+
 /* ---------- Ortografía y acentuación (norma RAE) ---------- */
 var ORTOGRAFIA_CATS = [
   { id: "acentuacion", label: "Acentuación" },
@@ -3237,6 +3702,7 @@ var state = {
   glosario: { tema: 1, tipo: "todos", query: "", soloPendientes: false,
     index: 0, flipped: false, order: null },
   referencias: { tema: 1, bloque: "lengua", query: "" },
+  secciones: { tema: 1, tarjeta: 0, volteada: false },
   ahorcado: { tema: 0, tipo: "todos", item: null, letras: [],
     registrada: false },
   semana: { playing: false, status: "", error: "" },
@@ -3661,6 +4127,10 @@ function audioChunksFor(kind, numero) {
     paras = esquemaAudioParas(tema.numero);
   } else if (kind === "referencias") {
     paras = referenciasAudioParas(tema.numero);
+  } else if (kind === "repaso-expres") {
+    paras = repasoExpresAudioParas(tema.numero);
+  } else if (kind === "citas-tema") {
+    paras = citasAudioParas(tema.numero);
   } else if (kind === "preguntas") {
     paras.push("Tema " + tema.numero + ". Preguntas para escuchar. Primero las ochenta preguntas tipo test, con sus opciones. Después las veinte de desarrollo corto.");
     tema.test.forEach(function (q, i) {
@@ -3709,6 +4179,8 @@ function audioChunksFor(kind, numero) {
 function audioLabel(kind) {
   return kind === "resumen" ? "el resumen" : kind === "preguntas" ? "las preguntas"
     : kind === "esquema" ? "el esquema"
+    : kind === "repaso-expres" ? "el repaso exprés"
+    : kind === "citas-tema" ? "las citas imprescindibles"
     : kind === "referencias" ? "las referencias" : "las respuestas";
 }
 function saveAudioPosition() {
@@ -3742,7 +4214,7 @@ function loadAudioPosition(numero) {
     var saved = JSON.parse(raw);
     if (saved && typeof saved.voiceURI === "string" && saved.voiceURI) state.audio.voiceURI = saved.voiceURI;
     if (saved && [0.8, 1, 1.15, 1.3].indexOf(Number(saved.rate)) >= 0) state.audio.rate = Number(saved.rate);
-    if (saved && ["resumen", "preguntas", "respuestas", "esquema", "referencias"].indexOf(saved.kind) >= 0) {
+    if (saved && ["resumen", "preguntas", "respuestas", "esquema", "referencias", "repaso-expres", "citas-tema"].indexOf(saved.kind) >= 0) {
       state.audio.kind = saved.kind;
       state.audio.chunks = audioChunksFor(saved.kind, tema.numero);
       state.audio.index = Math.max(0, Math.min(Number(saved.index) || 0, Math.max(0, state.audio.chunks.length - 1)));
@@ -4408,11 +4880,236 @@ function examHtml() {
 
 
 /* ---------- Esquema protagonista del tema (test.133) ---------- */
+
+/* ---------- Estudiar el tema a fondo (test.136) ---------- */
+function seccionTemaHtml(numeroSeccion, titulo, cuerpoHtml) {
+  return "<details class=\"seccion-tema\"><summary style=\"min-height:44px;cursor:pointer\">" +
+    "<b>" + numeroSeccion + ". " + esc(titulo) + "</b></summary>" +
+    "<div class=\"seccion-tema-cuerpo\">" + cuerpoHtml + "</div></details>";
+}
+function seccionVaciaHtml(que) {
+  return "<p class=\"muted\">En tu tema, tal como está generado, no consta material suficiente para " +
+    esc(que) + " sin inventarlo, así que esta sección se declara vacía por ahora.</p>";
+}
+function estudioTemaCard() {
+  var numero = state.secciones.tema;
+  var tema = temaCompleto(numero) || TEMAS_COMPLETOS[0];
+  var disponibles = seccionesTemasDisponibles();
+  var a = state.audio;
+  var html = "<section class=\"card estudio-tema-card\">" +
+    "<h3 class=\"estudio-tema-titulo\">🎓 Estudiar el tema a fondo</h3>" +
+    "<p class=\"muted\">Las <b>diez secciones de estudio por tema</b> en un solo sitio: " +
+    "esquema visual, línea de tiempo, mapa de conceptos, preguntas probables, errores típicos, " +
+    "citas imprescindibles, relación con otros temas, aplicación al aula, repaso exprés de " +
+    "cinco minutos y tarjetas relámpago. Todo sale de tu temario y de lo ya generado de cada " +
+    "tema, sin inventar fechas ni citas. <b>Ya disponibles: temas " + disponibles.join(", ") +
+    ".</b></p>" +
+    "<div class=\"form-grid\"><div class=\"field\">" +
+    "<label for=\"quizSeccionesTema\">Tema para estudiar a fondo</label>" +
+    "<select id=\"quizSeccionesTema\" class=\"quiz-select\" style=\"font-size:16px;min-height:44px\">" +
+    temaCompletoOptions(tema.numero) + "</select></div>" +
+    voiceSelectHtml("quizSeccionesVoice") + "</div>";
+  if (!temaConSecciones(tema.numero)) {
+    return html + "<p class=\"muted\"><b>Tema " + tema.numero + " · " +
+      esc(tema.titulo) + "</b></p>" +
+      "<p>🛠️ Las diez secciones de este tema están <b>en preparación, llegará en la " +
+      "siguiente tanda</b>. Mientras tanto puedes estudiarlo con su esquema, su resumen, " +
+      "sus 80 preguntas de test y sus 20 de desarrollo, como hasta ahora. " +
+      "Temas ya disponibles a fondo: <b>" + disponibles.join(", ") + "</b>.</p></section>";
+  }
+  var s = seccionesTema(tema.numero);
+  var autores = resumenAutores(tema);
+  html += "<p class=\"muted\"><b>Tema " + s.numero + " · " + esc(s.titulo) +
+    "</b> · Despliega cada sección y estúdiala a tu ritmo; el repaso exprés y las citas " +
+    "se pueden escuchar con tu voz.</p>";
+  if (a.error) html += "<p class=\"muted\" role=\"alert\">⚠️ " + esc(a.error) + "</p>";
+  if (a.status && (a.kind === "repaso-expres" || a.kind === "citas-tema") &&
+      a.tema === tema.numero) {
+    html += "<p class=\"muted\">" + esc(a.status) + "</p>";
+  }
+  /* 1. Esquema visual (el ya existente, integrado y enlazado). */
+  var esquemaHtml = "<p class=\"muted\">El mapa completo del tema, con sus apartados en " +
+    "negrita. Aquí tienes su índice; el esquema entero con ideas clave y escucha está " +
+    "justo debajo, en su tarjeta de siempre.</p><ol class=\"seccion-lista\">" +
+    s.esquema.secciones.map(function (seccion) {
+      return "<li><b>" + esc(seccion.titulo) + "</b></li>";
+    }).join("") + "</ol>" +
+    "<div class=\"toolbar\"><button type=\"button\" class=\"btn primary\" " +
+    "data-quiz-action=\"secciones-esquema\" style=\"min-height:44px\">🗺️ Ver el esquema " +
+    "visual completo del tema " + tema.numero + "</button></div>";
+  html += seccionTemaHtml(1, "Esquema visual", esquemaHtml);
+  /* 2. Línea de tiempo. */
+  var tiempoHtml = s.lineaTiempo.length
+    ? "<p class=\"muted\">Autores, obras y fechas clave <b>solo con los años que constan " +
+      "en tu resumen</b>, en orden. Si el tema trae muchas fechas, es una selección " +
+      "repartida por todo el arco; la fecha es la que consta en tu temario (a menudo la " +
+      "de la edición citada), no una fecha añadida.</p><ol class=\"linea-tiempo\">" +
+      s.lineaTiempo.map(function (entry) {
+        return "<li><b class=\"ref-cita\">" + entry.ano + "</b> · " +
+          textoConCitas(entry.texto, autores) + "</li>";
+      }).join("") + "</ol>"
+    : seccionVaciaHtml("una línea de tiempo con fechas");
+  html += seccionTemaHtml(2, "Línea de tiempo de autores, obras y fechas clave", tiempoHtml);
+  /* 3. Mapa de conceptos. */
+  var mapaHtml = s.mapa.length
+    ? "<p class=\"muted\">Conceptos clave enlazados en el <b>orden del tema</b>: cada " +
+      "apartado lleva a su subapartados e ideas y enlaza con el siguiente, para que " +
+      "puedas contar el tema como una cadena.</p><div class=\"mapa-conceptos\">" +
+      s.mapa.map(function (nodo) {
+        var sub = nodo.subconceptos.length
+          ? "<ul class=\"seccion-lista\">" + nodo.subconceptos.map(function (subconcepto) {
+              return "<li><b>" + esc(subconcepto) + "</b></li>";
+            }).join("") + "</ul>" : "";
+        var ideas = nodo.ideas.length
+          ? "<ul class=\"seccion-lista\">" + nodo.ideas.map(function (idea) {
+              return "<li>" + textoConCitas(idea, autores) + "</li>";
+            }).join("") + "</ul>" : "";
+        var enlace = nodo.enlace
+          ? "<p class=\"mapa-enlace\">→ enlaza con <b>" + esc(nodo.enlace) + "</b></p>" : "";
+        return "<div class=\"mapa-nodo\"><h4 class=\"resumen-apartado\">" +
+          esc(nodo.titulo) + "</h4>" + sub + ideas + enlace + "</div>";
+      }).join("") + "</div>"
+    : seccionVaciaHtml("un mapa de conceptos");
+  html += seccionTemaHtml(3, "Mapa de conceptos clave enlazados", mapaHtml);
+  /* 4. Preguntas probables. */
+  var preguntasHtml = "<p class=\"muted\">Preguntas <b>orientativas</b>, derivadas de los " +
+    "apartados centrales de tu tema y de sus preguntas de desarrollo: sirven para " +
+    "preparar el tema, <b>no son una predicción</b> de lo que caerá en el examen. " +
+    "Despliega los puntos que debería tocar tu respuesta.</p>" +
+    s.preguntas.map(function (pregunta, i) {
+      return "<details style=\"margin:10px 0\"><summary style=\"min-height:44px;cursor:pointer\">" +
+        "<b>" + (i + 1) + ". (Apartado " + esc(pregunta.apartado) + ")</b> " +
+        esc(pregunta.q) + "</summary><ul class=\"seccion-lista\">" +
+        pregunta.points.map(function (point) {
+          return "<li>" + textoConCitas(point, autores) + "</li>";
+        }).join("") + "</ul></details>";
+    }).join("");
+  html += seccionTemaHtml(4, "Preguntas frecuentes y probables de examen", preguntasHtml);
+  /* 5. Errores típicos. */
+  var erroresHtml = s.errores.length
+    ? "<p class=\"muted\">Confusiones reales que detectan las preguntas de tu tema: el " +
+      "distractor con el que se confunde la respuesta correcta y cómo evitarlo según " +
+      "la explicación del propio tema.</p>" +
+      s.errores.map(function (error, i) {
+        return "<div class=\"seccion-error\"><h4 class=\"resumen-apartado\">" +
+          (i + 1) + ". Apartado " + esc(error.apartado) + "</h4>" +
+          "<p><b>Pregunta:</b> " + esc(error.pregunta) + "</p>" +
+          "<p>❌ <b>Error típico:</b> responder «" + esc(error.distractor) + "».</p>" +
+          "<p>✅ <b>Correcto:</b> «" + esc(error.correcta) + "».</p>" +
+          (error.fallo ? "<p><b>El fallo, en palabras del tema:</b> " +
+            textoConCitas(error.fallo, autores) + "</p>" : "") +
+          "<p class=\"muted\"><b>Cómo evitarlo:</b> " +
+          textoConCitas(error.explicacion, autores) + "</p></div>";
+      }).join("")
+    : seccionVaciaHtml("errores típicos contrastados");
+  html += seccionTemaHtml(5, "Errores típicos al responder y cómo evitarlos", erroresHtml);
+  /* 6. Citas imprescindibles. */
+  var citasHtml = s.citas.length
+    ? "<p class=\"muted\">Solo citas y autores que <b>constan en tu tema</b>, con su " +
+      "contexto para la atribución. Lo entrecomillado es literal tal como consta en tu " +
+      "resumen; el contexto que lo rodea es paráfrasis del resumen, y lo marcado como " +
+      "referencia es la referencia bibliográfica tal como consta, no una cita literal.</p>" +
+      "<div class=\"toolbar\" style=\"flex-wrap:wrap;gap:8px\">" +
+      "<button type=\"button\" class=\"btn primary\" data-quiz-action=\"audio-citas-tema\" " +
+      "style=\"min-height:44px\">▶ Escuchar citas</button>" +
+      "<button type=\"button\" class=\"btn secondary\" data-quiz-action=\"audio-pause\" " +
+      "style=\"min-height:44px\"" +
+      (a.playing && a.kind === "citas-tema" ? "" : " disabled") + ">" +
+      (a.paused && a.kind === "citas-tema" ? "▶ Seguir" : "⏸ Pausar") + "</button>" +
+      "<button type=\"button\" class=\"btn secondary\" data-quiz-action=\"audio-stop\" " +
+      "style=\"min-height:44px\"" +
+      (a.playing && a.kind === "citas-tema" ? "" : " disabled") + ">⏹ Parar</button></div>" +
+      s.citas.map(function (cita, i) {
+        if (cita.tipo === "referencia") {
+          return "<p class=\"resumen-p\"><b>Referencia " + (i + 1) +
+            " (tal como consta):</b> <span class=\"ref-cita\">" + esc(cita.cita) +
+            "</span></p>";
+        }
+        return "<blockquote class=\"seccion-cita\"><p>«" + esc(cita.cita) + "»</p>" +
+          "<p class=\"muted\"><b>Contexto y atribución en tu tema:</b> " +
+          textoConCitas(cita.contexto, autores) + "</p></blockquote>";
+      }).join("")
+    : seccionVaciaHtml("citas que consten entrecomilladas");
+  html += seccionTemaHtml(6, "Citas imprescindibles para memorizar", citasHtml);
+  /* 7. Relación con otros temas. */
+  var relacionesHtml = s.relaciones.length
+    ? "<p class=\"muted\">Relaciones defendibles por el contenido y el bloque del " +
+      "temario, para que puedas enlazar este tema con los demás al exponerlo.</p>" +
+      "<ul class=\"seccion-lista\">" + s.relaciones.map(function (rel) {
+        return "<li><b>Tema " + rel.tema + " · " + esc(rel.titulo) + "</b>" +
+          (rel.completo ? "" : " (aún no completo en la app)") + ": " +
+          esc(rel.texto) + "</li>";
+      }).join("") + "</ul>"
+    : seccionVaciaHtml("relaciones con otros temas");
+  html += seccionTemaHtml(7, "Relación con otros temas", relacionesHtml);
+  /* 8. Aplicación al aula. */
+  var aulaHtml = s.aula.length
+    ? "<p class=\"muted\"><b>Propuestas didácticas genéricas</b> para llevar este tema " +
+      "al aula, declaradas como propuestas: adáptalas a tu grupo y a tu programación; " +
+      "no constan como tales en tu temario.</p><ul class=\"seccion-lista\">" +
+      s.aula.map(function (propuesta) {
+        return "<li>" + esc(propuesta) + "</li>";
+      }).join("") + "</ul>"
+    : seccionVaciaHtml("propuestas de aplicación al aula");
+  html += seccionTemaHtml(8, "Aplicación al aula", aulaHtml);
+  /* 9. Repaso exprés. */
+  var repasoHtml = s.repaso
+    ? "<p class=\"muted\">Guion de repaso de <b>unos cinco minutos</b> (" +
+      s.repaso.palabras + " palabras; a ritmo tranquilo, unos " +
+      String(s.repaso.minutos).replace(".", ",") + " minutos): el recorrido del tema " +
+      "apartado a apartado. Léelo o escúchalo con tu voz.</p>" +
+      "<div class=\"toolbar\" style=\"flex-wrap:wrap;gap:8px\">" +
+      "<button type=\"button\" class=\"btn primary\" data-quiz-action=\"audio-repaso-expres\" " +
+      "style=\"min-height:44px\">▶ Escuchar repaso exprés</button>" +
+      "<button type=\"button\" class=\"btn secondary\" data-quiz-action=\"audio-pause\" " +
+      "style=\"min-height:44px\"" +
+      (a.playing && a.kind === "repaso-expres" ? "" : " disabled") + ">" +
+      (a.paused && a.kind === "repaso-expres" ? "▶ Seguir" : "⏸ Pausar") + "</button>" +
+      "<button type=\"button\" class=\"btn secondary\" data-quiz-action=\"audio-stop\" " +
+      "style=\"min-height:44px\"" +
+      (a.playing && a.kind === "repaso-expres" ? "" : " disabled") + ">⏹ Parar</button></div>" +
+      s.repaso.paras.map(function (para) {
+        var enc = resumenEncabezado(para);
+        if (enc && enc[1]) {
+          return "<h4 class=\"resumen-apartado\">" + esc(enc[0]) + "</h4>" +
+            "<p class=\"resumen-p\">" + textoConCitas(enc[1], autores) + "</p>";
+        }
+        return "<p class=\"resumen-p\">" + textoConCitas(para, autores) + "</p>";
+      }).join("")
+    : seccionVaciaHtml("un repaso exprés");
+  html += seccionTemaHtml(9, "Repaso exprés de 5 minutos", repasoHtml);
+  /* 10. Tarjetas relámpago. */
+  var tarjetas = s.tarjetas;
+  var indice = tarjetas.length
+    ? Math.max(0, Math.min(state.secciones.tarjeta, tarjetas.length - 1)) : 0;
+  var tarjeta = tarjetas[indice];
+  var tarjetasHtml = tarjeta
+    ? "<p class=\"muted\">Pregunta y respuesta breves del tema para repasar en " +
+      "segundos. Piensa la respuesta y voltea la tarjeta.</p>" +
+      "<button type=\"button\" class=\"glosario-tarjeta\" " +
+      "data-quiz-action=\"secciones-tarjeta-flip\" style=\"min-height:44px\">" +
+      "<span class=\"glosario-etiqueta\">" + esc(tarjeta.etiqueta) + " · Tarjeta " +
+      (indice + 1) + " de " + tarjetas.length + "</span>" +
+      "<span class=\"glosario-cara\">" +
+      esc(state.secciones.volteada ? tarjeta.reverso : tarjeta.frente) + "</span>" +
+      "<span class=\"glosario-pista\">" +
+      (state.secciones.volteada ? "Toca para volver a la pregunta"
+        : "Toca para ver la respuesta") + "</span></button>" +
+      "<div class=\"toolbar\" style=\"flex-wrap:wrap;gap:8px;margin-top:10px\">" +
+      "<button type=\"button\" class=\"btn secondary\" data-quiz-action=\"secciones-tarjeta-prev\" " +
+      "style=\"min-height:44px\">← Anterior</button>" +
+      "<button type=\"button\" class=\"btn secondary\" data-quiz-action=\"secciones-tarjeta-next\" " +
+      "style=\"min-height:44px\">Siguiente →</button></div>"
+    : seccionVaciaHtml("tarjetas relámpago");
+  html += seccionTemaHtml(10, "Tarjetas relámpago del tema", tarjetasHtml);
+  return html + "</section>";
+}
+
 function esquemaCard(tema) {
   var esquema = esquemaTema(tema.numero);
   var autores = resumenAutores(tema);
   var a = state.audio;
-  var html = "<section class=\"card esquema-card\">" +
+  var html = "<section class=\"card esquema-card\" id=\"quizEsquemaCard\">" +
     "<h3 class=\"esquema-titulo\">🗺️ Esquema del tema " + tema.numero + "</h3>" +
     "<p class=\"muted\"><b>" + esc(tema.titulo) + "</b> · El mapa completo " +
     "del tema de un vistazo: introducción, apartados en negrita con sus " +
@@ -5518,6 +6215,7 @@ function render() {
       "</section>";
     if (opos) {
       var temaSel = temaCompleto(state.temaCompleto) || TEMAS_COMPLETOS[0];
+      html += estudioTemaCard();
       html += esquemaCard(temaSel);
       html += simulacroCard();
       html += bloquesFalladasCard();
@@ -5696,6 +6394,42 @@ function onClick(e) {
   }
   if (action === "audio-referencias") {
     playAudio("referencias", state.referencias.tema); return;
+  }
+  if (action === "audio-repaso-expres" || action === "audio-citas-tema") {
+    playAudio(action.replace("audio-", ""), state.secciones.tema); return;
+  }
+  if (action === "secciones-esquema") {
+    if (state.temaCompleto !== state.secciones.tema) {
+      if (state.audio.playing) stopAudio(true);
+      else saveAudioPosition();
+      state.temaCompleto = state.secciones.tema;
+      loadAudioPosition(state.temaCompleto);
+    }
+    render();
+    var esquemaEl = rootEl && rootEl.querySelector
+      ? rootEl.querySelector("#quizEsquemaCard") : null;
+    if (esquemaEl && esquemaEl.scrollIntoView) {
+      esquemaEl.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    toast("🗺️ Esquema visual del tema " + state.secciones.tema +
+      ", justo debajo de «Estudiar el tema a fondo».");
+    return;
+  }
+  if (action === "secciones-tarjeta-flip" ||
+      action === "secciones-tarjeta-prev" ||
+      action === "secciones-tarjeta-next") {
+    var tarjetas = tarjetasTema(state.secciones.tema);
+    if (!tarjetas.length) return;
+    if (action === "secciones-tarjeta-flip") {
+      state.secciones.volteada = !state.secciones.volteada;
+    } else {
+      var paso = action === "secciones-tarjeta-next" ? 1 : -1;
+      state.secciones.tarjeta =
+        (state.secciones.tarjeta + paso + tarjetas.length) % tarjetas.length;
+      state.secciones.volteada = false;
+    }
+    render();
+    return;
   }
   if (action === "audio-pause") { pauseAudio(); return; }
   if (action === "comentario-paso" || action === "comentario-prev" ||
@@ -6012,8 +6746,15 @@ function onChange(e) {
     state.desarrollo.marcados = marcados;
     state.desarrollo.guardado = "";
     render();
+  } else if (t.id === "quizSeccionesTema") {
+    var secTema = Number(t.value);
+    if (!temaCompleto(secTema)) return;
+    state.secciones.tema = secTema;
+    state.secciones.tarjeta = 0;
+    state.secciones.volteada = false;
+    render();
   } else if (t.id === "quizAudioVoice" || t.id === "quizEsquemaVoice" ||
-      t.id === "quizRefVoice") {
+      t.id === "quizRefVoice" || t.id === "quizSeccionesVoice") {
     state.audio.voiceURI = t.value || "";
     saveAudioPosition();
     if (state.audio.playing) playAudio(state.audio.kind, state.audio.tema);
@@ -6181,6 +6922,7 @@ function mount(root, deps) {
     answered: false, correct: 0, finished: false, modo: "tanda", answers: [] };
   state.glosario = { tema: 1, tipo: "todos", query: "",
     soloPendientes: false, index: 0, flipped: false, order: null };
+  state.secciones = { tema: 1, tarjeta: 0, volteada: false };
   state.ahorcado = { tema: 0, tipo: "todos", item: null, letras: [],
     registrada: false };
   stopSemana(true);
@@ -6313,6 +7055,18 @@ window.MiDiaQuiz = Object.freeze({
   loadStudyAsync: loadStudyAsync,
   saveStudyAsync: saveStudyAsync,
   esquemaTema: esquemaTema,
+  seccionesTemasDisponibles: seccionesTemasDisponibles,
+  temaConSecciones: temaConSecciones,
+  seccionesTema: seccionesTema,
+  lineaTiempoTema: lineaTiempoTema,
+  mapaConceptosTema: mapaConceptosTema,
+  preguntasProbablesTema: preguntasProbablesTema,
+  erroresTema: erroresTema,
+  citasTema: citasTema,
+  relacionesTema: relacionesTema,
+  aulaTema: aulaTema,
+  repasoExpresTema: repasoExpresTema,
+  tarjetasTema: tarjetasTema,
   glosarioCards: glosarioCards,
   glosarioFiltrar: glosarioFiltrar,
   toggleGlosarioSabida: toggleGlosarioSabida,
@@ -6353,6 +7107,8 @@ window.MiDiaQuiz = Object.freeze({
     AHORCADO_MAX_FALLOS: AHORCADO_MAX_FALLOS,
     REFERENCIAS_BIBLIO: REFERENCIAS_BIBLIO,
     REFERENCIAS_WEB: REFERENCIAS_WEB,
+    SECCIONES_TEMAS: SECCIONES_TEMAS,
+    SECCIONES_EXTRA: SECCIONES_EXTRA,
     mismaReferencia: mismaReferencia }
 });
 
