@@ -2385,9 +2385,11 @@ function referenciasAudioParas(numero) {
 }
 
 
-/* ---------- Secciones por tema: estudiar a fondo (test.136-137) ----------
+/* ---------- Secciones por tema: estudiar a fondo (test.136-138) ----------
    Lote A: temas 1, 2, 4, 5, 6, 7, 8, 9, 10 y 11. Lote B
    (test.137): temas 15, 16, 17, 18, 19, 20, 30, 32, 33 y 34.
+   Lote C (test.138): temas 35, 36, 37, 39, 40, 41, 48, 49, 50
+   y 51 (30 temas disponibles).
    Cada sección se
    deriva de lo ya generado del tema (resumen, esquema, desarrollo,
    test con sus distractores y explicaciones, y referencias tal
@@ -2398,7 +2400,8 @@ function referenciasAudioParas(numero) {
    siguiente lote basta sumar sus números a SECCIONES_TEMAS y una
    entrada por tema en SECCIONES_EXTRA; la interfaz es genérica. */
 var SECCIONES_TEMAS = [1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 15, 16, 17,
-  18, 19, 20, 30, 32, 33, 34];
+  18, 19, 20, 30, 32, 33, 34, 35, 36, 37, 39, 40, 41, 48, 49, 50,
+  51];
 var SECCIONES_EXTRA = {
   "1": {
     relaciones: [
@@ -2658,6 +2661,136 @@ var SECCIONES_EXTRA = {
       "Leer el mismo texto breve desde dos métodos (por ejemplo, formalista y de la recepción) y comparar qué mira cada uno.",
       "Separar datos externos de la obra (autor, época) del análisis interno, y decidir qué aporta cada uno a la interpretación.",
       "Escribir una reseña crítica breve fundamentada en citas del texto, distinguiendo gusto personal de juicio argumentado."
+    ]
+  },
+  "35": {
+    relaciones: [
+      { tema: 32, texto: "La comprensión y expresión de textos escritos aporta las bases lectoras y escritoras sobre las que se construye la educación literaria." },
+      { tema: 33, texto: "El discurso literario delimita qué es literatura y con qué recursos, objeto que este tema convierte en enseñanza y disfrute en el aula." },
+      { tema: 34, texto: "El análisis y la crítica literaria ofrecen instrumentos para el comentario de textos que la didáctica lleva a la clase." },
+      { tema: 36, texto: "El género literario clasifica las formas que el alumnado aprende a reconocer, comparar y valorar al leer." }
+    ],
+    aula: [
+      "Seleccionar textos breves con criterios explícitos (calidad, adecuación, variedad de géneros) y explicar al alumnado por qué se lee cada uno.",
+      "Guiar un comentario de texto en tres tiempos (lectura, análisis de recursos y valoración personal fundamentada), sin reducirlo a buscar figuras.",
+      "Diseñar un itinerario lector corto que combine lectura obligatoria comentada y lectura libre elegida, con registro de impresiones."
+    ]
+  },
+  "36": {
+    relaciones: [
+      { tema: 37, texto: "Los géneros narrativos desarrollan una de las grandes divisiones aquí teorizadas, con sus subgéneros y técnicas." },
+      { tema: 39, texto: "El teatro desarrolla la dramática como texto y espectáculo, frente a la clasificación teórica de este tema." },
+      { tema: 40, texto: "El ensayo y el periodismo muestran géneros en la frontera de lo literario que ponen a prueba el concepto de género." },
+      { tema: 34, texto: "El análisis y la crítica literaria presuponen o discuten las convenciones de género al interpretar cada obra." }
+    ],
+    aula: [
+      "Clasificar fragmentos breves por género justificando la decisión con rasgos del texto, y discutir los casos fronterizos sin forzarlos.",
+      "Comparar cómo se cuenta lo mismo en narración, diálogo teatral y poema breve, atendiendo a voz, estructura y efecto.",
+      "Revisar etiquetas habituales (novela, cuento, elegía, comedia) distinguiendo género, subgénero, tema y forma."
+    ]
+  },
+  "37": {
+    relaciones: [
+      { tema: 36, texto: "El género literario fundamenta la clasificación de la que los géneros narrativos son un desarrollo concreto." },
+      { tema: 49, texto: "La novela en los Siglos de Oro y la picaresca dan el caso histórico central de la novela aquí teorizada." },
+      { tema: 50, texto: "El Quijote lleva las técnicas narrativas (narrador, punto de vista, relatos insertos) a su ejemplo más estudiado." },
+      { tema: 58, texto: "Realismo y Naturalismo en la novela del siglo XIX continúan la historia del género narrativo mayor." }
+    ],
+    aula: [
+      "Identificar narrador, punto de vista y orden temporal en un relato breve, separando autor, narrador y personaje.",
+      "Reordenar una secuencia narrativa y comprobar qué cambia en el sentido al alterar el orden de los hechos contados.",
+      "Distinguir descripción, exposición, narración y argumentación en textos breves atendiendo a secuencialidad e información."
+    ]
+  },
+  "39": {
+    relaciones: [
+      { tema: 36, texto: "El género literario sitúa la dramática entre las grandes divisiones que este tema estudia como texto y espectáculo." },
+      { tema: 52, texto: "La creación del teatro nacional con Lope de Vega es la realización histórica mayor del texto dramático aquí analizado." },
+      { tema: 53, texto: "La evolución del teatro barroco con Calderón y Tirso continúa los subgéneros y la estructura aquí descritos." },
+      { tema: 4, texto: "Los lenguajes no verbales ayudan a leer los signos escénicos (gesto, espacio, vestuario) que completan la palabra." }
+    ],
+    aula: [
+      "Leer una escena en voz alta repartiendo papeles y acotaciones, y discutir qué aporta la representación frente a la lectura silenciosa.",
+      "Separar en una escena diálogo, acotaciones y signos escénicos, explicando qué parte se oye, cuál se ve y cuál se infiere.",
+      "Montar una lectura dramatizada breve cuidando actos, cuadros y escenas, sin necesidad de escenografía completa."
+    ]
+  },
+  "40": {
+    relaciones: [
+      { tema: 5, texto: "Los medios de comunicación hoy clasifican los géneros periodísticos cuya irrupción en la literatura aquí se recorre." },
+      { tema: 30, texto: "El texto argumentativo da las técnicas con las que el ensayo y el artículo de opinión defienden una tesis." },
+      { tema: 20, texto: "Aserción, opinión, deseo y exhortación son las actitudes enunciativas que ensayo y periodismo combinan." },
+      { tema: 56, texto: "Las formas originarias del ensayo y su evolución en los siglos XVIII, XIX y XX continúan este panorama." }
+    ],
+    aula: [
+      "Comparar un ensayo breve y una noticia sobre el mismo asunto: yo que medita frente a información, y qué marcas lo muestran.",
+      "Escribir un párrafo ensayístico breve con una idea, un ejemplo y un diálogo con una objeción posible, sin agotar el tema.",
+      "Distinguir en prensa información, interpretación y opinión, y localizar el yo del autor cuando aparece."
+    ]
+  },
+  "41": {
+    relaciones: [
+      { tema: 36, texto: "El género literario ordena épica, lírica y dramática, cuyas raíces clásicas y orientales aquí se presentan." },
+      { tema: 33, texto: "El discurso literario ayuda a leer Biblia y clásicos como textos con recursos y tradición, no solo como documentos." },
+      { tema: 34, texto: "El análisis y la crítica literaria aportan métodos para estudiar fuentes, transmisión y recepción de estos textos." },
+      { tema: 35, texto: "La didáctica de la literatura plantea cómo acercar los clásicos y la Biblia como literatura al alumnado de hoy." }
+    ],
+    aula: [
+      "Leer un fragmento breve bíblico o grecolatino atendiendo a su género y a sus imágenes, sin reducirlo a dato histórico.",
+      "Seguir un motivo clásico (un mito, una imagen) en un texto posterior y comprobar qué se conserva y qué se transforma.",
+      "Situar en un mapa y una línea sencilla las tradiciones orientales, hebrea, árabe y grecolatina sin jerarquizarlas."
+    ]
+  },
+  "48": {
+    relaciones: [
+      { tema: 51, texto: "La lírica en el Barroco continúa y transforma la herencia renacentista de Fray Luis, San Juan y Santa Teresa." },
+      { tema: 41, texto: "La Biblia y los clásicos grecolatinos son fuentes de imágenes y temas de esta lírica religiosa renacentista." },
+      { tema: 36, texto: "El género literario sitúa la lírica entre las grandes divisiones y ayuda a describir su brevedad y su voz." },
+      { tema: 33, texto: "El discurso literario y la retórica dan las herramientas para analizar símbolos e imágenes de la poesía mística." }
+    ],
+    aula: [
+      "Leer un poema breve de Fray Luis o San Juan siguiendo sus imágenes paso a paso antes de nombrar el tema místico o ascético.",
+      "Distinguir ascética y mística con ejemplos del tema, cuidando no convertir la experiencia religiosa en simple recurso retórico.",
+      "Comparar la voz de Santa Teresa en prosa y verso con la de los dos poetas, atendiendo a tono, imágenes y destinatario."
+    ]
+  },
+  "49": {
+    relaciones: [
+      { tema: 37, texto: "Los géneros narrativos teorizan la novela cuyo nacimiento y variedad en los Siglos de Oro aquí se recorre." },
+      { tema: 50, texto: "El Quijote comparte siglo y parodia de géneros anteriores con la novela de este tema y la desborda." },
+      { tema: 58, texto: "Realismo y Naturalismo en la novela del siglo XIX heredan la mirada crítica sobre la sociedad de la picaresca." },
+      { tema: 66, texto: "Los nuevos modelos narrativos a partir de 1940 dialogan con la tradición novelesca que aquí se inaugura." }
+    ],
+    aula: [
+      "Comparar un episodio del Lazarillo con un relato de caballerías o pastoril: héroe ideal frente a pícaro que sobrevive.",
+      "Seguir la estructura episódica y autobiográfica de un fragmento picaresco marcando amos, hambre y aprendizaje.",
+      "Debatir la crítica social de la picaresca distinguiendo lo que el texto muestra de lo que el lector de hoy proyecta."
+    ]
+  },
+  "50": {
+    relaciones: [
+      { tema: 49, texto: "La novela en los Siglos de Oro y la picaresca dan el contexto de géneros que el Quijote parodia y supera." },
+      { tema: 37, texto: "Los géneros narrativos aportan las técnicas (narrador, punto de vista, relatos insertos) que aquí se analizan." },
+      { tema: 36, texto: "El género literario ayuda a situar la novela frente a caballerías, pastoril y demás formas parodiadas." },
+      { tema: 34, texto: "El análisis y la crítica literaria ofrecen los métodos con los que se han leído composición, lenguaje y parodia." }
+    ],
+    aula: [
+      "Leer un episodio breve separando lo que ve don Quijote, lo que ve Sancho y lo que sabe el lector, y cómo nace el humor.",
+      "Comparar el lenguaje de don Quijote y Sancho en un diálogo, atendiendo a registro, refranes y vocablos arcaizantes.",
+      "Explicar la parodia de los libros de caballerías con un ejemplo concreto, sin reducir la obra a esa sola intención."
+    ]
+  },
+  "51": {
+    relaciones: [
+      { tema: 48, texto: "La lírica renacentista de Fray Luis, San Juan y Santa Teresa es el equilibrio previo frente al contraste barroco." },
+      { tema: 52, texto: "La creación del teatro nacional con Lope de Vega comparte autor y siglo con la lírica aquí estudiada." },
+      { tema: 53, texto: "La evolución del teatro barroco con Calderón y Tirso muestra el mismo movimiento en el género dramático." },
+      { tema: 33, texto: "El discurso literario y la retórica fundamentan conceptismo y culteranismo como modalidades expresivas." }
+    ],
+    aula: [
+      "Comparar un soneto de Lope, Góngora y Quevedo sobre un tema parecido, atendiendo a imágenes, sintaxis y tono de cada uno.",
+      "Deshacer el hipérbaton y los cultismos de unos versos gongorinos y comprobar qué se pierde al ponerlos en orden llano.",
+      "Distinguir conceptismo y culteranismo en fragmentos breves justificando la etiqueta con recursos concretos del texto."
     ]
   }
 };
