@@ -2385,11 +2385,12 @@ function referenciasAudioParas(numero) {
 }
 
 
-/* ---------- Secciones por tema: estudiar a fondo (test.136-138) ----------
+/* ---------- Secciones por tema: estudiar a fondo (test.136-139) ----------
    Lote A: temas 1, 2, 4, 5, 6, 7, 8, 9, 10 y 11. Lote B
    (test.137): temas 15, 16, 17, 18, 19, 20, 30, 32, 33 y 34.
    Lote C (test.138): temas 35, 36, 37, 39, 40, 41, 48, 49, 50
-   y 51 (30 temas disponibles).
+   y 51. Lote D (test.139): temas 52, 53, 54, 55, 56, 57, 58,
+   59, 60 y 61 (40 temas disponibles).
    Cada sección se
    deriva de lo ya generado del tema (resumen, esquema, desarrollo,
    test con sus distractores y explicaciones, y referencias tal
@@ -2401,7 +2402,7 @@ function referenciasAudioParas(numero) {
    entrada por tema en SECCIONES_EXTRA; la interfaz es genérica. */
 var SECCIONES_TEMAS = [1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 15, 16, 17,
   18, 19, 20, 30, 32, 33, 34, 35, 36, 37, 39, 40, 41, 48, 49, 50,
-  51];
+  51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61];
 var SECCIONES_EXTRA = {
   "1": {
     relaciones: [
@@ -2791,6 +2792,136 @@ var SECCIONES_EXTRA = {
       "Comparar un soneto de Lope, Góngora y Quevedo sobre un tema parecido, atendiendo a imágenes, sintaxis y tono de cada uno.",
       "Deshacer el hipérbaton y los cultismos de unos versos gongorinos y comprobar qué se pierde al ponerlos en orden llano.",
       "Distinguir conceptismo y culteranismo en fragmentos breves justificando la etiqueta con recursos concretos del texto."
+    ]
+  },
+  "52": {
+    relaciones: [
+      { tema: 39, texto: "El teatro como género aporta los elementos (diálogo, acotaciones, espacio y representación) que aquí se concretan en la comedia nueva." },
+      { tema: 51, texto: "La lírica barroca comparte autor, Lope de Vega, y siglo con la creación del teatro nacional de este tema." },
+      { tema: 53, texto: "La evolución del teatro barroco con Calderón y Tirso continúa el modelo dramático que Lope pone en pie." },
+      { tema: 54, texto: "Los teatros nacionales de Inglaterra y Francia permiten comparar el modelo español con los otros grandes teatros del Barroco." }
+    ],
+    aula: [
+      "Debatir en clase las ideas del Arte nuevo de hacer comedias que constan en el tema: qué normas se aceptan, cuáles se rompen y por qué.",
+      "Leer en voz alta una escena breve de comedia marcando entradas, salidas y acotaciones, y relacionarla con las características del teatro del siglo XVII.",
+      "Comparar una escena de comedia con un fragmento trágico o cómico anterior distinguiendo mezcla de tonos, personajes y desenlace."
+    ]
+  },
+  "53": {
+    relaciones: [
+      { tema: 52, texto: "La creación del teatro nacional con Lope es el punto de partida del que evoluciona el teatro de Tirso y Calderón." },
+      { tema: 54, texto: "Los teatros de Inglaterra y Francia en el Barroco dan el contraste europeo de esta evolución del teatro español." },
+      { tema: 39, texto: "El teatro como género fundamenta la lectura de actos, escenas, diálogo y acotaciones en las obras de este tema." },
+      { tema: 36, texto: "El género literario ayuda a situar comedia, tragedia y demás formas dramáticas que Tirso y Calderón cultivan." }
+    ],
+    aula: [
+      "Comparar un fragmento de Tirso y uno de Calderón atendiendo a lenguaje, construcción de la escena y tipo de conflicto que se plantea.",
+      "Representar en lectura dramatizada una escena breve y justificar con el texto las decisiones de tono, gesto y pausa de cada personaje.",
+      "Seguir en un fragmento cómo se prepara el desenlace: qué información se da, cuál se oculta y cuándo se resuelve el enredo o el conflicto."
+    ]
+  },
+  "54": {
+    relaciones: [
+      { tema: 52, texto: "La creación del teatro nacional con Lope es el modelo español que este tema compara con Inglaterra y Francia." },
+      { tema: 53, texto: "La evolución del teatro barroco con Calderón y Tirso completa el panorama español frente a los otros teatros nacionales." },
+      { tema: 39, texto: "El teatro como género aporta los elementos comunes (diálogo, espacio, representación) sobre los que se establecen las diferencias." },
+      { tema: 41, texto: "Las fuentes de la literatura occidental sitúan la tradición clásica que los teatros nacionales heredan y transforman." }
+    ],
+    aula: [
+      "Construir en clase una tabla comparativa de los tres teatros nacionales con los apartados del tema: formas, normas y rasgos que los diferencian.",
+      "Debatir qué se gana y qué se pierde cuando un teatro sigue normas estrictas frente a cuando las flexibiliza, con ejemplos del tema.",
+      "Leer dos escenas breves de tradiciones distintas y localizar en cada una los rasgos que el tema atribuye a su teatro nacional."
+    ]
+  },
+  "55": {
+    relaciones: [
+      { tema: 56, texto: "Las formas originarias del ensayo y su evolución en el siglo XVIII desarrollan uno de los géneros centrales de este tema." },
+      { tema: 40, texto: "El ensayo y el periodismo enlazan con la prosa ilustrada y los géneros de opinión que aquí se estudian." },
+      { tema: 57, texto: "El movimiento romántico es la reacción posterior frente a la ideología y la estética ilustradas y neoclásicas." },
+      { tema: 30, texto: "El texto argumentativo da las técnicas con las que la sátira y el ensayo del siglo XVIII defienden sus ideas." }
+    ],
+    aula: [
+      "Analizar un fragmento breve de sátira o ensayo del siglo XVIII localizando la idea que defiende, el tono y a quién se dirige.",
+      "Comparar un poema o una escena neoclásica con un texto barroco anterior atendiendo a claridad, orden y finalidad que declara cada uno.",
+      "Debatir en clase qué ideas ilustradas del tema siguen presentes hoy en la educación o en la cultura, distinguiendo hecho de opinión."
+    ]
+  },
+  "56": {
+    relaciones: [
+      { tema: 40, texto: "El ensayo y el periodismo estudian el género y su difusión, que aquí se recorren desde sus formas originarias hasta el siglo XX." },
+      { tema: 55, texto: "La literatura en el siglo XVIII da el marco ilustrado en el que el ensayo se consolida como género de ideas." },
+      { tema: 30, texto: "El texto argumentativo fundamenta tesis, argumentos y contraargumentos, la materia misma del ensayo." },
+      { tema: 34, texto: "El análisis y la crítica literaria comparten con el ensayo la interpretación razonada de obras y de la cultura." }
+    ],
+    aula: [
+      "Escribir un ensayo breve sobre un tema cercano con tesis clara, dos argumentos y un cierre, y revisarlo con la estructura vista en clase.",
+      "Comparar fragmentos de ensayo de los siglos XVIII, XIX y XX atendiendo a tema, tono, yo del autor y lector al que se dirige cada uno.",
+      "Localizar en un artículo de opinión actual la tesis y los argumentos, y distinguirlos de los datos y de las opiniones sin justificar."
+    ]
+  },
+  "57": {
+    relaciones: [
+      { tema: 55, texto: "La literatura en el siglo XVIII, con su estética ilustrada y neoclásica, es el fondo frente al que reacciona el Romanticismo." },
+      { tema: 58, texto: "Realismo y Naturalismo en la novela del siglo XIX suceden al Romanticismo y corrigen su mirada sobre la realidad." },
+      { tema: 61, texto: "La renovación de la lírica a finales del XIX y principios del XX recoge y transforma la herencia romántica, con Bécquer como puente." },
+      { tema: 60, texto: "Modernismo y 98 prolongan en el fin de siglo la crisis y la búsqueda de nuevas formas que el Romanticismo abrió." }
+    ],
+    aula: [
+      "Analizar un poema de Bécquer atendiendo a imágenes, ritmo y yo poético, y relacionarlo con la ideología y la estética románticas del tema.",
+      "Comparar un fragmento romántico con uno neoclásico del tema anterior: tema, tono, lenguaje y actitud ante las normas de cada uno.",
+      "Debatir en clase qué rasgos románticos (libertad, sentimiento, naturaleza, rebeldía) siguen vivos en canciones o textos actuales del alumnado."
+    ]
+  },
+  "58": {
+    relaciones: [
+      { tema: 57, texto: "El movimiento romántico es el movimiento anterior frente al que Realismo y Naturalismo redefinen la novela del siglo XIX." },
+      { tema: 59, texto: "El realismo en la novela de Galdós aplica y personaliza el programa realista que este tema expone en general." },
+      { tema: 37, texto: "Los géneros narrativos aportan narrador, punto de vista y estructura, las técnicas con las que la novela realista observa la sociedad." },
+      { tema: 64, texto: "La novela española en la primera mitad del siglo XX hereda y renueva los modelos realistas y naturalistas aquí estudiados." }
+    ],
+    aula: [
+      "Describir un espacio conocido con observación detallada y sin adornos gratuitos, y comparar el resultado con un fragmento realista del tema.",
+      "Distinguir en dos fragmentos breves qué rasgos son realistas y cuáles naturalistas, justificando cada etiqueta con el texto.",
+      "Escribir el final de una entrega de novela por entregas dejando la acción en suspenso, y explicar el efecto buscado en el lector."
+    ]
+  },
+  "59": {
+    relaciones: [
+      { tema: 58, texto: "Realismo y Naturalismo en la novela del siglo XIX dan el marco general en el que se sitúa la novela de Galdós." },
+      { tema: 50, texto: "El Quijote es la referencia del cervantismo que el tema señala en la técnica novelística de Galdós." },
+      { tema: 37, texto: "Los géneros narrativos fundamentan el análisis de narrador, personajes y estructura en las novelas y los Episodios Nacionales." },
+      { tema: 64, texto: "La novela española en la primera mitad del siglo XX continúa la tradición novelesca que Galdós consolida." }
+    ],
+    aula: [
+      "Leer un fragmento de un Episodio Nacional separando lo histórico de lo ficticio y explicando cómo se enlazan ambos planos.",
+      "Analizar un diálogo de una novela contemporánea de Galdós: registro de cada personaje y lo que el diálogo revela de su posición social.",
+      "Comparar una escena galdosiana con una del Quijote buscando rasgos de la técnica cervantina que el tema atribuye a Galdós."
+    ]
+  },
+  "60": {
+    relaciones: [
+      { tema: 61, texto: "La renovación de la lírica a finales del XIX y principios del XX es la concreción poética de Modernismo y 98." },
+      { tema: 56, texto: "El ensayo en el siglo XX recoge la reflexión sobre España y la cultura propia de los autores de fin de siglo." },
+      { tema: 57, texto: "El movimiento romántico es un antecedente de la crisis estética e ideológica que estalla en el fin de siglo." },
+      { tema: 62, texto: "Las vanguardias literarias continúan la renovación estética que Modernismo y 98 ponen en marcha." }
+    ],
+    aula: [
+      "Debatir en clase las posturas encontradas sobre Modernismo y 98 que recoge el tema, defendiendo cada una con argumentos del propio tema.",
+      "Analizar un texto breve de fin de siglo localizando rasgos de la concepción estética de la época y del contexto histórico-social.",
+      "Construir un mapa del contexto de la época (hechos, ideas y autores del tema) y relacionar cada autor con el apartado en que aparece."
+    ]
+  },
+  "61": {
+    relaciones: [
+      { tema: 60, texto: "Modernismo y 98 como fenómeno histórico, social y estético da el marco de esta renovación de la lírica." },
+      { tema: 57, texto: "El movimiento romántico, con Bécquer, es el antecedente lírico del que parte la renovación de finales del XIX." },
+      { tema: 62, texto: "Las vanguardias literarias son el paso siguiente a la transición que cierra este tema." },
+      { tema: 63, texto: "La lírica del grupo poético del 27 recoge la renovación poética iniciada a principios del siglo XX." }
+    ],
+    aula: [
+      "Comparar un poema modernista y uno noventayochista atendiendo a imágenes, ritmo, temas y actitud del yo poético en cada uno.",
+      "Analizar un poema breve marcando símbolos, métrica y recursos, y relacionarlo con el apartado del tema al que pertenece.",
+      "Reescribir unos versos cambiando su registro (más ornamental o más sobrio) y comprobar qué efecto se gana o se pierde en cada versión."
     ]
   }
 };
@@ -5149,7 +5280,7 @@ function examHtml() {
 
 /* ---------- Esquema protagonista del tema (test.133) ---------- */
 
-/* ---------- Estudiar el tema a fondo (test.136-137) ---------- */
+/* ---------- Estudiar el tema a fondo (test.136-139) ---------- */
 function seccionTemaHtml(numeroSeccion, titulo, cuerpoHtml) {
   return "<details class=\"seccion-tema\"><summary style=\"min-height:44px;cursor:pointer\">" +
     "<b>" + numeroSeccion + ". " + esc(titulo) + "</b></summary>" +
