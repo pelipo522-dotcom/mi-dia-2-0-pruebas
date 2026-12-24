@@ -62,7 +62,18 @@
    simulacros. Todo ello vive cifrado en localStorage con la clave
    de la sesión (clave «mi-dia-quiz-estudio-oposiciones», propósito
    «quiz-estudio-oposiciones»), igual que el repaso; sin
-   MiDiaSecurity (pruebas) se guarda en claro como el resto. */
+   MiDiaSecurity (pruebas) se guarda en claro como el resto.
+   Esquema, comentario guiado, ortografía y glosario (test.133): el
+   esquema de cada tema completo se deriva de los apartados e ideas
+   de su resumen y se escucha con la voz elegida; el comentario
+   guiado usa fragmentos breves de dominio público atribuidos y un
+   texto generado declarado; la ortografía sigue la norma RAE con
+   corrección y explicación; el glosario deriva tarjetas de
+   conceptos (desarrollo) y de autores/obras/fechas (referencias tal
+   como constan, sin inventar fechas). La autoevaluación del
+   comentario, los fallos de ortografía y las tarjetas «ya me lo sé»
+   viven en el mismo guardado cifrado del plan (formato v2, que lee
+   el v1 de test.132 sin perder nada). */
 (function () {
 "use strict";
 
@@ -1501,7 +1512,9 @@ async function loadReviewAsync(storage, security) {
    puntuaciones/palabra diaria en localStorage de este dispositivo;
    ninguno entra en la copia cifrada ni en las instantáneas. */
 var REVIEW_BACKUP_NOTE = "Tu lista de repaso de oposiciones, tu plan de estudio " +
-  "(progreso, tiempo por tema e historial de simulacros), tus mejores puntuaciones " +
+  "(progreso, tiempo por tema, historial de simulacros, tarjetas del glosario " +
+  "marcadas, fallos de ortografía y autoevaluación del comentario guiado), " +
+  "tus mejores puntuaciones " +
   "y tu partida de la palabra diaria (en Juegos) viven solo en este dispositivo: " +
   "no entran en la copia cifrada ni en las instantáneas automáticas. Si cambias de " +
   "iPhone o recreas la protección, el repaso y las puntuaciones empezarán de cero.";
@@ -1651,7 +1664,10 @@ function gradeExam(questions, answers) {
     failures: failures, temas: temasList };
 }
 
-function emptyStudyData() { return { v: 1, temas: {}, simulacros: [] }; }
+function emptyStudyData() {
+  return { v: 2, temas: {}, simulacros: [], glosarioSabidas: [],
+    ortografia: { vistas: 0, aciertos: 0, falladas: [] }, comentario: {} };
+}
 
 function studyInt(value, max) {
   var n = Number(value);
@@ -1709,6 +1725,50 @@ function normalizeStudyData(data) {
       });
     });
     out.simulacros = out.simulacros.slice(-100);
+  }
+  /* test.133: glosario, ortografía y comentario. Los datos v1 de
+     test.132 no traen estos campos y quedan con sus valores vacíos,
+     sin tocar temas ni historial. */
+  if (Array.isArray(data.glosarioSabidas)) {
+    var seenCards = {};
+    data.glosarioSabidas.forEach(function (id) {
+      if (typeof id === "string" && /^gl\d+[dr]-\d+$/.test(id) &&
+          !seenCards[id] && out.glosarioSabidas.length < 5000) {
+        seenCards[id] = true;
+        out.glosarioSabidas.push(id);
+      }
+    });
+  }
+  if (data.ortografia && typeof data.ortografia === "object") {
+    var vistas = studyInt(data.ortografia.vistas, 1000000);
+    out.ortografia.vistas = vistas;
+    out.ortografia.aciertos =
+      Math.min(studyInt(data.ortografia.aciertos, 1000000), vistas);
+    if (Array.isArray(data.ortografia.falladas)) {
+      var seenOrto = {};
+      data.ortografia.falladas.forEach(function (id) {
+        if (typeof id === "string" && /^orto-\d+$/.test(id) &&
+            !seenOrto[id] && out.ortografia.falladas.length < 500) {
+          seenOrto[id] = true;
+          out.ortografia.falladas.push(id);
+        }
+      });
+    }
+  }
+  if (data.comentario && typeof data.comentario === "object") {
+    Object.keys(data.comentario).forEach(function (textoId) {
+      if (!/^[a-z0-9-]{1,40}$/.test(textoId)) return;
+      var pasos = data.comentario[textoId];
+      if (!pasos || typeof pasos !== "object") return;
+      var clean = {};
+      Object.keys(pasos).forEach(function (paso) {
+        if (/^[0-4]$/.test(paso) &&
+            ["bien", "media", "repasar"].indexOf(pasos[paso]) >= 0) {
+          clean[paso] = pasos[paso];
+        }
+      });
+      if (Object.keys(clean).length) out.comentario[textoId] = clean;
+    });
   }
   return out;
 }
@@ -1857,6 +1917,457 @@ async function loadStudyAsync(storage, security) {
 
 function nowIso() { return new Date().toISOString(); }
 
+/* ---------- Esquema, comentario, ortografía y glosario (test.133) ----------
+   Funciones puras y bancos de ejercicios. El esquema y el glosario se
+   derivan de lo ya generado de cada tema completo (apartados e ideas
+   del resumen, puntos clave del desarrollo y referencias tal como
+   constan: ninguna fecha se inventa). El comentario guiado usa
+   fragmentos breves de dominio público correctamente atribuidos y un
+   texto argumentativo generado, declarado como tal. La ortografía
+   sigue la norma académica (RAE). */
+
+var esquemaCache = {};
+function primeraIdea(texto) {
+  var t = String(texto || "").trim();
+  var m = t.match(/^(.{30,280}?[.!?])(\s|$)/);
+  var idea = m ? m[1] : t;
+  if (idea.length > 260) {
+    var cut = idea.lastIndexOf(" ", 260);
+    idea = idea.slice(0, cut > 120 ? cut : 260).trim() + "…";
+  }
+  return idea;
+}
+function nivelApartado(titulo) {
+  if (/^(Introducción|Conclusión|Conclusiones)\.?$/.test(titulo)) return 0;
+  var m = titulo.match(/^[A-H](\.\d+)*\./) || titulo.match(/^\d+(\.\d+)*\./);
+  if (m) return Math.min(3, (titulo.split(".").length - 1));
+  return 1;
+}
+/* Esquema visual de un tema completo: introducción, apartados del
+   resumen en su orden (con su nivel) y conclusión, cada uno con hasta
+   dos ideas clave breves tomadas de la primera frase de sus párrafos.
+   Las referencias bibliográficas no entran en el esquema. */
+function esquemaTema(numero) {
+  var tema = temaCompleto(numero);
+  if (!tema) return null;
+  if (esquemaCache[tema.numero]) return esquemaCache[tema.numero];
+  var secciones = [];
+  var actual = null;
+  var enReferencias = false;
+  tema.resumenAudio.forEach(function (para, i) {
+    if (enReferencias) return;
+    if (i === 0 && new RegExp("^Tema " + tema.numero + "\\.").test(para)) return;
+    var enc = resumenEncabezado(para);
+    if (enc && /^Referencias/.test(enc[0])) { enReferencias = true; actual = null; return; }
+    if (enc) {
+      actual = { titulo: enc[0], nivel: nivelApartado(enc[0]), ideas: [] };
+      secciones.push(actual);
+      if (enc[1] && enc[1].length > 40) actual.ideas.push(primeraIdea(enc[1]));
+      return;
+    }
+    if (!actual) {
+      actual = { titulo: "Introducción.", nivel: 0, ideas: [] };
+      secciones.push(actual);
+    }
+    if (actual.ideas.length < 2 && para.length > 40) {
+      actual.ideas.push(primeraIdea(para));
+    }
+  });
+  var out = { numero: tema.numero, titulo: tema.titulo, secciones: secciones };
+  esquemaCache[tema.numero] = out;
+  return out;
+}
+function esquemaAudioParas(numero) {
+  var esquema = esquemaTema(numero);
+  if (!esquema) return [];
+  var paras = ["Tema " + esquema.numero + ". Esquema del tema: " +
+    esquema.titulo + " Introducción, apartados con sus ideas clave y conclusión."];
+  esquema.secciones.forEach(function (seccion) {
+    paras.push(seccion.titulo + " " + seccion.ideas.join(" "));
+  });
+  return paras;
+}
+
+/* Referencias de un tema como entradas de texto, con la misma
+   separación que pinta el resumen (referenciasEntries). */
+function referenciasEntriesTema(tema) {
+  var paras = tema.resumenAudio;
+  var start = -1;
+  paras.forEach(function (para, i) {
+    if (start < 0 && /^Referencias bibliográficas/.test(para)) start = i;
+  });
+  if (start < 0) return [];
+  var text = paras.slice(start).join("\n")
+    .replace(/^Referencias bibliográficas\.?\s*/, "");
+  var introMatch = text.match(/^Apartado de consulta[^:]*:\s*([\s\S]*)$/);
+  if (introMatch) text = introMatch[1];
+  return referenciasEntries(text, resumenAutores(tema))
+    .filter(function (entry) { return entry.length >= 15; });
+}
+
+var glosarioCache = {};
+/* Tarjetas del glosario derivadas de los temas completos:
+   - conceptos: pregunta de desarrollo corto → puntos clave de su
+     respuesta modelo;
+   - autores/obras/fechas: referencia bibliográfica del resumen con
+     los años tapados (____) → la referencia tal como consta. Si en la
+     referencia no consta año, se declara y no se inventa ninguno.
+   numero 0 = todos los temas completos; tipo: todos|conceptos|autores. */
+function glosarioCards(numero, tipo) {
+  var key = Number(numero || 0) + "|" + (tipo || "todos");
+  if (glosarioCache[key]) return glosarioCache[key];
+  var temas = Number(numero) ? [temaCompleto(numero)].filter(Boolean)
+    : TEMAS_COMPLETOS;
+  var cards = [];
+  temas.forEach(function (tema) {
+    if (tipo !== "autores") {
+      tema.dev.forEach(function (d, i) {
+        cards.push({
+          id: "gl" + tema.numero + "d-" + i, tema: tema.numero,
+          tipo: "concepto",
+          etiqueta: "Concepto · Tema " + tema.numero + " · Apartado " + d.apartado,
+          frente: d.q,
+          reverso: d.points.join(" · "),
+          detalle: "Puntos clave de la respuesta modelo de tu tema " +
+            tema.numero + ". La respuesta completa está en «Desarrollo corto»."
+        });
+      });
+    }
+    if (tipo !== "conceptos") {
+      referenciasEntriesTema(tema).forEach(function (entry, i) {
+        var years = entry.match(/\b(1[0-9]{3}|20[0-2][0-9])\b/g);
+        var frente = years
+          ? "¿Qué año o años constan en esta referencia de tu tema " +
+            tema.numero + "?\n" +
+            entry.replace(/\b(1[0-9]{3}|20[0-2][0-9])\b/g, "____")
+          : "En esta referencia de tu tema " + tema.numero +
+            " no consta año. ¿Recuerdas el autor y la obra?\n" + entry;
+        cards.push({
+          id: "gl" + tema.numero + "r-" + i, tema: tema.numero,
+          tipo: "autor",
+          etiqueta: "Autor, obra y fecha · Tema " + tema.numero,
+          frente: frente,
+          reverso: entry,
+          detalle: "Referencia tal como consta en el resumen de tu tema " +
+            tema.numero + "; la fecha es la de la edición citada y no " +
+            "se ha añadido ninguna."
+        });
+      });
+    }
+  });
+  glosarioCache[key] = cards;
+  return cards;
+}
+function sinAcentos(texto) {
+  return String(texto || "").normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}
+function glosarioFiltrar(cards, query, sabidas, soloPendientes) {
+  var q = sinAcentos(query).trim();
+  var known = {};
+  (sabidas || []).forEach(function (id) { known[id] = true; });
+  return (cards || []).filter(function (card) {
+    if (soloPendientes && known[card.id]) return false;
+    if (!q) return true;
+    return sinAcentos(card.etiqueta + " " + card.frente + " " +
+      card.reverso).indexOf(q) >= 0;
+  });
+}
+function toggleGlosarioSabida(data, cardId) {
+  var out = normalizeStudyData(data);
+  if (!/^gl\d+[dr]-\d+$/.test(String(cardId || ""))) return out;
+  var idx = out.glosarioSabidas.indexOf(cardId);
+  if (idx >= 0) out.glosarioSabidas.splice(idx, 1);
+  else out.glosarioSabidas.push(cardId);
+  return out;
+}
+
+/* ---------- Ortografía y acentuación (norma RAE) ---------- */
+var ORTOGRAFIA_CATS = [
+  { id: "acentuacion", label: "Acentuación" },
+  { id: "bv", label: "b / v" },
+  { id: "gj", label: "g / j" },
+  { id: "h", label: "h" },
+  { id: "lly", label: "ll / y" },
+  { id: "puntuacion", label: "Puntuación" },
+  { id: "forma", label: "Forma correcta" }
+];
+/* [categoría, pregunta, opciones, índice correcto, explicación] */
+var ORTOGRAFIA_ROWS = [
+  ["acentuacion", "¿Cuál está bien acentuada?", ["medico", "médico", "médicó"], 1, "«Médico» es esdrújula (MÉ-di-co) y las esdrújulas llevan siempre tilde."],
+  ["acentuacion", "¿Cuál está bien acentuada?", ["camion", "camión", "cámion"], 1, "«Camión» es aguda terminada en -n: lleva tilde en la última sílaba."],
+  ["acentuacion", "¿Cuál está bien acentuada?", ["arbol", "árbol", "arból"], 1, "«Árbol» es llana terminada en -l, consonante distinta de -n o -s: lleva tilde."],
+  ["acentuacion", "¿Cuál está bien acentuada?", ["exámen", "examen", "examén"], 1, "«Examen» es llana terminada en -n y no lleva tilde; su plural «exámenes» es esdrújula y sí la lleva."],
+  ["acentuacion", "Elige la frase correcta:", ["Dijo que si vendría.", "Dijo que sí vendría.", "Dijo que sí, vendría si."], 1, "«Sí» de afirmación lleva tilde diacrítica; «si» condicional no la lleva."],
+  ["acentuacion", "___ tienes la llave de casa.", ["Tu", "Tú", "Tù"], 1, "«Tú» pronombre personal lleva tilde; «tu» posesivo (tu llave) no."],
+  ["acentuacion", "¿Cuál está bien acentuada?", ["pais", "país", "páis"], 1, "En «país» la í tónica forma hiato con la a y lleva tilde."],
+  ["acentuacion", "¿Cuál es la forma correcta según la RAE?", ["guión", "guion", "gúion"], 1, "«Guion» es monosílabo a efectos de acentuación y no lleva tilde (norma de 2010)."],
+  ["acentuacion", "¿Cuál está bien acentuada?", ["rapidamente", "rápidamente", "rápidaménte"], 1, "Los adverbios en -mente conservan la tilde del adjetivo: rápida → rápidamente."],
+  ["acentuacion", "¿Cuál está bien acentuada?", ["vehiculo", "vehículo", "vehiculó"], 1, "«Vehículo» es esdrújula (ve-HÍ-cu-lo): siempre con tilde."],
+  ["acentuacion", "¿Quieres un ___ con limón?", ["te", "té", "tée"], 1, "«Té», la infusión, lleva tilde diacrítica frente a «te» pronombre."],
+  ["acentuacion", "___ no ha llegado el tren.", ["Aun", "Aún", "Áun"], 1, "«Aún» equivale a «todavía» y lleva tilde; «aun» sin tilde vale por «incluso»."],
+  ["bv", "Ayer ___ a verte a tu casa.", ["tubo", "tuvo"], 1, "«Tuvo» es del verbo tener, con v; «tubo» con b es el cilindro hueco."],
+  ["bv", "La ___ da leche en el campo.", ["baca", "vaca"], 1, "«Vaca», el animal, con v; «baca» con b es el portaequipajes del coche."],
+  ["bv", "Tiene mucho ___ en el brazo.", ["bello", "vello"], 1, "«Vello» es el pelo fino, con v; «bello» con b significa hermoso."],
+  ["bv", "¿Cuál está bien escrita?", ["cantava", "cantaba", "cantába"], 1, "El imperfecto de los verbos en -ar termina en -aba, siempre con b."],
+  ["bv", "¿Cuál está bien escrita?", ["absorver", "absorber", "absorverr"], 1, "«Absorber» se escribe con b en las dos sílabas: ab-sor-ber."],
+  ["bv", "¿Cuál está bien escrita?", ["proivir", "prohibir", "prohivir"], 1, "«Prohibir» lleva h intercalada y b: pro-hi-bir."],
+  ["bv", "Es un coche ___ y muy seguro.", ["nuebo", "nuevo"], 1, "«Nuevo» se escribe con v, como «nueve» y «renovar»."],
+  ["bv", "Voy a ___ el examen de mañana.", ["aprovar", "aprobar"], 1, "«Aprobar» va con b, como «prueba» y «comprobar»."],
+  ["bv", "¿Cuál está bien escrita?", ["herbir", "hervir", "hervirr"], 1, "«Hervir» es excepción a la regla de -bir: se escribe con v, como «servir» y «vivir»."],
+  ["bv", "Es un alumno muy ___.", ["actibo", "activo"], 1, "Los adjetivos terminados en -ivo se escriben con v: activo, pasivo, vivo."],
+  ["bv", "Sus ___ quedaron en la casa familiar.", ["vienes", "bienes"], 1, "«Bienes», las posesiones, con b; «vienes» con v es del verbo venir."],
+  ["bv", "¿Cuál está bien escrita?", ["enbidia", "envidia", "envídia"], 1, "Tras n se escribe v: envidia, enviar, invierno."],
+  ["gj", "¿Cuál está bien escrita?", ["garage", "garaje", "garagee"], 1, "«Garaje» se escribe con j, como «equipaje» y «paisaje» (terminación -aje)."],
+  ["gj", "Había mucha ___ en la plaza.", ["jente", "gente"], 1, "«Gente» va con g ante e, como «gigante» y «general»."],
+  ["gj", "Tienes que ___ una opción.", ["elejir", "elegir"], 1, "«Elegir» se escribe con g; al conjugarse cambia a j ante a/o: elijo, elija."],
+  ["gj", "¿Cuál está bien escrita?", ["teger", "tejer", "tejerr"], 1, "«Tejer» va con j: los verbos en -jer y -jir se escriben con j (crujir, tejer)."],
+  ["gj", "La madera empezó a ___.", ["crugir", "crujir"], 1, "«Crujir» se escribe con j, como «tejer»."],
+  ["gj", "Es un alumno ___ de intercambio.", ["extrangero", "extranjero"], 1, "«Extranjero» va con j, como «mensaje» y «consejero»."],
+  ["gj", "Te he enviado un ___.", ["mensage", "mensaje"], 1, "«Mensaje» termina en -aje, siempre con j."],
+  ["gj", "El ___ de la sierra es precioso.", ["paisage", "paisaje"], 1, "«Paisaje» termina en -aje, con j."],
+  ["gj", "El ___ montaba un caballo blanco.", ["ginete", "jinete"], 1, "«Jinete» se escribe con j, como «jengibre»."],
+  ["gj", "___ alimentos es tragarlos.", ["Injerir", "Ingerir"], 1, "«Ingerir» con g es tragar; «injerir» con j es entrometerse en algo ajeno."],
+  ["gj", "La ___ del grupo pasa por Málaga.", ["jira", "gira"], 1, "«Gira» con g es la serie de actuaciones; «jira» con j es una tira de tela o una merienda campestre."],
+  ["gj", "Hay que ___ el medio ambiente.", ["protejer", "proteger"], 1, "«Proteger» va con g; cambia a j ante a/o: protejo, proteja."],
+  ["h", "Está ___ a mano, con mucho cuidado.", ["echo", "hecho"], 1, "«Hecho» con h es del verbo hacer; «echo» sin h es de echar."],
+  ["h", "___ mañana, nos vemos en clase.", ["Asta", "Hasta"], 1, "«Hasta» preposición lleva h; «asta» sin h es el cuerno o el palo de la bandera."],
+  ["h", "Espero que ___ llegado ya.", ["halla", "haya"], 1, "«Haya» es del verbo haber; «halla» con ll es de hallar, encontrar."],
+  ["h", "Voy a ___ el libro un momento.", ["ojear", "hojear"], 1, "«Hojear» con h es pasar las hojas; «ojear» sin h es mirar de pasada."],
+  ["h", "El hielo se ha ___ con el calor.", ["desecho", "deshecho"], 1, "«Deshecho» con h es de deshacer; «desecho» sin h es el desperdicio."],
+  ["h", "¿Cuál está bien escrita?", ["ueso", "hueso", "huesó"], 1, "Las palabras que empiezan por hue- llevan h: hueso, huevo, huérfano."],
+  ["h", "¿Cuál está bien escrita?", ["uérfano", "huérfano", "huérfanó"], 1, "«Huérfano» lleva h inicial y tilde por esdrújula."],
+  ["h", "¿Cuál está bien escrita?", ["almoada", "almohada", "almoháda"], 1, "«Almohada» lleva h intercalada: al-mo-ha-da."],
+  ["h", "¿Cuál está bien escrita?", ["zanaoria", "zanahoria", "zanahória"], 1, "«Zanahoria» lleva h intercalada."],
+  ["h", "¿Cuál está bien acentuada?", ["buho", "búho", "búo"], 1, "«Búho» lleva h y tilde en la ú, que forma hiato."],
+  ["h", "¿Cuál está bien escrita?", ["exibir", "exhibir", "exhivir"], 1, "«Exhibir» lleva h intercalada y b final de raíz."],
+  ["h", "Es mi ___ y lo quiero mucho.", ["aijado", "ahijado"], 1, "«Ahijado» lleva h intercalada, como «hijo»."],
+  ["lly", "Se ___ al suelo sin hacerse daño.", ["calló", "cayó"], 1, "«Cayó» con y es de caer; «calló» con ll es de callar."],
+  ["lly", "Voy a ___ el queso para la pasta.", ["rayar", "rallar"], 1, "«Rallar» con ll es desmenuzar con el rallador; «rayar» con y es hacer rayas."],
+  ["lly", "Espero que todo te ___ bien.", ["valla", "vaya"], 1, "«Vaya» con y es del verbo ir; «valla» con ll es la cerca."],
+  ["lly", "¿Cuál está bien escrita?", ["llendo", "yendo", "yendó"], 1, "«Yendo», gerundio de ir, se escribe con y."],
+  ["lly", "Estaba ___ un libro muy bueno.", ["lleyendo", "leyendo"], 1, "«Leyendo» se escribe con y, como «oyendo» y «creyendo»."],
+  ["lly", "Ellos ___ una casa en el pueblo.", ["construlleron", "construyeron"], 1, "La tercera persona del plural de construir es «construyeron», con y."],
+  ["lly", "La ___ empapó la calle.", ["yuvia", "lluvia"], 1, "«Lluvia» se escribe con ll, como «llanto» y «llave»."],
+  ["lly", "El ___ galopaba por el campo.", ["cabayo", "caballo"], 1, "«Caballo» se escribe con ll."],
+  ["lly", "Cuento con tu ___ para mañana.", ["apollo", "apoyo"], 1, "«Apoyo» se escribe con y, como «apoyar»."],
+  ["lly", "¿Cuál está bien escrita?", ["inllección", "inyección", "inyeccion"], 1, "«Inyección» se escribe con y y lleva tilde por aguda terminada en -n."],
+  ["lly", "El ___ final se entrega el viernes.", ["prollecto", "proyecto"], 1, "«Proyecto» se escribe con y, como «trayectoria»."],
+  ["lly", "¿Cuál está bien acentuada?", ["conlluge", "cónyuge", "conyuge"], 1, "«Cónyuge» se escribe con y y tilde por esdrújula."],
+  ["puntuacion", "Elige la frase bien puntuada:", ["María ven, aquí.", "María, ven aquí.", "María ven aquí,"], 1, "El vocativo (la persona a la que se llama) se separa con coma: «María, ven aquí»."],
+  ["puntuacion", "Elige la frase bien puntuada:", ["Los alumnos de segundo, aprobaron el examen.", "Los alumnos de segundo aprobaron el examen.", "Los alumnos, de segundo aprobaron el examen."], 1, "No se pone coma entre el sujeto y el verbo."],
+  ["puntuacion", "Elige la frase bien puntuada:", ["Compré pan leche, huevos, y fruta.", "Compré pan, leche, huevos y fruta.", "Compré, pan, leche, huevos y fruta."], 1, "En una enumeración se separan los elementos con comas y no se pone coma antes de la «y» final."],
+  ["puntuacion", "Elige la frase bien puntuada:", ["Mi hermano que vive en Málaga viene mañana.", "Mi hermano, que vive en Málaga, viene mañana.", "Mi hermano, que vive en Málaga viene mañana."], 1, "El inciso explicativo va entre comas, con coma de apertura y de cierre."],
+  ["puntuacion", "Elige la frase bien puntuada:", ["Trae tres cosas, lápiz, papel y goma.", "Trae tres cosas: lápiz, papel y goma.", "Trae tres cosas; lápiz, papel y goma."], 1, "Los dos puntos anuncian una enumeración."],
+  ["puntuacion", "Elige la frase bien puntuada:", ["Cuándo vienes?", "¿Cuándo vienes?", "¿Cuándo vienes"], 1, "En español la interrogación se abre con ¿ y se cierra con ?."],
+  ["puntuacion", "Elige la frase bien puntuada:", ["Qué alegría verte!", "¡Qué alegría verte!", "¡Qué alegría verte"], 1, "En español la exclamación se abre con ¡ y se cierra con !."],
+  ["puntuacion", "Elige la frase bien puntuada:", ["Sin embargo no, vino.", "Sin embargo, no vino.", "Sin, embargo no vino."], 1, "«Sin embargo» al principio de la frase se separa con coma."],
+  ["puntuacion", "Elige la frase bien puntuada:", ["-No puedo -dijo Ana-.", "—No puedo —dijo Ana—.", "—No puedo, —dijo Ana."], 1, "El diálogo se marca con raya (—), no con guion (-)."],
+  ["puntuacion", "Elige la frase bien puntuada:", ["Eran las cinco la tienda; ya había cerrado.", "Eran las cinco; la tienda ya había cerrado.", "Eran las cinco, la tienda ya; había cerrado."], 1, "El punto y coma separa dos oraciones relacionadas sin conjunción."],
+  ["puntuacion", "Elige la frase bien puntuada:", ["(El examen que era difícil) salió bien.", "El examen (que era difícil) salió bien.", "El examen (que era difícil salió) bien."], 1, "El paréntesis encierra solo el inciso: «(que era difícil)»."],
+  ["puntuacion", "Elige la frase bien puntuada:", ["Quería ir pero, no pude.", "Quería ir, pero no pude.", "Quería, ir pero no pude."], 1, "Ante «pero» adversativo se pone coma."],
+  ["forma", "Vamos a ___ qué pasa con el examen.", ["haber", "a ver"], 1, "«A ver» es la preposición a más el verbo ver; «haber» es el infinitivo del auxiliar."],
+  ["forma", "¿___ no viniste ayer a clase?", ["Porque", "Por qué", "Porqué"], 1, "«Por qué» separado y con tilde se usa en preguntas."],
+  ["forma", "No entiendo el ___ de su enfado.", ["por qué", "porque", "porqué"], 2, "«Porqué» junto y con tilde es sustantivo: significa causa o motivo."],
+  ["forma", "No es rojo, ___ azul.", ["si no", "sino"], 1, "«Sino» junto contrapone dos ideas; «si no» separado es condición más negación."],
+  ["forma", "Yo ___ quiero ir a la excursión.", ["tan bien", "también"], 1, "«También» junto significa además; «tan bien» separado es tan más bien."],
+  ["forma", "Los ___ llegaron más tarde.", ["de más", "demás"], 1, "«Demás» junto significa los otros; «de más» separado es de sobra."],
+  ["forma", "Pon ese libro ___ , por favor.", ["a parte", "aparte"], 1, "«Aparte» junto es adverbio (en otro lugar); «a parte» separado va con complemento, como «a parte de la clase»."],
+  ["forma", "Me gusta, ___ , el mar en invierno.", ["sobretodo", "sobre todo"], 1, "«Sobre todo» separado significa principalmente; «sobretodo» junto es un abrigo."],
+  ["forma", "La Tierra gira ___ al Sol.", ["entorno", "en torno"], 1, "«En torno a» separado significa alrededor de; «entorno» junto es el ambiente."],
+  ["forma", "___ ya lo sabes, no insistas más.", ["Con que", "Conque", "Con qué"], 1, "«Conque» junto equivale a «así que» y introduce una consecuencia."],
+  ["forma", "___ llegado ya el paquete.", ["A", "Ha", "Ah"], 1, "«Ha» con h es del verbo haber; «a» sin h es preposición."],
+  ["forma", "¡___ , qué susto me has dado!", ["Ha", "A", "Ah"], 2, "«Ah» es la interjección de sorpresa, con h final."],
+];
+var ORTOGRAFIA = ORTOGRAFIA_ROWS.map(function (row, i) {
+  return { id: "orto-" + (i + 1), cat: row[0], q: row[1],
+    options: row[2].slice(), answer: row[3], explicacion: row[4] };
+});
+var ORTOGRAFIA_BY_ID = {};
+ORTOGRAFIA.forEach(function (item) { ORTOGRAFIA_BY_ID[item.id] = item; });
+function ortografiaCatLabel(catId) {
+  var found = null;
+  ORTOGRAFIA_CATS.forEach(function (c) { if (c.id === catId) found = c; });
+  return found ? found.label : catId;
+}
+function pickOrtografia(n, cat, rng) {
+  var count = Number(n);
+  if (!Number.isFinite(count) || count < 1) count = 10;
+  var pool = ORTOGRAFIA.filter(function (item) {
+    return !cat || cat === "todas" || item.cat === cat;
+  });
+  return shuffleCopy(pool, rng).slice(0, Math.min(Math.floor(count), pool.length));
+}
+function recordOrtografia(data, itemId, correct) {
+  var out = normalizeStudyData(data);
+  if (!ORTOGRAFIA_BY_ID[itemId]) return out;
+  out.ortografia.vistas += 1;
+  if (correct) out.ortografia.aciertos += 1;
+  var idx = out.ortografia.falladas.indexOf(itemId);
+  if (correct && idx >= 0) out.ortografia.falladas.splice(idx, 1);
+  if (!correct && idx < 0) out.ortografia.falladas.push(itemId);
+  return out;
+}
+
+/* ---------- Comentario de texto guiado ---------- */
+/* Fragmentos breves de dominio público, correctamente atribuidos, y
+   un texto argumentativo generado para practicar (declarado como
+   tal). Cada texto trae los cinco pasos del comentario con preguntas
+   guía y una respuesta modelo breve para autoevaluarse. */
+var COMENTARIO_PASOS = ["Localización", "Tema y estructura",
+  "Análisis formal", "Contenido e interpretación",
+  "Conclusión y valoración"];
+var COMENTARIO_TEXTOS = [
+  {
+    id: "manrique-copla-iii",
+    titulo: "Coplas por la muerte de su padre, copla III",
+    autor: "Jorge Manrique",
+    localizacion: "Siglo XV (hacia 1476). Poema elegíaco castellano en coplas de pie quebrado; fragmento de dominio público.",
+    texto: ["Nuestras vidas son los ríos", "que van a dar en la mar,", "que es el morir;",
+      "allí van los señoríos", "derechos a se acabar", "y consumir;",
+      "allí los ríos caudales,", "allí los otros medianos", "y más chicos,",
+      "y llegados, son iguales", "los que viven por sus manos", "y los ricos."],
+    pasos: [
+      { guia: ["¿Quién es el autor y en qué siglo escribe?", "¿A qué género y a qué obra pertenece el fragmento?", "¿Qué tópico medieval aparece ya en el primer verso?"],
+        modelo: "Jorge Manrique (siglo XV) escribe las Coplas por la muerte de su padre tras la muerte de don Rodrigo Manrique. Es una elegía en coplas de pie quebrado. El fragmento desarrolla el tópico del ubi sunt y, sobre todo, la imagen de la vida como río que desemboca en la mar, es decir, la muerte como destino común." },
+      { guia: ["¿Cuál es el tema en una frase?", "¿Cómo se organiza: qué presenta la primera parte y qué concluye la segunda?"],
+        modelo: "Tema: la muerte iguala a todos los seres humanos. La copla se divide en dos sextillas: la primera presenta la metáfora fluvial (vidas-ríos, mar-muerte) y la segunda la aplica a la sociedad estamental, de los señoríos a los que viven de sus manos, para concluir la igualdad final." },
+      { guia: ["¿Qué métrica y rima tiene la copla de pie quebrado?", "¿Qué recursos destacan: metáfora, anáfora, enumeración?"],
+        modelo: "Copla de pie quebrado: versos octosílabos combinados con tetrasílabos (el «pie quebrado»: «que es el morir», «y consumir»), con rima consonante. Destacan la metáfora continuada del río, la anáfora «allí… allí… allí» y la enumeración descendente de los estamentos, que refuerza la idea de nivelación." },
+      { guia: ["¿Qué significa que los ríos sean «caudales, medianos y más chicos»?", "¿Qué visión de la muerte transmite: terror, resignación, consuelo?"],
+        modelo: "Los ríos de distinto caudal representan las distintas condiciones sociales: poderosos, medianos y humildes. Al llegar a la mar todos se igualan. La visión no es terrorífica, sino serena y doctrinal: la muerte es ley natural y niveladora, idea central del pensamiento medieval cristiano (tempus fugit, memento mori)." },
+      { guia: ["¿Por qué sigue vigente este texto?", "Relaciónalo con otro tópico o autor que conozcas."],
+        modelo: "Su vigencia está en la sencillez de la imagen y en su verdad universal: la igualdad ante la muerte sigue interpelando hoy. Se relaciona con el tempus fugit de Garcilaso y Quevedo y con las Danzas de la muerte medievales, aunque Manrique sustituye el terror por una meditación serena." }
+    ]
+  },
+  {
+    id: "garcilaso-soneto-xxiii",
+    titulo: "Soneto XXIII («En tanto que de rosa y azucena»)",
+    autor: "Garcilaso de la Vega",
+    localizacion: "Siglo XVI, Renacimiento español. Soneto petrarquista; texto de dominio público.",
+    texto: ["En tanto que de rosa y azucena", "se muestra la color en vuestro gesto,",
+      "y que vuestro mirar ardiente, honesto,", "enciende el corazón y lo refrena;",
+      "y en tanto que el cabello, que en la vena", "del oro se escogió, con vuelo presto",
+      "por el hermoso cuello blanco, enhiesto,", "el viento mueve, esparce y desordena;",
+      "coged de vuestra alegre primavera", "el dulce fruto antes que el tiempo airado",
+      "cubra de nieve la hermosa cumbre.", "Marchitará la rosa el viento helado,",
+      "todo lo mudará la edad ligera", "por no hacer mudanza en su costumbre."],
+    pasos: [
+      { guia: ["¿Quién es el autor y a qué movimiento pertenece?", "¿Qué tópico clásico desarrolla el soneto?"],
+        modelo: "Garcilaso de la Vega, poeta renacentista del siglo XVI que introduce en España las formas italianas (endecasílabo, soneto). Desarrolla el tópico del carpe diem horaciano: aprovechar la juventud antes de que el tiempo la marchite." },
+      { guia: ["¿Cuál es el tema?", "¿Qué función cumple cada parte: cuartetos y tercetos?"],
+        modelo: "Tema: exhortación a gozar la juventud antes de que llegue la vejez. Los cuartetos describen la belleza de la dama (rosa, azucena, oro) en una larga subordinada temporal («en tanto que…»); el primer terceto formula la exhortación («coged… el dulce fruto») y el segundo la advertencia del paso del tiempo." },
+      { guia: ["¿Qué métrica y rima tiene un soneto?", "Señala metáforas y antítesis del texto."],
+        modelo: "Soneto: catorce versos endecasílabos, dos cuartetos y dos tercetos con rima consonante ABBA ABBA CDC DCD. Metáforas petrarquistas: rosa y azucena (mejillas), oro (cabello), nieve (canas), primavera (juventud). Antítesis entre la juventud presente y la vejez futura, y estructura sintáctica suspendida que se resuelve en el imperativo «coged»." },
+      { guia: ["¿Qué idea del amor y del tiempo transmite?", "¿Hay pesimismo o celebración de la vida?"],
+        modelo: "El amor se expresa como admiración de la belleza idealizada, al modo petrarquista. El tiempo es enemigo que todo lo muda, pero la respuesta renacentista es gozar el presente: hay celebración de la vida, no resignación medieval." },
+      { guia: ["Compara este carpe diem con el de Góngora o Quevedo.", "¿Qué valoras del lenguaje del soneto?"],
+        modelo: "Frente al carpe diem garcilasiano, sereno y armonioso, Góngora lo hará más sensual y Quevedo más desengañado y barroco. El lenguaje destaca por su equilibrio, musicalidad y claridad, modelo del ideal renacentista de naturalidad." }
+    ]
+  },
+  {
+    id: "quevedo-mire-los-muros",
+    titulo: "Soneto «Miré los muros de la patria mía»",
+    autor: "Francisco de Quevedo",
+    localizacion: "Siglo XVII, Barroco español. Soneto moral; texto de dominio público.",
+    texto: ["Miré los muros de la patria mía,", "si un tiempo fuertes, ya desmoronados,",
+      "de la carrera de la edad cansados,", "por quien caduca ya su valentía.",
+      "Salime al campo; vi que el sol bebía", "los arroyos del hielo desatados,",
+      "y del monte quejosos los ganados,", "que con sombras hurtó su luz al día.",
+      "Entré en mi casa; vi que, amancillada,", "de anciana habitación era despojos;",
+      "mi báculo, más corvo y menos fuerte;", "vencida de la edad sentí mi espada,",
+      "y no hallé cosa en que poner los ojos", "que no fuese recuerdo de la muerte."],
+    pasos: [
+      { guia: ["¿Quién es el autor y en qué contexto histórico escribe?", "¿Qué tópicos barrocos aparecen?"],
+        modelo: "Francisco de Quevedo, siglo XVII, en plena decadencia de la monarquía hispánica. Aparecen los tópicos barrocos del tempus fugit, la vanitas y el desengaño: todo lo humano se derrumba." },
+      { guia: ["¿Cuál es el tema?", "¿Qué recorrido espacial sigue el yo poético?"],
+        modelo: "Tema: la decadencia universal y la conciencia de la muerte. El yo recorre tres espacios en gradación: la patria (muros), el campo (naturaleza) y la casa (lo íntimo), hasta llegar a su propio cuerpo (báculo, espada). El último verso cierra con la sentencia general." },
+      { guia: ["¿Qué métrica tiene y qué recursos formales destacan?", "Fíjate en los verbos de percepción y en las antítesis."],
+        modelo: "Soneto en endecasílabos con rima consonante. Anáfora de verbos de percepción («Miré… vi… Entré… vi… sentí… no hallé») que marca el recorrido; antítesis pasado/presente («si un tiempo fuertes, ya desmoronados»); personificaciones (el sol «bebía», los ganados «quejosos»); hipérbaton y encabalgamientos propios del conceptismo." },
+      { guia: ["¿Qué simbolizan los muros, la casa, el báculo y la espada?", "¿Es solo un poema personal o también histórico?"],
+        modelo: "Los muros simbolizan la patria y su poder militar; la casa, la vida doméstica y el linaje; el báculo y la espada, el cuerpo envejecido y la antigua valentía. Es a la vez confesión personal y diagnóstico histórico de la decadencia de España." },
+      { guia: ["¿En qué se diferencia este desengaño del carpe diem renacentista?", "¿Por qué sigue leyéndose hoy?"],
+        modelo: "Garcilaso exhortaba a gozar antes de que el tiempo venciera; Quevedo constata que el tiempo ya ha vencido: no hay exhortación, solo desengaño. Sigue vigente por su fuerza expresiva y por la universalidad de la experiencia de la pérdida." }
+    ]
+  },
+  {
+    id: "becquer-rima-xxi",
+    titulo: "Rima XXI («¿Qué es poesía?»)",
+    autor: "Gustavo Adolfo Bécquer",
+    localizacion: "Siglo XIX, posromanticismo español. Rima breve de las Rimas; texto de dominio público.",
+    texto: ["¿Qué es poesía?, dices mientras clavas", "en mi pupila tu pupila azul.",
+      "¡Qué es poesía! ¿Y tú me lo preguntas?", "Poesía... eres tú."],
+    pasos: [
+      { guia: ["¿Quién es el autor y a qué corriente pertenece?", "¿Qué lugar ocupa esta rima en su obra?"],
+        modelo: "Gustavo Adolfo Bécquer, poeta posromántico del siglo XIX. La Rima XXI pertenece al grupo de rimas sobre la poesía misma (metapoesía) y es una de las más conocidas de la lírica española." },
+      { guia: ["¿Cuál es el tema?", "¿Cómo se estructura en tan pocos versos?"],
+        modelo: "Tema: la poesía se identifica con la amada. Estructura dialogada en tres movimientos: pregunta de ella, sorpresa del poeta y respuesta final breve y rotunda («Poesía... eres tú»), que actúa como cierre y sentencia." },
+      { guia: ["¿Qué métrica y rima tiene?", "¿Qué recursos destacan: diálogo, repetición, puntos suspensivos?"],
+        modelo: "Versos endecasílabos con rima asonante en los pares (azul / tú), forma típica de las Rimas. Diálogo directo, repetición de la pregunta con cambio de entonación (interrogación/exclamación) y puntos suspensivos que crean la pausa antes de la respuesta." },
+      { guia: ["¿Qué concepción de la poesía defiende Bécquer?", "¿Por qué la respuesta no es una definición teórica?"],
+        modelo: "Bécquer defiende una poesía íntima, sentida y ligada a la experiencia amorosa, frente a la retórica grandilocuente. La respuesta no define: identifica poesía y amada, porque para él la poesía nace del sentimiento, no de la técnica." },
+      { guia: ["Relaciona la rima con la idea romántica del genio y el sentimiento.", "¿Qué te parece su vigencia en el aula?"],
+        modelo: "Enlaza con el romanticismo: la poesía como expresión del yo y del sentimiento. Su brevedad y musicalidad la hacen ideal para el aula, y su final sigue funcionando como ejemplo de cierre poético perfecto." }
+    ]
+  },
+  {
+    id: "cervantes-quijote-inicio",
+    titulo: "Don Quijote de la Mancha, capítulo I (inicio)",
+    autor: "Miguel de Cervantes",
+    localizacion: "1605, primera parte. Novela moderna; fragmento de dominio público.",
+    texto: ["En un lugar de la Mancha, de cuyo nombre no quiero acordarme, no ha mucho tiempo que vivía un hidalgo de los de lanza en astillero, adarga antigua, rocín flaco y galgo corredor."],
+    pasos: [
+      { guia: ["¿Quién es el autor y cuándo se publica la obra?", "¿Qué género parodia el Quijote?"],
+        modelo: "Miguel de Cervantes publica la primera parte en 1605. El Quijote parodia los libros de caballerías, muy leídos en el siglo XVI, y se considera la primera novela moderna." },
+      { guia: ["¿Qué presenta este inicio?", "¿Qué efecto produce no nombrar el lugar?"],
+        modelo: "Presenta al protagonista: un hidalgo pobre de la Mancha. Ocultar el nombre del lugar («de cuyo nombre no quiero acordarme») crea misterio, ironía y universalidad: podría ser cualquier pueblo, y el narrador se presenta como alguien que selecciona y omite, no como cronista fiable." },
+      { guia: ["Analiza la enumeración de objetos del hidalgo.", "¿Qué tono predomina: épico o irónico?"],
+        modelo: "La enumeración («lanza en astillero, adarga antigua, rocín flaco y galgo corredor») describe con pocos trazos la pobreza y el anacronismo del hidalgo: armas viejas y caballo flaco frente al esplendor caballeresco. El tono es irónico y realista, contrario a la grandilocuencia de los libros de caballerías." },
+      { guia: ["¿Qué sabemos ya del personaje sin que actúe?", "¿Qué contraste se anuncia entre realidad e imaginación?"],
+        modelo: "Sabemos su condición social baja, su pobreza y su equipamiento anticuado. Se anuncia el contraste central de la novela: la realidad mediocre frente a la imaginación caballeresca que lo llevará a creerse caballero andante." },
+      { guia: ["¿Por qué es un inicio tan famoso?", "¿Qué técnicas narrativas modernas anticipa?"],
+        modelo: "Es famoso por su economía y su ironía. Anticipa técnicas modernas: narrador poco fiable que omite y comenta, mezcla de realidad y ficción, y personaje que se construye a sí mismo desde la literatura." }
+    ]
+  },
+  {
+    id: "generado-leer-en-pantalla",
+    titulo: "Leer en pantalla (texto argumentativo generado)",
+    autor: "Texto generado para practicar en Mi Todo; no es de ningún autor",
+    localizacion: "Texto argumentativo generado para esta práctica, declarado como tal. Sirve para ensayar el comentario de un texto no literario.",
+    texto: ["Leer en pantalla no es leer peor: es leer de otro modo. Quien sostiene que el papel garantiza la comprensión confunde el soporte con el hábito. La atención no depende del material, sino de la intención con la que se lee.",
+      "Es cierto que el móvil invita a la distracción, pero también lo hace una biblioteca ruidosa. La diferencia está en que el dispositivo puede silenciarse, ampliar la letra y guardar el punto exacto donde dejamos la lectura.",
+      "Por tanto, la pregunta útil no es dónde leemos, sino cómo: con tiempo, sin interrupciones y con preguntas en la cabeza. El soporte cambia; la lectura atenta sigue siendo la misma."],
+    pasos: [
+      { guia: ["¿Qué tipo de texto es y cuál es su finalidad?", "¿A quién se dirige?"],
+        modelo: "Es un texto argumentativo (generado para practicar, sin autor real) cuya finalidad es defender una tesis sobre la lectura digital. Se dirige a un lector general interesado en la educación y la tecnología." },
+      { guia: ["¿Cuál es la tesis?", "¿Cómo se organiza: tesis, contraargumento y conclusión?"],
+        modelo: "Tesis: leer en pantalla no es peor; lo decisivo es el hábito, no el soporte. Estructura: presentación de la tesis, concesión al contraargumento («es cierto que… pero…») y conclusión con el conector «por tanto»." },
+      { guia: ["Señala conectores y marcas de subjetividad.", "¿Qué recursos de persuasión usa?"],
+        modelo: "Conectores: «pero», «también», «por tanto». Marcas de subjetividad: «la pregunta útil», valoraciones («confunde»). Recursos: antítesis papel/pantalla, concesión y refutación, y cierre sentencioso que resume la tesis." },
+      { guia: ["¿Qué argumentos aporta y cuáles son sus límites?", "¿La conclusión se sigue de lo anterior?"],
+        modelo: "Argumenta que la distracción no es exclusiva de la pantalla y que el dispositivo ofrece ventajas (silencio, letra ampliable, marcador). Límite: no aporta datos ni estudios, solo razonamiento. La conclusión se sigue de forma coherente de la tesis." },
+      { guia: ["Valora el texto y propón una mejora.", "¿Cómo lo relacionarías con el aula?"],
+        modelo: "Es claro y bien estructurado, aunque ganaría con algún dato o ejemplo concreto. En el aula sirve para trabajar tesis, contraargumentos y conectores, y para debatir los hábitos de lectura del alumnado." }
+    ]
+  }
+];
+function comentarioTexto(id) {
+  var found = null;
+  COMENTARIO_TEXTOS.forEach(function (t) { if (t.id === id) found = t; });
+  return found;
+}
+function recordComentarioAuto(data, textoId, paso, valor) {
+  var out = normalizeStudyData(data);
+  if (!comentarioTexto(textoId)) return out;
+  var p = Number(paso);
+  if (!Number.isInteger(p) || p < 0 || p > 4) return out;
+  if (["bien", "media", "repasar"].indexOf(valor) < 0) return out;
+  if (!out.comentario[textoId]) out.comentario[textoId] = {};
+  out.comentario[textoId][String(p)] = valor;
+  return out;
+}
+
+
 /* ---------- Interfaz ---------- */
 var api = {};
 var rootEl = null;
@@ -1889,12 +2400,20 @@ var state = {
   blockExam: "lengua",
   blockCount: 25,
   blockMinutes: 30,
-  study: { v: 1, temas: {}, simulacros: [] },
+  study: { v: 2, temas: {}, simulacros: [], glosarioSabidas: [],
+    ortografia: { vistas: 0, aciertos: 0, falladas: [] }, comentario: {} },
   studyLoading: false,
   studyWarning: "",
   studyUnreadable: false,
   studyTema: 1,
   studyTimer: { running: false, paused: false, tema: 1, startedAt: 0, sessionSeconds: 0 },
+  comentario: { textoId: "manrique-copla-iii", paso: 0, modelo: false,
+    borradores: {}, minutos: 0,
+    timer: { running: false, paused: false, deadline: 0, leftSeconds: 0, finished: false } },
+  ortografia: { cat: "todas", items: [], index: 0, chosen: -1,
+    answered: false, correct: 0, finished: false, modo: "tanda", answers: [] },
+  glosario: { tema: 1, tipo: "todos", query: "", soloPendientes: false,
+    index: 0, flipped: false, order: null },
   audio: { tema: 1, kind: "", chunks: [], index: 0, playing: false, paused: false, rate: 1, voiceURI: "", status: "", error: "" }
 };
 var reviewWriteChain = Promise.resolve();
@@ -2306,6 +2825,8 @@ function audioChunksFor(kind, numero) {
   if (!tema) return [];
   if (kind === "resumen") {
     paras = ["Tema " + tema.numero + ". Resumen de cuatro páginas para escuchar, con introducción, conclusión y referencias bibliográficas."].concat(tema.resumenAudio);
+  } else if (kind === "esquema") {
+    paras = esquemaAudioParas(tema.numero);
   } else if (kind === "preguntas") {
     paras.push("Tema " + tema.numero + ". Preguntas para escuchar. Primero las ochenta preguntas tipo test, con sus opciones. Después las veinte de desarrollo corto.");
     tema.test.forEach(function (q, i) {
@@ -2352,7 +2873,8 @@ function audioChunksFor(kind, numero) {
   return chunks;
 }
 function audioLabel(kind) {
-  return kind === "resumen" ? "el resumen" : kind === "preguntas" ? "las preguntas" : "las respuestas";
+  return kind === "resumen" ? "el resumen" : kind === "preguntas" ? "las preguntas"
+    : kind === "esquema" ? "el esquema" : "las respuestas";
 }
 function saveAudioPosition() {
   try {
@@ -2385,7 +2907,7 @@ function loadAudioPosition(numero) {
     var saved = JSON.parse(raw);
     if (saved && typeof saved.voiceURI === "string" && saved.voiceURI) state.audio.voiceURI = saved.voiceURI;
     if (saved && [0.8, 1, 1.15, 1.3].indexOf(Number(saved.rate)) >= 0) state.audio.rate = Number(saved.rate);
-    if (saved && ["resumen", "preguntas", "respuestas"].indexOf(saved.kind) >= 0) {
+    if (saved && ["resumen", "preguntas", "respuestas", "esquema"].indexOf(saved.kind) >= 0) {
       state.audio.kind = saved.kind;
       state.audio.chunks = audioChunksFor(saved.kind, tema.numero);
       state.audio.index = Math.max(0, Math.min(Number(saved.index) || 0, Math.max(0, state.audio.chunks.length - 1)));
@@ -2527,7 +3049,7 @@ function stopAudio(keepStatus) {
   saveAudioPosition();
 }
 
-function voiceSelectHtml() {
+function voiceSelectHtml(selectId) {
   var synth = (typeof window !== "undefined" && window.speechSynthesis) ? window.speechSynthesis : null;
   var found = spanishVoicesList(synth);
   var options = "<option value=\"\"" + (!state.audio.voiceURI ? " selected" : "") + ">Automática (voz en español del sistema)</option>" +
@@ -2543,8 +3065,9 @@ function voiceSelectHtml() {
   } else {
     help = "<small>Hay " + found.es.length + " voces en español en tu dispositivo. Puedes cambiarla mientras escuchas: se repite el fragmento actual y no pierdes la posición.</small>";
   }
-  return "<div class=\"field\"><label for=\"quizAudioVoice\">Voz en español</label>" +
-    "<select id=\"quizAudioVoice\" style=\"font-size:16px;min-height:44px\">" + options + "</select>" + help + "</div>";
+  var id = selectId || "quizAudioVoice";
+  return "<div class=\"field\"><label for=\"" + id + "\">Voz en español</label>" +
+    "<select id=\"" + id + "\" style=\"font-size:16px;min-height:44px\">" + options + "</select>" + help + "</div>";
 }
 /* ---------- Resumen para leer: apartados y citas ---------- */
 /* Formato pedido para todos los resúmenes: apartados en negrita y
@@ -2689,10 +3212,10 @@ function resumenHtml(tema) {
 }
 /* Bibliografía final: cada obra en su párrafo, con autor y año en
    color, igual que en el resumen impreso del tema 1. */
-function referenciasHtml(text, autores) {
-  var intro = "";
-  var introMatch = String(text).match(/^(Apartado de consulta[^:]*:\s*)([\s\S]*)$/);
-  if (introMatch) { intro = introMatch[1].trim(); text = introMatch[2]; }
+/* Entradas de la bibliografía como texto: cada obra en su entrada,
+   separando las que vienen seguidas en un mismo párrafo ante un autor
+   conocido. La usan el resumen pintado y las tarjetas del glosario. */
+function referenciasEntries(text, autores) {
   var entries = [];
   var known = (autores || []).slice().sort(function (a, b) { return b.length - a.length; });
   String(text).split("\n").forEach(function (line) {
@@ -2711,6 +3234,13 @@ function referenciasHtml(text, autores) {
     }
     parts.forEach(function (part) { if (part.trim()) entries.push(part.trim()); });
   });
+  return entries;
+}
+function referenciasHtml(text, autores) {
+  var intro = "";
+  var introMatch = String(text).match(/^(Apartado de consulta[^:]*:\s*)([\s\S]*)$/);
+  if (introMatch) { intro = introMatch[1].trim(); text = introMatch[2]; }
+  var entries = referenciasEntries(text, autores);
   var html = intro ? "<p class=\"resumen-p\">" + esc(intro) + "</p>" : "";
   return html + entries.map(function (entry) {
     var m = entry.match(/^(.+?\(\d{4}[^)]*\))([\s\S]*)$/);
@@ -2721,6 +3251,7 @@ function referenciasHtml(text, autores) {
     return "<p class=\"resumen-p\" style=\"font-size:13px;margin:0 0 6px\"><span class=\"ref-cita\">" + esc(head) + "</span>" + esc(rest) + "</p>";
   }).join("");
 }
+
 function resumenCard(tema) {
   return "<section class=\"card\"><h3>📖 Leer el resumen del tema " + tema.numero + "</h3>" +
     "<p class=\"muted\">Resumen de 4 páginas de «" + esc(tema.titulo) + "», con los apartados en negrita y las citas de autores y obras en color. Es el mismo texto que escucha «Escuchar resumen».</p>" +
@@ -3038,6 +3569,415 @@ function examHtml() {
   return html;
 }
 
+
+/* ---------- Esquema protagonista del tema (test.133) ---------- */
+function esquemaCard(tema) {
+  var esquema = esquemaTema(tema.numero);
+  var autores = resumenAutores(tema);
+  var a = state.audio;
+  var html = "<section class=\"card esquema-card\">" +
+    "<h3 class=\"esquema-titulo\">🗺️ Esquema del tema " + tema.numero + "</h3>" +
+    "<p class=\"muted\"><b>" + esc(tema.titulo) + "</b> · El mapa completo " +
+    "del tema de un vistazo: introducción, apartados en negrita con sus " +
+    "ideas clave y conclusión, derivado de tu resumen, con las " +
+    "referencias en color. Elige tema, míralo entero aquí y escúchalo " +
+    "con tu voz si quieres repasarlo sin mirar la pantalla.</p>" +
+    "<div class=\"form-grid\"><div class=\"field\">" +
+    "<label for=\"quizEsquemaTema\">Tema completo del esquema</label>" +
+    "<select id=\"quizEsquemaTema\" class=\"quiz-select\" " +
+    "style=\"font-size:16px;min-height:44px\">" +
+    temaCompletoOptions(tema.numero) + "</select></div>" +
+    voiceSelectHtml("quizEsquemaVoice") + "</div>" +
+    "<div class=\"toolbar\" style=\"flex-wrap:wrap;gap:8px\">" +
+    "<button type=\"button\" class=\"btn primary\" data-quiz-action=\"audio-esquema\" style=\"min-height:44px\">▶ Escuchar esquema</button>" +
+    "<button type=\"button\" class=\"btn secondary\" data-quiz-action=\"audio-pause\" style=\"min-height:44px\"" +
+    (a.playing && a.kind === "esquema" ? "" : " disabled") + ">" +
+    (a.paused && a.kind === "esquema" ? "▶ Seguir" : "⏸ Pausar") + "</button>" +
+    "<button type=\"button\" class=\"btn secondary\" data-quiz-action=\"audio-stop\" style=\"min-height:44px\"" +
+    (a.playing && a.kind === "esquema" ? "" : " disabled") + ">⏹ Parar</button>" +
+    "</div>" +
+    (a.error ? "<p class=\"muted\" role=\"alert\">⚠️ " + esc(a.error) + "</p>" : "") +
+    (a.status && a.kind === "esquema"
+      ? "<p class=\"muted\">" + esc(a.status) + "</p>" : "") +
+    "<div class=\"esquema-arbol\">";
+  esquema.secciones.forEach(function (seccion) {
+    var destacado = seccion.nivel === 0 ? " esquema-nodo-clave" : "";
+    html += "<div class=\"esquema-nodo esquema-nivel-" + seccion.nivel + destacado + "\">" +
+      "<h4 class=\"resumen-apartado esquema-apartado\">" + esc(seccion.titulo) + "</h4>";
+    if (seccion.ideas.length) {
+      html += "<ul class=\"esquema-ideas\">" + seccion.ideas.map(function (idea) {
+        return "<li>" + textoConCitas(idea, autores) + "</li>";
+      }).join("") + "</ul>";
+    }
+    html += "</div>";
+  });
+  return html + "</div></section>";
+}
+
+/* ---------- Comentario de texto guiado (test.133) ---------- */
+var comentarioTimerId = null;
+function comentarioClockText() {
+  var t = state.comentario.timer;
+  if (t.finished) return "⏱ Tiempo cumplido. Revisa tu autoevaluación y cierra el comentario.";
+  if (t.running) {
+    var left = Math.max(0, Math.round((t.deadline - Date.now()) / 1000));
+    return "⏱ Tiempo restante: " + formatClock(left) +
+      (left <= 60 && left > 0 ? " · ¡Último minuto!" : "");
+  }
+  if (t.paused) return "⏱ En pausa: te quedan " + formatClock(t.leftSeconds) + ".";
+  return state.comentario.minutos
+    ? "Temporizador opcional: " + state.comentario.minutos +
+      " minutos para hacer el comentario como en el examen."
+    : "Temporizador opcional: sin límite, a tu ritmo.";
+}
+function stopComentarioTimer() {
+  if (comentarioTimerId !== null && typeof clearInterval !== "undefined") {
+    clearInterval(comentarioTimerId);
+  }
+  comentarioTimerId = null;
+}
+function comentarioTick() {
+  var t = state.comentario.timer;
+  if (!t.running) { stopComentarioTimer(); return; }
+  if (Date.now() >= t.deadline) {
+    t.running = false; t.paused = false; t.finished = true; t.leftSeconds = 0;
+    stopComentarioTimer();
+    toast("⏱ Tiempo cumplido en el comentario guiado. Revisa tu autoevaluación.");
+    render();
+    return;
+  }
+  var el = rootEl && rootEl.querySelector
+    ? rootEl.querySelector("#quizComentarioClock") : null;
+  if (el) el.textContent = comentarioClockText();
+}
+function comentarioCard() {
+  var c = state.comentario;
+  var texto = comentarioTexto(c.textoId) || COMENTARIO_TEXTOS[0];
+  var paso = Math.max(0, Math.min(COMENTARIO_PASOS.length - 1, c.paso));
+  var datos = texto.pasos[paso];
+  var auto = (state.study.comentario && state.study.comentario[texto.id]) || {};
+  var draftKey = texto.id + "|" + paso;
+  var html = "<section class=\"card\"><h3>✍️ Comentario de texto guiado</h3>" +
+    "<p class=\"muted\">Practica el comentario paso a paso: localización, " +
+    "tema y estructura, análisis formal, contenido y conclusión. " +
+    "Fragmentos breves de dominio público correctamente atribuidos y un " +
+    "texto argumentativo generado, declarado como tal. Escribe tu " +
+    "borrador, despliega la respuesta modelo y autoevalúate; tu " +
+    "autoevaluación se guarda cifrada en este dispositivo y el borrador " +
+    "solo vive en esta sesión.</p>" +
+    "<div class=\"form-grid\"><div class=\"field\">" +
+    "<label for=\"quizComentarioTexto\">Texto para comentar</label>" +
+    "<select id=\"quizComentarioTexto\" style=\"font-size:16px;min-height:44px\">" +
+    COMENTARIO_TEXTOS.map(function (t) {
+      return "<option value=\"" + esc(t.id) + "\"" +
+        (t.id === texto.id ? " selected" : "") + ">" +
+        esc(t.titulo) + " · " + esc(t.autor) + "</option>";
+    }).join("") + "</select></div>" +
+    "<div class=\"field\"><label for=\"quizComentarioMinutos\">Temporizador (opcional)</label>" +
+    "<select id=\"quizComentarioMinutos\" style=\"font-size:16px;min-height:44px\">" +
+    [0, 15, 30, 45].map(function (m) {
+      return "<option value=\"" + m + "\"" + (c.minutos === m ? " selected" : "") +
+        ">" + (m ? m + " minutos" : "Sin límite") + "</option>";
+    }).join("") + "</select></div></div>" +
+    "<p class=\"muted\"><b>" + esc(texto.titulo) + "</b> · " + esc(texto.autor) +
+    "<br>" + esc(texto.localizacion) + "</p>" +
+    "<blockquote class=\"comentario-texto\">" +
+    texto.texto.map(function (linea) {
+      return linea.length > 120
+        ? "<p>" + esc(linea) + "</p>"
+        : esc(linea) + "<br>";
+    }).join("") + "</blockquote>" +
+    "<p class=\"muted\" id=\"quizComentarioClock\">" + esc(comentarioClockText()) + "</p>" +
+    "<div class=\"toolbar\" style=\"flex-wrap:wrap;gap:8px;margin-bottom:12px\">" +
+    "<button type=\"button\" class=\"btn secondary\" data-quiz-action=\"comentario-timer-start\" style=\"min-height:44px\"" +
+    (c.minutos && !c.timer.running ? "" : " disabled") + ">" +
+    (c.timer.paused ? "▶ Seguir temporizador" : "▶ Iniciar temporizador") + "</button>" +
+    "<button type=\"button\" class=\"btn secondary\" data-quiz-action=\"comentario-timer-pause\" style=\"min-height:44px\"" +
+    (c.timer.running ? "" : " disabled") + ">⏸ Pausar</button>" +
+    "<button type=\"button\" class=\"btn secondary\" data-quiz-action=\"comentario-timer-reset\" style=\"min-height:44px\">↺ Reiniciar tiempo</button>" +
+    "</div>" +
+    "<div class=\"toolbar\" style=\"flex-wrap:wrap;gap:8px\" role=\"group\" aria-label=\"Pasos del comentario\">" +
+    COMENTARIO_PASOS.map(function (nombre, i) {
+      var marca = auto[String(i)] === "bien" ? " ✓"
+        : auto[String(i)] === "media" ? " ◐"
+        : auto[String(i)] === "repasar" ? " ↺" : "";
+      return "<button type=\"button\" class=\"btn " +
+        (i === paso ? "primary" : "secondary") +
+        "\" data-quiz-action=\"comentario-paso\" data-quiz-paso=\"" + i +
+        "\" style=\"min-height:44px\" aria-pressed=\"" + (i === paso) + "\">" +
+        (i + 1) + ". " + esc(nombre) + marca + "</button>";
+    }).join("") + "</div>" +
+    "<h4>Paso " + (paso + 1) + " de " + COMENTARIO_PASOS.length + ": " +
+    esc(COMENTARIO_PASOS[paso]) + "</h4>" +
+    "<ul>" + datos.guia.map(function (pregunta) {
+      return "<li>" + esc(pregunta) + "</li>";
+    }).join("") + "</ul>" +
+    "<div class=\"field\"><label for=\"quizComentarioDraft\">Tu borrador de este paso (solo en esta sesión)</label>" +
+    "<textarea id=\"quizComentarioDraft\" rows=\"4\" style=\"font-size:16px;min-height:44px\" " +
+    "placeholder=\"Escribe aquí tu respuesta antes de ver el modelo…\">" +
+    esc(c.borradores[draftKey] || "") + "</textarea></div>" +
+    "<div class=\"toolbar\" style=\"flex-wrap:wrap;gap:8px\">" +
+    "<button type=\"button\" class=\"btn secondary\" data-quiz-action=\"comentario-modelo\" style=\"min-height:44px\" aria-expanded=\"" +
+    !!c.modelo + "\">" + (c.modelo ? "Ocultar respuesta modelo" : "Ver respuesta modelo") +
+    "</button></div>";
+  if (c.modelo) {
+    html += "<div class=\"quiz-explanation\" style=\"margin-top:10px\">" +
+      "<p><b>Respuesta modelo · " + esc(COMENTARIO_PASOS[paso]) + "</b></p>" +
+      "<p class=\"muted\" style=\"margin-top:6px\">" + esc(datos.modelo) + "</p></div>";
+  }
+  var autoLabels = [["bien", "✓ Lo tengo"], ["media", "◐ A medias"],
+    ["repasar", "↺ A repasar"]];
+  html += "<p class=\"muted\" style=\"margin-top:12px\">Autoevaluación de este paso" +
+    (state.studyLoading ? " (cargando tus datos cifrados…)" : "") + ":</p>" +
+    "<div class=\"toolbar\" style=\"flex-wrap:wrap;gap:8px\">" +
+    autoLabels.map(function (par) {
+      var active = auto[String(paso)] === par[0];
+      return "<button type=\"button\" class=\"btn " +
+        (active ? "primary" : "secondary") +
+        "\" data-quiz-auto=\"" + par[0] + "\" style=\"min-height:44px\" " +
+        "aria-pressed=\"" + active + "\">" + par[1] + "</button>";
+    }).join("") + "</div>" +
+    "<div class=\"toolbar\" style=\"flex-wrap:wrap;gap:8px;margin-top:12px\">" +
+    "<button type=\"button\" class=\"btn secondary\" data-quiz-action=\"comentario-prev\" style=\"min-height:44px\"" +
+    (paso === 0 ? " disabled" : "") + ">← Paso anterior</button>" +
+    "<button type=\"button\" class=\"btn primary\" data-quiz-action=\"comentario-next\" style=\"min-height:44px\"" +
+    (paso === COMENTARIO_PASOS.length - 1 ? " disabled" : "") + ">Paso siguiente →</button>" +
+    "</div>";
+  var hechas = Object.keys(auto).length;
+  if (hechas === COMENTARIO_PASOS.length) {
+    var bien = Object.keys(auto).filter(function (k) { return auto[k] === "bien"; }).length;
+    html += "<p class=\"muted\" style=\"margin-top:10px\"><b>Comentario completado:</b> " +
+      bien + " de " + COMENTARIO_PASOS.length +
+      " pasos marcados «Lo tengo». Repite el texto cuando quieras o elige otro.</p>";
+  }
+  return html + "</section>";
+}
+
+/* ---------- Ortografía y acentuación (test.133) ---------- */
+function startOrtografia(modo) {
+  if (state.studyLoading) {
+    toast("Espera un instante: estamos cargando tus datos de estudio cifrados.");
+    return;
+  }
+  var items;
+  if (modo === "falladas") {
+    items = shuffleCopy(state.study.ortografia.falladas
+      .map(function (id) { return ORTOGRAFIA_BY_ID[id]; })
+      .filter(Boolean), null).slice(0, 10);
+    if (!items.length) {
+      toast("No tienes ejercicios de ortografía fallados pendientes. ¡Bien!");
+      return;
+    }
+  } else {
+    items = pickOrtografia(10, state.ortografia.cat, null);
+  }
+  state.ortografia = {
+    cat: state.ortografia.cat, items: items, index: 0, chosen: -1,
+    answered: false, correct: 0, finished: false, modo: modo,
+    answers: items.map(function () { return -1; })
+  };
+  render();
+}
+function answerOrtografia(chosen) {
+  var o = state.ortografia;
+  if (!o.items.length || o.answered || o.finished) return;
+  var item = o.items[o.index];
+  if (!item || chosen < 0 || chosen >= item.options.length) return;
+  o.chosen = chosen;
+  o.answered = true;
+  o.answers[o.index] = chosen;
+  var correct = chosen === item.answer;
+  if (correct) o.correct++;
+  state.study = recordOrtografia(state.study, item.id, correct);
+  persistStudy();
+  render();
+}
+function ortografiaCard() {
+  var o = state.ortografia;
+  var stats = state.study.ortografia;
+  var html = "<section class=\"card\"><h3>🔤 Ortografía y acentuación</h3>" +
+    "<p class=\"muted\">Tandas de 10 ejercicios corregidos al momento, con " +
+    "explicación según la norma académica (RAE): acentuación, b/v, g/j, h, " +
+    "ll/y, puntuación y forma correcta. Banco de " + ORTOGRAFIA.length +
+    " ejercicios. Tus fallos quedan guardados cifrados para repasarlos.</p>" +
+    "<p class=\"muted\">Tu registro: " + stats.vistas + " ejercicios vistos · " +
+    stats.aciertos + " aciertos · " + stats.falladas.length +
+    " fallados pendientes de repasar.</p>" +
+    "<div class=\"form-grid\"><div class=\"field\">" +
+    "<label for=\"quizOrtoCat\">Categoría</label>" +
+    "<select id=\"quizOrtoCat\" style=\"font-size:16px;min-height:44px\">" +
+    "<option value=\"todas\"" + (o.cat === "todas" ? " selected" : "") +
+    ">Todas las categorías</option>" +
+    ORTOGRAFIA_CATS.map(function (cat) {
+      var n = ORTOGRAFIA.filter(function (i) { return i.cat === cat.id; }).length;
+      return "<option value=\"" + cat.id + "\"" +
+        (o.cat === cat.id ? " selected" : "") + ">" +
+        esc(cat.label) + " (" + n + ")</option>";
+    }).join("") + "</select></div></div>";
+  if (!o.items.length) {
+    html += "<div class=\"toolbar\" style=\"flex-wrap:wrap;gap:8px\">" +
+      "<button type=\"button\" class=\"btn primary\" data-quiz-action=\"orto-start\" style=\"min-height:44px\">Empezar tanda de 10</button>" +
+      "<button type=\"button\" class=\"btn secondary\" data-quiz-action=\"orto-start-falladas\" style=\"min-height:44px\"" +
+      (stats.falladas.length ? "" : " disabled") +
+      ">Repasar solo falladas (" + stats.falladas.length + ")</button></div>";
+    return html + "</section>";
+  }
+  if (o.finished) {
+    var fallos = o.items.filter(function (item, i) {
+      return o.answers[i] !== item.answer;
+    });
+    html += "<p><b>Resultado: " + o.correct + " de " + o.items.length +
+      " (" + Math.round((o.correct / o.items.length) * 100) + " %).</b> " +
+      (o.modo === "falladas"
+        ? "Las acertadas salen de tu lista de falladas."
+        : "Las falladas quedan guardadas para repasarlas.") + "</p>";
+    if (fallos.length) {
+      html += "<h4>Repaso de fallos de esta tanda</h4><ul>" +
+        fallos.map(function (item) {
+          return "<li><b>" + esc(ortografiaCatLabel(item.cat)) + ".</b> " +
+            esc(item.q) + " Respuesta correcta: «" +
+            esc(item.options[item.answer]) + "». " + esc(item.explicacion) + "</li>";
+        }).join("") + "</ul>";
+    } else {
+      html += "<p class=\"muted\">Sin fallos en esta tanda. 🎉</p>";
+    }
+    html += "<div class=\"toolbar\" style=\"flex-wrap:wrap;gap:8px\">" +
+      "<button type=\"button\" class=\"btn primary\" data-quiz-action=\"orto-start\" style=\"min-height:44px\">Otra tanda de 10</button>" +
+      "<button type=\"button\" class=\"btn secondary\" data-quiz-action=\"orto-start-falladas\" style=\"min-height:44px\"" +
+      (stats.falladas.length ? "" : " disabled") +
+      ">Repasar solo falladas (" + stats.falladas.length + ")</button></div>";
+    return html + "</section>";
+  }
+  var item = o.items[o.index];
+  html += "<h4>Ejercicio " + (o.index + 1) + " de " + o.items.length + " · " +
+    esc(ortografiaCatLabel(item.cat)) + "</h4>" +
+    "<div class=\"progress\" style=\"margin-bottom:14px\"><span style=\"width:" +
+    Math.round((o.index / o.items.length) * 100) + "%\"></span></div>" +
+    "<p style=\"font-size:16px;line-height:1.5\"><b>" + esc(item.q) + "</b></p>" +
+    "<div class=\"list\">";
+  item.options.forEach(function (opt, i) {
+    var style = "text-align:left;justify-content:flex-start;width:100%;" +
+      "padding:13px 16px;font-size:15px;min-height:44px;";
+    var mark = "";
+    if (o.answered) {
+      if (i === item.answer) {
+        style += "background:#dcead9;color:#2f5233;border:1px solid #9dbf9a;";
+        mark = " ✓";
+      } else if (i === o.chosen) {
+        style += "background:#f6dcd8;color:#7a2e22;border:1px solid #d9a49b;";
+        mark = " ✗";
+      } else style += "opacity:0.55;";
+    }
+    html += "<button type=\"button\" class=\"btn secondary quiz-option-btn\" " +
+      "data-quiz-orto-option=\"" + i + "\" style=\"" + style + "\"" +
+      (o.answered ? " disabled" : "") + ">" + esc(opt) + mark + "</button>";
+  });
+  html += "</div>";
+  if (o.answered) {
+    var last = o.index === o.items.length - 1;
+    html += "<p class=\"muted\" style=\"margin-top:12px\">" +
+      (o.chosen === item.answer
+        ? "¡Correcto! "
+        : "La respuesta correcta era: «" + esc(item.options[item.answer]) + "». ") +
+      esc(item.explicacion) + "</p>" +
+      "<div class=\"toolbar\" style=\"margin-top:12px\">" +
+      "<button type=\"button\" class=\"btn primary\" data-quiz-action=\"orto-next\" style=\"min-height:44px\">" +
+      (last ? "Ver resultado" : "Siguiente ejercicio") + "</button></div>";
+  }
+  return html + "</section>";
+}
+
+/* ---------- Glosario de tarjetas (test.133) ---------- */
+function glosarioDeck() {
+  var g = state.glosario;
+  var cards = glosarioFiltrar(glosarioCards(g.tema, g.tipo),
+    g.query, state.study.glosarioSabidas, g.soloPendientes);
+  if (g.order && g.order.length) {
+    var pos = {};
+    g.order.forEach(function (id, i) { pos[id] = i; });
+    cards = cards.slice().sort(function (a, b) {
+      var pa = pos[a.id] == null ? 999999 : pos[a.id];
+      var pb = pos[b.id] == null ? 999999 : pos[b.id];
+      return pa - pb;
+    });
+  }
+  return cards;
+}
+function glosarioBodyHtml() {
+  var g = state.glosario;
+  var deck = glosarioDeck();
+  var sabidas = state.study.glosarioSabidas;
+  if (!deck.length) {
+    return "<p class=\"muted\">No hay tarjetas con ese filtro" +
+      (g.query ? " para «" + esc(g.query) + "»" : "") +
+      (g.soloPendientes ? " entre las que te quedan por aprender" : "") +
+      ". Cambia el tema, el tipo o la búsqueda.</p>";
+  }
+  if (g.index >= deck.length) g.index = deck.length - 1;
+  if (g.index < 0) g.index = 0;
+  var card = deck[g.index];
+  var known = sabidas.indexOf(card.id) >= 0;
+  var html = "<p class=\"muted\">Tarjeta " + (g.index + 1) + " de " +
+    deck.length + " · " + sabidas.length +
+    " marcadas «ya me lo sé» en total.</p>" +
+    "<button type=\"button\" class=\"glosario-tarjeta\" " +
+    "data-quiz-action=\"glosario-flip\" aria-pressed=\"" + !!g.flipped + "\">" +
+    "<span class=\"glosario-etiqueta\">" + esc(card.etiqueta) +
+    (known ? " · ✓ ya me lo sé" : "") + "</span>" +
+    "<span class=\"glosario-cara\">" +
+    esc(g.flipped ? card.reverso : card.frente) + "</span>" +
+    (g.flipped
+      ? "<span class=\"glosario-detalle\">" + esc(card.detalle) + "</span>"
+      : "") +
+    "<span class=\"glosario-pista\">" +
+    (g.flipped ? "Toca para ver el frente" : "Toca para voltear y ver la respuesta") +
+    "</span></button>" +
+    "<div class=\"toolbar\" style=\"flex-wrap:wrap;gap:8px;margin-top:12px\">" +
+    "<button type=\"button\" class=\"btn secondary\" data-quiz-action=\"glosario-prev\" style=\"min-height:44px\">← Anterior</button>" +
+    "<button type=\"button\" class=\"btn secondary\" data-quiz-action=\"glosario-next\" style=\"min-height:44px\">Siguiente →</button>" +
+    "<button type=\"button\" class=\"btn " + (known ? "secondary" : "primary") +
+    "\" data-quiz-action=\"glosario-sabida\" style=\"min-height:44px\" aria-pressed=\"" +
+    known + "\">" + (known ? "↺ Volver a estudiarla" : "✓ Ya me lo sé") + "</button>" +
+    "<button type=\"button\" class=\"btn secondary\" data-quiz-action=\"glosario-barajar\" style=\"min-height:44px\">🔀 Barajar</button>" +
+    "</div>";
+  return html;
+}
+function glosarioCard() {
+  var g = state.glosario;
+  var total = glosarioCards(0, "todos").length;
+  return "<section class=\"card\"><h3>🃏 Glosario: autores, obras, fechas y conceptos</h3>" +
+    "<p class=\"muted\">Tarjetas volteables derivadas de tus temas completos: " +
+    "conceptos (pregunta de desarrollo → puntos clave) y autores, obras y " +
+    "fechas (referencia de tu resumen con los años tapados → referencia tal " +
+    "como consta; ninguna fecha se inventa). Hay " + total +
+    " tarjetas entre los " + TEMAS_COMPLETOS.length +
+    " temas. Marca «ya me lo sé» y quedará guardado cifrado en este dispositivo.</p>" +
+    "<div class=\"form-grid\">" +
+    "<div class=\"field\"><label for=\"quizGlosarioTema\">Tema</label>" +
+    "<select id=\"quizGlosarioTema\" style=\"font-size:16px;min-height:44px\">" +
+    "<option value=\"0\"" + (g.tema === 0 ? " selected" : "") +
+    ">Todos los temas completos</option>" +
+    temaCompletoOptions(g.tema) + "</select></div>" +
+    "<div class=\"field\"><label for=\"quizGlosarioTipo\">Tipo de tarjeta</label>" +
+    "<select id=\"quizGlosarioTipo\" style=\"font-size:16px;min-height:44px\">" +
+    [["todos", "Autores y conceptos"], ["autores", "Solo autores, obras y fechas"],
+     ["conceptos", "Solo conceptos"]].map(function (par) {
+      return "<option value=\"" + par[0] + "\"" +
+        (g.tipo === par[0] ? " selected" : "") + ">" + par[1] + "</option>";
+    }).join("") + "</select></div>" +
+    "<div class=\"field\"><label for=\"quizGlosarioBuscar\">Buscar en las tarjetas</label>" +
+    "<input id=\"quizGlosarioBuscar\" type=\"search\" value=\"" + esc(g.query) +
+    "\" placeholder=\"Autor, obra, año, concepto…\" " +
+    "style=\"font-size:16px;min-height:44px\"></div>" +
+    "<div class=\"field\"><label for=\"quizGlosarioSolo\" " +
+    "style=\"display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px\">" +
+    "<input id=\"quizGlosarioSolo\" type=\"checkbox\"" +
+    (g.soloPendientes ? " checked" : "") +
+    " style=\"width:24px;height:24px\"> Solo las que me quedan por aprender</label></div>" +
+    "</div>" +
+    "<div id=\"quizGlosarioBody\">" + glosarioBodyHtml() + "</div></section>";
+}
+
 function render() {
   if (!rootEl) return;
   var html = "";
@@ -3085,9 +4025,13 @@ function render() {
       "</section>";
     if (opos) {
       var temaSel = temaCompleto(state.temaCompleto) || TEMAS_COMPLETOS[0];
+      html += esquemaCard(temaSel);
       html += simulacroCard();
       html += bloquesFalladasCard();
       html += planCard();
+      html += comentarioCard();
+      html += ortografiaCard();
+      html += glosarioCard();
       html += audioCard(temaSel);
       html += resumenCard(temaSel);
       html += "<section class=\"card\"><h3>✍️ Desarrollo corto · Tema " + temaSel.numero + " (20 preguntas)</h3>" +
@@ -3099,7 +4043,7 @@ function render() {
         }).join("") + "</section>";
     }
     html += "<section class=\"card\"><h3>Privacidad</h3>" +
-      "<p class=\"muted\">El juego es solo tuyo y no sale de este dispositivo: tu lista de repaso de oposiciones (solo los identificadores de las preguntas falladas y cuántas veces), tu plan de estudio (progreso y tiempo por tema) y tu historial de simulacros se guardan cifrados con tu clave, y las mejores puntuaciones se guardan sin cifrar en este dispositivo. " + esc(REVIEW_BACKUP_NOTE) + " Nada se envía a ningún servidor.</p></section>";
+      "<p class=\"muted\">El juego es solo tuyo y no sale de este dispositivo: tu lista de repaso de oposiciones (solo los identificadores de las preguntas falladas y cuántas veces), tu plan de estudio (progreso y tiempo por tema, historial de simulacros, tarjetas del glosario marcadas, fallos de ortografía y autoevaluación del comentario guiado) se guarda cifrado con tu clave, y las mejores puntuaciones se guardan sin cifrar en este dispositivo. " + esc(REVIEW_BACKUP_NOTE) + " Nada se envía a ningún servidor.</p></section>";
     rootEl.innerHTML = html;
     return;
   }
@@ -3201,7 +4145,7 @@ function finish() {
 
 /* ---------- Eventos ---------- */
 function onClick(e) {
-  var t = e.target && e.target.closest ? e.target.closest("[data-quiz-option],[data-quiz-exam-option],[data-quiz-action],[data-quiz-mode]") : null;
+  var t = e.target && e.target.closest ? e.target.closest("[data-quiz-option],[data-quiz-exam-option],[data-quiz-orto-option],[data-quiz-auto],[data-quiz-action],[data-quiz-mode]") : null;
   if (!t) return;
   var mode = t.getAttribute("data-quiz-mode");
   if (mode) {
@@ -3230,11 +4174,122 @@ function onClick(e) {
   }
   var option = t.getAttribute("data-quiz-option");
   if (option !== null && option !== undefined && option !== "") { answer(Number(option)); return; }
+  var ortoOption = t.getAttribute("data-quiz-orto-option");
+  if (ortoOption !== null && ortoOption !== undefined && ortoOption !== "") {
+    answerOrtografia(Number(ortoOption)); return;
+  }
+  var auto = t.getAttribute("data-quiz-auto");
+  if (auto) {
+    if (state.studyLoading) {
+      toast("Espera un instante: estamos cargando tus datos de estudio cifrados.");
+      return;
+    }
+    state.study = recordComentarioAuto(state.study,
+      state.comentario.textoId, state.comentario.paso, auto);
+    persistStudy();
+    render();
+    return;
+  }
   var action = t.getAttribute("data-quiz-action");
-  if (action === "audio-resumen" || action === "audio-preguntas" || action === "audio-respuestas") {
+  if (action === "audio-resumen" || action === "audio-preguntas" ||
+      action === "audio-respuestas" || action === "audio-esquema") {
     playAudio(action.replace("audio-", "")); return;
   }
   if (action === "audio-pause") { pauseAudio(); return; }
+  if (action === "comentario-paso" || action === "comentario-prev" ||
+      action === "comentario-next" || action === "comentario-modelo") {
+    var c = state.comentario;
+    if (action === "comentario-paso") {
+      var paso = Number(t.getAttribute("data-quiz-paso"));
+      if (Number.isInteger(paso) && paso >= 0 && paso < COMENTARIO_PASOS.length) {
+        c.paso = paso; c.modelo = false;
+      }
+    } else if (action === "comentario-prev") {
+      c.paso = Math.max(0, c.paso - 1); c.modelo = false;
+    } else if (action === "comentario-next") {
+      c.paso = Math.min(COMENTARIO_PASOS.length - 1, c.paso + 1); c.modelo = false;
+    } else c.modelo = !c.modelo;
+    render();
+    return;
+  }
+  if (action === "comentario-timer-start" ||
+      action === "comentario-timer-pause" ||
+      action === "comentario-timer-reset") {
+    var timer = state.comentario.timer;
+    if (action === "comentario-timer-start") {
+      if (!state.comentario.minutos) {
+        toast("Elige primero un tiempo para el temporizador del comentario.");
+        return;
+      }
+      var seconds = timer.paused && timer.leftSeconds > 0
+        ? timer.leftSeconds : state.comentario.minutos * 60;
+      timer.deadline = Date.now() + seconds * 1000;
+      timer.leftSeconds = seconds;
+      timer.running = true; timer.paused = false; timer.finished = false;
+      stopComentarioTimer();
+      if (typeof setInterval !== "undefined") {
+        comentarioTimerId = setInterval(comentarioTick, 500);
+      }
+    } else if (action === "comentario-timer-pause") {
+      if (timer.running) {
+        timer.leftSeconds = Math.max(0,
+          Math.round((timer.deadline - Date.now()) / 1000));
+        timer.running = false; timer.paused = true;
+        stopComentarioTimer();
+      }
+    } else {
+      timer.running = false; timer.paused = false; timer.finished = false;
+      timer.leftSeconds = 0; timer.deadline = 0;
+      stopComentarioTimer();
+    }
+    render();
+    return;
+  }
+  if (action === "orto-start") { startOrtografia("tanda"); return; }
+  if (action === "orto-start-falladas") { startOrtografia("falladas"); return; }
+  if (action === "orto-next") {
+    var orto = state.ortografia;
+    if (!orto.items.length || !orto.answered) return;
+    if (orto.index >= orto.items.length - 1) orto.finished = true;
+    else { orto.index++; orto.answered = false; orto.chosen = -1; }
+    render();
+    return;
+  }
+  if (action === "glosario-flip" || action === "glosario-prev" ||
+      action === "glosario-next" || action === "glosario-sabida" ||
+      action === "glosario-barajar") {
+    var g = state.glosario;
+    var deck = glosarioDeck();
+    if (action === "glosario-flip") {
+      g.flipped = !g.flipped;
+    } else if (action === "glosario-prev") {
+      g.index = deck.length ? (g.index - 1 + deck.length) % deck.length : 0;
+      g.flipped = false;
+    } else if (action === "glosario-next") {
+      g.index = deck.length ? (g.index + 1) % deck.length : 0;
+      g.flipped = false;
+    } else if (action === "glosario-barajar") {
+      g.order = shuffleCopy(deck.map(function (card) { return card.id; }), null);
+      g.index = 0; g.flipped = false;
+      toast("Tarjetas del glosario barajadas.");
+    } else {
+      if (state.studyLoading) {
+        toast("Espera un instante: estamos cargando tus datos de estudio cifrados.");
+        return;
+      }
+      var current = deck[g.index];
+      if (!current) return;
+      var wasKnown = state.study.glosarioSabidas.indexOf(current.id) >= 0;
+      state.study = toggleGlosarioSabida(state.study, current.id);
+      persistStudy();
+      toast(wasKnown
+        ? "Tarjeta de vuelta a tu lista por aprender."
+        : "✓ Tarjeta marcada «ya me lo sé» y guardada cifrada.");
+      if (!wasKnown && g.soloPendientes) g.flipped = false;
+    }
+    render();
+    return;
+  }
   if (action === "audio-stop") { stopAudio(false); render(); return; }
   if (action === "exam-prev" || action === "exam-next") {
     if (state.exam && !state.exam.submitted) {
@@ -3302,20 +4357,59 @@ function onChange(e) {
     state.audio.rate = rate;
     saveAudioPosition();
     if (state.audio.playing && !state.audio.paused) playAudio(state.audio.kind);
-  } else if (t.id === "quizAudioVoice") {
+  } else if (t.id === "quizAudioVoice" || t.id === "quizEsquemaVoice") {
     state.audio.voiceURI = t.value || "";
     saveAudioPosition();
     if (state.audio.playing) playAudio(state.audio.kind);
     else render();
-  } else if (t.id === "quizTemaCompleto") {
+  } else if (t.id === "quizTemaCompleto" || t.id === "quizEsquemaTema") {
     var numero = Number(t.value);
     if (!temaCompleto(numero) || numero === state.temaCompleto) return;
     /* Al cambiar de tema se para la escucha guardando su posición y
-       se recupera la posición guardada del tema nuevo. */
+       se recupera la posición guardada del tema nuevo. El selector
+       del esquema y el de temas completos mueven el mismo tema. */
     if (state.audio.playing) stopAudio(true);
     else saveAudioPosition();
     state.temaCompleto = numero;
     loadAudioPosition(numero);
+    render();
+  } else if (t.id === "quizComentarioTexto") {
+    if (!comentarioTexto(t.value)) return;
+    state.comentario.textoId = t.value;
+    state.comentario.paso = 0;
+    state.comentario.modelo = false;
+    render();
+  } else if (t.id === "quizComentarioMinutos") {
+    var minutos = Number(t.value);
+    if ([0, 15, 30, 45].indexOf(minutos) < 0) return;
+    state.comentario.minutos = minutos;
+    state.comentario.timer = { running: false, paused: false, deadline: 0,
+      leftSeconds: 0, finished: false };
+    stopComentarioTimer();
+    render();
+  } else if (t.id === "quizOrtoCat") {
+    var catOk = t.value === "todas" ||
+      ORTOGRAFIA_CATS.some(function (cat) { return cat.id === t.value; });
+    if (!catOk) return;
+    state.ortografia = { cat: t.value, items: [], index: 0, chosen: -1,
+      answered: false, correct: 0, finished: false, modo: "tanda", answers: [] };
+    render();
+  } else if (t.id === "quizGlosarioTema") {
+    var glTema = Number(t.value);
+    if (glTema !== 0 && !temaCompleto(glTema)) return;
+    state.glosario.tema = glTema;
+    state.glosario.index = 0; state.glosario.flipped = false;
+    state.glosario.order = null;
+    render();
+  } else if (t.id === "quizGlosarioTipo") {
+    if (["todos", "autores", "conceptos"].indexOf(t.value) < 0) return;
+    state.glosario.tipo = t.value;
+    state.glosario.index = 0; state.glosario.flipped = false;
+    state.glosario.order = null;
+    render();
+  } else if (t.id === "quizGlosarioSolo") {
+    state.glosario.soloPendientes = !!t.checked;
+    state.glosario.index = 0; state.glosario.flipped = false;
     render();
   } else if (t.id === "quizExamCount" || t.id === "quizBlockCount") {
     var examCount = Number(t.value);
@@ -3345,6 +4439,25 @@ function onChange(e) {
     var ok = t.value === "todos" || BLOCKS.some(function (b) { return b.id === t.value; });
     if (!ok) return;
     state.block = t.value;
+  }
+}
+
+/* Borrador del comentario y buscador del glosario: sin repintar toda
+   la pantalla, para no perder el foco ni el teclado en el iPhone. */
+function onInput(e) {
+  var t = e.target;
+  if (!t) return;
+  if (t.id === "quizComentarioDraft") {
+    state.comentario.borradores[
+      state.comentario.textoId + "|" + state.comentario.paso] =
+      String(t.value || "").slice(0, 4000);
+  } else if (t.id === "quizGlosarioBuscar") {
+    state.glosario.query = String(t.value || "").slice(0, 80);
+    state.glosario.index = 0;
+    state.glosario.flipped = false;
+    var body = rootEl && rootEl.querySelector
+      ? rootEl.querySelector("#quizGlosarioBody") : null;
+    if (body) body.innerHTML = glosarioBodyHtml();
   }
 }
 
@@ -3387,6 +4500,15 @@ function mount(root, deps) {
   state.studyWarning = "";
   state.studyUnreadable = false;
   state.studyTema = 1;
+  stopComentarioTimer();
+  state.comentario = { textoId: COMENTARIO_TEXTOS[0].id, paso: 0,
+    modelo: false, borradores: {}, minutos: 0,
+    timer: { running: false, paused: false, deadline: 0, leftSeconds: 0,
+      finished: false } };
+  state.ortografia = { cat: "todas", items: [], index: 0, chosen: -1,
+    answered: false, correct: 0, finished: false, modo: "tanda", answers: [] };
+  state.glosario = { tema: 1, tipo: "todos", query: "",
+    soloPendientes: false, index: 0, flipped: false, order: null };
   if (state.studyTimer.running) flushStudyTimer(false);
   stopStudyInterval();
   state.studyTimer = { running: false, paused: false, tema: 1, startedAt: 0,
@@ -3471,6 +4593,7 @@ function mount(root, deps) {
   if (!rootEl._quizBound) {
     rootEl.addEventListener("click", onClick);
     rootEl.addEventListener("change", onChange);
+    rootEl.addEventListener("input", onInput);
     rootEl._quizBound = true;
   }
   render();
@@ -3511,6 +4634,14 @@ window.MiDiaQuiz = Object.freeze({
   formatStudyDate: formatStudyDate,
   loadStudyAsync: loadStudyAsync,
   saveStudyAsync: saveStudyAsync,
+  esquemaTema: esquemaTema,
+  glosarioCards: glosarioCards,
+  glosarioFiltrar: glosarioFiltrar,
+  toggleGlosarioSabida: toggleGlosarioSabida,
+  pickOrtografia: pickOrtografia,
+  recordOrtografia: recordOrtografia,
+  comentarioTexto: comentarioTexto,
+  recordComentarioAuto: recordComentarioAuto,
   REVIEW_BACKUP_NOTE: REVIEW_BACKUP_NOTE,
   /* Expuestos solo para pruebas automatizadas (node --test / node --check). */
   _test: { CATEGORIES: CATEGORIES, QUESTIONS: QUESTIONS, OPOS_QUESTIONS: OPOS_QUESTIONS,
@@ -3518,7 +4649,10 @@ window.MiDiaQuiz = Object.freeze({
     QUESTIONS_PER_GAME: QUESTIONS_PER_GAME, BEST_KEY: BEST_KEY, BEST_KEY_OPOSICIONES: BEST_KEY_OPOSICIONES,
     REVIEW_KEY_OPOSICIONES: REVIEW_KEY_OPOSICIONES,
     STUDY_KEY_OPOSICIONES: STUDY_KEY_OPOSICIONES,
-    EXAM_COUNTS: EXAM_COUNTS, EXAM_MINUTES: EXAM_MINUTES }
+    EXAM_COUNTS: EXAM_COUNTS, EXAM_MINUTES: EXAM_MINUTES,
+    ORTOGRAFIA: ORTOGRAFIA, ORTOGRAFIA_CATS: ORTOGRAFIA_CATS,
+    COMENTARIO_TEXTOS: COMENTARIO_TEXTOS, COMENTARIO_PASOS: COMENTARIO_PASOS,
+    referenciasEntriesTema: referenciasEntriesTema }
 });
 
 })();
