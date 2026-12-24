@@ -1,5 +1,5 @@
 /* Referencias bibliográficas y webgráficas exhaustivas desde el
-   temario (test.134), pedidas por Josemi el 2026-12-24.
+   temario (test.135), pedidas por Josemi el 2026-12-24.
    Solo datos ficticios; ninguna referencia se inventa en la prueba:
    se comprueban contadores, deduplicación, búsqueda y declaraciones. */
 import test from "node:test";
@@ -266,20 +266,20 @@ test("UI: tarjeta por tema, por bloque, buscador y declaración", async () => {
   }
 });
 
-test("versión test.134, SW v204 y pins coherentes", () => {
-  assert.ok(app.includes('APP_BUILD="2.0.0-test.134"'));
+test("versión test.135, SW v205 y pins coherentes", () => {
+  assert.ok(app.includes('APP_BUILD="2.0.0-test.135"'));
   assert.ok(app.includes("Referencias bibliográficas y webgráficas"),
     "novedades de la versión");
-  assert.match(sw, /mi-dia-2-0-v204/);
-  assert.ok(index.includes("quiz.js?v=29"));
-  assert.ok(index.includes("app.js?v=160"));
-  assert.ok(index.includes("styles.css?v=66"));
-  assert.ok(sw.includes('"./quiz.js?v=29"'));
-  assert.ok(sw.includes('"./app.js?v=160"'));
-  assert.ok(sw.includes('"./styles.css?v=66"'));
-  assert.ok(release.includes("Build: 2.0.0-test.134"));
+  assert.match(sw, /mi-dia-2-0-v205/);
+  assert.ok(index.includes("quiz.js?v=30"));
+  assert.ok(index.includes("app.js?v=161"));
+  assert.ok(index.includes("styles.css?v=67"));
+  assert.ok(sw.includes('"./quiz.js?v=30"'));
+  assert.ok(sw.includes('"./app.js?v=161"'));
+  assert.ok(sw.includes('"./styles.css?v=67"'));
+  assert.ok(release.includes("Build: 2.0.0-test.135"));
   assert.ok(release.includes("781 referencias bibliográficas"));
-  assert.ok(release.includes("Service Worker actualizado a v204"));
+  assert.ok(release.includes("Service Worker actualizado a v205"));
   assert.ok(!/window\.confirm|[^.\w]confirm\(/.test(quizSrc),
     "sin diálogos nativos: solo el diálogo propio de la app");
   for (const id of ["quizRefBuscar", "quizRefTema", "quizRefBloque",

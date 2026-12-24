@@ -1,9 +1,18 @@
 Mi Todo — preview-release
 Fecha: 2026-12-24
-Build: 2.0.0-test.134
+Build: 2.0.0-test.135
 Rama: mi-dia-2-0
 
-Cambios de esta versión (referencias bibliográficas y webgráficas exhaustivas desde tu temario):
+Cambios de esta versión (extras generales finales de estudio):
+- Quiz → Oposiciones → «🪢 Ahorcado y vocabulario de tus temas»: palabras derivadas solo de tus 48 temas completos (apellidos y obras de tus referencias y conceptos entrecomillados de tus preguntas de desarrollo), filtrables por tema y tipo, con pista que declara el tema, 6 fallos, teclado completo con Ñ y corrección en la app con la referencia o los puntos clave tal como constan. Partidas, ganadas y perdidas se guardan cifradas.
+- Quiz → Oposiciones → «🌱 Racha, objetivo diario y resumen semanal»: racha de días con estudio y mejor racha, objetivo diario configurable de preguntas y minutos (también sin objetivo) y progreso de hoy, sin castigos ni bloqueos. El diario por días empieza en esta versión y lo anterior no se inventa. «🔊 Escuchar resumen semanal» lee con la voz en español que elijas tus últimos siete días desde el guardado cifrado (temas tocados, aciertos, falladas pendientes, tiempo y simulacros); si no hay datos, lo declara hablado y en pantalla, donde el texto queda escrito.
+- «📤 Exportar tu progreso»: archivo local JSON o texto descargable, o compartible con la hoja de compartir, con solo tu progreso de estudio (temas, simulacros, diario, racha y objetivo, glosario, ortografía, ahorcado y desarrollo), sin datos personales ajenos. Sale en claro porque lo descargas o compartes tú, con confirmación previa; nada se envía automáticamente.
+- Quiz → Oposiciones → «⏱️ Desarrollo corto cronometrado y autoevaluación»: elige tema y una de sus 20 preguntas de desarrollo (o una al azar), tiempo de 5 a 20 minutos con pausa y aviso al terminar, borrador solo de la sesión, respuesta modelo y marca de los puntos clave que incluiste, con nota orientativa sobre 10 guardada cifrada. No corrige tu texto automáticamente y así se declara.
+- «🔊 Escuchar esta pantalla» en cada módulo: lee el texto visible principal con una voz en español elegible y botón de parada. Límites declarados en la propia barra: no aparece en la Bóveda, nunca lee valores de campos ni contraseñas, y si la pantalla es muy larga lee los primeros 6.000 caracteres declarándolo.
+- Tus datos no se tocan: identificadores, repaso guardado, plan e historial, glosario, ortografía, comentario, referencias, mejores puntuaciones y posiciones de escucha de test.134 intactos; el guardado cifrado de estudio añade campos opcionales (diario, objetivo, ahorcado y desarrollo) sin cambiar el formato anterior cuando no constan, con prueba de actualización desde test.134 con datos ficticios en la suite.
+- Service Worker actualizado a v205.
+
+Cambios de la versión anterior (referencias bibliográficas y webgráficas exhaustivas desde tu temario):
 - Quiz → Oposiciones → «📚 Referencias bibliográficas y webgráficas»: 781 referencias bibliográficas y 7 webgráficas extraídas de los 48 PDF de tu temario. Solo el tema 10 trae apartado de bibliografía como tal; en el resto se han recogido las citas completas del cuerpo (autor y obra con año y/o lugar, editorial, revista o páginas), además de las referencias incompletas tal como constan, declaradas en la propia entrada. Tu temario no se publica: solo entran las referencias extraídas.
 - Primero por tema: selector con los 48 temas completos y su contador, bibliografía y webgrafía separadas, apartados en negrita y referencias en color como en los resúmenes. Si un tema no trae webgrafía en su PDF, se declara en pantalla (solo constan recursos web en los temas 1, 40 y 52; los enlaces del tema 1 son antiguos y sin https, y se marcan como tales sin sustituirlos).
 - Después, bibliografía general por bloques del temario (Lengua y gramática: 224 obras sin repetir de 261 citas; Texto, géneros y retórica: 152 de 168; Medieval y Siglos de Oro: 118 de 120; Del siglo XVIII a hoy: 218 de 232), deduplicada indicando en qué temas aparece cada obra.

@@ -1475,3 +1475,17 @@ body.dark .esquema-nodo{box-shadow:inset 4px 0 0 #f2a56b}
 .ref-lista{margin:8px 0 14px;padding-left:22px}
 .ref-item{font-size:14px;line-height:1.6;margin:6px 0;overflow-wrap:anywhere}
 .ref-item .ref-cita{font-weight:600}
+
+/* Extras finales de oposiciones y escucha de pantalla (test.135).
+   Controles >=44px; inputs 16px en línea; claro y oscuro. */
+.racha-card .semana-texto{line-height:1.65;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.ahorcado-palabra{font-size:30px;font-weight:800;letter-spacing:2px;text-align:center;margin:16px 0;overflow-wrap:anywhere}
+.ahorcado-teclado{display:flex;flex-wrap:wrap;gap:8px}
+.ahorcado-letra{flex:1 1 44px;max-width:64px}
+.desarrollo-punto{cursor:pointer}
+.desarrollo-punto input{accent-color:var(--accent)}
+.listen-screen-bar{padding:14px 16px}
+@media(max-width:650px){
+ .ahorcado-palabra{font-size:24px}
+ .listen-screen-bar .toolbar .btn{flex:1 1 40%}
+}
