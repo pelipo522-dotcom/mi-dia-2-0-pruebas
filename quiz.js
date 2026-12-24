@@ -1775,6 +1775,87 @@ function normalizeStudyData(data) {
       if (Object.keys(clean).length) out.comentario[textoId] = clean;
     });
   }
+  /* test.135: diario por días, objetivo, ahorcado y desarrollo
+     cronometrado. Son campos OPCIONALES: si no constan (datos de
+     test.134 o anteriores) no se añaden, así el formato guardado
+     sigue siendo el mismo y nada se inventa. Solo aparecen cuando
+     hay actividad u objetivo distinto del de serie. */
+  if (data.diario && typeof data.diario === "object" &&
+      !Array.isArray(data.diario)) {
+    var diario = {};
+    Object.keys(data.diario).sort().slice(-400).forEach(function (key) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(key)) return;
+      var d = data.diario[key] || {};
+      var preguntas = studyInt(d.preguntas, 100000);
+      var entry = {
+        preguntas: preguntas,
+        aciertos: Math.min(studyInt(d.aciertos, 100000), preguntas),
+        segundos: studyInt(d.segundos, 10000000),
+        actividad: studyInt(d.actividad, 100000),
+        temas: []
+      };
+      if (Array.isArray(d.temas)) {
+        d.temas.forEach(function (n) {
+          n = Number(n);
+          if (valid[n] && entry.temas.indexOf(n) < 0) entry.temas.push(n);
+        });
+        entry.temas.sort(function (a, b) { return a - b; });
+      }
+      if (entry.preguntas || entry.segundos || entry.actividad) {
+        diario[key] = entry;
+      }
+    });
+    if (Object.keys(diario).length) out.diario = diario;
+  }
+  if (data.objetivo && typeof data.objetivo === "object") {
+    var objP = studyInt(data.objetivo.preguntas, 500);
+    var objM = studyInt(data.objetivo.minutos, 600);
+    if ([0, 10, 20, 30, 50].indexOf(objP) >= 0 &&
+        [0, 15, 30, 45, 60].indexOf(objM) >= 0 &&
+        !(objP === 20 && objM === 30)) {
+      out.objetivo = { preguntas: objP, minutos: objM };
+    }
+  }
+  if (data.ahorcado && typeof data.ahorcado === "object") {
+    var partidas = studyInt(data.ahorcado.partidas, 1000000);
+    var ganadas = Math.min(studyInt(data.ahorcado.ganadas, 1000000),
+      partidas);
+    var perdidas = Math.min(studyInt(data.ahorcado.perdidas, 1000000),
+      partidas - ganadas);
+    if (partidas) {
+      out.ahorcado = { partidas: partidas, ganadas: ganadas,
+        perdidas: perdidas };
+    }
+  }
+  if (data.desarrollo && typeof data.desarrollo === "object" &&
+      !Array.isArray(data.desarrollo)) {
+    var desarrollo = {};
+    Object.keys(data.desarrollo).slice(0, 2000).forEach(function (key) {
+      var m = key.match(/^(\d+)-(\d+)$/);
+      if (!m) return;
+      var tema = temaCompleto(Number(m[1]));
+      var idx = Number(m[2]);
+      if (!tema || idx < 0 || idx >= tema.dev.length) return;
+      var total = tema.dev[idx].points.length;
+      var reg = data.desarrollo[key] || {};
+      var puntos = [];
+      if (Array.isArray(reg.puntos)) {
+        reg.puntos.forEach(function (n) {
+          n = Number(n);
+          if (Number.isInteger(n) && n >= 0 && n < total &&
+              puntos.indexOf(n) < 0) puntos.push(n);
+        });
+        puntos.sort(function (a, b) { return a - b; });
+      }
+      desarrollo[key] = {
+        puntos: puntos, total: total,
+        nota: total ? Math.round((puntos.length / total) * 100) / 10 : 0,
+        date: typeof reg.date === "string" ? reg.date.slice(0, 30) : "",
+        segundos: studyInt(reg.segundos, 86400)
+      };
+    });
+    if (Object.keys(desarrollo).length) out.desarrollo = desarrollo;
+  }
   return out;
 }
 
@@ -1793,6 +1874,8 @@ function recordStudyAnswer(data, numero, correct, iso) {
   entry.seen += 1;
   if (correct) entry.correct += 1;
   if (typeof iso === "string" && iso) entry.last = iso.slice(0, 30);
+  touchDiario(out, iso, { preguntas: 1, aciertos: correct ? 1 : 0,
+    tema: Number(numero) });
   return out;
 }
 
@@ -1804,13 +1887,16 @@ function addStudySeconds(data, numero, seconds, iso) {
   var entry = studyTemaEntry(out, numero);
   entry.seconds += add;
   if (typeof iso === "string" && iso) entry.last = iso.slice(0, 30);
+  touchDiario(out, iso, { segundos: add, tema: Number(numero) });
   return out;
 }
 
 function addSimulacroHistory(data, entry) {
   var out = normalizeStudyData(data);
   out.simulacros.push(entry);
-  return normalizeStudyData(out);
+  out = normalizeStudyData(out);
+  touchDiario(out, entry && entry.date, { actividad: 1 });
+  return out;
 }
 
 /* Falladas pendientes por tema completo, desde la lista de repaso.
@@ -2078,12 +2164,15 @@ function glosarioFiltrar(cards, query, sabidas, soloPendientes) {
       card.reverso).indexOf(q) >= 0;
   });
 }
-function toggleGlosarioSabida(data, cardId) {
+function toggleGlosarioSabida(data, cardId, iso) {
   var out = normalizeStudyData(data);
   if (!/^gl\d+[dr]-\d+$/.test(String(cardId || ""))) return out;
   var idx = out.glosarioSabidas.indexOf(cardId);
   if (idx >= 0) out.glosarioSabidas.splice(idx, 1);
-  else out.glosarioSabidas.push(cardId);
+  else {
+    out.glosarioSabidas.push(cardId);
+    touchDiario(out, iso, { actividad: 1 });
+  }
   return out;
 }
 
@@ -2398,7 +2487,7 @@ function pickOrtografia(n, cat, rng) {
   });
   return shuffleCopy(pool, rng).slice(0, Math.min(Math.floor(count), pool.length));
 }
-function recordOrtografia(data, itemId, correct) {
+function recordOrtografia(data, itemId, correct, iso) {
   var out = normalizeStudyData(data);
   if (!ORTOGRAFIA_BY_ID[itemId]) return out;
   out.ortografia.vistas += 1;
@@ -2406,6 +2495,7 @@ function recordOrtografia(data, itemId, correct) {
   var idx = out.ortografia.falladas.indexOf(itemId);
   if (correct && idx >= 0) out.ortografia.falladas.splice(idx, 1);
   if (!correct && idx < 0) out.ortografia.falladas.push(itemId);
+  touchDiario(out, iso, { actividad: 1 });
   return out;
 }
 
@@ -2556,7 +2646,7 @@ function comentarioTexto(id) {
   COMENTARIO_TEXTOS.forEach(function (t) { if (t.id === id) found = t; });
   return found;
 }
-function recordComentarioAuto(data, textoId, paso, valor) {
+function recordComentarioAuto(data, textoId, paso, valor, iso) {
   var out = normalizeStudyData(data);
   if (!comentarioTexto(textoId)) return out;
   var p = Number(paso);
@@ -2564,6 +2654,538 @@ function recordComentarioAuto(data, textoId, paso, valor) {
   if (["bien", "media", "repasar"].indexOf(valor) < 0) return out;
   if (!out.comentario[textoId]) out.comentario[textoId] = {};
   out.comentario[textoId][String(p)] = valor;
+  touchDiario(out, iso, { actividad: 1 });
+  return out;
+}
+
+/* ---------- Extras generales finales (test.135) ----------
+   Ahorcado/vocabulario desde tus temas, resumen semanal hablado,
+   racha y objetivo diario sin castigos, exportación local del
+   progreso y desarrollo corto cronometrado con autoevaluación por
+   puntos clave. Todo se deriva de lo ya generado de tus temas y
+   del guardado cifrado de estudio; el diario por días empieza en
+   esta versión y lo anterior no se inventa. */
+var OBJETIVO_PREGUNTAS = [0, 10, 20, 30, 50];
+var OBJETIVO_MINUTOS = [0, 15, 30, 45, 60];
+var OBJETIVO_DEFECTO = { preguntas: 20, minutos: 30 };
+
+function dayKeyFromIso(iso) {
+  if (typeof iso !== "string" || !iso) return "";
+  if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso;
+  var d = new Date(iso);
+  if (isNaN(d.getTime())) return "";
+  var mm = String(d.getMonth() + 1).padStart(2, "0");
+  var dd = String(d.getDate()).padStart(2, "0");
+  return d.getFullYear() + "-" + mm + "-" + dd;
+}
+function shiftDayKey(key, delta) {
+  var m = String(key || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return "";
+  var d = new Date(Number(m[1]), Number(m[2]) - 1,
+    Number(m[3]) + Number(delta || 0));
+  return dayKeyFromIso(d.getFullYear() + "-" +
+    String(d.getMonth() + 1).padStart(2, "0") + "-" +
+    String(d.getDate()).padStart(2, "0"));
+}
+function todayDayKey() { return dayKeyFromIso(nowIso()); }
+
+/* Suma actividad al diario del día (sobre datos ya normalizados).
+   Sin fecha válida no se registra nada: nunca se inventa un día. */
+function touchDiario(out, iso, patch) {
+  var key = dayKeyFromIso(iso);
+  if (!key || !patch) return out;
+  if (!out.diario) out.diario = {};
+  if (!out.diario[key]) {
+    out.diario[key] = { preguntas: 0, aciertos: 0, segundos: 0,
+      actividad: 0, temas: [] };
+  }
+  var entry = out.diario[key];
+  entry.preguntas += studyInt(patch.preguntas, 100000);
+  entry.aciertos += studyInt(patch.aciertos, 100000);
+  if (entry.aciertos > entry.preguntas) entry.aciertos = entry.preguntas;
+  entry.segundos += studyInt(patch.segundos, 10000000);
+  entry.actividad += studyInt(patch.actividad, 100000);
+  var tema = Number(patch.tema);
+  if (temaCompleto(tema) && entry.temas.indexOf(tema) < 0) {
+    entry.temas.push(tema);
+    entry.temas.sort(function (a, b) { return a - b; });
+  }
+  var keys = Object.keys(out.diario).sort();
+  while (keys.length > 400) delete out.diario[keys.shift()];
+  return out;
+}
+
+function objetivoDe(data) {
+  var study = normalizeStudyData(data);
+  return study.objetivo
+    ? { preguntas: study.objetivo.preguntas,
+        minutos: study.objetivo.minutos }
+    : { preguntas: OBJETIVO_DEFECTO.preguntas,
+        minutos: OBJETIVO_DEFECTO.minutos };
+}
+function setObjetivo(data, preguntas, minutos) {
+  var out = normalizeStudyData(data);
+  var p = Number(preguntas), m = Number(minutos);
+  if (OBJETIVO_PREGUNTAS.indexOf(p) < 0 ||
+      OBJETIVO_MINUTOS.indexOf(m) < 0) return out;
+  if (p === OBJETIVO_DEFECTO.preguntas &&
+      m === OBJETIVO_DEFECTO.minutos) delete out.objetivo;
+  else out.objetivo = { preguntas: p, minutos: m };
+  return out;
+}
+
+function diarioActivo(entry) {
+  return !!entry && (entry.preguntas > 0 || entry.segundos > 0 ||
+    entry.actividad > 0);
+}
+/* Racha de días con estudio y objetivo de hoy. Sin castigos: si hoy
+   aún no has estudiado, la racha de ayer se mantiene visible como
+   «en curso» hasta que acabe el día; no se pierde nada ni se
+   bloquea ninguna función por no cumplir el objetivo. */
+function rachaEstudio(data, todayKey) {
+  var study = normalizeStudyData(data);
+  var hoy = /^\d{4}-\d{2}-\d{2}$/.test(String(todayKey || ""))
+    ? todayKey : todayDayKey();
+  var diario = study.diario || {};
+  var activos = Object.keys(diario).filter(function (key) {
+    return diarioActivo(diario[key]);
+  }).sort();
+  var set = {};
+  activos.forEach(function (key) { set[key] = true; });
+  var actual = 0;
+  var cursor = set[hoy] ? hoy : shiftDayKey(hoy, -1);
+  while (cursor && set[cursor]) {
+    actual++;
+    cursor = shiftDayKey(cursor, -1);
+  }
+  var mejor = 0, run = 0, prev = "";
+  activos.forEach(function (key) {
+    run = prev && shiftDayKey(prev, 1) === key ? run + 1 : 1;
+    if (run > mejor) mejor = run;
+    prev = key;
+  });
+  var hoyEntry = diario[hoy] || { preguntas: 0, aciertos: 0,
+    segundos: 0, actividad: 0, temas: [] };
+  var objetivo = objetivoDe(study);
+  return {
+    actual: actual, mejor: mejor, diasActivos: activos.length,
+    estudiadoHoy: !!set[hoy], objetivo: objetivo,
+    hoy: { preguntas: hoyEntry.preguntas, aciertos: hoyEntry.aciertos,
+      segundos: hoyEntry.segundos, actividad: hoyEntry.actividad,
+      temas: hoyEntry.temas.slice() },
+    objetivoPreguntasCumplido: objetivo.preguntas > 0 &&
+      hoyEntry.preguntas >= objetivo.preguntas,
+    objetivoMinutosCumplido: objetivo.minutos > 0 &&
+      hoyEntry.segundos >= objetivo.minutos * 60
+  };
+}
+
+/* Resumen de los últimos 7 días (hoy incluido) desde el diario
+   cifrado, más el acumulado y las falladas pendientes actuales.
+   El diario empieza en test.135: la semana puede estar vacía
+   aunque haya acumulado anterior, y así se declara. */
+function resumenSemanal(data, review, todayKey) {
+  var study = normalizeStudyData(data);
+  var hoy = /^\d{4}-\d{2}-\d{2}$/.test(String(todayKey || ""))
+    ? todayKey : todayDayKey();
+  var desde = shiftDayKey(hoy, -6);
+  var diario = study.diario || {};
+  var semana = { preguntas: 0, aciertos: 0, segundos: 0, actividad: 0,
+    dias: 0, temas: [] };
+  var temasSet = {};
+  Object.keys(diario).forEach(function (key) {
+    if (key < desde || key > hoy) return;
+    var d = diario[key];
+    semana.preguntas += d.preguntas;
+    semana.aciertos += d.aciertos;
+    semana.segundos += d.segundos;
+    semana.actividad += d.actividad;
+    if (diarioActivo(d)) semana.dias++;
+    d.temas.forEach(function (n) { temasSet[n] = true; });
+  });
+  semana.temas = Object.keys(temasSet).map(Number)
+    .sort(function (a, b) { return a - b; });
+  var simulacrosSemana = study.simulacros.filter(function (entry) {
+    var key = dayKeyFromIso(entry.date);
+    return key && key >= desde && key <= hoy;
+  });
+  var totalSeen = 0, totalCorrect = 0, totalSeconds = 0, temasConDatos = 0;
+  Object.keys(study.temas).forEach(function (key) {
+    var t = study.temas[key];
+    totalSeen += t.seen; totalCorrect += t.correct;
+    totalSeconds += t.seconds;
+    if (t.seen || t.seconds) temasConDatos++;
+  });
+  var pending = pendingByTema(review);
+  var pendientes = 0;
+  Object.keys(pending).forEach(function (key) {
+    pendientes += pending[key];
+  });
+  var racha = rachaEstudio(study, hoy);
+  return {
+    desde: desde, hasta: hoy, semana: semana,
+    simulacrosSemana: simulacrosSemana,
+    acumulado: { preguntas: totalSeen, aciertos: totalCorrect,
+      segundos: totalSeconds, temasConDatos: temasConDatos,
+      simulacros: study.simulacros.length },
+    falladasPendientes: pendientes,
+    falladasTotales: normalizeReview(review).length,
+    racha: racha,
+    hayDatosSemana: semana.dias > 0 || simulacrosSemana.length > 0,
+    hayDatos: totalSeen > 0 || totalSeconds > 0 ||
+      study.simulacros.length > 0 || pendientes > 0 ||
+      racha.diasActivos > 0
+  };
+}
+function pluralEs(n, singular, plural) {
+  return n + " " + (n === 1 ? singular : plural);
+}
+function resumenSemanalTexto(data, review, todayKey) {
+  var r = resumenSemanal(data, review, todayKey);
+  if (!r.hayDatos) {
+    return "Resumen semanal de estudio. Todavía no hay datos de " +
+      "estudio guardados en este dispositivo: ni preguntas " +
+      "respondidas, ni tiempo, ni simulacros, ni falladas " +
+      "pendientes. En cuanto practiques un tema completo, este " +
+      "resumen te contará tu semana. El registro por días empieza " +
+      "en esta versión, sin inventar lo estudiado antes.";
+  }
+  var partes = ["Resumen semanal de estudio, de los últimos siete días."];
+  if (r.hayDatosSemana) {
+    partes.push("Has estudiado " +
+      pluralEs(r.semana.dias, "día", "días") + " esta semana" +
+      (r.semana.temas.length
+        ? ", tocando " + pluralEs(r.semana.temas.length, "tema",
+            "temas") + ": " + r.semana.temas.join(", ")
+        : "") + ".");
+    if (r.semana.preguntas) {
+      partes.push("Has respondido " +
+        pluralEs(r.semana.preguntas, "pregunta", "preguntas") +
+        " de temas completos, con " +
+        pluralEs(r.semana.aciertos, "acierto", "aciertos") + " (" +
+        Math.round((r.semana.aciertos / r.semana.preguntas) * 100) +
+        " por ciento).");
+    }
+    if (r.semana.segundos) {
+      partes.push("Tiempo de estudio registrado esta semana: " +
+        formatDuration(r.semana.segundos) + ".");
+    }
+    if (r.simulacrosSemana.length) {
+      var ultimo = r.simulacrosSemana[r.simulacrosSemana.length - 1];
+      partes.push("Simulacros o exámenes por bloques esta semana: " +
+        r.simulacrosSemana.length + ". El último: " + ultimo.correct +
+        " de " + ultimo.total + " (" + ultimo.percent + " por ciento).");
+    }
+  } else {
+    partes.push("Esta semana aún no hay actividad registrada en el " +
+      "diario de estudio, que empieza a contar por días en esta " +
+      "versión. Lo acumulado hasta ahora sigue guardado.");
+  }
+  partes.push("En total llevas " +
+    pluralEs(r.acumulado.preguntas, "pregunta vista",
+      "preguntas vistas") + " con " +
+    pluralEs(r.acumulado.aciertos, "acierto", "aciertos") +
+    ", " + pluralEs(r.acumulado.temasConDatos,
+      "tema completo con datos", "temas completos con datos") +
+    " y " + pluralEs(r.acumulado.simulacros, "simulacro o examen",
+      "simulacros o exámenes") + " en el historial.");
+  if (r.acumulado.segundos) {
+    partes.push("Tiempo total de estudio: " +
+      formatDuration(r.acumulado.segundos) + ".");
+  }
+  partes.push(r.falladasPendientes
+    ? "Te quedan " + pluralEs(r.falladasPendientes,
+        "pregunta fallada pendiente", "preguntas falladas pendientes") +
+      " de temas completos por repasar."
+    : "No tienes preguntas falladas pendientes de temas completos.");
+  if (r.racha.actual > 0) {
+    partes.push("Tu racha es de " +
+      pluralEs(r.racha.actual, "día", "días") +
+      (r.racha.estudiadoHoy ? ", contando hoy." :
+        "; estudia hoy para mantenerla, sin castigo si no puedes."));
+  }
+  partes.push("Hoy llevas " +
+    pluralEs(r.racha.hoy.preguntas, "pregunta", "preguntas") +
+    " y " + formatDuration(r.racha.hoy.segundos) +
+    " de estudio registrado. Tu objetivo diario es " +
+    (r.racha.objetivo.preguntas
+      ? pluralEs(r.racha.objetivo.preguntas, "pregunta", "preguntas")
+      : "sin objetivo de preguntas") + " y " +
+    (r.racha.objetivo.minutos
+      ? pluralEs(r.racha.objetivo.minutos, "minuto", "minutos")
+      : "sin objetivo de minutos") + ".");
+  return partes.join(" ");
+}
+
+/* Exportación local del progreso: solo estudio, sin datos
+   personales ajenos ni nombre. El archivo lo genera y lo guarda o
+   comparte Josemi desde su dispositivo; nada se envía solo. */
+function exportProgreso(data, review, iso) {
+  var study = normalizeStudyData(data);
+  var pending = pendingByTema(review);
+  var temas = TEMAS_COMPLETOS.map(function (tema) {
+    var t = study.temas[String(tema.numero)] ||
+      { seen: 0, correct: 0, seconds: 0, last: "" };
+    return { tema: tema.numero, titulo: tema.titulo,
+      preguntasVistas: t.seen, aciertos: t.correct,
+      porcentaje: t.seen ? Math.round((t.correct / t.seen) * 100) : null,
+      segundosEstudio: t.seconds, ultimaVez: t.last || null,
+      falladasPendientes: pending[tema.numero] || 0 };
+  });
+  var racha = rachaEstudio(study, dayKeyFromIso(iso) || todayDayKey());
+  return {
+    tipo: "mi-todo-progreso-oposiciones",
+    version: 1,
+    exportadoEl: typeof iso === "string" && iso ? iso : nowIso(),
+    nota: "Progreso de estudio generado localmente en Mi Todo. " +
+      "Sin datos personales ajenos.",
+    objetivoDiario: racha.objetivo,
+    racha: { actual: racha.actual, mejor: racha.mejor,
+      diasActivos: racha.diasActivos },
+    temas: temas,
+    simulacros: study.simulacros,
+    diario: study.diario || {},
+    glosarioSabidas: study.glosarioSabidas.length,
+    ortografia: study.ortografia,
+    comentarioGuiado: study.comentario,
+    ahorcado: study.ahorcado || { partidas: 0, ganadas: 0, perdidas: 0 },
+    desarrolloCronometrado: study.desarrollo || {},
+    falladasPendientesTotales: normalizeReview(review).length
+  };
+}
+function exportProgresoTexto(data, review, iso) {
+  var exp = exportProgreso(data, review, iso);
+  var lineas = ["Mi Todo — Mi progreso de oposiciones",
+    "Exportado el " + formatStudyDate(exp.exportadoEl),
+    "Objetivo diario: " + exp.objetivoDiario.preguntas +
+      " preguntas y " + exp.objetivoDiario.minutos + " minutos",
+    "Racha: " + exp.racha.actual + " días (mejor: " +
+      exp.racha.mejor + "; días con estudio: " +
+      exp.racha.diasActivos + ")",
+    "Falladas pendientes en total: " +
+      exp.falladasPendientesTotales,
+    "Tarjetas del glosario sabidas: " + exp.glosarioSabidas,
+    "Ortografía: " + exp.ortografia.aciertos + " aciertos de " +
+      exp.ortografia.vistas + " ejercicios",
+    "Ahorcado: " + exp.ahorcado.ganadas + " ganadas de " +
+      exp.ahorcado.partidas + " partidas",
+    "", "Progreso por tema completo:"];
+  exp.temas.forEach(function (t) {
+    lineas.push("Tema " + t.tema + " · " + t.titulo + " — " +
+      (t.preguntasVistas
+        ? t.preguntasVistas + " vistas, " + t.aciertos +
+          " aciertos (" + t.porcentaje + " %)"
+        : "sin preguntas vistas aún") +
+      ", " + t.falladasPendientes + " falladas pendientes, tiempo: " +
+      (t.segundosEstudio ? formatDuration(t.segundosEstudio)
+        : "sin datos aún") +
+      ", última vez: " +
+      (t.ultimaVez ? formatStudyDate(t.ultimaVez) : "sin datos aún"));
+  });
+  lineas.push("", "Historial de simulacros y exámenes por bloques (" +
+    exp.simulacros.length + "):");
+  if (!exp.simulacros.length) lineas.push("Sin simulacros todavía.");
+  exp.simulacros.forEach(function (entry) {
+    lineas.push(formatStudyDate(entry.date) + " · " + entry.label +
+      " — " + entry.correct + " de " + entry.total + " (" +
+      entry.percent + " %)");
+  });
+  return lineas.join("\n");
+}
+
+/* ---------- Ahorcado / vocabulario desde tus temas ----------
+   Palabras derivadas solo de lo generado de tus temas completos:
+   apellidos/entradas y palabras de obras de tus referencias, y
+   conceptos entrecomillados de tus preguntas de desarrollo con
+   sus puntos clave. La pista declara el tema; nada se inventa. */
+var AHORCADO_MAX_FALLOS = 6;
+var ahorcadoCache = {};
+function normalizarPalabra(texto) {
+  return String(texto || "").toUpperCase()
+    .replace(/Ñ/g, "\u0001")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/\u0001/g, "Ñ");
+}
+function palabraValida(palabra) {
+  var limpia = String(palabra || "").trim();
+  if (limpia.length < 4 || limpia.length > 26) return false;
+  if (!/^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+(?:[ -][A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+){0,2}$/
+      .test(limpia)) return false;
+  return normalizarPalabra(limpia).replace(/[^A-ZÑ]/g, "").length >= 4;
+}
+function enmascararPalabra(texto, palabra) {
+  var bases = {};
+  String(palabra || "").split(/[\s-]+/).forEach(function (parte) {
+    if (parte) bases[sinAcentos(parte)] = true;
+  });
+  return String(texto || "").split(/(\s+)/).map(function (parte) {
+    var limpia = parte.replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ-]/g, "");
+    var trozos = limpia.split("-").filter(Boolean);
+    return trozos.length && trozos.every(function (trozo) {
+      var limpio = sinAcentos(trozo);
+      return Object.keys(bases).some(function (base) {
+        return limpio === base ||
+          (limpio.indexOf(base) === 0 && limpio.length - base.length <= 3);
+      });
+    }) ? "____" : parte;
+  }).join("");
+}
+function ahorcadoPool(numero, tipo) {
+  var key = Number(numero || 0) + "|" + (tipo || "todos");
+  if (ahorcadoCache[key]) return ahorcadoCache[key];
+  var temas = Number(numero) ? [temaCompleto(numero)].filter(Boolean)
+    : TEMAS_COMPLETOS;
+  var pool = [], seen = {};
+  var stop = { "para": 1, "como": 1, "sobre": 1, "entre": 1,
+    "desde": 1, "hasta": 1, "lengua": 0, "historia": 0,
+    "literatura": 0, "española": 0, "español": 0, "castellana": 0,
+    "introducción": 1, "estudios": 1, "teoría": 0 };
+  function add(item) {
+    if (!palabraValida(item.palabra)) return;
+    var id = item.tema + "|" + item.tipo + "|" +
+      normalizarPalabra(item.palabra);
+    if (seen[id]) return;
+    seen[id] = true;
+    item.id = "ah" + item.tema + item.tipo[0] + "-" + pool.length;
+    pool.push(item);
+  }
+  temas.forEach(function (tema) {
+    if (tipo !== "conceptos") {
+      referenciasTema(tema.numero).biblio.forEach(function (entry) {
+        var autor = entry.split(",")[0].trim();
+        if (tipo !== "obras") {
+          add({ tema: tema.numero, tipo: "autor", palabra: autor,
+            pista: "Apellido o entrada de una referencia de tu tema " +
+              tema.numero + ": «" + enmascararPalabra(entry, autor) + "»",
+            detalle: "Referencia tal como consta en tu tema " +
+              tema.numero + ": " + entry });
+        }
+        if (tipo !== "autores") {
+          var resto = entry;
+          var corte = resto.indexOf("):");
+          if (corte >= 0) resto = resto.slice(corte + 2);
+          else if ((corte = resto.indexOf("). ")) >= 0) {
+            resto = resto.slice(corte + 3);
+          } else if ((corte = resto.indexOf(": ")) >= 0) {
+            resto = resto.slice(corte + 2);
+          } else resto = "";
+          var titulo = resto.trim().split(/\.\s/)[0];
+          var palabras = titulo.split(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ-]+/)
+            .filter(function (w) {
+              return w.length >= 6 && !stop[sinAcentos(w)];
+            }).sort(function (a, b) { return b.length - a.length; });
+          if (palabras.length) {
+            add({ tema: tema.numero, tipo: "obra",
+              palabra: palabras[0],
+              pista: "Palabra del título de una obra citada en tu " +
+                "tema " + tema.numero + ": «" +
+                enmascararPalabra(titulo, palabras[0]) + "»",
+              detalle: "Referencia tal como consta en tu tema " +
+                tema.numero + ": " + entry });
+          }
+        }
+      });
+    }
+    if (tipo !== "autores" && tipo !== "obras") {
+      tema.dev.forEach(function (d) {
+        var textos = [d.model].concat(d.points);
+        textos.forEach(function (texto) {
+          var matches = String(texto).match(/«([^»]{4,26})»/g) || [];
+          matches.forEach(function (raw) {
+            var concepto = raw.slice(1, -1).trim();
+            if (concepto.split(/\s+/).length > 3) return;
+            add({ tema: tema.numero, tipo: "concepto",
+              palabra: concepto,
+              pista: "Concepto de tu tema " + tema.numero +
+                ", apartado " + enmascararPalabra(d.apartado, concepto) +
+                ". Pregunta: " +
+                enmascararPalabra(d.q, concepto),
+              detalle: "Puntos clave de tu tema " + tema.numero +
+                ": " + d.points.join(" · ") });
+          });
+        });
+      });
+    }
+  });
+  ahorcadoCache[key] = pool;
+  return pool;
+}
+function pickAhorcado(numero, tipo, rng, excludeId) {
+  var pool = ahorcadoPool(numero, tipo);
+  if (!pool.length) return null;
+  var candidates = pool.length > 1 && excludeId
+    ? pool.filter(function (item) { return item.id !== excludeId; })
+    : pool;
+  var random = typeof rng === "function" ? rng : Math.random;
+  var idx = Math.floor(random() * candidates.length);
+  if (idx < 0) idx = 0;
+  if (idx >= candidates.length) idx = candidates.length - 1;
+  return candidates[idx];
+}
+function ahorcadoEstado(palabra, letras) {
+  var original = String(palabra || "");
+  var normalizada = normalizarPalabra(original);
+  var usadas = {};
+  (letras || []).forEach(function (letra) {
+    usadas[normalizarPalabra(letra)] = true;
+  });
+  var fallos = 0;
+  Object.keys(usadas).forEach(function (letra) {
+    if (normalizada.indexOf(letra) < 0) fallos++;
+  });
+  var display = original.split("").map(function (ch) {
+    if (!/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/.test(ch)) return ch;
+    return usadas[normalizarPalabra(ch)] ? ch.toUpperCase() : "_";
+  }).join(" ");
+  var completa = original.split("").every(function (ch) {
+    return !/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/.test(ch) ||
+      usadas[normalizarPalabra(ch)];
+  });
+  return { display: display, fallos: fallos,
+    maxFallos: AHORCADO_MAX_FALLOS,
+    ganada: completa && fallos < AHORCADO_MAX_FALLOS,
+    perdida: fallos >= AHORCADO_MAX_FALLOS,
+    terminada: completa || fallos >= AHORCADO_MAX_FALLOS };
+}
+function recordAhorcado(data, ganada, iso) {
+  var out = normalizeStudyData(data);
+  if (!out.ahorcado) {
+    out.ahorcado = { partidas: 0, ganadas: 0, perdidas: 0 };
+  }
+  out.ahorcado.partidas += 1;
+  if (ganada) out.ahorcado.ganadas += 1;
+  else out.ahorcado.perdidas += 1;
+  touchDiario(out, iso, { actividad: 1 });
+  return out;
+}
+
+/* Desarrollo corto cronometrado: autoevaluación por puntos clave
+   de la respuesta modelo existente. La nota es orientativa
+   (puntos marcados entre total, sobre 10), nunca una corrección
+   automática del texto escrito. */
+function recordDesarrollo(data, temaNumero, index, puntos, segundos, iso) {
+  var out = normalizeStudyData(data);
+  var tema = temaCompleto(temaNumero);
+  var idx = Number(index);
+  if (!tema || !Number.isInteger(idx) || idx < 0 ||
+      idx >= tema.dev.length) return out;
+  var total = tema.dev[idx].points.length;
+  var marcados = [];
+  (Array.isArray(puntos) ? puntos : []).forEach(function (n) {
+    n = Number(n);
+    if (Number.isInteger(n) && n >= 0 && n < total &&
+        marcados.indexOf(n) < 0) marcados.push(n);
+  });
+  marcados.sort(function (a, b) { return a - b; });
+  if (!out.desarrollo) out.desarrollo = {};
+  out.desarrollo[tema.numero + "-" + idx] = {
+    puntos: marcados, total: total,
+    nota: total ? Math.round((marcados.length / total) * 100) / 10 : 0,
+    date: typeof iso === "string" ? iso.slice(0, 30) : "",
+    segundos: studyInt(segundos, 86400)
+  };
+  touchDiario(out, iso, { actividad: 1,
+    segundos: studyInt(segundos, 86400), tema: tema.numero });
   return out;
 }
 
@@ -2615,12 +3237,21 @@ var state = {
   glosario: { tema: 1, tipo: "todos", query: "", soloPendientes: false,
     index: 0, flipped: false, order: null },
   referencias: { tema: 1, bloque: "lengua", query: "" },
+  ahorcado: { tema: 0, tipo: "todos", item: null, letras: [],
+    registrada: false },
+  semana: { playing: false, status: "", error: "" },
+  exportStatus: "",
+  desarrollo: { tema: 1, index: 0, minutos: 10, borrador: "",
+    revelado: false, marcados: [], guardado: "", empezadoEn: 0,
+    timer: { running: false, paused: false, deadline: 0,
+      leftSeconds: 0, finished: false } },
   audio: { tema: 1, kind: "", chunks: [], index: 0, playing: false, paused: false, rate: 1, voiceURI: "", status: "", error: "" }
 };
 var reviewWriteChain = Promise.resolve();
 var studyWriteChain = Promise.resolve();
 var examTimerId = null;
 var studyTimerId = null;
+var desarrolloTimerId = null;
 
 /* MiDiaSecurity de la app (cifrado con la clave de la sesión) o el
    inyectado en deps para las pruebas. Sin él no hay clave y se usa
@@ -3994,7 +4625,7 @@ function answerOrtografia(chosen) {
   o.answers[o.index] = chosen;
   var correct = chosen === item.answer;
   if (correct) o.correct++;
-  state.study = recordOrtografia(state.study, item.id, correct);
+  state.study = recordOrtografia(state.study, item.id, correct, nowIso());
   persistStudy();
   render();
 }
@@ -4321,6 +4952,525 @@ function referenciasCard() {
     "</div></section>";
 }
 
+/* ---------- Extras finales: interfaz (test.135) ---------- */
+function objetivoOptions(values, selected, unidad) {
+  return values.map(function (value) {
+    return "<option value=\"" + value + "\"" +
+      (value === selected ? " selected" : "") + ">" +
+      (value === 0 ? "Sin objetivo" : value + " " + unidad) +
+      "</option>";
+  }).join("");
+}
+function rachaSemanaExportCard() {
+  var racha = rachaEstudio(state.study, todayDayKey());
+  var textoSemana = resumenSemanalTexto(state.study,
+    state.reviewOposiciones, todayDayKey());
+  var html = "<section class=\"card racha-card\"><h3>🌱 Racha, objetivo diario y resumen semanal</h3>" +
+    "<p class=\"muted\">Sin castigos: el objetivo es una guía que " +
+    "puedes cambiar o quitar, y no cumplirlo no bloquea nada ni " +
+    "borra tu progreso. El registro por días empieza en esta " +
+    "versión (test.135); lo estudiado antes cuenta en tu acumulado " +
+    "por temas, pero no se inventa en el diario.</p>" +
+    "<div class=\"stats-grid\">" +
+    "<div class=\"stat-card\"><span class=\"stat-icon\">🔥</span><small>Racha de días</small><strong>" +
+    racha.actual + "</strong></div>" +
+    "<div class=\"stat-card\"><span class=\"stat-icon\">🏅</span><small>Mejor racha</small><strong>" +
+    racha.mejor + "</strong></div>" +
+    "<div class=\"stat-card\"><span class=\"stat-icon\">❓</span><small>Hoy: preguntas</small><strong style=\"font-size:15px\">" +
+    racha.hoy.preguntas +
+    (racha.objetivo.preguntas ? " / " + racha.objetivo.preguntas : "") +
+    (racha.objetivoPreguntasCumplido ? " ✓" : "") + "</strong></div>" +
+    "<div class=\"stat-card\"><span class=\"stat-icon\">⏱️</span><small>Hoy: tiempo</small><strong style=\"font-size:15px\">" +
+    esc(formatDuration(racha.hoy.segundos)) +
+    (racha.objetivo.minutos ? " / " + racha.objetivo.minutos + " min" : "") +
+    (racha.objetivoMinutosCumplido ? " ✓" : "") + "</strong></div>" +
+    "</div>" +
+    (racha.actual > 0 && !racha.estudiadoHoy
+      ? "<p class=\"muted\">Tu racha de " + racha.actual +
+        (racha.actual === 1 ? " día" : " días") +
+        " sigue en curso: si hoy estudias algo se mantiene, y si " +
+        "no puedes, no pasa nada.</p>"
+      : "") +
+    "<div class=\"form-grid\">" +
+    "<div class=\"field\"><label for=\"quizObjetivoPreguntas\">Objetivo diario de preguntas</label>" +
+    "<select id=\"quizObjetivoPreguntas\" style=\"font-size:16px;min-height:44px\">" +
+    objetivoOptions(OBJETIVO_PREGUNTAS, racha.objetivo.preguntas,
+      "preguntas") + "</select></div>" +
+    "<div class=\"field\"><label for=\"quizObjetivoMinutos\">Objetivo diario de minutos</label>" +
+    "<select id=\"quizObjetivoMinutos\" style=\"font-size:16px;min-height:44px\">" +
+    objetivoOptions(OBJETIVO_MINUTOS, racha.objetivo.minutos,
+      "minutos") + "</select></div></div>" +
+    "<h4>🔊 Resumen semanal hablado</h4>" +
+    "<p class=\"muted\">Lee en voz alta tus últimos siete días " +
+    "desde tu guardado cifrado de estudio: temas tocados, " +
+    "aciertos, falladas pendientes, tiempo y simulacros. Si aún " +
+    "no hay datos, lo declara hablado y aquí en pantalla.</p>" +
+    "<p id=\"quizSemanaTexto\" class=\"semana-texto\">" +
+    esc(textoSemana) + "</p>" +
+    "<div class=\"form-grid\">" + voiceSelectHtml("quizSemanaVoice") +
+    "</div>" +
+    "<div class=\"toolbar\" style=\"flex-wrap:wrap;gap:8px\">" +
+    "<button type=\"button\" class=\"btn primary\" data-quiz-action=\"semana-play\" style=\"min-height:44px\">🔊 Escuchar resumen semanal</button>" +
+    "<button type=\"button\" class=\"btn secondary\" data-quiz-action=\"semana-stop\" style=\"min-height:44px\">■ Detener</button>" +
+    "</div>" +
+    (state.semana.error
+      ? "<p class=\"muted\" role=\"alert\">⚠️ " +
+        esc(state.semana.error) + "</p>" : "") +
+    (state.semana.status
+      ? "<p class=\"muted\" role=\"status\">" +
+        esc(state.semana.status) + "</p>" : "") +
+    "<h4>📤 Exportar tu progreso</h4>" +
+    "<p class=\"muted\">Genera un archivo local con solo tu " +
+    "progreso de estudio (temas, simulacros, diario, racha, " +
+    "glosario, ortografía, ahorcado y desarrollo), sin datos " +
+    "personales ajenos. El archivo sale en claro porque lo " +
+    "descargas o compartes tú: guárdalo donde quieras y no se " +
+    "envía nada automáticamente.</p>" +
+    "<div class=\"toolbar\" style=\"flex-wrap:wrap;gap:8px\">" +
+    "<button type=\"button\" class=\"btn secondary\" data-quiz-action=\"export-json\" style=\"min-height:44px\">⬇ Descargar JSON</button>" +
+    "<button type=\"button\" class=\"btn secondary\" data-quiz-action=\"export-texto\" style=\"min-height:44px\">⬇ Descargar texto</button>" +
+    "<button type=\"button\" class=\"btn secondary\" data-quiz-action=\"export-compartir\" style=\"min-height:44px\">📤 Compartir progreso</button>" +
+    "</div>" +
+    (state.exportStatus
+      ? "<p class=\"muted\" role=\"status\">" +
+        esc(state.exportStatus) + "</p>" : "") +
+    "</section>";
+  return html;
+}
+
+function speakSemana() {
+  var texto = resumenSemanalTexto(state.study,
+    state.reviewOposiciones, todayDayKey());
+  var synth = (typeof window !== "undefined" && window.speechSynthesis)
+    ? window.speechSynthesis : null;
+  if (!synth || typeof SpeechSynthesisUtterance !== "function") {
+    state.semana.playing = false;
+    state.semana.error = "Este navegador no puede leer en voz " +
+      "alta. El resumen queda escrito arriba para leerlo.";
+    state.semana.status = "";
+    toast(state.semana.error);
+    render();
+    return;
+  }
+  var found = spanishVoice(synth);
+  if (found.any && !found.voice) {
+    state.semana.playing = false;
+    state.semana.error = "No hay una voz en español en este " +
+      "dispositivo. Añádela en Ajustes de iOS, Accesibilidad, " +
+      "Contenido leído, Voces, Español. El resumen queda escrito " +
+      "arriba.";
+    state.semana.status = "";
+    toast(state.semana.error);
+    render();
+    return;
+  }
+  var chunks = texto.match(/[^.!?]+[.!?]+\s*|[^.!?]+$/g) || [texto];
+  state.semana.error = "";
+  state.semana.playing = true;
+  state.semana.status = "Leyendo tu resumen semanal con la voz " +
+    "elegida. Puedes detenerlo cuando quieras.";
+  stopAudio(true);
+  synth.cancel();
+  render();
+  var index = 0;
+  function nextChunk() {
+    if (!state.semana.playing) return;
+    if (index >= chunks.length) {
+      state.semana.playing = false;
+      state.semana.status = "Resumen semanal terminado.";
+      render();
+      return;
+    }
+    var utter = new SpeechSynthesisUtterance(chunks[index].trim());
+    utter.lang = "es-ES";
+    if (found.voice) utter.voice = found.voice;
+    utter.rate = state.audio.rate;
+    utter.onend = function () { index++; nextChunk(); };
+    utter.onerror = function (ev) {
+      if (ev && (ev.error === "canceled" ||
+          ev.error === "interrupted")) return;
+      state.semana.playing = false;
+      state.semana.error = "La voz se ha interrumpido. El resumen " +
+        "queda escrito arriba; pulsa Escuchar para reintentarlo.";
+      state.semana.status = "";
+      render();
+    };
+    synth.speak(utter);
+  }
+  nextChunk();
+}
+function stopSemana(silent) {
+  var synth = (typeof window !== "undefined" && window.speechSynthesis)
+    ? window.speechSynthesis : null;
+  var wasPlaying = state.semana.playing;
+  state.semana.playing = false;
+  if (synth && wasPlaying) synth.cancel();
+  if (!silent && wasPlaying) {
+    state.semana.status = "Resumen semanal detenido.";
+  }
+}
+
+function downloadTextFile(filename, content, type) {
+  try {
+    if (typeof document === "undefined" ||
+        typeof Blob === "undefined" ||
+        typeof URL === "undefined" || !URL.createObjectURL) {
+      return false;
+    }
+    var blob = new Blob([content], { type: type });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    if (typeof setTimeout !== "undefined") {
+      setTimeout(function () { URL.revokeObjectURL(url); }, 30000);
+    }
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+function exportProgresoAccion(kind) {
+  if (state.studyLoading || state.reviewLoading) {
+    toast("Espera un instante: estamos cargando tu progreso cifrado.");
+    return;
+  }
+  var doExport = function () {
+    var fecha = todayDayKey();
+    if (kind === "json") {
+      var okJson = downloadTextFile(
+        "mi-todo-progreso-oposiciones-" + fecha + ".json",
+        JSON.stringify(exportProgreso(state.study,
+          state.reviewOposiciones, nowIso()), null, 2),
+        "application/json;charset=utf-8");
+      state.exportStatus = okJson
+        ? "Archivo JSON de tu progreso generado en este " +
+          "dispositivo. Búscalo en tus descargas o en Archivos."
+        : "No se pudo generar el archivo en este navegador. " +
+          "Prueba con «Compartir progreso».";
+      toast(state.exportStatus);
+      render();
+      return;
+    }
+    var texto = exportProgresoTexto(state.study,
+      state.reviewOposiciones, nowIso());
+    if (kind === "compartir" && typeof navigator !== "undefined" &&
+        navigator.share) {
+      Promise.resolve(navigator.share({
+        title: "Mi progreso de oposiciones", text: texto
+      })).then(function () {
+        state.exportStatus = "Progreso compartido desde la hoja " +
+          "de compartir de tu iPhone.";
+        toast(state.exportStatus);
+        render();
+      }).catch(function (error) {
+        if (error && error.name === "AbortError") {
+          state.exportStatus = "Compartir cancelado. No se ha " +
+            "enviado nada.";
+        } else {
+          state.exportStatus = "No se pudo abrir la hoja de " +
+            "compartir. Prueba a descargar el texto.";
+        }
+        toast(state.exportStatus);
+        render();
+      });
+      return;
+    }
+    var okTexto = downloadTextFile(
+      "mi-todo-progreso-oposiciones-" + fecha + ".txt",
+      texto, "text/plain;charset=utf-8");
+    state.exportStatus = okTexto
+      ? (kind === "compartir"
+          ? "Este navegador no ofrece hoja de compartir: se ha " +
+            "descargado el progreso en texto."
+          : "Archivo de texto de tu progreso generado en este " +
+            "dispositivo. Búscalo en tus descargas o en Archivos.")
+      : "No se pudo generar el archivo en este navegador.";
+    toast(state.exportStatus);
+    render();
+  };
+  if (api.confirm) {
+    Promise.resolve(api.confirm(
+      "Se generará un archivo en claro con solo tu progreso de " +
+      "estudio, sin datos personales ajenos. Tú eliges dónde " +
+      "guardarlo o con quién compartirlo; nada se envía " +
+      "automáticamente. ¿Continuar?",
+      "Exportar tu progreso")).then(function (ok) {
+        if (ok) doExport();
+        else {
+          state.exportStatus = "Exportación cancelada. No se ha " +
+            "generado ningún archivo.";
+          toast(state.exportStatus);
+          render();
+        }
+      }).catch(function () {
+        state.exportStatus = "No se pudo abrir la confirmación; " +
+          "no se ha generado ningún archivo.";
+        toast(state.exportStatus);
+        render();
+      });
+  } else doExport();
+}
+
+function ahorcadoCard() {
+  var a = state.ahorcado;
+  var pool = ahorcadoPool(a.tema, a.tipo);
+  var stats = state.study.ahorcado ||
+    { partidas: 0, ganadas: 0, perdidas: 0 };
+  var html = "<section class=\"card ahorcado-card\"><h3>🪢 Ahorcado y vocabulario de tus temas</h3>" +
+    "<p class=\"muted\">Palabras derivadas solo de tus temas " +
+    "completos: apellidos y obras de tus referencias y conceptos " +
+    "de tus preguntas de desarrollo. La pista declara el tema y " +
+    "al terminar ves la referencia o los puntos clave tal como " +
+    "constan. Tienes " + AHORCADO_MAX_FALLOS + " fallos. " +
+    "Partidas: " + stats.partidas + " · ganadas: " + stats.ganadas +
+    " · perdidas: " + stats.perdidas + ".</p>" +
+    "<div class=\"form-grid\">" +
+    "<div class=\"field\"><label for=\"quizAhorcadoTema\">Tema</label>" +
+    "<select id=\"quizAhorcadoTema\" style=\"font-size:16px;min-height:44px\">" +
+    "<option value=\"0\"" + (!a.tema ? " selected" : "") +
+    ">Todos los temas completos</option>" +
+    TEMAS_COMPLETOS.map(function (tema) {
+      return "<option value=\"" + tema.numero + "\"" +
+        (a.tema === tema.numero ? " selected" : "") + ">Tema " +
+        tema.numero + " · " + esc(tema.titulo) + "</option>";
+    }).join("") + "</select></div>" +
+    "<div class=\"field\"><label for=\"quizAhorcadoTipo\">Tipo de palabra</label>" +
+    "<select id=\"quizAhorcadoTipo\" style=\"font-size:16px;min-height:44px\">" +
+    [["todos", "Autores, obras y conceptos"],
+     ["autores", "Solo autores"], ["obras", "Solo obras"],
+     ["conceptos", "Solo conceptos"]].map(function (opt) {
+      return "<option value=\"" + opt[0] + "\"" +
+        (a.tipo === opt[0] ? " selected" : "") + ">" + opt[1] +
+        "</option>";
+    }).join("") + "</select></div></div>" +
+    "<div class=\"toolbar\" style=\"flex-wrap:wrap;gap:8px\">" +
+    "<button type=\"button\" class=\"btn primary\" data-quiz-action=\"ahorcado-start\" style=\"min-height:44px\">" +
+    (a.item ? "↻ Otra palabra" : "▶ Empezar ahorcado") +
+    "</button></div>" +
+    "<p class=\"muted\">" + pool.length +
+    " palabras posibles con este filtro, todas de tu temario.</p>";
+  if (a.item) {
+    var estado = ahorcadoEstado(a.item.palabra, a.letras);
+    var caras = ["🙂", "😐", "😟", "😖", "😫", "😵", "💀"];
+    html += "<p class=\"muted\"><b>Pista:</b> " + esc(a.item.pista) +
+      "</p>" +
+      "<p class=\"ahorcado-palabra\" aria-label=\"Palabra por adivinar\">" +
+      esc(estado.display) + "</p>" +
+      "<p>Fallos: <b>" + estado.fallos + " de " +
+      estado.maxFallos + "</b> " +
+      caras[Math.min(estado.fallos, caras.length - 1)] +
+      (a.letras.length
+        ? " · Letras probadas: " + esc(a.letras.join(", "))
+        : "") + "</p>" +
+      "<div class=\"ahorcado-teclado\" role=\"group\" aria-label=\"Letras del ahorcado\">" +
+      "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ".split("").map(function (letra) {
+        var usada = a.letras.indexOf(letra) >= 0;
+        var acierto = usada &&
+          normalizarPalabra(a.item.palabra).indexOf(letra) >= 0;
+        return "<button type=\"button\" class=\"btn " +
+          (acierto ? "primary" : "secondary") +
+          " ahorcado-letra\" data-quiz-letra=\"" + letra +
+          "\" style=\"min-height:44px;min-width:44px\"" +
+          (usada || estado.terminada ? " disabled" : "") + ">" +
+          letra + (usada ? (acierto ? " ✓" : " ✗") : "") +
+          "</button>";
+      }).join("") + "</div>";
+    if (estado.terminada) {
+      html += "<p role=\"status\"><b>" +
+        (estado.ganada
+          ? "🎉 ¡Palabra adivinada! Era «" + esc(a.item.palabra) +
+            "» (tema " + a.item.tema + ")."
+          : "Se acabaron los fallos. La palabra era «" +
+            esc(a.item.palabra) + "» (tema " + a.item.tema +
+            "). Queda aprendida para la próxima.") +
+        "</b></p><p class=\"muted\">" + esc(a.item.detalle) +
+        "</p>";
+    }
+  }
+  html += "</section>";
+  return html;
+}
+function startAhorcado() {
+  var item = pickAhorcado(state.ahorcado.tema, state.ahorcado.tipo,
+    null, state.ahorcado.item && state.ahorcado.item.id);
+  if (!item) {
+    toast("No hay palabras de tus temas con ese filtro. Prueba " +
+      "con todos los temas.");
+    return;
+  }
+  state.ahorcado.item = item;
+  state.ahorcado.letras = [];
+  state.ahorcado.registrada = false;
+  render();
+}
+function guessAhorcado(letra) {
+  var a = state.ahorcado;
+  if (!a.item) return;
+  var limpia = normalizarPalabra(letra);
+  if (!/^[A-ZÑ]$/.test(limpia) || a.letras.indexOf(limpia) >= 0) return;
+  var antes = ahorcadoEstado(a.item.palabra, a.letras);
+  if (antes.terminada) return;
+  a.letras.push(limpia);
+  var estado = ahorcadoEstado(a.item.palabra, a.letras);
+  if (estado.terminada && !a.registrada) {
+    a.registrada = true;
+    if (!state.studyLoading) {
+      state.study = recordAhorcado(state.study, estado.ganada,
+        nowIso());
+      persistStudy();
+    }
+    toast(estado.ganada
+      ? "🎉 ¡Palabra adivinada! Era «" + a.item.palabra + "»."
+      : "La palabra era «" + a.item.palabra + "».");
+  }
+  render();
+}
+
+function desarrolloClockText() {
+  var d = state.desarrollo;
+  if (!d.timer.running && !d.timer.paused && !d.timer.finished) {
+    return formatClock(d.minutos * 60);
+  }
+  if (d.timer.finished) return "00:00";
+  var left = d.timer.running
+    ? Math.max(0, Math.round((d.timer.deadline - Date.now()) / 1000))
+    : d.timer.leftSeconds;
+  return formatClock(left);
+}
+function stopDesarrolloTimer() {
+  if (desarrolloTimerId !== null &&
+      typeof clearInterval !== "undefined") {
+    clearInterval(desarrolloTimerId);
+  }
+  desarrolloTimerId = null;
+}
+function desarrolloTick() {
+  var d = state.desarrollo;
+  if (!d.timer.running) { stopDesarrolloTimer(); return; }
+  if (Date.now() >= d.timer.deadline) {
+    d.timer.running = false;
+    d.timer.paused = false;
+    d.timer.finished = true;
+    d.timer.leftSeconds = 0;
+    stopDesarrolloTimer();
+    d.revelado = true;
+    toast("⏱ Se acabó el tiempo de desarrollo. Marca los puntos " +
+      "clave que hayas incluido y guarda tu autoevaluación.");
+    render();
+    return;
+  }
+  var el = rootEl && rootEl.querySelector
+    ? rootEl.querySelector("#quizDesarrolloClock") : null;
+  if (el) el.textContent = desarrolloClockText();
+}
+function desarrolloCard() {
+  var d = state.desarrollo;
+  var tema = temaCompleto(d.tema) || TEMAS_COMPLETOS[0];
+  var pregunta = tema.dev[d.index] || tema.dev[0];
+  var previo = state.study.desarrollo &&
+    state.study.desarrollo[tema.numero + "-" + d.index];
+  var nota = pregunta.points.length
+    ? Math.round((d.marcados.length / pregunta.points.length) * 100) / 10
+    : 0;
+  var html = "<section class=\"card desarrollo-card\"><h3>⏱️ Desarrollo corto cronometrado y autoevaluación</h3>" +
+    "<p class=\"muted\">Elige tema y una de sus 20 preguntas de " +
+    "desarrollo, escribe tu respuesta con tiempo y después marca " +
+    "los puntos clave de la respuesta modelo que hayas incluido. " +
+    "La nota es <b>orientativa</b> (puntos marcados entre total, " +
+    "sobre 10): no corrige tu texto automáticamente. Tu borrador " +
+    "vive solo en esta sesión y no se guarda; la autoevaluación " +
+    "sí se guarda cifrada.</p>" +
+    "<div class=\"form-grid\">" +
+    "<div class=\"field\"><label for=\"quizDesarrolloTema\">Tema</label>" +
+    "<select id=\"quizDesarrolloTema\" style=\"font-size:16px;min-height:44px\">" +
+    temaCompletoOptions(tema.numero) + "</select></div>" +
+    "<div class=\"field\"><label for=\"quizDesarrolloPregunta\">Pregunta de desarrollo</label>" +
+    "<select id=\"quizDesarrolloPregunta\" style=\"font-size:16px;min-height:44px\">" +
+    tema.dev.map(function (q, i) {
+      return "<option value=\"" + i + "\"" +
+        (d.index === i ? " selected" : "") + ">Pregunta " + (i + 1) +
+        " · Apartado " + esc(q.apartado) + "</option>";
+    }).join("") + "</select></div>" +
+    "<div class=\"field\"><label for=\"quizDesarrolloMinutos\">Tiempo</label>" +
+    "<select id=\"quizDesarrolloMinutos\" style=\"font-size:16px;min-height:44px\">" +
+    [5, 10, 15, 20].map(function (m) {
+      return "<option value=\"" + m + "\"" +
+        (d.minutos === m ? " selected" : "") + ">" + m +
+        " minutos</option>";
+    }).join("") + "</select></div></div>" +
+    "<div class=\"toolbar\" style=\"flex-wrap:wrap;gap:8px\">" +
+    "<button type=\"button\" class=\"btn secondary\" data-quiz-action=\"desarrollo-aleatoria\" style=\"min-height:44px\">🎲 Pregunta al azar</button>" +
+    "</div>" +
+    "<p><b>Tema " + tema.numero + " · Apartado " +
+    esc(pregunta.apartado) + ".</b> " + esc(pregunta.q) + "</p>" +
+    (previo
+      ? "<p class=\"muted\">Tu última autoevaluación de esta " +
+        "pregunta: " + previo.puntos.length + " de " + previo.total +
+        " puntos clave (nota orientativa " +
+        String(previo.nota).replace(".", ",") + " sobre 10)" +
+        (previo.date ? ", el " + esc(formatStudyDate(previo.date)) : "") +
+        ".</p>"
+      : "<p class=\"muted\">Sin autoevaluación guardada de esta " +
+        "pregunta todavía.</p>") +
+    "<div class=\"field\"><label for=\"quizDesarrolloDraft\">Tu respuesta (borrador de esta sesión)</label>" +
+    "<textarea id=\"quizDesarrolloDraft\" rows=\"7\" maxlength=\"6000\" style=\"font-size:16px;width:100%\" placeholder=\"Escribe aquí tu desarrollo en pocas líneas…\">" +
+    esc(d.borrador) + "</textarea></div>" +
+    "<p style=\"font-size:28px;margin:10px 0\"><b id=\"quizDesarrolloClock\">" +
+    desarrolloClockText() + "</b> <span class=\"muted\" style=\"font-size:15px\">" +
+    (d.timer.running ? "escribiendo…"
+      : d.timer.paused ? "en pausa"
+      : d.timer.finished ? "tiempo terminado"
+      : "listo para empezar") + "</span></p>" +
+    "<div class=\"toolbar\" style=\"flex-wrap:wrap;gap:8px\">" +
+    "<button type=\"button\" class=\"btn primary\" data-quiz-action=\"desarrollo-timer-start\" style=\"min-height:44px\"" +
+    (d.timer.running ? " disabled" : "") + ">" +
+    (d.timer.paused ? "▶ Seguir" : "▶ Iniciar tiempo") + "</button>" +
+    "<button type=\"button\" class=\"btn secondary\" data-quiz-action=\"desarrollo-timer-pause\" style=\"min-height:44px\"" +
+    (d.timer.running ? "" : " disabled") + ">⏸ Pausar</button>" +
+    "<button type=\"button\" class=\"btn secondary\" data-quiz-action=\"desarrollo-timer-reset\" style=\"min-height:44px\">↺ Reiniciar</button>" +
+    "<button type=\"button\" class=\"btn secondary\" data-quiz-action=\"desarrollo-revelar\" style=\"min-height:44px\">" +
+    (d.revelado ? "Ocultar puntos clave"
+      : "Ver puntos clave y autoevaluarme") + "</button>" +
+    "</div>";
+  if (d.revelado) {
+    html += "<h4>Respuesta modelo</h4><p>" + esc(pregunta.model) +
+      "</p><h4>Marca los puntos clave que incluiste</h4>" +
+      pregunta.points.map(function (punto, i) {
+        return "<label class=\"desarrollo-punto\" style=\"display:flex;gap:10px;align-items:flex-start;min-height:44px;padding:8px 0\">" +
+          "<input type=\"checkbox\" id=\"quizDesarrolloPunto" + i +
+          "\" style=\"width:24px;height:24px;flex:none\"" +
+          (d.marcados.indexOf(i) >= 0 ? " checked" : "") + ">" +
+          "<span>" + esc(punto) + "</span></label>";
+      }).join("") +
+      "<p role=\"status\"><b>Nota orientativa: " +
+      String(nota).replace(".", ",") + " sobre 10</b> (" +
+      d.marcados.length + " de " + pregunta.points.length +
+      " puntos clave marcados).</p>" +
+      "<div class=\"toolbar\" style=\"flex-wrap:wrap;gap:8px\">" +
+      "<button type=\"button\" class=\"btn primary\" data-quiz-action=\"desarrollo-guardar\" style=\"min-height:44px\">Guardar autoevaluación</button>" +
+      "</div>" +
+      (d.guardado
+        ? "<p class=\"muted\" role=\"status\">" + esc(d.guardado) +
+          "</p>" : "");
+  }
+  html += "</section>";
+  return html;
+}
+function resetDesarrollo(keepTema) {
+  stopDesarrolloTimer();
+  var tema = keepTema ? state.desarrollo.tema : 1;
+  state.desarrollo = { tema: tema, index: 0, minutos: 10,
+    borrador: "", revelado: false, marcados: [], guardado: "",
+    empezadoEn: 0,
+    timer: { running: false, paused: false, deadline: 0,
+      leftSeconds: 0, finished: false } };
+}
+
+
 function render() {
   if (!rootEl) return;
   var html = "";
@@ -4372,6 +5522,9 @@ function render() {
       html += simulacroCard();
       html += bloquesFalladasCard();
       html += planCard();
+      html += rachaSemanaExportCard();
+      html += ahorcadoCard();
+      html += desarrolloCard();
       html += comentarioCard();
       html += ortografiaCard();
       html += glosarioCard();
@@ -4387,7 +5540,7 @@ function render() {
         }).join("") + "</section>";
     }
     html += "<section class=\"card\"><h3>Privacidad</h3>" +
-      "<p class=\"muted\">El juego es solo tuyo y no sale de este dispositivo: tu lista de repaso de oposiciones (solo los identificadores de las preguntas falladas y cuántas veces), tu plan de estudio (progreso y tiempo por tema, historial de simulacros, tarjetas del glosario marcadas, fallos de ortografía y autoevaluación del comentario guiado) se guarda cifrado con tu clave, y las mejores puntuaciones se guardan sin cifrar en este dispositivo. " + esc(REVIEW_BACKUP_NOTE) + " Nada se envía a ningún servidor.</p></section>";
+      "<p class=\"muted\">El juego es solo tuyo y no sale de este dispositivo: tu lista de repaso de oposiciones (solo los identificadores de las preguntas falladas y cuántas veces), tu plan de estudio (progreso y tiempo por tema, historial de simulacros, tarjetas del glosario marcadas, fallos de ortografía, autoevaluación del comentario guiado, diario por días, racha y objetivo, partidas de ahorcado y autoevaluaciones de desarrollo) se guarda cifrado con tu clave, y las mejores puntuaciones se guardan sin cifrar en este dispositivo. " + esc(REVIEW_BACKUP_NOTE) + " Nada se envía a ningún servidor.</p></section>";
     rootEl.innerHTML = html;
     return;
   }
@@ -4489,7 +5642,7 @@ function finish() {
 
 /* ---------- Eventos ---------- */
 function onClick(e) {
-  var t = e.target && e.target.closest ? e.target.closest("[data-quiz-option],[data-quiz-exam-option],[data-quiz-orto-option],[data-quiz-auto],[data-quiz-action],[data-quiz-mode]") : null;
+  var t = e.target && e.target.closest ? e.target.closest("[data-quiz-option],[data-quiz-exam-option],[data-quiz-orto-option],[data-quiz-auto],[data-quiz-letra],[data-quiz-action],[data-quiz-mode]") : null;
   if (!t) return;
   var mode = t.getAttribute("data-quiz-mode");
   if (mode) {
@@ -4522,6 +5675,8 @@ function onClick(e) {
   if (ortoOption !== null && ortoOption !== undefined && ortoOption !== "") {
     answerOrtografia(Number(ortoOption)); return;
   }
+  var letra = t.getAttribute("data-quiz-letra");
+  if (letra) { guessAhorcado(letra); return; }
   var auto = t.getAttribute("data-quiz-auto");
   if (auto) {
     if (state.studyLoading) {
@@ -4529,7 +5684,7 @@ function onClick(e) {
       return;
     }
     state.study = recordComentarioAuto(state.study,
-      state.comentario.textoId, state.comentario.paso, auto);
+      state.comentario.textoId, state.comentario.paso, auto, nowIso());
     persistStudy();
     render();
     return;
@@ -4627,12 +5782,90 @@ function onClick(e) {
       var current = deck[g.index];
       if (!current) return;
       var wasKnown = state.study.glosarioSabidas.indexOf(current.id) >= 0;
-      state.study = toggleGlosarioSabida(state.study, current.id);
+      state.study = toggleGlosarioSabida(state.study, current.id, nowIso());
       persistStudy();
       toast(wasKnown
         ? "Tarjeta de vuelta a tu lista por aprender."
         : "✓ Tarjeta marcada «ya me lo sé» y guardada cifrada.");
       if (!wasKnown && g.soloPendientes) g.flipped = false;
+    }
+    render();
+    return;
+  }
+  if (action === "semana-play") { speakSemana(); return; }
+  if (action === "semana-stop") {
+    var wasPlaying = state.semana.playing;
+    stopSemana(false);
+    if (!wasPlaying) toast("El resumen semanal no se estaba leyendo.");
+    render(); return;
+  }
+  if (action === "export-json" || action === "export-texto" ||
+      action === "export-compartir") {
+    exportProgresoAccion(action.replace("export-", ""));
+    return;
+  }
+  if (action === "ahorcado-start") { startAhorcado(); return; }
+  if (action === "desarrollo-aleatoria" ||
+      action === "desarrollo-revelar" ||
+      action === "desarrollo-guardar" ||
+      action === "desarrollo-timer-start" ||
+      action === "desarrollo-timer-pause" ||
+      action === "desarrollo-timer-reset") {
+    var dd = state.desarrollo;
+    if (action === "desarrollo-aleatoria") {
+      var temaAzar = TEMAS_COMPLETOS[
+        Math.floor(Math.random() * TEMAS_COMPLETOS.length)];
+      resetDesarrollo(false);
+      state.desarrollo.tema = temaAzar.numero;
+      state.desarrollo.index =
+        Math.floor(Math.random() * temaAzar.dev.length);
+      toast("Pregunta al azar: tema " + temaAzar.numero +
+        ", pregunta " + (state.desarrollo.index + 1) + " de 20.");
+    } else if (action === "desarrollo-revelar") {
+      dd.revelado = !dd.revelado;
+    } else if (action === "desarrollo-guardar") {
+      if (state.studyLoading) {
+        toast("Espera un instante: estamos cargando tus datos de estudio cifrados.");
+        return;
+      }
+      var segundos = dd.empezadoEn
+        ? Math.min(86400, Math.round((Date.now() - dd.empezadoEn) / 1000))
+        : 0;
+      state.study = recordDesarrollo(state.study, dd.tema, dd.index,
+        dd.marcados, segundos, nowIso());
+      persistStudy();
+      var reg = state.study.desarrollo[dd.tema + "-" + dd.index];
+      dd.guardado = "✓ Autoevaluación guardada cifrada: " +
+        reg.puntos.length + " de " + reg.total +
+        " puntos clave (nota orientativa " +
+        String(reg.nota).replace(".", ",") + " sobre 10).";
+      toast(dd.guardado);
+    } else if (action === "desarrollo-timer-start") {
+      var left = dd.timer.paused && dd.timer.leftSeconds > 0
+        ? dd.timer.leftSeconds : dd.minutos * 60;
+      dd.timer.deadline = Date.now() + left * 1000;
+      dd.timer.leftSeconds = left;
+      dd.timer.running = true;
+      dd.timer.paused = false;
+      dd.timer.finished = false;
+      if (!dd.empezadoEn) dd.empezadoEn = Date.now();
+      stopDesarrolloTimer();
+      if (typeof setInterval !== "undefined") {
+        desarrolloTimerId = setInterval(desarrolloTick, 500);
+      }
+    } else if (action === "desarrollo-timer-pause") {
+      if (dd.timer.running) {
+        dd.timer.leftSeconds = Math.max(0,
+          Math.round((dd.timer.deadline - Date.now()) / 1000));
+        dd.timer.running = false;
+        dd.timer.paused = true;
+        stopDesarrolloTimer();
+      }
+    } else {
+      dd.timer = { running: false, paused: false, deadline: 0,
+        leftSeconds: 0, finished: false };
+      dd.empezadoEn = 0;
+      stopDesarrolloTimer();
     }
     render();
     return;
@@ -4704,6 +5937,81 @@ function onChange(e) {
     state.audio.rate = rate;
     saveAudioPosition();
     if (state.audio.playing && !state.audio.paused) playAudio(state.audio.kind);
+  } else if (t.id === "quizSemanaVoice") {
+    state.audio.voiceURI = t.value || "";
+    saveAudioPosition();
+    if (state.semana.playing) speakSemana();
+    else if (state.audio.playing) playAudio(state.audio.kind, state.audio.tema);
+    else render();
+  } else if (t.id === "quizObjetivoPreguntas" ||
+      t.id === "quizObjetivoMinutos") {
+    if (state.studyLoading) {
+      toast("Espera un instante: estamos cargando tu plan de estudio cifrado.");
+      render(); return;
+    }
+    var objetivo = objetivoDe(state.study);
+    if (t.id === "quizObjetivoPreguntas") {
+      objetivo.preguntas = Number(t.value);
+    } else objetivo.minutos = Number(t.value);
+    state.study = setObjetivo(state.study, objetivo.preguntas,
+      objetivo.minutos);
+    persistStudy();
+    toast("Objetivo diario actualizado: " +
+      (objetivo.preguntas ? objetivo.preguntas + " preguntas" :
+        "sin objetivo de preguntas") + " y " +
+      (objetivo.minutos ? objetivo.minutos + " minutos" :
+        "sin objetivo de minutos") + ". Sin castigos.");
+    render();
+  } else if (t.id === "quizAhorcadoTema") {
+    var ahTema = Number(t.value);
+    if (ahTema !== 0 && !temaCompleto(ahTema)) return;
+    state.ahorcado.tema = ahTema;
+    state.ahorcado.item = null;
+    state.ahorcado.letras = [];
+    render();
+  } else if (t.id === "quizAhorcadoTipo") {
+    if (["todos", "autores", "obras", "conceptos"].indexOf(t.value) < 0) return;
+    state.ahorcado.tipo = t.value;
+    state.ahorcado.item = null;
+    state.ahorcado.letras = [];
+    render();
+  } else if (t.id === "quizDesarrolloTema") {
+    var desTema = Number(t.value);
+    if (!temaCompleto(desTema)) return;
+    resetDesarrollo(false);
+    state.desarrollo.tema = desTema;
+    render();
+  } else if (t.id === "quizDesarrolloPregunta") {
+    var desIdx = Number(t.value);
+    var desTemaObj = temaCompleto(state.desarrollo.tema);
+    if (!desTemaObj || !Number.isInteger(desIdx) || desIdx < 0 ||
+        desIdx >= desTemaObj.dev.length) return;
+    var keepTema = state.desarrollo.tema;
+    var keepMinutos = state.desarrollo.minutos;
+    resetDesarrollo(true);
+    state.desarrollo.tema = keepTema;
+    state.desarrollo.minutos = keepMinutos;
+    state.desarrollo.index = desIdx;
+    render();
+  } else if (t.id === "quizDesarrolloMinutos") {
+    var desMin = Number(t.value);
+    if ([5, 10, 15, 20].indexOf(desMin) < 0) return;
+    state.desarrollo.minutos = desMin;
+    state.desarrollo.timer = { running: false, paused: false,
+      deadline: 0, leftSeconds: 0, finished: false };
+    state.desarrollo.empezadoEn = 0;
+    stopDesarrolloTimer();
+    render();
+  } else if (/^quizDesarrolloPunto\d+$/.test(t.id || "")) {
+    var puntoIdx = Number(t.id.replace("quizDesarrolloPunto", ""));
+    var marcados = state.desarrollo.marcados.slice();
+    var pos = marcados.indexOf(puntoIdx);
+    if (t.checked && pos < 0) marcados.push(puntoIdx);
+    if (!t.checked && pos >= 0) marcados.splice(pos, 1);
+    marcados.sort(function (a, b) { return a - b; });
+    state.desarrollo.marcados = marcados;
+    state.desarrollo.guardado = "";
+    render();
   } else if (t.id === "quizAudioVoice" || t.id === "quizEsquemaVoice" ||
       t.id === "quizRefVoice") {
     state.audio.voiceURI = t.value || "";
@@ -4804,7 +6112,9 @@ function onChange(e) {
 function onInput(e) {
   var t = e.target;
   if (!t) return;
-  if (t.id === "quizComentarioDraft") {
+  if (t.id === "quizDesarrolloDraft") {
+    state.desarrollo.borrador = String(t.value || "").slice(0, 6000);
+  } else if (t.id === "quizComentarioDraft") {
     state.comentario.borradores[
       state.comentario.textoId + "|" + state.comentario.paso] =
       String(t.value || "").slice(0, 4000);
@@ -4871,6 +6181,12 @@ function mount(root, deps) {
     answered: false, correct: 0, finished: false, modo: "tanda", answers: [] };
   state.glosario = { tema: 1, tipo: "todos", query: "",
     soloPendientes: false, index: 0, flipped: false, order: null };
+  state.ahorcado = { tema: 0, tipo: "todos", item: null, letras: [],
+    registrada: false };
+  stopSemana(true);
+  state.semana = { playing: false, status: "", error: "" };
+  state.exportStatus = "";
+  resetDesarrollo(false);
   if (state.studyTimer.running) flushStudyTimer(false);
   stopStudyInterval();
   state.studyTimer = { running: false, paused: false, tema: 1, startedAt: 0,
@@ -4944,7 +6260,7 @@ function mount(root, deps) {
   }
   loadAudioPosition(1);
   if (typeof window !== "undefined" && window.addEventListener && !window._quizAudioStopBound) {
-    window.addEventListener("mi-todo:stop-speech", function () { stopAudio(true); });
+    window.addEventListener("mi-todo:stop-speech", function () { stopAudio(true); stopSemana(true); });
     if (window.speechSynthesis && window.speechSynthesis.addEventListener) {
       window.speechSynthesis.addEventListener("voiceschanged", function () {
         if (rootEl && rootEl.isConnected && state.mode === "oposiciones") render();
@@ -5008,6 +6324,20 @@ window.MiDiaQuiz = Object.freeze({
   recordOrtografia: recordOrtografia,
   comentarioTexto: comentarioTexto,
   recordComentarioAuto: recordComentarioAuto,
+  objetivoDe: objetivoDe,
+  setObjetivo: setObjetivo,
+  rachaEstudio: rachaEstudio,
+  resumenSemanal: resumenSemanal,
+  resumenSemanalTexto: resumenSemanalTexto,
+  exportProgreso: exportProgreso,
+  exportProgresoTexto: exportProgresoTexto,
+  ahorcadoPool: ahorcadoPool,
+  pickAhorcado: pickAhorcado,
+  ahorcadoEstado: ahorcadoEstado,
+  recordAhorcado: recordAhorcado,
+  recordDesarrollo: recordDesarrollo,
+  dayKeyFromIso: dayKeyFromIso,
+  shiftDayKey: shiftDayKey,
   REVIEW_BACKUP_NOTE: REVIEW_BACKUP_NOTE,
   /* Expuestos solo para pruebas automatizadas (node --test / node --check). */
   _test: { CATEGORIES: CATEGORIES, QUESTIONS: QUESTIONS, OPOS_QUESTIONS: OPOS_QUESTIONS,
@@ -5019,6 +6349,8 @@ window.MiDiaQuiz = Object.freeze({
     ORTOGRAFIA: ORTOGRAFIA, ORTOGRAFIA_CATS: ORTOGRAFIA_CATS,
     COMENTARIO_TEXTOS: COMENTARIO_TEXTOS, COMENTARIO_PASOS: COMENTARIO_PASOS,
     referenciasEntriesTema: referenciasEntriesTema,
+    normalizarPalabra: normalizarPalabra,
+    AHORCADO_MAX_FALLOS: AHORCADO_MAX_FALLOS,
     REFERENCIAS_BIBLIO: REFERENCIAS_BIBLIO,
     REFERENCIAS_WEB: REFERENCIAS_WEB,
     mismaReferencia: mismaReferencia }
