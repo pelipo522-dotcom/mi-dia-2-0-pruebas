@@ -266,20 +266,20 @@ test("UI: tarjeta por tema, por bloque, buscador y declaración", async () => {
   }
 });
 
-test("versión test.136, SW v206 y pins coherentes", () => {
-  assert.ok(app.includes('APP_BUILD="2.0.0-test.136"'));
+test("versión test.137, SW v207 y pins coherentes", () => {
+  assert.ok(app.includes('APP_BUILD="2.0.0-test.137"'));
   assert.ok(app.includes("Referencias bibliográficas y webgráficas"),
     "novedades de la versión");
-  assert.match(sw, /mi-dia-2-0-v206/);
-  assert.ok(index.includes("quiz.js?v=31"));
-  assert.ok(index.includes("app.js?v=162"));
+  assert.match(sw, /mi-dia-2-0-v207/);
+  assert.ok(index.includes("quiz.js?v=32"));
+  assert.ok(index.includes("app.js?v=163"));
   assert.ok(index.includes("styles.css?v=68"));
-  assert.ok(sw.includes('"./quiz.js?v=31"'));
-  assert.ok(sw.includes('"./app.js?v=162"'));
+  assert.ok(sw.includes('"./quiz.js?v=32"'));
+  assert.ok(sw.includes('"./app.js?v=163"'));
   assert.ok(sw.includes('"./styles.css?v=68"'));
-  assert.ok(release.includes("Build: 2.0.0-test.136"));
+  assert.ok(release.includes("Build: 2.0.0-test.137"));
   assert.ok(release.includes("781 referencias bibliográficas"));
-  assert.ok(release.includes("Service Worker actualizado a v206"));
+  assert.ok(release.includes("Service Worker actualizado a v207"));
   assert.ok(!/window\.confirm|[^.\w]confirm\(/.test(quizSrc),
     "sin diálogos nativos: solo el diálogo propio de la app");
   for (const id of ["quizRefBuscar", "quizRefTema", "quizRefBloque",

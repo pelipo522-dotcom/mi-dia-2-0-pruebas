@@ -1,6 +1,6 @@
 "use strict";
 (() => {
-const APP_BUILD="2.0.0-test.136";
+const APP_BUILD="2.0.0-test.137";
 let updateAvailableBuild=null,updateDismissed=false;
 /* Festivos calculados por año (test.106): year.js reproduce la lista oficial 2027 y calcula otros años declarándolo. */
 const officialHolidays2027=globalThis.MiDiaYear?globalThis.MiDiaYear.holidaysForYear(2027):[];
@@ -3185,8 +3185,8 @@ function advisorNextTip(){
    reales de la versión nueva. Se guarda la última versión vista en local. */
 let releaseNotesOpen=false;
 const RELEASE_NOTES=[
-"🎓 Estudiar el tema a fondo: en Quiz → Oposiciones, tarjeta destacada con las diez secciones de estudio por tema para los temas 1, 2, 4, 5, 6, 7, 8, 9, 10 y 11: esquema visual, línea de tiempo con las fechas que constan en tu resumen, mapa de conceptos enlazados, preguntas probables orientativas, errores típicos con cómo evitarlos, citas imprescindibles tal como constan, relación con otros temas, aplicación al aula como propuestas, repaso exprés de cinco minutos escuchable y tarjetas relámpago.",
-"🛠️ Los demás temas completos declaran en esa tarjeta que sus diez secciones están en preparación y llegarán en la siguiente tanda, con la lista de temas ya disponibles; mientras tanto se estudian como hasta ahora, sin perder nada de tu progreso.",
+"🎓 Estudiar el tema a fondo, lote B: las diez secciones de estudio por tema llegan a los temas 15, 16, 17, 18, 19, 20, 30, 32, 33 y 34, que se suman a los del lote A. Ya son 20 temas disponibles a fondo en Quiz → Oposiciones: esquema visual, línea de tiempo con las fechas que constan en tu resumen, mapa de conceptos enlazados, preguntas probables orientativas, errores típicos con cómo evitarlos, citas imprescindibles tal como constan, relación con otros temas, aplicación al aula como propuestas, repaso exprés de cinco minutos escuchable y tarjetas relámpago.",
+"🛠️ Los demás temas completos declaran en esa tarjeta que sus diez secciones están en preparación y llegarán en la siguiente tanda, con la lista de temas ya disponibles; mientras tanto se estudian como hasta ahora, sin perder nada de tu progreso. Si un tema no da para una sección sin inventarla, la propia app lo declara: en el tema 33 no constan años en el resumen fuera de las referencias, así que su línea de tiempo se declara vacía por ahora.",
 "🪢 Ahorcado y vocabulario de tus temas: en Quiz → Oposiciones, palabras derivadas solo de tus temas completos (autores y obras de tus referencias y conceptos de tu desarrollo), con pista del tema, 6 fallos y corrección con la referencia o los puntos clave tal como constan.",
 "🌱 Racha y objetivo diario sin castigos, resumen semanal hablado con tu voz (temas, aciertos, falladas, tiempo y simulacros de los últimos siete días; si no hay datos lo declara) y exportación local de tu progreso en JSON o texto para descargar o compartir, sin datos personales ajenos.",
 "⏱️ Desarrollo corto cronometrado: elige tema y pregunta de las 20 de desarrollo, escribe con tiempo y autoevalúate marcando los puntos clave de la respuesta modelo, con nota orientativa guardada cifrada.",
@@ -3225,7 +3225,7 @@ const RELEASE_NOTES=[
 "Lugares visitados: al añadir un lugar nuevo, el nombre y la ubicación se rellenan solos desde tu posición, editables antes de guardar.",
 "Biblioteca de archivos: tus archivos clasificados por apartado y por tipo, con contadores por grupo.",
 "Volver desde un módulo abierto desde Módulos te devuelve al directorio Módulos, con tu filtro y posición.",
-"Service Worker actualizado a v206 (caché renovada, con activación bajo demanda).",
+"Service Worker actualizado a v207 (caché renovada, con activación bajo demanda).",
 ];
 function isExistingInstall(){
  return !!((data.settings&&data.settings.name)||(data.settings&&data.settings.lastBackupAt)||["tasks","transactions","habits","diary","meals","shopping"].some(k=>(data[k]||[]).length));

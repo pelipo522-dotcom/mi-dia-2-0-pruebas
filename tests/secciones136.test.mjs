@@ -56,8 +56,10 @@ function fakeRoot() {
 }
 const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
 
-test("lote A: solo los temas 1, 2, 4-11 tienen las diez secciones", () => {
-  assert.deepEqual(Quiz.seccionesTemasDisponibles(), LOTE_A);
+test("lote A: los temas 1, 2, 4-11 tienen las diez secciones", () => {
+  assert.deepEqual(Quiz.seccionesTemasDisponibles(),
+    [...LOTE_A, 15, 16, 17, 18, 19, 20, 30, 32, 33, 34],
+    "lote A más lote B (test.137): 20 temas");
   for (const n of LOTE_A) {
     assert.equal(Quiz.temaConSecciones(n), true, "tema " + n);
     const s = Quiz.seccionesTema(n);
@@ -69,12 +71,12 @@ test("lote A: solo los temas 1, 2, 4-11 tienen las diez secciones", () => {
   }
   /* Tema completo aún no incluido y tema no recibido: sin secciones
      inventadas; la interfaz los declara en preparación. */
-  assert.equal(Quiz.temaConSecciones(15), false);
-  assert.equal(Quiz.seccionesTema(15), null);
+  assert.equal(Quiz.temaConSecciones(35), false);
+  assert.equal(Quiz.seccionesTema(35), null);
   assert.equal(Quiz.seccionesTema(50), null);
   assert.equal(Quiz.seccionesTema(3), null);
   /* Estructura preparada para lotes: registro + extra por tema. */
-  assert.deepEqual(Quiz._test.SECCIONES_TEMAS, LOTE_A);
+  assert.deepEqual(Quiz._test.SECCIONES_TEMAS.slice(0, LOTE_A.length), LOTE_A);
   for (const n of LOTE_A) {
     assert.ok(Quiz._test.SECCIONES_EXTRA[String(n)],
       "extra de relaciones/aula del tema " + n);
@@ -210,7 +212,7 @@ test("UI: tarjeta destacada, diez secciones y tema en preparación", async () =>
     await tick(); await tick();
     for (const texto of ["🎓 Estudiar el tema a fondo",
         "quizSeccionesTema", "quizSeccionesVoice",
-        "Ya disponibles: temas 1, 2, 4, 5, 6, 7, 8, 9, 10, 11",
+        "Ya disponibles: temas 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 15, 16, 17, 18, 19, 20, 30, 32, 33, 34",
         "1. Esquema visual",
         "2. Línea de tiempo de autores, obras y fechas clave",
         "3. Mapa de conceptos clave enlazados",
@@ -251,13 +253,13 @@ test("UI: tarjeta destacada, diez secciones y tema en preparación", async () =>
     assert.ok(root.innerHTML.includes("no puede leer en voz alta"),
       "sin voz se declara en pantalla");
     /* Tema completo aún no incluido: en preparación, con disponibles. */
-    root.change("quizSeccionesTema", "15");
+    root.change("quizSeccionesTema", "35");
     assert.ok(root.innerHTML.includes("en preparación, llegará en la"));
     assert.ok(root.innerHTML.includes("siguiente tanda"));
     assert.ok(root.innerHTML.includes(
-      "Temas ya disponibles a fondo: <b>1, 2, 4, 5, 6, 7, 8, 9, 10, 11</b>"));
+      "Temas ya disponibles a fondo: <b>1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 15, 16, 17, 18, 19, 20, 30, 32, 33, 34</b>"));
     assert.ok(!root.innerHTML.includes("1. Esquema visual"),
-      "sin secciones inventadas para el tema 15");
+      "sin secciones inventadas para el tema 35");
     /* Volver a un tema del lote restaura sus secciones. */
     root.change("quizSeccionesTema", "11");
     assert.ok(root.innerHTML.includes("Tema 11 · Fonética y fonología"));
@@ -337,22 +339,22 @@ test("actualización desde test.135: datos ficticios intactos", async () => {
   assert.ok(styles.includes(".linea-tiempo"));
 });
 
-test("versión test.136, SW v206 y pins coherentes", () => {
-  assert.ok(app.includes('APP_BUILD="2.0.0-test.136"'));
+test("versión test.137, SW v207 y pins coherentes", () => {
+  assert.ok(app.includes('APP_BUILD="2.0.0-test.137"'));
   assert.ok(app.includes("Estudiar el tema a fondo"),
     "novedades de la versión");
   assert.ok(app.includes("en preparación y llegarán en la siguiente tanda"));
-  assert.match(sw, /mi-dia-2-0-v206/);
-  assert.ok(index.includes("quiz.js?v=31"));
-  assert.ok(index.includes("app.js?v=162"));
+  assert.match(sw, /mi-dia-2-0-v207/);
+  assert.ok(index.includes("quiz.js?v=32"));
+  assert.ok(index.includes("app.js?v=163"));
   assert.ok(index.includes("styles.css?v=68"));
-  assert.ok(sw.includes('"./quiz.js?v=31"'));
-  assert.ok(sw.includes('"./app.js?v=162"'));
+  assert.ok(sw.includes('"./quiz.js?v=32"'));
+  assert.ok(sw.includes('"./app.js?v=163"'));
   assert.ok(sw.includes('"./styles.css?v=68"'));
-  assert.ok(release.includes("Build: 2.0.0-test.136"));
+  assert.ok(release.includes("Build: 2.0.0-test.137"));
   assert.ok(release.includes("Estudiar el tema a fondo"));
-  assert.ok(release.includes("temas 1, 2, 4, 5, 6, 7, 8, 9, 10 y 11"));
+  assert.ok(release.includes("temas 15, 16, 17, 18, 19, 20, 30, 32, 33 y 34"));
   assert.ok(release.includes("en preparación y llegarán en la siguiente tanda"));
-  assert.ok(release.includes("Service Worker actualizado a v206"));
-  assert.ok(release.includes("actualización desde test.135"));
+  assert.ok(release.includes("Service Worker actualizado a v207"));
+  assert.ok(release.includes("actualización desde test.136"));
 });
