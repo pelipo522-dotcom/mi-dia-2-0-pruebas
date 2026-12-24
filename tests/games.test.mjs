@@ -33,18 +33,18 @@ function seededRng(seed) {
 }
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-test("expone window.MiDiaGames con VERSION 2, menú y las nueve pestañas de juego", () => {
+test("expone window.MiDiaGames con VERSION 2, menú y las diez pestañas de juego", () => {
   assert.equal(typeof G, "object");
   assert.equal(G.VERSION, 2);
   assert.equal(typeof G.mount, "function");
   assert.equal(typeof G.showTab, "function");
   assert.deepEqual(T.TABS.map((t) => t.id),
-    ["menu", "palabra", "ahorcado", "calculo", "simon", "tres", "memory", "sudoku", "quiz", "decide"]);
+    ["menu", "palabra", "ahorcado", "calculo", "simon", "tres", "memory", "sudoku", "quiz", "decide", "mas"]);
   assert.equal(T.TABS[0].label, "🎮 Menú");
   assert.equal(T.TABS[9].label, "🎲 A suertes");
   assert.deepEqual(T.MENU_CARDS.map((c) => c.name),
     ["Palabra oculta", "Ahorcado", "Cálculo rápido", "Simón dice", "Tres en raya",
-     "Memoria", "Sudoku", "Quiz", "A suertes"]);
+     "Memoria", "Sudoku", "Quiz", "A suertes", "Más juegos"]);
 });
 
 test("el hub es local: sin red ni diálogos nativos, con nota LOPD y guardado local", () => {
@@ -109,12 +109,12 @@ test("mount pinta menú y pestañas, monta los juegos externos una vez y abre el
     confirm: async () => true, toast: () => {}, esc: (s) => String(s)
   });
   for (const label of ["Menú", "Palabra", "Ahorcado", "Cálculo", "Simón", "Tres en raya",
-                       "Memoria", "Sudoku", "Quiz", "A suertes"]) {
+                       "Memoria", "Sudoku", "Quiz", "A suertes", "Más juegos"]) {
     assert.match(root.innerHTML, new RegExp(label), "Falta la pestaña " + label);
   }
   const menuHtml = root._els["#gameMenuRoot"].innerHTML;
   for (const name of ["Palabra oculta", "Ahorcado", "Cálculo rápido", "Simón dice",
-                      "Tres en raya", "Memoria", "Sudoku", "Quiz", "A suertes"]) {
+                      "Tres en raya", "Memoria", "Sudoku", "Quiz", "A suertes", "Más juegos"]) {
     assert.match(menuHtml, new RegExp(name), "Falta la tarjeta " + name);
   }
   assert.equal(calls.memory.length, 1);

@@ -276,16 +276,16 @@ test("UI: simulacro sin corrección hasta entregar y plan visible", async () => 
   }
 });
 
-test("versión test.147, SW v217 y pins coherentes", () => {
-  assert.ok(app.includes('APP_BUILD="2.0.0-test.147"'));
+test("versión test.148, SW v218 y pins coherentes", () => {
+  assert.ok(app.includes('APP_BUILD="2.0.0-test.148"'));
   assert.ok(app.includes('"mi-dia-quiz-estudio-oposiciones"'),
     "el borrado total también elimina el plan de estudio");
-  assert.match(sw, /mi-dia-2-0-v217/);
-  assert.ok(index.includes("quiz.js?v=42"));
-  assert.ok(index.includes("app.js?v=173"));
-  assert.ok(sw.includes('"./quiz.js?v=42"'));
-  assert.ok(sw.includes('"./app.js?v=173"'));
-  assert.ok(release.includes("Build: 2.0.0-test.147"));
+  assert.match(sw, /mi-dia-2-0-v218/);
+  assert.ok(index.includes("quiz.js?v=43"));
+  assert.ok(index.includes("app.js?v=174"));
+  assert.ok(sw.includes('"./quiz.js?v=43"'));
+  assert.ok(sw.includes('"./app.js?v=174"'));
+  assert.ok(release.includes("Build: 2.0.0-test.148"));
   assert.ok(release.includes("Esquema del tema"));
   assert.ok(!/window\.confirm|[^.\w]confirm\(/.test(quizSrc),
     "sin diálogos nativos: solo el diálogo propio de la app");

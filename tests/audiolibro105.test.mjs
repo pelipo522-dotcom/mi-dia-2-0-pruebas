@@ -124,10 +124,10 @@ test("OCR: parseo de páginas y aviso de almacenamiento", () => {
   assert.match(A.formatBytes(2.5 * 1024 * 1024), /2,5 MB/);
 });
 
-test("tarjeta en el directorio Ocio y contador 37", () => {
+test("tarjeta en el directorio Ocio y contador 38", () => {
   assert.match(app, /\{id:"audiolibro",name:"Audiolibro",icon:"🎧"/);
   assert.match(app, /id:"leisure"[^\]]*"music","audiolibro","games"/);
-  assert.match(app, /35 módulos de los grupos \+ Bóveda y Ajustes = 37 tarjetas/);
+  assert.match(app, /36 módulos de los grupos \+ Bóveda y Ajustes = 38 tarjetas/);
   assert.match(app, /case"audiolibro":\{const n=records\("audiobooks"\)/);
   assert.match(app, /audiobooks:\[\]/);
   assert.match(app, /MiDiaAudiolibro\.mount/);

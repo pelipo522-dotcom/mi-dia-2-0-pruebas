@@ -1518,3 +1518,43 @@ body.dark .seccion-cita{border-left-color:#f2a56b}
  .seccion-tema{padding:4px 10px}
  .linea-tiempo{padding-left:16px}
 }
+/* Resúmenes de 4 páginas y mapas/esquemas conceptuales (test.148). */
+.resumenes-card{border:2px solid #b34724;background:linear-gradient(180deg,rgba(179,71,36,.10),transparent 240px),var(--surface)}
+body.dark .resumenes-card{border-color:#f2a56b;background:linear-gradient(180deg,rgba(242,165,107,.14),transparent 240px),var(--surface)}
+.resumenes-titulo{font-size:22px!important;line-height:1.3}
+.resumenes-chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.mapa-centro{padding:14px 16px;border:2px solid #b34724;border-radius:16px;background:var(--surface2);font-size:16px;line-height:1.45;text-align:center;margin:12px 0}
+body.dark .mapa-centro{border-color:#f2a56b}
+.mapa-rama{margin:0}
+
+/* Rosco, juegos de oposiciones y apartado Oposiciones (test.148). */
+.rosco-circulo{position:relative;width:min(92vw,380px);aspect-ratio:1;margin:14px auto;border-radius:50%;background:var(--surface2)}
+.rosco-letra{transform:translate(-50%,-50%);width:34px;height:34px;display:grid;place-items:center;border-radius:50%;font-weight:800;font-size:15px;background:var(--surface);border:2px solid var(--line);color:var(--text)}
+.rosco-acierto{background:#2e7d32;color:#fff;border-color:#2e7d32}
+.rosco-fallo{background:#c62828;color:#fff;border-color:#c62828}
+.rosco-actual{outline:3px solid #b34724;outline-offset:2px}
+body.dark .rosco-actual{outline-color:#f2a56b}
+.rosco-centro{inset:0;display:grid;place-content:center;text-align:center;gap:2px;pointer-events:none}
+.rosco-centro b{font-size:20px}
+.rosco-pista{font-size:17px;line-height:1.5}
+.juegos10-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+@media(max-width:520px){.juegos10-grid{grid-template-columns:1fr}}
+.juegos10-btn{justify-content:flex-start}
+.crucigrama-rejilla,.sopa-rejilla{display:grid;gap:2px;justify-content:center;margin:12px 0;overflow-x:auto}
+.crucigrama-fila,.sopa-fila{display:flex;gap:2px}
+.crucigrama-celda,.sopa-celda{width:26px;height:26px;display:grid;place-items:center;background:var(--surface2);border-radius:4px;font-weight:700;font-size:14px}
+.crucigrama-vacia{background:transparent}
+.memoria-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.memoria-carta{min-height:56px;overflow-wrap:anywhere}
+.memoria-hecha{background:#dcead9!important;color:#2f5233!important}
+body.dark .memoria-hecha{background:#274434!important;color:#cde8d2!important}
+.palabra-dia-fila{display:flex;gap:6px;justify-content:center;margin:6px 0}
+.palabra-dia-celda{width:52px;height:52px;display:grid;place-items:center;border:2px solid var(--line);border-radius:10px;font-size:24px;font-weight:800;background:var(--surface2)}
+.palabra-dia-acierto{background:#2e7d32;color:#fff;border-color:#2e7d32}
+.palabra-dia-presente{background:#b58900;color:#fff;border-color:#b58900}
+.palabra-dia-ausente{background:#6b7280;color:#fff;border-color:#6b7280}
+.oposiciones-bloques{border:2px solid #b34724}
+body.dark .oposiciones-bloques{border-color:#f2a56b}
+.quiz-error{color:#b3261e;font-weight:650}
+body.dark .quiz-error{color:#f2b8b5}
+.mas-sum{display:grid;place-items:center;font-weight:800;background:var(--surface2);border-radius:8px;min-height:52px}
