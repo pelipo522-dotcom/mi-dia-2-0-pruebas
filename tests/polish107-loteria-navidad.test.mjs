@@ -289,7 +289,7 @@ test("con premio compartido: anuncia tu parte y solo viajan número y fecha", as
   const check = calls.find((c) => c.tool === "check_numbers");
   assert.deepEqual(check.args, { game: "nacional", numbers: [1234], drawDate: "2026-12-22" });
   const sent = JSON.stringify(calls.map((c) => c.body));
-  assert.doesNotMatch(sent, /Calle Mayor|Administración|987/); // serie/lugar/importes no salen
+  assert.doesNotMatch(sent, /Calle Mayor|Administración|"987"|:987[,}]/); // serie/lugar/importes no salen (el id con marca de tiempo puede contener 987)
 });
 
 test("sin premio con lista final, y lista provisional nunca da por perdido", async () => {

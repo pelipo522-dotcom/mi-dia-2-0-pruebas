@@ -102,7 +102,15 @@
    y comandos de voz opcionales en la pausa, con el límite iOS
    de pantalla bloqueada declarado). Ningún audio ni ninguna
    transcripción se graba, envía o guarda por código de la app:
-   solo contadores y autoevaluaciones en el guardado cifrado. */
+   solo contadores y autoevaluaciones en el guardado cifrado.
+   Literatura (test.143): literatura comparada entre temas (26
+   comparaciones guiadas con semejanzas, diferencias, preguntas
+   de relación corregidas y desarrollo corto con puntos clave) y
+   banco de 24 textos comentados de autores del temario, de
+   dominio público o descritos sin reproducir cuando el autor no
+   es dominio público, con comentario modelo por apartados.
+   Escuchable con la voz elegida; registro opcional cifrado con
+   contadores, falladas y puntos clave, nunca texto escrito. */
 (function () {
 "use strict";
 
@@ -1987,6 +1995,59 @@ function normalizeStudyData(data) {
     }
     if (lengua.sintaxis.completadas || lengua.morfologia.vistas) {
       out.lengua = lengua;
+    }
+  }
+  /* test.143: literatura comparada y banco de textos. Campo
+     OPCIONAL como voz y lengua: los datos de test.142 no lo traen
+     y no se añade hasta que hay actividad de literatura. Solo
+     contadores, identificadores de preguntas falladas y puntos
+     clave marcados. */
+  if (data.literatura && typeof data.literatura === "object" &&
+      !Array.isArray(data.literatura)) {
+    var literatura = literaturaVacia();
+    if (data.literatura.comparaciones &&
+        typeof data.literatura.comparaciones === "object") {
+      literatura.comparaciones.vistas =
+        studyInt(data.literatura.comparaciones.vistas, 1000000);
+      literatura.comparaciones.aciertos = Math.min(
+        studyInt(data.literatura.comparaciones.aciertos, 1000000),
+        literatura.comparaciones.vistas);
+      if (Array.isArray(data.literatura.comparaciones.falladas)) {
+        var seenCmp = {};
+        data.literatura.comparaciones.falladas.forEach(function (id) {
+          if (typeof id === "string" &&
+              COMPARACION_PREGUNTAS_BY_ID[id] && !seenCmp[id] &&
+              literatura.comparaciones.falladas.length < 500) {
+            seenCmp[id] = true;
+            literatura.comparaciones.falladas.push(id);
+          }
+        });
+      }
+    }
+    [["relacion", comparacionLit, function (c) {
+        return c.relacion.puntos.length; }],
+     ["textos", textoBanco, function (t) {
+        return t.puntos.length; }]].forEach(function (par) {
+      var fuente = data.literatura[par[0]];
+      if (!fuente || typeof fuente !== "object" ||
+          Array.isArray(fuente)) return;
+      Object.keys(fuente).forEach(function (id) {
+        var item = par[1](id);
+        if (!item) return;
+        var reg = fuente[id] || {};
+        var total = par[2](item);
+        var marcados = puntosMarcadosValidos(reg.puntos, total);
+        literatura[par[0]][id] = { puntos: marcados, total: total,
+          nota: total
+            ? Math.round((marcados.length / total) * 100) / 10 : 0,
+          date: typeof reg.date === "string"
+            ? reg.date.slice(0, 30) : "" };
+      });
+    });
+    if (literatura.comparaciones.vistas ||
+        Object.keys(literatura.relacion).length ||
+        Object.keys(literatura.textos).length) {
+      out.literatura = literatura;
     }
   }
   return out;
@@ -5157,6 +5218,1138 @@ function recordCoche(data, preguntas, iso) {
   return out;
 }
 
+/* ---------- Literatura comparada y banco de textos (test.143) ----------
+   Tanda de literatura aprobada por Josemi el 2026-12-24.
+   5. Literatura comparada entre temas: comparaciones guiadas entre
+   autores, obras, movimientos y temas de los 48 temas completos,
+   con semejanzas, diferencias, preguntas de relación corregidas
+   al momento y una pregunta de desarrollo corto con puntos clave
+   de autoevaluación por comparación.
+   6. Banco de textos comentados de autores del temario: textos de
+   dominio público o, cuando el autor no es dominio público, sin
+   reproducir el texto (descripción declarada como tal); ningún
+   texto con derechos se reproduce extensamente. Cada texto trae
+   comentario modelo por apartados (localización, tema, estructura,
+   recursos y relación con el tema de oposiciones) y puntos clave
+   de autoevaluación.
+   Contenido elaborado desde los temas completos ya generados
+   (títulos, resúmenes, citas y glosario): no se inventan hechos y
+   las fechas o autorías solo se dan cuando constan o son seguras;
+   ante la duda se dice «siglo» o se declara la incertidumbre.
+   Registro: campo OPCIONAL «literatura» en el mismo guardado
+   cifrado del plan; solo contadores, identificadores de preguntas
+   falladas y puntos clave marcados, nunca texto escrito. */
+function cmpLit(id, titulo, temas, eje, semejanzas, diferencias,
+    preguntas, relacion) {
+  return { id: id, titulo: titulo, temas: temas, eje: eje,
+    semejanzas: semejanzas, diferencias: diferencias,
+    preguntas: preguntas.map(function (p, i) {
+      return { id: id + "-q" + (i + 1), q: p[0], options: p[1],
+        answer: p[2], explicacion: p[3] };
+    }),
+    relacion: { q: relacion[0], puntos: relacion[1] } };
+}
+var COMPARACIONES = [
+cmpLit("cmp-01", "Fray Luis de León, San Juan de la Cruz y Santa Teresa",
+  [48], "Tres vías de la lírica religiosa renacentista: armonía, mística y experiencia interior.",
+  ["Los tres escriben en el siglo XVI y ponen la vida espiritual en el centro de su obra.",
+   "Usan formas de raíz clásica o tradicional (oda, lira, villancico) con un lenguaje aparentemente sencillo.",
+   "La naturaleza o la imagen cotidiana sirven como camino hacia lo divino."],
+  ["Fray Luis busca la armonía y el retiro sereno (beatus ille) con equilibrio renacentista.",
+   "San Juan expresa la unión mística con imágenes de la noche y el amor, de gran densidad simbólica.",
+   "Santa Teresa cuenta su experiencia en prosa y verso con un tono directo, casi conversacional."],
+  [["¿Qué diferencia principal hay entre Fray Luis y San Juan?",
+    ["Fray Luis es místico y San Juan, moralista",
+     "Fray Luis busca armonía y retiro; San Juan, la unión mística",
+     "San Juan escribe teatro y Fray Luis, novela",
+     "No hay diferencia: ambos son autores barrocos"], 1,
+    "Fray Luis representa el ideal renacentista de armonía; San Juan, la experiencia mística de la unión. Ambos son del siglo XVI, no barrocos."],
+   ["¿Por qué se estudian juntos en el tema 48?",
+    ["Porque escribieron una obra en colaboración",
+     "Porque son los tres grandes nombres de la lírica religiosa del Renacimiento español",
+     "Porque los tres fueron dramaturgos",
+     "Porque rechazaron toda forma clásica"], 1,
+    "El propio título del tema 48 los reúne como cima de la lírica renacentista religiosa."]],
+  ["Relaciona a los tres autores: qué comparten y qué distingue a cada uno.",
+   ["Siglo XVI y lírica religiosa renacentista como marco común",
+    "Fray Luis: armonía, retiro y forma clásica (oda, lira)",
+    "San Juan: unión mística, noche y símbolo amoroso",
+    "Santa Teresa: experiencia interior contada con lenguaje directo"]]),
+cmpLit("cmp-02", "El Lazarillo de Tormes y Don Quijote",
+  [49, 50], "Dos nacimientos de la novela moderna: el pícaro que se adapta y el hidalgo que imagina.",
+  ["Ambos protagonistas son antihéroes alejados del héroe caballeresco o pastoril.",
+   "La realidad social y material (hambre, pobreza, caminos) pesa más que el ideal.",
+   "Hay ironía y crítica de la sociedad de su tiempo."],
+  ["Lázaro narra su vida en primera persona para justificar su «caso» y aprende a sobrevivir.",
+   "Don Quijote se construye desde los libros y choca con una realidad que no encaja en su imaginación.",
+   "El Lazarillo es anónimo y breve; el Quijote, de Cervantes, juega con narradores y manuscritos."],
+  [["¿Qué comparten Lázaro y don Quijote?",
+    ["Ambos son caballeros andantes triunfantes",
+     "Ambos son antihéroes frente a la realidad social",
+     "Ambos narran en tercera persona omnisciente",
+     "Ambos pertenecen al género pastoril"], 1,
+    "Los dos rompen con el héroe idealizado: uno sobrevive con astucia y el otro imagina desde los libros."],
+   ["¿Qué rasgo distingue al Quijote del Lazarillo?",
+    ["El juego con los narradores y la ficción dentro de la ficción",
+     "La ausencia total de ironía",
+     "El uso exclusivo del verso",
+     "Que su protagonista nunca sale de casa"], 0,
+    "Cervantes multiplica los niveles narrativos (manuscrito, traductor, narrador), algo ajeno al relato lineal de Lázaro."]],
+  ["Compara el nacimiento de la picaresca y el de la novela moderna en Cervantes.",
+   ["Antihéroe y realidad social frente al ideal caballeresco",
+    "Lázaro: autobiografía fingida, hambre y aprendizaje de la supervivencia",
+    "Quijote: imaginación libresca, diálogo con Sancho y narradores múltiples",
+    "Ironía y crítica social en ambas obras"]]),
+cmpLit("cmp-03", "Góngora y Quevedo: culteranismo y conceptismo",
+  [51], "Dos respuestas barrocas a la crisis: oscuridad sensorial frente a ingenio conceptista.",
+  ["Ambos son poetas barrocos del siglo XVII y cultivan el soneto con maestría.",
+   "Comparten temas: desengaño, paso del tiempo, muerte y sátira.",
+   "Buscan la dificultad y el asombro del lector, lejos de la claridad renacentista."],
+  ["Góngora carga la forma: metáforas brillantes, hipérbaton y referencias mitológicas (culteranismo).",
+   "Quevedo carga el concepto: antítesis, juegos de palabras y sentencias morales (conceptismo).",
+   "Góngora tiende a la celebración sensorial del mundo; Quevedo, al desengaño y la sátira."],
+  [["¿Qué define mejor al culteranismo de Góngora?",
+    ["La sencillez y la claridad renacentistas",
+     "La dificultad formal: metáfora, hipérbaton y mitología",
+     "La ausencia de imágenes",
+     "El verso libre sin rima"], 1,
+    "El culteranismo oscurece la forma con recursos sensoriales y cultos."],
+   ["¿Y al conceptismo de Quevedo?",
+    ["La acumulación de metáforas mitológicas",
+     "El ingenio del concepto: antítesis, equívoco y sentencia",
+     "La imitación de la novela pastoril",
+     "La renuncia al soneto"], 1,
+    "Quevedo concentra el sentido en conceptos agudos y antítesis, no en la ornamentación."]],
+  ["Explica la polémica entre culteranismo y conceptismo con un ejemplo de cada poeta.",
+   ["Marco barroco común: desengaño, tempus fugit y dificultad buscada",
+    "Góngora: forma sensorial, metáfora e hipérbaton",
+    "Quevedo: concepto, antítesis y sátira moral",
+    "Ambos dominan el soneto; cambia dónde ponen la dificultad"]]),
+cmpLit("cmp-04", "Lope de Vega, poeta y dramaturgo",
+  [51, 52], "El mismo autor en la lírica barroca y en la creación del teatro nacional.",
+  ["Lope aparece en el tema 51 como poeta y en el 52 como creador del teatro nacional.",
+   "En ambos géneros mezcla lo culto y lo popular con enorme fecundidad.",
+   "El amor, el honor y la vida cotidiana alimentan su poesía y sus comedias."],
+  ["Como poeta cultiva el soneto y el romance con voz personal y autobiográfica.",
+   "Como dramaturgo rompe las unidades clásicas y mezcla lo trágico y lo cómico.",
+   "Su teatro se escribe para el corral y el público, con gracioso y enredo."],
+  [["¿Por qué Lope aparece en dos temas distintos?",
+    ["Porque hubo dos autores con el mismo nombre",
+     "Porque es clave tanto en la lírica barroca como en el teatro nacional",
+     "Porque escribió solo poesía",
+     "Porque su teatro es del siglo XVIII"], 1,
+    "El temario lo estudia como poeta (tema 51) y como fundador del teatro nacional (tema 52)."],
+   ["¿Qué rasgo de su teatro lo separa del clasicismo?",
+    ["El respeto estricto de las tres unidades",
+     "La mezcla de lo trágico y lo cómico y la libertad frente a las unidades",
+     "La ausencia de personajes populares",
+     "El uso exclusivo del latín"], 1,
+    "Su Arte nuevo defiende mezclar géneros y agradar al público del corral."]],
+  ["Relaciona al Lope poeta con el Lope dramaturgo.",
+   ["Fecundidad y mezcla de lo culto y lo popular en ambos géneros",
+    "Poeta: soneto y romance, voz personal",
+    "Dramaturgo: comedia nueva, enredo, gracioso y ruptura de unidades",
+    "Amor y honor como temas compartidos"]]),
+cmpLit("cmp-05", "Lope, Tirso y Calderón: la comedia nueva evoluciona",
+  [52, 53], "Del teatro nacional de Lope a la profundización barroca de Tirso y Calderón.",
+  ["Los tres escriben comedias para los corrales con verso polimétrico y enredo.",
+   "El honor, el amor y la identidad mueven la acción.",
+   "El gracioso aporta el contrapunto cómico y popular."],
+  ["Lope crea el modelo: acción ágil, mezcla de tonos y cercanía al público.",
+   "Tirso afina la psicología y crea el mito de don Juan en El burlador de Sevilla.",
+   "Calderón ordena y profundiza: honor, destino y filosofía en La vida es sueño."],
+  [["¿Quién crea el mito de don Juan en el teatro barroco?",
+    ["Lope de Vega", "Tirso de Molina", "Calderón de la Barca",
+     "Góngora"], 1,
+    "El burlador de Sevilla, de Tirso, pone en escena por primera vez a don Juan."],
+   ["¿Qué aporta Calderón frente a Lope?",
+    ["El abandono del verso",
+     "Mayor orden, profundidad filosófica y peso del honor y el destino",
+     "La vuelta a las tres unidades aristotélicas sin cambios",
+     "El teatro sin público"], 1,
+    "Calderón sistematiza la comedia y la carga de pensamiento (libertad y destino en Segismundo)."]],
+  ["Traza la evolución del teatro barroco de Lope a Calderón pasando por Tirso.",
+   ["Lope: creación del modelo y éxito en el corral",
+    "Tirso: psicología, enredo y mito de don Juan",
+    "Calderón: orden, honor y filosofía",
+    "Constantes: verso, gracioso, amor y honor"]]),
+cmpLit("cmp-06", "Teatros nacionales del Barroco: España, Inglaterra y Francia",
+  [52, 53, 54], "Tres modelos teatrales europeos en el siglo XVII.",
+  ["Los tres teatros florecen en el siglo XVII con autores hoy clásicos universales.",
+   "Todos mezclan, en distinta medida, asuntos de honor, amor y poder.",
+   "El teatro es espectáculo público central en las tres culturas."],
+  ["España: comedia nueva, mezcla de tonos, verso y corral popular (Lope, Calderón).",
+   "Inglaterra: Shakespeare combina tragedia, comedia e historia con gran libertad formal.",
+   "Francia: el clasicismo de Racine y Molière impone reglas, decoro y análisis psicológico."],
+  [["¿Qué distingue al teatro clásico francés del español?",
+    ["La ausencia de autores importantes",
+     "El respeto de las reglas y el decoro frente a la libertad de la comedia nueva",
+     "Que solo se escribía en prosa",
+     "Que no había público"], 1,
+    "Francia somete la obra a las unidades y al decoro; España defiende la mezcla y la libertad."],
+   ["¿Qué comparten Shakespeare y Lope?",
+    ["El respeto estricto de las tres unidades",
+     "La libertad formal y la mezcla de tonos y géneros",
+     "Escribir solo tragedias",
+     "No usar nunca personajes populares"], 1,
+    "Ambos rompen la preceptiva clásica y mezclan lo alto y lo bajo."]],
+  ["Compara los tres teatros nacionales del Barroco.",
+   ["España: comedia nueva, corral y mezcla de tonos",
+    "Inglaterra: Shakespeare, libertad genérica y personajes complejos",
+    "Francia: reglas, decoro y psicología (Racine, Molière)",
+    "Semejanza: teatro como espectáculo central del siglo XVII"]]),
+cmpLit("cmp-07", "Feijoo, Cadalso y Jovellanos: la Ilustración española",
+  [55, 56], "Ensayo y reforma en el siglo XVIII: combatir la superstición y modernizar España.",
+  ["Los tres defienden la razón, la educación y la reforma de las costumbres.",
+   "El ensayo y la carta se convierten en instrumentos de crítica y divulgación.",
+   "Miran a Europa como referencia sin renunciar a lo español."],
+  ["Feijoo divulga y combate supersticiones desde el Teatro crítico universal.",
+   "Cadalso critica la sociedad con ironía en las Cartas marruecas y se duele en las Noches lúgubres.",
+   "Jovellanos propone reformas concretas: educación, agricultura, espectáculos."],
+  [["¿Cuál es el género clave de la Ilustración española?",
+    ["La novela de caballerías", "El ensayo",
+     "El romance fronterizo", "La epopeya"], 1,
+    "El ensayo (y la carta) permite criticar, divulgar y proponer reformas: temas 55 y 56."],
+   ["¿Qué diferencia a Jovellanos de Feijoo?",
+    ["Jovellanos rechaza la razón",
+     "Jovellanos concreta la reforma en informes y propuestas prácticas",
+     "Feijoo escribió solo teatro",
+     "No hay ninguna diferencia"], 1,
+    "Feijoo abre camino divulgando; Jovellanos convierte las ideas en programas de reforma."]],
+  ["Relaciona literatura del siglo XVIII y nacimiento del ensayo moderno.",
+   ["Razón, educación y reforma como programa común",
+    "Feijoo: divulgación contra la superstición",
+    "Cadalso: crítica irónica y sensibilidad prerromántica",
+    "Jovellanos: reforma práctica e informes"]]),
+cmpLit("cmp-08", "Larra, puente entre la Ilustración y el Romanticismo",
+  [55, 56, 57], "El artículo de costumbres como ensayo breve y crítica social.",
+  ["Larra hereda de la Ilustración la voluntad de reformar España con la escritura.",
+   "Como los ilustrados, usa la prosa breve y la ironía para criticar costumbres.",
+   "Su mirada a Europa recuerda a Cadalso y a las Cartas marruecas."],
+  ["Frente al optimismo ilustrado, Larra acaba en escepticismo y desengaño romántico.",
+   "Su género es el artículo periodístico, ligado a la prensa del siglo XIX.",
+   "El yo del articulista y la sátira personal tienen más peso que en el ensayo ilustrado."],
+  [["¿Por qué Larra enlaza los temas 55, 56 y 57?",
+    ["Porque escribió en tres siglos distintos",
+     "Porque hereda la reforma ilustrada, cultiva el ensayo breve y vive el Romanticismo",
+     "Porque fue solo poeta lírico",
+     "Porque rechazó la prensa"], 1,
+    "Su artículo de costumbres une ensayo, periodismo y crítica en clave romántica."],
+   ["¿Qué lo separa de Feijoo?",
+    ["El uso de la prosa",
+     "El desengaño final frente a la confianza ilustrada en la razón",
+     "El interés por España",
+     "La ironía"], 1,
+    "Larra parte de la reforma pero desemboca en pesimismo romántico."]],
+  ["Explica a Larra como puente entre Ilustración, ensayo y Romanticismo.",
+   ["Herencia ilustrada: reformar España escribiendo",
+    "Artículo de costumbres: ensayo breve en la prensa",
+    "Ironía y crítica social como en Cadalso",
+    "Desengaño romántico frente al optimismo del siglo XVIII"]]),
+cmpLit("cmp-09", "Romanticismo frente a Realismo y Naturalismo",
+  [57, 58], "Del yo exaltado a la observación de la sociedad en el siglo XIX.",
+  ["Ambos movimientos reaccionan contra el Neoclasicismo y buscan una literatura nueva.",
+   "La novela y la poesía se renuevan y llegan a un público burgués creciente.",
+   "España recibe influencias europeas y las adapta a su historia."],
+  ["El Romanticismo exalta el yo, la libertad, la noche, las ruinas y el pasado legendario.",
+   "El Realismo observa la sociedad contemporánea con detalle y personajes verosímiles.",
+   "El Naturalismo añade determinismo: herencia y ambiente explican al personaje."],
+  [["¿Qué cambia del Romanticismo al Realismo?",
+    ["Se abandona la novela",
+     "Del yo y la imaginación se pasa a la observación de la sociedad",
+     "Se vuelve al latín",
+     "Desaparece el público burgués"], 1,
+    "El centro pasa del sentimiento del yo a la representación verosímil del entorno."],
+   ["¿Qué añade el Naturalismo al Realismo?",
+    ["El verso épico",
+     "El determinismo de herencia y ambiente",
+     "La vuelta a los libros de caballerías",
+     "La ausencia de descripción"], 1,
+    "Autores como Pardo Bazán debaten el naturalismo de Zola y lo adaptan."]],
+  ["Compara Romanticismo y Realismo-Naturalismo en España.",
+   ["Reacción común contra el Neoclasicismo",
+    "Romanticismo: yo, libertad, pasado y naturaleza exaltada",
+    "Realismo: observación social y verosimilitud",
+    "Naturalismo: determinismo y debate en España"]]),
+cmpLit("cmp-10", "Galdós, Clarín y Pardo Bazán",
+  [58, 59], "Tres maneras de novelar la España del siglo XIX.",
+  ["Los tres representan la gran novela realista española del siglo XIX.",
+   "Describen la sociedad contemporánea: clases, religión, política y costumbres.",
+   "Sus personajes femeninos y su crítica social siguen leyéndose hoy."],
+  ["Galdós construye un mundo completo: Episodios nacionales y novelas contemporáneas.",
+   "Clarín concentra la crítica en La Regenta: Vetusta, clero y burguesía provinciana.",
+   "Pardo Bazán introduce y debate el naturalismo y defiende a la mujer escritora."],
+  [["¿Por qué Galdós tiene tema propio (59) además del 58?",
+    ["Porque no es realista",
+     "Por la magnitud de su obra: Episodios y novelas de la España contemporánea",
+     "Porque escribió solo teatro",
+     "Porque es un autor del siglo XVIII"], 1,
+    "El temario le dedica un tema por su papel central en la novela del siglo XIX."],
+   ["¿Qué aporta Pardo Bazán al debate literario?",
+    ["La defensa del Neoclasicismo",
+     "La introducción crítica del naturalismo y la cuestión de la mujer",
+     "El rechazo de la novela",
+     "La vuelta a la épica medieval"], 1,
+    "En La cuestión palpitante discute el naturalismo y lo adapta a España."]],
+  ["Relaciona a Galdós con Clarín y Pardo Bazán dentro del realismo.",
+   ["Marco realista común y sociedad contemporánea",
+    "Galdós: mundo narrativo total e historia reciente",
+    "Clarín: La Regenta y la provincia clerical y burguesa",
+    "Pardo Bazán: naturalismo debatido y feminismo temprano"]]),
+cmpLit("cmp-11", "Modernismo y generación del 98",
+  [60], "Dos respuestas a la crisis de fin de siglo: belleza y regeneración.",
+  ["Ambos nacen de la crisis de fin del siglo XIX y del desastre del 98 como telón de fondo.",
+   "Renuevan el lenguaje frente a la retórica y el realismo anteriores.",
+   "Comparten autores fronterizos y una misma generación de escritores."],
+  ["El Modernismo busca la belleza: música, símbolos, exotismo y arte por el arte (Darío).",
+   "El 98 busca la regeneración de España: paisaje castellano, historia y problema nacional.",
+   "El modernismo mira a Francia e Hispanoamérica; el 98 mira hacia dentro de España."],
+  [["¿Qué distingue al 98 del Modernismo?",
+    ["El 98 rechaza toda renovación del lenguaje",
+     "El 98 pone el problema de España en el centro; el Modernismo, la belleza",
+     "El Modernismo es del siglo XVIII",
+     "No comparten época"], 1,
+    "El tema 60 los estudia como fenómeno histórico, social y estético conjunto, con acentos distintos."],
+   ["¿Qué comparten ambos movimientos?",
+    ["La vuelta a la novela de caballerías",
+     "La crisis de fin de siglo y la renovación expresiva",
+     "El rechazo de la poesía",
+     "La defensa del Neoclasicismo"], 1,
+    "Son dos caras de la misma crisis y de la misma voluntad de renovar."]],
+  ["Explica Modernismo y 98 como fenómeno conjunto y diferenciado.",
+   ["Crisis de fin de siglo como origen común",
+    "Modernismo: belleza, símbolo y música verbal",
+    "98: regeneración, Castilla e intrahistoria",
+    "Renovación del lenguaje en ambos"]]),
+cmpLit("cmp-12", "Antonio Machado y Juan Ramón Jiménez",
+  [60, 61], "Dos caminos de la lírica tras el Modernismo: compromiso y poesía pura.",
+  ["Ambos parten del Modernismo y lo superan buscando una voz propia.",
+   "La naturaleza y el paso del tiempo son centrales en su poesía.",
+   "Renuevan la lírica española de principios del siglo XX (tema 61)."],
+  ["Machado evoluciona hacia la reflexión, el paisaje castellano y el compromiso humano.",
+   "Juan Ramón depura la poesía hacia lo esencial: «poesía pura» y obra en marcha.",
+   "Machado dialoga con España y su historia; Juan Ramón, con la belleza y la eternidad."],
+  [["¿Hacia dónde evoluciona Juan Ramón Jiménez?",
+    ["Hacia la poesía social de posguerra",
+     "Hacia la depuración y la poesía pura",
+     "Hacia el teatro de corral",
+     "Hacia la novela naturalista"], 1,
+    "Su trayectoria va del modernismo sensorial a la esencialidad de Diario de un poeta recién casado y después."],
+   ["¿Qué caracteriza al Machado maduro?",
+    ["El exotismo modernista permanente",
+     "La reflexión sobre España, el tiempo y el hombre",
+     "La ausencia de paisaje",
+     "El verso épico medieval"], 1,
+    "Campos de Castilla une paisaje, historia y meditación moral."]],
+  ["Compara la evolución lírica de Machado y Juan Ramón.",
+   ["Origen modernista común y superación personal",
+    "Machado: Castilla, tiempo y compromiso",
+    "Juan Ramón: depuración y poesía pura",
+    "Ambos renuevan la lírica del tema 61"]]),
+cmpLit("cmp-13", "Unamuno, Baroja, Azorín y Valle-Inclán",
+  [56, 60, 64], "La generación del 98 entre la novela y el ensayo.",
+  ["Los cuatro escriben novela y ensayo y piensan el problema de España.",
+   "Rompen con la novela realista del siglo XIX: menos descripción, más idea o estilo.",
+   "El paisaje, la historia y la identidad española les preocupan."],
+  ["Unamuno crea la «nivola»: diálogo, idea y lucha entre fe y razón.",
+   "Baroja narra con acción, escepticismo y personajes inadaptados.",
+   "Azorín miniaturiza: frase breve, detalle y tiempo detenido; Valle crea el esperpento."],
+  [["¿Qué es la «nivola» de Unamuno?",
+    ["Una novela pastoril",
+     "Su novela de ideas: diálogo y conflicto interior sobre la descripción",
+     "Un género teatral francés",
+     "La novela naturalista de Zola"], 1,
+    "En Niebla Unamuno defiende una novela centrada en la idea y el diálogo."],
+   ["¿Qué aporta Valle-Inclán a la renovación?",
+    ["El esperpento: deformación grotesca de la realidad española",
+     "La vuelta a las unidades clásicas",
+     "La novela de caballerías",
+     "El rechazo del estilo"], 0,
+    "Luces de bohemia define el esperpento como espejo deformante de España."]],
+  ["Relaciona a los novelistas del 98 con el ensayo y la novela del siglo XX.",
+   ["Problema de España y ruptura con el realismo",
+    "Unamuno: nivola e ideas; Baroja: acción y escepticismo",
+    "Azorín: detalle y tiempo; Valle: esperpento",
+    "Ensayo como género paralelo (tema 56)"]]),
+cmpLit("cmp-14", "Vanguardias y grupo poético del 27",
+  [62, 63], "La ruptura vanguardista y su asimilación por los poetas del 27.",
+  ["Ambos renuevan la poesía con metáforas nuevas y libertad formal.",
+   "Comparten revistas, amistades y el homenaje a Góngora en 1927 como símbolo.",
+   "La imagen y el juego verbal desplazan al sentimiento directo."],
+  ["Las vanguardias europeas y españolas buscan la ruptura total: manifiesto y provocación.",
+   "El 27 asimila la vanguardia sin romper con la tradición: Góngora, Lope, el romance.",
+   "Con el tiempo, varios poetas del 27 vuelven a lo humano y a lo social."],
+  [["¿Qué distingue al 27 de la vanguardia pura?",
+    ["El rechazo de toda metáfora",
+     "La síntesis de tradición y vanguardia",
+     "Escribir solo en latín",
+     "No publicar en revistas"], 1,
+    "El 27 celebra a Góngora y usa el romance mientras asimila la imagen vanguardista."],
+   ["¿Qué comparten vanguardias y 27?",
+    ["La vuelta al Neoclasicismo",
+     "La renovación de la imagen poética y la libertad formal",
+     "La novela naturalista",
+     "El teatro de corral"], 1,
+    "Temas 62 y 63 se enlazan: la vanguardia prepara el lenguaje del 27."]],
+  ["Explica la relación entre vanguardias y grupo del 27.",
+   ["Ruptura vanguardista: manifiesto, imagen y libertad",
+    "27: tradición (Góngora, romance) más vanguardia",
+    "Revistas y amistad como tejido del grupo",
+    "Evolución posterior hacia lo humano"]]),
+cmpLit("cmp-15", "Lorca, Alberti, Cernuda y Aleixandre",
+  [62, 63], "Cuatro voces del 27 entre tradición, surrealismo y exilio.",
+  ["Todos pertenecen al grupo poético del 27 y asimilan la vanguardia.",
+   "La metáfora y la imagen son el centro de su lenguaje.",
+   "La guerra y el exilio marcan su trayectoria y su recepción."],
+  ["Lorca une tradición popular andaluza y vanguardia: romance, símbolo y teatro.",
+   "Alberti pasa del neopopularismo al compromiso político y al exilio.",
+   "Cernuda y Aleixandre exploran el deseo y el surrealismo con voz íntima o cósmica."],
+  [["¿Qué rasgo define a Lorca dentro del 27?",
+    ["Solo escribe ensayo filosófico",
+     "La síntesis de tradición popular, símbolo y vanguardia, también en teatro",
+     "El rechazo del romance",
+     "La poesía pura sin imágenes"], 1,
+    "Romancero gitano y su teatro muestran esa síntesis única."],
+   ["¿Qué comparten Cernuda y Aleixandre?",
+    ["El teatro de corral",
+     "La exploración del deseo y la huella surrealista",
+     "La novela histórica",
+     "El costumbrismo del siglo XIX"], 1,
+    "Ambos llevan la vanguardia hacia la interioridad y el deseo."]],
+  ["Compara cuatro voces del grupo del 27.",
+   ["Marco común: vanguardia asimilada y metáfora",
+    "Lorca: tradición popular y símbolo",
+    "Alberti: neopopularismo, compromiso y exilio",
+    "Cernuda y Aleixandre: deseo y surrealismo"]]),
+cmpLit("cmp-16", "La novela de la primera mitad del XX y la de posguerra",
+  [64, 66], "De la renovación noventayochista y vanguardista al realismo de posguerra.",
+  ["Ambas etapas buscan una novela distinta de la realista del siglo XIX.",
+   "España y su historia siguen siendo el gran asunto de fondo.",
+   "El personaje en conflicto con su entorno estructura muchas obras."],
+  ["Antes de la guerra: nivola, esperpento, novela lírica y deshumanización vanguardista.",
+   "Después de 1940: tremendismo, existencialismo y luego realismo social.",
+   "La censura y la escasez marcan la novela de posguerra."],
+  [["¿Qué cambia en la novela española a partir de 1940?",
+    ["Desaparece la novela",
+     "Dominan tremendismo, existencialismo y realismo social bajo la censura",
+     "Se vuelve a la novela de caballerías",
+     "Solo se escribe poesía"], 1,
+    "El tema 66 estudia los nuevos modelos narrativos desde 1940."],
+   ["¿Qué caracteriza a la novela anterior a la guerra?",
+    ["El realismo social exclusivamente",
+     "La experimentación: nivola, esperpento y novela deshumanizada",
+     "La ausencia de autores",
+     "El verso épico"], 1,
+    "Unamuno, Valle-Inclán o Pérez de Ayala renuevan el género antes de 1936."]],
+  ["Traza el paso de la novela de la primera mitad del XX a la de posguerra.",
+   ["Renovación previa: idea, estilo y vanguardia",
+    "Ruptura de la guerra y censura",
+    "Tremendismo y existencialismo en los años cuarenta",
+    "Realismo social posterior"]]),
+cmpLit("cmp-17", "Cela, Laforet y Delibes en la posguerra",
+  [66], "Tres miradas sobre la España de posguerra: violencia, interioridad y campo.",
+  ["Los tres narran la España de posguerra con personajes marcados por la escasez.",
+   "Rompen con la novela de evasión y miran la realidad incómoda.",
+   "Su obra abre camino al realismo social posterior."],
+  ["Cela inaugura el tremendismo con La familia de Pascual Duarte: violencia y determinismo.",
+   "Laforet mira el interior de una joven en Nada: desencanto y búsqueda de identidad.",
+   "Delibes defiende el mundo rural y la lengua del campo frente a la modernidad."],
+  [["¿Qué es el tremendismo asociado a Cela?",
+    ["La novela rosa de posguerra",
+     "La representación cruda de la violencia y lo sórdido",
+     "El teatro clásico francés",
+     "La poesía pura"], 1,
+    "Pascual Duarte (1942) marca el arranque de la novela de posguerra."],
+   ["¿Qué distingue a Delibes?",
+    ["El exotismo modernista",
+     "La defensa del campo, su lengua y sus gentes",
+     "El rechazo de la realidad",
+     "La novela de caballerías"], 1,
+    "Su obra retrata el mundo rural castellano con lenguaje preciso."]],
+  ["Compara tres respuestas narrativas a la posguerra.",
+   ["Realidad incómoda frente a literatura de evasión",
+    "Cela: tremendismo y violencia",
+    "Laforet: interioridad y desencanto juvenil",
+    "Delibes: campo y lengua rural"]]),
+cmpLit("cmp-18", "El «boom» hispanoamericano y la novela española de posguerra",
+  [9, 66, 67], "Dos novelas en español que se miran: América y España en el siglo XX.",
+  ["Ambas se escriben en español y dialogan con la tradición cervantina y picaresca.",
+   "La historia y la identidad colectiva son asuntos centrales.",
+   "El español de América y su difusión (tema 9) explican su proyección mundial."],
+  ["El boom experimenta con el tiempo, la estructura y lo real maravilloso o mágico.",
+   "La novela española de posguerra parte del realismo social y la censura.",
+   "América aporta el mito y la historia continental; España, la posguerra y la memoria."],
+  [["¿Qué aporta la narrativa hispanoamericana del siglo XX?",
+    ["La vuelta al Neoclasicismo",
+     "Experimentación formal y realismo mágico con proyección mundial",
+     "La desaparición de la novela",
+     "Solo poesía épica"], 1,
+    "El tema 67 estudia esa renovación que culmina en el boom."],
+   ["¿Por qué se relaciona con el tema 9?",
+    ["Porque trata de fonética",
+     "Porque el español de América y su difusión sostienen esa literatura",
+     "Porque no hay relación",
+     "Porque es un tema de teatro"], 1,
+    "La lengua compartida y su variedad americana alimentan ambas narrativas."]],
+  ["Relaciona narrativa hispanoamericana y novela española desde 1940.",
+   ["Lengua común y tradición cervantina",
+    "Boom: experimentación y realismo mágico",
+    "España: posguerra, censura y realismo social",
+    "Identidad e historia como asuntos compartidos"]]),
+cmpLit("cmp-19", "Borges, Cortázar y García Márquez",
+  [67], "Lo fantástico, el juego y el realismo mágico en la narrativa hispanoamericana.",
+  ["Los tres renuevan el cuento y la novela en español en el siglo XX.",
+   "Cuestionan la realidad lineal: laberintos, dobles, tiempos circulares.",
+   "Su influencia llega a la literatura mundial."],
+  ["Borges crea ficciones filosóficas: biblioteca, espejo, laberinto y erudición fingida.",
+   "Cortázar juega con la estructura y lo fantástico cotidiano (Rayuela, cuentos).",
+   "García Márquez narra lo mágico como cotidiano en Macondo: realismo mágico."],
+  [["¿Qué define al realismo mágico de García Márquez?",
+    ["La ausencia de fantasía",
+     "Lo extraordinario narrado como cotidiano y aceptado por la comunidad",
+     "El verso libre",
+     "La novela pastoril"], 1,
+    "En Cien años de soledad lo mágico convive con la historia de Macondo sin asombro."],
+   ["¿En qué se diferencia Borges?",
+    ["Escribe solo teatro",
+     "Sus ficciones son filosóficas y metaliterarias: laberintos y bibliotecas",
+     "Rechaza el cuento",
+     "Es un autor del siglo XVIII"], 1,
+    "Borges convierte la literatura misma en materia de ficción."]],
+  ["Compara tres modelos de narrativa hispanoamericana.",
+   ["Renovación del cuento y la novela en español",
+    "Borges: ficción filosófica y metaliteratura",
+    "Cortázar: juego estructural y fantástico cotidiano",
+    "García Márquez: realismo mágico e historia de Macondo"]]),
+cmpLit("cmp-20", "Poesía española desde 1940: poesía social y poesía de la experiencia",
+  [68], "Del compromiso de posguerra a la experiencia cotidiana.",
+  ["Ambas reaccionan contra la poesía evasiva y buscan decir la vida real.",
+   "El lenguaje se acerca al habla común y al lector no especializado.",
+   "La historia de España marca su tono y sus temas."],
+  ["La poesía social (Otero, Celaya) denuncia y se dirige a la mayoría: «poesía necesaria».",
+   "La generación del 50 (Hierro, Gil de Biedma, Ángel González) introduce ironía y experiencia personal.",
+   "Después, la poesía de la experiencia retoma lo cotidiano con tono conversacional."],
+  [["¿Qué busca la poesía social de posguerra?",
+    ["La evasión exótica",
+     "Denunciar la injusticia y llegar a la mayoría",
+     "Volver al culteranismo",
+     "Abandonar el verso"], 1,
+    "Celaya y Otero entienden la poesía como instrumento de cambio."],
+   ["¿Qué añade la generación del 50?",
+    ["El manifiesto vanguardista",
+     "Ironía, experiencia personal y distancia crítica",
+     "La épica medieval",
+     "El teatro de corral"], 1,
+    "Gil de Biedma o Ángel González miran la experiencia con ironía."]],
+  ["Explica la evolución de la poesía española desde 1940.",
+   ["Posguerra: poesía social y compromiso",
+    "Generación del 50: experiencia e ironía",
+    "Lenguaje cercano al habla común",
+    "Historia de España como telón de fondo"]]),
+cmpLit("cmp-21", "Neruda, Vallejo, Mistral y Octavio Paz",
+  [63, 69], "La poesía hispanoamericana del siglo XX y su diálogo con España.",
+  ["Los cuatro renuevan la poesía en español y dialogan con la vanguardia.",
+   "América, la historia y el compromiso aparecen en su obra.",
+   "Influyen en poetas españoles, como se ve en el grupo del 27 y la posguerra."],
+  ["Neruda pasa de la vanguardia y el amor al compromiso político y la oda elemental.",
+   "Vallejo rompe la sintaxis y expresa el dolor humano con lenguaje desgarrado.",
+   "Mistral une ternura, naturaleza y defensa de la infancia; Paz reflexiona sobre México y la modernidad."],
+  [["¿Qué caracteriza a Vallejo?",
+    ["La claridad neoclásica",
+     "La ruptura del lenguaje para expresar el dolor humano",
+     "El teatro de honor",
+     "La novela realista"], 1,
+    "Desde Los heraldos negros su lenguaje se quiebra con la experiencia del sufrimiento."],
+   ["¿Por qué se relacionan con el tema 63?",
+    ["Porque son dramaturgos del siglo XVII",
+     "Porque dialogan con el 27 y la vanguardia española",
+     "Porque escriben en latín",
+     "No hay relación"], 1,
+    "Neruda y Vallejo, entre otros, influyen en la poesía española de los años treinta."]],
+  ["Compara cuatro voces de la poesía hispanoamericana del siglo XX.",
+   ["Vanguardia y renovación del español poético",
+    "Neruda: amor, compromiso y oda",
+    "Vallejo: dolor y ruptura del lenguaje",
+    "Mistral y Paz: ternura, infancia, México y modernidad"]]),
+cmpLit("cmp-22", "Géneros literarios: narrativa, teatro y ensayo",
+  [36, 37, 39, 40], "Teoría de los géneros aplicada a los grandes géneros del temario.",
+  ["Los tres géneros se definen por su modo de comunicación: narrar, representar, argumentar.",
+   "Todos mezclan ficción y realidad en distinta medida.",
+   "La teoría de los géneros (tema 36) ayuda a leerlos y a enseñarlos."],
+  ["La narrativa cuenta una historia con narrador, tiempo y personajes (tema 37).",
+   "El teatro es texto y espectáculo: diálogo, acotaciones y público (tema 39).",
+   "El ensayo argumenta desde un yo que opina y dialoga con el lector (tema 40)."],
+  [["¿Qué distingue al teatro de la narrativa?",
+    ["La ausencia de personajes",
+     "Que es texto para ser representado ante un público",
+     "Que nunca usa diálogo",
+     "Que solo existe en verso"], 1,
+    "El tema 39 une texto dramático y espectáculo."],
+   ["¿Cuál es el rasgo central del ensayo?",
+    ["La ficción pura sin autor",
+     "La argumentación desde un yo que interpreta y opina",
+     "La representación escénica",
+     "La métrica obligatoria"], 1,
+    "El ensayo combina idea, estilo personal y diálogo con el lector."]],
+  ["Relaciona la teoría de los géneros con narrativa, teatro y ensayo.",
+   ["Modos de comunicación: narrar, representar, argumentar",
+    "Narrativa: narrador, tiempo y personajes",
+    "Teatro: diálogo, acotaciones y espectáculo",
+    "Ensayo: yo, idea y lector"]]),
+cmpLit("cmp-23", "Discurso literario, crítica y didáctica de la literatura",
+  [32, 33, 34, 35], "Qué es la literatura, cómo se analiza y cómo se enseña.",
+  ["Los tres temas piensan la literatura como comunicación y como objeto de estudio.",
+   "El lector ocupa un lugar central: interpreta, juzga y aprende.",
+   "Los recursos expresivos y la retórica sirven al análisis y al aula."],
+  ["El tema 33 define el discurso literario y sus recursos (estilística y retórica).",
+   "El tema 34 ordena los métodos de análisis y crítica: formalismo, recepción, marxismo…",
+   "El tema 35 convierte ese saber en educación literaria y lectura en el aula."],
+  [["¿Qué relación hay entre los temas 33, 34 y 35?",
+    ["Ninguna",
+     "Definir la literatura, analizarla con métodos y enseñarla",
+     "Solo tratan de fonética",
+     "Son temas de teatro barroco"], 1,
+    "Forman una cadena: concepto, método y didáctica."],
+   ["¿Qué método pone al lector en el centro?",
+    ["El formalismo ruso",
+     "La estética de la recepción",
+     "La crítica biográfica exclusivamente",
+     "El culteranismo"], 1,
+    "La recepción estudia cómo el lector actualiza la obra en cada época."]],
+  ["Explica la cadena discurso literario, crítica y didáctica.",
+   ["Literatura como producto lingüístico, estético y social",
+    "Métodos de análisis y papel del lector",
+    "Educación literaria y comentario en el aula",
+    "Comprensión y expresión escrita como base (tema 32)"]]),
+cmpLit("cmp-24", "Fuentes clásicas y Siglos de Oro",
+  [41, 48, 49, 50], "La Biblia y los clásicos grecolatinos en la literatura española renacentista y barroca.",
+  ["Los autores de los Siglos de Oro se forman en la tradición grecolatina y bíblica.",
+   "Tópicos como carpe diem, beatus ille o tempus fugit vienen de esa herencia.",
+   "La imitación de los clásicos convive con la invención de géneros nuevos."],
+  ["Fray Luis y la lírica renacentista imitan a Horacio y a los salmos.",
+   "La picaresca y el Quijote parodian o superan los géneros heredados.",
+   "El Barroco lleva los tópicos clásicos al desengaño."],
+  [["¿De dónde viene el tópico carpe diem?",
+    ["De la novela picaresca",
+     "De la tradición clásica latina, con Horacio como referencia",
+     "Del teatro francés",
+     "De la prensa del siglo XIX"], 1,
+    "El tema 41 estudia las fuentes grecolatinas que alimentan los Siglos de Oro."],
+   ["¿Qué hace Cervantes con la herencia caballeresca?",
+    ["La copia sin cambios",
+     "La parodia y crea la novela moderna",
+     "La traduce al latín",
+     "La ignora por completo"], 1,
+    "El Quijote nace dialogando con los libros de caballerías."]],
+  ["Relaciona las fuentes de la literatura occidental con los Siglos de Oro.",
+   ["Biblia y clásicos grecolatinos como fuentes (tema 41)",
+    "Tópicos heredados: carpe diem, beatus ille, tempus fugit",
+    "Imitación renacentista y parodia cervantina",
+    "Desengaño barroco de los tópicos"]]),
+cmpLit("cmp-25", "Texto argumentativo, ensayo y periodismo",
+  [5, 30, 40, 56], "Argumentar para convencer: del texto argumentativo al artículo y el ensayo.",
+  ["Los tres buscan convencer o hacer pensar con razones, no solo informar.",
+   "Usan tesis, argumentos, contraargumentos y conectores.",
+   "La prensa y los medios (tema 5) son su canal natural hoy."],
+  ["El texto argumentativo (tema 30) se estudia por su estructura y sus técnicas.",
+   "El ensayo (temas 40 y 56) añade estilo personal y voluntad literaria.",
+   "El periodismo de opinión irrumpe en la literatura con Larra y la columna actual."],
+  [["¿Qué comparten ensayo y artículo de opinión?",
+    ["La ausencia de tesis",
+     "Argumentar desde un punto de vista con estilo propio",
+     "La métrica obligatoria",
+     "Ser textos solo informativos"], 1,
+    "Ambos defienden una tesis ante un lector al que quieren convencer."],
+   ["¿Qué aporta el tema 30 a esta comparación?",
+    ["La fonología del español",
+     "La estructura y las técnicas del texto argumentativo",
+     "La historia del teatro",
+     "La métrica del soneto"], 1,
+    "Tesis, argumentos y contraargumentos se analizan en el tema 30."]],
+  ["Relaciona argumentación, ensayo y periodismo.",
+   ["Tesis y argumentos como base común (tema 30)",
+    "Ensayo: yo, estilo y literatura (temas 40 y 56)",
+    "Periodismo de opinión y medios (tema 5)",
+    "Larra como puente histórico"]]),
+cmpLit("cmp-26", "Lenguas y literaturas de España: catalana, gallega y vasca",
+  [7, 72], "La diversidad lingüística de España y sus literaturas.",
+  ["España es plurilingüe: el tema 7 estudia sus lenguas y variedades.",
+   "Cada literatura tiene clásicos propios y una situación actual que el tema 72 repasa.",
+   "Todas dialogan con la literatura en castellano y con Europa."],
+  ["La literatura catalana tiene una tradición medieval y una Renaixença en el siglo XIX.",
+   "La gallega renace con Rosalía de Castro y el Rexurdimento.",
+   "La vasca, de tradición oral, se consolida por escrito más tarde."],
+  [["¿Por qué se relacionan los temas 7 y 72?",
+    ["Porque ambos son de fonética",
+     "Porque la diversidad de lenguas explica la diversidad de literaturas",
+     "Porque no hay relación",
+     "Porque tratan del teatro barroco"], 1,
+    "Sin el mapa lingüístico del tema 7 no se entiende el literario del 72."],
+   ["¿Quién simboliza el renacimiento de la literatura gallega?",
+    ["Lope de Vega", "Rosalía de Castro", "Calderón",
+     "Góngora"], 1,
+    "Rosalía encabeza el Rexurdimento gallego del siglo XIX."]],
+  ["Explica la relación entre lenguas de España y sus literaturas.",
+   ["Plurilingüismo histórico (tema 7)",
+    "Catalana: tradición medieval y Renaixença",
+    "Gallega: Rosalía y Rexurdimento",
+    "Vasca: oralidad y consolidación escrita; situación actual"]])
+];
+var COMPARACIONES_BY_ID = {};
+COMPARACIONES.forEach(function (c) { COMPARACIONES_BY_ID[c.id] = c; });
+var COMPARACION_PREGUNTAS_BY_ID = {};
+COMPARACIONES.forEach(function (c) {
+  c.preguntas.forEach(function (p) {
+    COMPARACION_PREGUNTAS_BY_ID[p.id] = p;
+  });
+});
+function comparacionLit(id) {
+  return COMPARACIONES_BY_ID[String(id || "")] || null;
+}
+
+/* Banco de textos comentados: dominio público o descripción sin
+   reproducir cuando el autor no es dominio público. El campo
+   «derechos» lo declara en pantalla en cada texto. */
+function txtLit(id, titulo, autor, temas, derechos, localizacion,
+    texto, comentario, puntos) {
+  return { id: id, titulo: titulo, autor: autor, temas: temas,
+    derechos: derechos, localizacion: localizacion, texto: texto,
+    comentario: { localizacion: comentario[0], tema: comentario[1],
+      estructura: comentario[2], recursos: comentario[3],
+      relacion: comentario[4] },
+    puntos: puntos };
+}
+var TEXTOS_BANCO = [
+txtLit("txt-fray-luis", "Oda a la vida retirada (inicio)",
+  "Fray Luis de León", [48], "Dominio público",
+  "Siglo XVI, Renacimiento. Oda en liras; fragmento de dominio público.",
+  ["¡Qué descansada vida", "la del que huye el mundanal ruido,",
+   "y sigue la escondida", "senda, por donde han ido",
+   "los pocos sabios que en el mundo han sido!"],
+  ["Fray Luis de León, poeta renacentista del siglo XVI, imita a Horacio en esta oda en liras.",
+   "Tema: la felicidad del retiro frente al ruido y la ambición del mundo (beatus ille).",
+   "La primera lira plantea el deseo; la oda lo desarrolla por contraste entre la corte y la naturaleza serena.",
+   "Lira (versos de siete y once sílabas), exclamación inicial, antítesis ruido-descanso y senda escondida como metáfora de la vida sabia.",
+   "Se relaciona con el tema 48 y con el tópico clásico del tema 41; compáralo con San Juan y Santa Teresa en la comparación cmp-01."],
+  ["Localizar: siglo XVI, Renacimiento, oda en liras",
+   "Tema y tópico: beatus ille, retiro frente al mundanal ruido",
+   "Recursos: antítesis, metáfora de la senda, exclamación",
+   "Relación con el tema 48 y con Horacio (tema 41)"]),
+txtLit("txt-san-juan", "Noche oscura (primera estrofa)",
+  "San Juan de la Cruz", [48], "Dominio público",
+  "Siglo XVI, mística renacentista. Lira; fragmento de dominio público.",
+  ["En una noche oscura,", "con ansias, en amores inflamada,",
+   "¡oh dichosa ventura!,", "salí sin ser notada,",
+   "estando ya mi casa sosegada."],
+  ["San Juan de la Cruz escribe poesía mística en el siglo XVI; el poema narra la salida del alma hacia la unión con Dios.",
+   "Tema: el alma sale de noche, inflamada de amor, en busca del Amado.",
+   "Primera lira de un poema en liras que avanza como un viaje nocturno: salida, encuentro y unión.",
+   "Símbolos: noche oscura, casa sosegada (el cuerpo y los sentidos en calma), exclamaciones y encabalgamientos suaves.",
+   "Tema 48: frente a la armonía de Fray Luis, aquí la experiencia es mística y simbólica."],
+  ["Localizar: mística del siglo XVI, lira",
+   "Tema: salida del alma hacia la unión",
+   "Símbolos: noche, casa sosegada, amores inflamada",
+   "Contraste con Fray Luis dentro del tema 48"]),
+txtLit("txt-santa-teresa", "Vivo sin vivir en mí (estribillo)",
+  "Santa Teresa de Jesús", [48], "Dominio público",
+  "Siglo XVI, mística renacentista. Villancico; fragmento de dominio público.",
+  ["Vivo sin vivir en mí,", "y tan alta vida espero,",
+   "que muero porque no muero."],
+  ["Santa Teresa expresa su experiencia mística en prosa y en verso sencillo, de raíz popular.",
+   "Tema: paradoja del alma que vive fuera de sí y desea la vida eterna.",
+   "Estribillo de villancico que se repite y se glosa: la idea se condensa en tres versos.",
+   "Paradoja y antítesis (vivo sin vivir, muero porque no muero), repetición y lenguaje directo.",
+   "Tema 48: la tercera vía junto a Fray Luis y San Juan, con tono más conversacional."],
+  ["Localizar: siglo XVI, villancico místico",
+   "Tema: deseo de la vida eterna",
+   "Recursos: paradoja y antítesis",
+   "Relación con el tema 48"]),
+txtLit("txt-lazarillo", "Lazarillo de Tormes (prólogo)",
+  "Anónimo", [49], "Dominio público",
+  "Siglo XVI. Novela picaresca anónima; fragmento de dominio público.",
+  ["Yo por bien tengo que cosas tan señaladas, y por ventura nunca oídas ni vistas, vengan a noticia de muchos y no se entierren en la sepultura del olvido."],
+  ["Obra anónima del siglo XVI que inaugura la novela picaresca; Lázaro cuenta su vida a «Vuestra Merced».",
+   "Tema del prólogo: justificar que una vida humilde merece ser contada y recordada.",
+   "El prólogo presenta el relato como carta y caso que hay que explicar: autobiografía fingida.",
+   "Ironía: las «cosas tan señaladas» son hambre y amos; metáfora de la sepultura del olvido.",
+   "Tema 49: nacimiento de la picaresca; compáralo con el Quijote en cmp-02."],
+  ["Localizar: anónimo, siglo XVI, picaresca",
+   "Forma: carta y autobiografía fingida",
+   "Ironía entre lo «señalado» y la vida humilde",
+   "Relación con el tema 49"]),
+txtLit("txt-gongora", "Soneto «Mientras por competir con tu cabello»",
+  "Luis de Góngora", [51], "Dominio público",
+  "Siglo XVII, Barroco. Soneto; texto de dominio público.",
+  ["Mientras por competir con tu cabello,", "oro bruñido, el sol relumbra en vano;",
+   "mientras con menosprecio en medio el llano", "mira tu blanca frente el lilio bello;",
+   "mientras a cada labio, por cogello,", "siguen más ojos que al clavel temprano;",
+   "y mientras triunfa con desdén lozano", "del luciente cristal tu gentil cuello;",
+   "goza cuello, cabello, labio y frente,", "antes que lo que fue en tu edad dorada",
+   "oro, lilio, clavel, cristal luciente,", "no sólo en plata o vïola troncada",
+   "se vuelva, mas tú y ello juntamente", "en tierra, en humo, en polvo, en sombra, en nada."],
+  ["Góngora, cima del culteranismo barroco, reescribe el carpe diem de Garcilaso con dificultad sensorial.",
+   "Tema: gozar la juventud antes de que el tiempo la convierta en nada.",
+   "Cuartetos de descripción suspendida («mientras…») y tercetos de exhortación y sentencia final.",
+   "Metáforas petrarquistas extremadas (oro, lilio, clavel, cristal), hipérbaton, anáfora y enumeración descendente final.",
+   "Tema 51: compáralo con Quevedo (cmp-03) y con el carpe diem renacentista del comentario guiado."],
+  ["Localizar: Barroco, culteranismo, soneto",
+   "Tema: carpe diem y desengaño final",
+   "Estructura: mientras… goza… en nada",
+   "Recursos: metáfora, hipérbaton, enumeración"]),
+txtLit("txt-quevedo", "Soneto «Cerrar podrá mis ojos la postrera»",
+  "Francisco de Quevedo", [51], "Dominio público",
+  "Siglo XVII, Barroco. Soneto amoroso; texto de dominio público.",
+  ["Cerrar podrá mis ojos la postrera", "sombra que me llevare el blanco día,",
+   "y podrá desatar esta alma mía", "hora a su afán ansioso lisonjera;",
+   "mas no, de esotra parte, en la ribera,", "dejará la memoria, en donde ardía:",
+   "nadar sabe mi llama la agua fría,", "y perder el respeto a ley severa.",
+   "Alma a quien todo un dios prisión ha sido,", "venas que humor a tanto fuego han dado,",
+   "medulas que han gloriosamente ardido:", "su cuerpo dejará, no su cuidado;",
+   "serán ceniza, mas tendrá sentido;", "polvo serán, mas polvo enamorado."],
+  ["Quevedo, conceptista barroco, lleva el amor más allá de la muerte en su soneto más famoso.",
+   "Tema: el amor sobrevive a la muerte; el polvo sigue enamorado.",
+   "Cuartetos de concesión y negación («podrá… mas no…») y tercetos que cierran en sentencia.",
+   "Antítesis (llama y agua fría, ceniza y sentido), hipérbaton y conceptismo: la idea manda sobre la imagen.",
+   "Tema 51: frente a Góngora, la dificultad está en el concepto, no en la ornamentación."],
+  ["Localizar: Barroco, conceptismo, soneto",
+   "Tema: amor más allá de la muerte",
+   "Estructura: concesión y negación",
+   "Recursos: antítesis y sentencia final"]),
+txtLit("txt-lope-soneto", "Soneto «Desmayarse, atreverse, estar furioso»",
+  "Lope de Vega", [51, 52], "Dominio público",
+  "Siglo XVII, Barroco. Soneto; texto de dominio público.",
+  ["Desmayarse, atreverse, estar furioso,", "áspero, tierno, liberal, esquivo,",
+   "alentado, mortal, difunto, vivo,", "leal, traidor, cobarde y animoso;",
+   "no hallar fuera del bien centro y reposo,", "mostrarse alegre, triste, humilde, altivo,",
+   "enojado, valiente, fugitivo,", "satisfecho, ofendido, receloso;",
+   "huir el rostro al claro desengaño,", "beber veneno por licor süave,",
+   "olvidar el provecho, amar el daño;", "creer que un cielo en un infierno cabe,",
+   "dar la vida y el alma a un desengaño:", "esto es amor, quien lo probó lo sabe."],
+  ["Lope define el amor por acumulación de contrarios, como poeta del tema 51 y dramaturgo del 52.",
+   "Tema: el amor es contradicción vivida, no definición teórica.",
+   "Tres cuartetos y tercetos de enumeración que solo se resuelven en el verso final.",
+   "Antítesis en cadena, infinitivos y adjetivos opuestos, cierre sentencioso y experiencia como prueba.",
+   "Temas 51 y 52: el mismo Lope del teatro nacional; véase cmp-04."],
+  ["Localizar: Barroco, soneto de Lope",
+   "Tema: el amor como contradicción",
+   "Recursos: antítesis y enumeración",
+   "Relación con los temas 51 y 52"]),
+txtLit("txt-calderon", "La vida es sueño: monólogo de Segismundo (fragmento)",
+  "Calderón de la Barca", [53], "Dominio público",
+  "Siglo XVII, teatro barroco. Fragmento de dominio público.",
+  ["¿Qué es la vida? Un frenesí.", "¿Qué es la vida? Una ilusión,",
+   "una sombra, una ficción,", "y el mayor bien es pequeño:",
+   "que toda la vida es sueño,", "y los sueños, sueños son."],
+  ["Calderón cierra el monólogo de Segismundo, encerrado en la torre, dudando entre sueño y realidad.",
+   "Tema: la vida como sueño y la necesidad de obrar bien aunque todo sea ilusión.",
+   "Serie de preguntas y respuestas breves que desembocan en la sentencia final en redondillas.",
+   "Anáfora, metáforas encadenadas (frenesí, ilusión, sombra, ficción) y paralelismo.",
+   "Tema 53: evolución del teatro barroco; compáralo con Lope y Tirso en cmp-05."],
+  ["Localizar: teatro barroco, Calderón",
+   "Tema: vida y sueño, libertad y destino",
+   "Recursos: anáfora y metáforas encadenadas",
+   "Relación con el tema 53"]),
+txtLit("txt-tirso", "El burlador de Sevilla: «¡Qué largo me lo fiáis!»",
+  "Tirso de Molina", [53], "Dominio público",
+  "Siglo XVII, teatro barroco. Extracto muy breve de dominio público, con descripción del personaje.",
+  ["«¡Qué largo me lo fiáis!»",
+   "Descripción: don Juan repite esta frase cuando le advierten de que pagará sus burlas; cree que el castigo queda lejos y sigue burlando hasta que la estatua del Comendador lo arrastra."],
+  ["Tirso crea el mito de don Juan en El burlador de Sevilla, dentro del teatro barroco del tema 53.",
+   "Tema: la soberbia de quien aplaza el arrepentimiento creyendo que siempre habrá tiempo.",
+   "La frase funciona como estribillo dramático que marca cada burla y anticipa el desenlace.",
+   "Repetición con valor de motivo, ironía dramática: el público sabe que el plazo se acorta.",
+   "Tema 53 y cmp-05: Tirso entre Lope y Calderón; el mito pasará a Zorrilla en el Romanticismo."],
+  ["Localizar: Tirso, teatro barroco, mito de don Juan",
+   "Tema: aplazar el arrepentimiento",
+   "Recurso: estribillo e ironía dramática",
+   "Relación con el tema 53 y con Zorrilla"]),
+txtLit("txt-feijoo", "Teatro crítico universal (descripción, sin reproducir)",
+  "Benito Jerónimo Feijoo", [55, 56],
+  "Dominio público; se describe sin reproducir para no falsear la edición",
+  "Siglo XVIII, Ilustración. Descripción del proyecto ensayístico, sin cita literal.",
+  ["Descripción: en los discursos del Teatro crítico universal, Feijoo examina supersticiones, errores comunes y prejuicios de su tiempo y los combate con razón, experiencia y divulgación, dirigiéndose a un público amplio."],
+  ["Feijoo abre la Ilustración española con el ensayo divulgativo del siglo XVIII.",
+   "Tema: combatir la ignorancia y la superstición con la razón.",
+   "Discursos breves e independientes, cada uno sobre un error o asunto, pensados para lectores no especialistas.",
+   "Claridad, ejemplos, ironía suave y apelación a la experiencia frente a la autoridad ciega.",
+   "Temas 55 y 56: nacimiento del ensayo moderno; véase cmp-07."],
+  ["Localizar: siglo XVIII, Ilustración, ensayo",
+   "Tema: razón contra superstición",
+   "Forma: discurso breve y divulgativo",
+   "Relación con los temas 55 y 56"]),
+txtLit("txt-espronceda", "Canción del pirata (estribillo)",
+  "José de Espronceda", [57], "Dominio público",
+  "Siglo XIX, Romanticismo. Fragmento de dominio público.",
+  ["Que es mi barco mi tesoro,", "que es mi Dios la libertad,",
+   "mi ley, la fuerza y el viento,", "mi única patria, la mar."],
+  ["Espronceda, poeta romántico, pone en boca del pirata el manifiesto de la libertad absoluta.",
+   "Tema: libertad frente a toda ley, patria y autoridad.",
+   "Estribillo que se repite tras las estrofas narrativas y condensa el ideario del personaje.",
+   "Anáfora y paralelismo («mi tesoro… mi Dios… mi ley… mi patria»), símbolos románticos: mar y viento.",
+   "Tema 57: el yo romántico y el héroe rebelde; contraste con el realismo en cmp-09."],
+  ["Localizar: Romanticismo, siglo XIX",
+   "Tema: libertad absoluta",
+   "Recursos: anáfora, paralelismo y símbolo",
+   "Relación con el tema 57"]),
+txtLit("txt-becquer", "Rima LIII (primera estrofa)",
+  "Gustavo Adolfo Bécquer", [57, 61], "Dominio público",
+  "Siglo XIX, posromanticismo. Fragmento de dominio público.",
+  ["Volverán las oscuras golondrinas", "en tu balcón sus nidos a colgar,",
+   "y otra vez con el ala a sus cristales", "jugando llamarán."],
+  ["Bécquer, posromántico, opone los ciclos de la naturaleza a la experiencia irrepetible del amor.",
+   "Tema: la naturaleza vuelve; el amor vivido, no.",
+   "Estrofas con anáfora («Volverán…») que se niegan al final: «¡no volverán!».",
+   "Anáfora, paralelismo, imágenes naturales y contraste entre ciclo y experiencia única.",
+   "Temas 57 y 61: puente entre Romanticismo y renovación lírica; otra rima suya está en el comentario guiado."],
+  ["Localizar: posromanticismo, Rimas",
+   "Tema: naturaleza cíclica frente a amor irrepetible",
+   "Recursos: anáfora y paralelismo",
+   "Relación con los temas 57 y 61"]),
+txtLit("txt-rosalia", "«Dicen que no hablan las plantas» (inicio)",
+  "Rosalía de Castro", [61, 72], "Dominio público",
+  "Siglo XIX. Fragmento en castellano de dominio público; su obra en gallego encabeza el Rexurdimento.",
+  ["Dicen que no hablan las plantas,", "ni las fuentes, ni los pájaros,",
+   "ni el onda con sus rumores,", "ni con su brillo los astros;",
+   "lo dicen, pero no es cierto,", "pues siempre cuando yo paso",
+   "de mí murmuran y exclaman:", "«Ahí va la loca soñando»."],
+  ["Rosalía escribe en gallego y en castellano y renueva la lírica del siglo XIX desde Galicia.",
+   "Tema: la naturaleza habla y juzga a la poeta soñadora.",
+   "Romance octosílabo con enumeración inicial y giro («pero no es cierto») hacia la voz de la naturaleza.",
+   "Personificación de plantas, fuentes y astros; ironía y autoimagen de «loca soñando».",
+   "Temas 61 y 72: renovación lírica y literatura gallega; véase cmp-26."],
+  ["Localizar: siglo XIX, Rosalía, Galicia",
+   "Tema: naturaleza que habla y juzga",
+   "Recursos: personificación y enumeración",
+   "Relación con los temas 61 y 72"]),
+txtLit("txt-clarin", "La Regenta (inicio)",
+  "Leopoldo Alas, Clarín", [58], "Dominio público",
+  "Siglo XIX, Realismo. Fragmento muy breve de dominio público.",
+  ["La heroica ciudad dormía la siesta."],
+  ["Clarín abre La Regenta con una frase irónica sobre Vetusta, trasunto de Oviedo.",
+   "Tema: la ciudad provinciana, dormida y vigilante a la vez, que ahogará a Ana Ozores.",
+   "Arranque en presente narrativo que presenta el escenario colectivo antes que a la protagonista.",
+   "Ironía en «heroica» y personificación de la ciudad que duerme la siesta.",
+   "Tema 58: realismo y crítica social; compáralo con Galdós en cmp-10."],
+  ["Localizar: Realismo, siglo XIX, La Regenta",
+   "Tema: Vetusta como personaje colectivo",
+   "Recurso: ironía inicial",
+   "Relación con el tema 58"]),
+txtLit("txt-galdos", "Fortunata y Jacinta (descripción, sin reproducir)",
+  "Benito Pérez Galdós", [58, 59],
+  "Dominio público; se describe sin reproducir para no falsear la edición",
+  "Siglo XIX, Realismo. Descripción de la novela, sin cita literal.",
+  ["Descripción: Fortunata y Jacinta cruza las vidas de dos mujeres, la burguesa Jacinta y la popular Fortunata, unidas por Juanito Santa Cruz, y retrata el Madrid de la Restauración con una multitud de personajes y ambientes."],
+  ["Galdós, tema 59, construye en esta novela su mundo más completo de la España contemporánea.",
+   "Tema: amor, clase social y destino de dos mujeres en el Madrid burgués y popular.",
+   "Novela extensa con narrador que conoce ambientes y conciencias y los entrelaza.",
+   "Detalle realista, diálogo vivo y simbolismo de los espacios (casa burguesa, barrio popular).",
+   "Temas 58 y 59: cima del realismo español; véase cmp-10."],
+  ["Localizar: Galdós, Realismo, siglo XIX",
+   "Tema: dos mujeres y dos clases sociales",
+   "Técnica: mundo narrativo total",
+   "Relación con los temas 58 y 59"]),
+txtLit("txt-dario", "«Era un aire suave» (inicio)",
+  "Rubén Darío", [60, 61], "Dominio público",
+  "Finales del siglo XIX, Modernismo. Fragmento de dominio público.",
+  ["Era un aire suave, de pausados giros;", "el hada Harmonía ritmaba sus vuelos,",
+   "e iban frases vagas y tenues suspiros", "entre los sollozos de los violoncelos."],
+  ["Darío encabeza el Modernismo hispánico con una poesía musical y sensorial.",
+   "Tema: ambiente de fiesta elegante y melancolía amorosa.",
+   "Serventesios de arte mayor que crean una escena como un cuadro con música.",
+   "Sinestesia, aliteraciones suaves, referencias cultas y ritmo muy marcado.",
+   "Temas 60 y 61: modernismo y renovación lírica; véase cmp-11."],
+  ["Localizar: Modernismo, Darío",
+   "Tema: belleza y melancolía",
+   "Recursos: musicalidad y sinestesia",
+   "Relación con los temas 60 y 61"]),
+txtLit("txt-machado", "Proverbios y cantares, XXIX",
+  "Antonio Machado", [60, 61], "Dominio público",
+  "Principios del siglo XX. Poema breve de dominio público.",
+  ["Caminante, son tus huellas", "el camino y nada más;",
+   "caminante, no hay camino,", "se hace camino al andar.",
+   "Al andar se hace camino", "y al volver la vista atrás",
+   "se ve la senda que nunca", "se ha de volver a pisar.",
+   "Caminante, no hay camino", "sino estelas en la mar."],
+  ["Machado condensa su pensamiento en cantares breves de raíz popular.",
+   "Tema: la vida se hace al vivirla; no hay camino previo.",
+   "Coplas octosílabas con estribillo («caminante, no hay camino») y cierre en imagen marina.",
+   "Metáfora del camino, repetición, antítesis huellas-estelas y tono sentencioso sencillo.",
+   "Temas 60 y 61: del modernismo a la reflexión; compáralo con Juan Ramón en cmp-12."],
+  ["Localizar: Machado, cantar breve",
+   "Tema: se hace camino al andar",
+   "Recursos: metáfora y repetición",
+   "Relación con los temas 60 y 61"]),
+txtLit("txt-unamuno", "Niebla (descripción, sin reproducir)",
+  "Miguel de Unamuno", [56, 60, 64],
+  "Dominio público; se describe sin reproducir para no falsear la edición",
+  "Principios del siglo XX. Descripción de la «nivola», sin cita literal.",
+  ["Descripción: Augusto Pérez, protagonista de Niebla, descubre que es un personaje de ficción y visita a Unamuno para pedirle que no lo mate; autor y personaje discuten sobre quién crea a quién."],
+  ["Unamuno rompe la novela realista con su «nivola» de ideas y diálogo.",
+   "Tema: la identidad, la libertad y la relación entre creador y criatura.",
+   "Poca descripción y mucho diálogo; la ficción se mira a sí misma (metaficción temprana).",
+   "Paradoja autor-personaje, diálogo filosófico y humor serio.",
+   "Temas 56, 60 y 64: ensayo, 98 y novela de la primera mitad del XX; véase cmp-13."],
+  ["Localizar: Unamuno, nivola, siglo XX",
+   "Tema: creador y personaje",
+   "Técnica: diálogo e idea sobre descripción",
+   "Relación con los temas 56, 60 y 64"]),
+txtLit("txt-valle", "Luces de bohemia: el esperpento (descripción con extracto breve)",
+  "Ramón del Valle-Inclán", [39, 60, 64],
+  "Dominio público; extracto muy breve declarado y resto descrito",
+  "Principios del siglo XX, teatro. Extracto breve de dominio público y descripción.",
+  ["«El esperpento lo ha inventado Goya.»",
+   "Descripción: en la escena XII, Max Estrella explica a don Latino que los héroes clásicos, reflejados en los espejos cóncavos del callejón del Gato, dan el esperpento: la deformación grotesca de España."],
+  ["Valle-Inclán crea el esperpento como mirada deformante sobre la España de su tiempo.",
+   "Tema: España vista en un espejo cóncavo: grotesca y trágica a la vez.",
+   "Obra teatral en escenas breves, de noche, con acotaciones literarias muy cuidadas.",
+   "Deformación, animalización, ironía y mezcla de lo trágico y lo cómico.",
+   "Temas 39, 60 y 64: teatro, 98 y renovación narrativa y dramática."],
+  ["Localizar: Valle-Inclán, esperpento, teatro",
+   "Tema: España deformada en el espejo cóncavo",
+   "Recursos: deformación e ironía",
+   "Relación con los temas 39, 60 y 64"]),
+txtLit("txt-lorca", "Romance de la luna, luna (inicio)",
+  "Federico García Lorca", [63], "Dominio público",
+  "Siglo XX, grupo del 27. Fragmento de dominio público.",
+  ["La luna vino a la fragua", "con su polisón de nardos.",
+   "El niño la mira, mira.", "El niño la está mirando."],
+  ["Lorca abre el Romancero gitano uniendo romance tradicional y metáfora vanguardista.",
+   "Tema: la luna, mensajera de la muerte, visita al niño en la fragua.",
+   "Romance octosílabo con diálogo y repeticiones propias de la tradición oral.",
+   "Personificación de la luna, símbolo (nardos, fragua), repetición «mira, mira» y presagio.",
+   "Tema 63: tradición y vanguardia en el 27; véanse cmp-14 y cmp-15."],
+  ["Localizar: Lorca, 27, Romancero gitano",
+   "Tema: luna y presagio de muerte",
+   "Recursos: símbolo y personificación",
+   "Relación con el tema 63"]),
+txtLit("txt-vallejo", "Los heraldos negros (inicio)",
+  "César Vallejo", [69], "Dominio público",
+  "Principios del siglo XX, poesía hispanoamericana. Fragmento de dominio público.",
+  ["Hay golpes en la vida, tan fuertes... ¡Yo no sé!",
+   "Golpes como del odio de Dios; como si ante ellos,",
+   "la resaca de todo lo sufrido", "se empozara en el alma... ¡Yo no sé!"],
+  ["Vallejo, peruano, abre su primer libro con el dolor humano como experiencia inexplicable.",
+   "Tema: el sufrimiento que golpea sin sentido aparente.",
+   "Estrofas con estribillo («¡Yo no sé!») que marca la impotencia ante el dolor.",
+   "Metáfora de los golpes, comparación religiosa y repetición del estribillo.",
+   "Tema 69: poesía hispanoamericana del siglo XX; véase cmp-21."],
+  ["Localizar: Vallejo, poesía hispanoamericana",
+   "Tema: dolor inexplicable",
+   "Recursos: metáfora y estribillo",
+   "Relación con el tema 69"]),
+txtLit("txt-shakespeare", "Hamlet: «To be, or not to be» (original inglés)",
+  "William Shakespeare", [54], "Dominio público (texto original inglés)",
+  "Teatro inglés del Barroco. Extracto muy breve en su lengua original, de dominio público; no se reproduce ninguna traducción con derechos.",
+  ["To be, or not to be, that is the question."],
+  ["Shakespeare representa el teatro nacional inglés del tema 54, contemporáneo de Lope.",
+   "Tema: Hamlet duda entre vivir y morir ante la corrupción que lo rodea.",
+   "Monólogo en verso blanco dentro de la tragedia; la duda se convierte en acción dramática.",
+   "Antítesis ser-no ser, pregunta retórica y pensamiento en voz alta del personaje.",
+   "Tema 54: compáralo con el teatro español y francés en cmp-06."],
+  ["Localizar: Shakespeare, teatro inglés barroco",
+   "Tema: duda entre ser y no ser",
+   "Recurso: monólogo y antítesis",
+   "Relación con el tema 54"]),
+txtLit("txt-cela", "La colmena (descripción, sin reproducir)",
+  "Camilo José Cela", [66],
+  "Autor no dominio público: no se reproduce el texto, solo se describe",
+  "Novela española de posguerra. Descripción sin cita literal por derechos de autor.",
+  ["Descripción: La colmena presenta, en secuencias breves y entrecruzadas, a una multitud de personajes del Madrid de posguerra que se mueven entre cafés, pensiones y calles, como abejas en una colmena."],
+  ["Cela renueva la novela de posguerra con el personaje colectivo y la estructura en secuencias.",
+   "Tema: la vida gris y entrecruzada del Madrid de posguerra.",
+   "Fragmentos breves sin protagonista único; el tiempo y el espacio cosen las historias.",
+   "Ironía, detalle costumbrista y mirada cruda sin tremendismo explícito.",
+   "Tema 66: nuevos modelos narrativos desde 1940; véase cmp-17."],
+  ["Localizar: Cela, posguerra, novela",
+   "Tema: Madrid colectivo de posguerra",
+   "Técnica: secuencias y personaje colectivo",
+   "Relación con el tema 66; sin reproducir por derechos"]),
+txtLit("txt-garcia-marquez", "Cien años de soledad (descripción, sin reproducir)",
+  "Gabriel García Márquez", [9, 67],
+  "Autor no dominio público: no se reproduce el texto, solo se describe",
+  "Narrativa hispanoamericana del siglo XX. Descripción sin cita literal por derechos de autor.",
+  ["Descripción: la novela cuenta la historia de la familia Buendía y de Macondo a lo largo de generaciones, mezclando hechos históricos y prodigios narrados como cotidianos, con un tiempo que parece girar en círculo."],
+  ["García Márquez culmina el «boom» y el realismo mágico de la narrativa hispanoamericana.",
+   "Tema: la soledad, la historia y el destino repetido de una familia y un pueblo.",
+   "Saga familiar con anticipaciones y repeticiones de nombres y destinos.",
+   "Lo mágico contado con naturalidad, hipérbole y memoria oral.",
+   "Temas 67 y 9: narrativa hispanoamericana y español de América; véanse cmp-18 y cmp-19."],
+  ["Localizar: García Márquez, boom, realismo mágico",
+   "Tema: soledad e historia circular",
+   "Técnica: saga y anticipación",
+   "Relación con los temas 67 y 9; sin reproducir por derechos"])
+];
+var TEXTOS_BANCO_BY_ID = {};
+TEXTOS_BANCO.forEach(function (t) { TEXTOS_BANCO_BY_ID[t.id] = t; });
+function textoBanco(id) {
+  return TEXTOS_BANCO_BY_ID[String(id || "")] || null;
+}
+
+/* Registro de literatura: campo OPCIONAL «literatura» en el mismo
+   guardado cifrado del plan. Los datos de test.142 no lo traen y no
+   se añade hasta que hay actividad; solo contadores,
+   identificadores de preguntas falladas y puntos clave marcados,
+   nunca texto escrito por la persona. */
+function literaturaVacia() {
+  return { comparaciones: { vistas: 0, aciertos: 0, falladas: [] },
+    relacion: {}, textos: {} };
+}
+function asegurarLiteratura(out) {
+  if (!out.literatura) out.literatura = literaturaVacia();
+  return out.literatura;
+}
+function puntosMarcadosValidos(puntos, total) {
+  var marcados = [];
+  (Array.isArray(puntos) ? puntos : []).forEach(function (n) {
+    n = Number(n);
+    if (Number.isInteger(n) && n >= 0 && n < total &&
+        marcados.indexOf(n) < 0) marcados.push(n);
+  });
+  marcados.sort(function (a, b) { return a - b; });
+  return marcados;
+}
+function recordComparacion(data, preguntaId, correcto, iso) {
+  var out = normalizeStudyData(data);
+  var pregunta = COMPARACION_PREGUNTAS_BY_ID[String(preguntaId || "")];
+  if (!pregunta) return out;
+  var c = asegurarLiteratura(out).comparaciones;
+  c.vistas += 1;
+  if (correcto) c.aciertos += 1;
+  var idx = c.falladas.indexOf(pregunta.id);
+  if (correcto && idx >= 0) c.falladas.splice(idx, 1);
+  if (!correcto && idx < 0) c.falladas.push(pregunta.id);
+  touchDiario(out, iso, { actividad: 1 });
+  return out;
+}
+function recordRelacion(data, comparacionId, puntos, iso) {
+  var out = normalizeStudyData(data);
+  var cmp = comparacionLit(comparacionId);
+  if (!cmp) return out;
+  var total = cmp.relacion.puntos.length;
+  var marcados = puntosMarcadosValidos(puntos, total);
+  asegurarLiteratura(out).relacion[cmp.id] = {
+    puntos: marcados, total: total,
+    nota: total ? Math.round((marcados.length / total) * 100) / 10 : 0,
+    date: typeof iso === "string" ? iso.slice(0, 30) : ""
+  };
+  touchDiario(out, iso, { actividad: 1 });
+  return out;
+}
+function recordTextoBanco(data, textoId, puntos, iso) {
+  var out = normalizeStudyData(data);
+  var texto = textoBanco(textoId);
+  if (!texto) return out;
+  var total = texto.puntos.length;
+  var marcados = puntosMarcadosValidos(puntos, total);
+  asegurarLiteratura(out).textos[texto.id] = {
+    puntos: marcados, total: total,
+    nota: total ? Math.round((marcados.length / total) * 100) / 10 : 0,
+    date: typeof iso === "string" ? iso.slice(0, 30) : ""
+  };
+  touchDiario(out, iso, { actividad: 1 });
+  return out;
+}
+
 /* ---------- Interfaz ---------- */
 var api = {};
 var rootEl = null;
@@ -5226,6 +6419,7 @@ state.voz = { oral: { tema: 0, numero: 0, index: -1, fase: "inicio",
     completadas: 0, registrada: false, status: "", error: "" } };
 state.lengua = { sintaxis: sintaxisEstadoInicial(),
   morfologia: morfologiaEstadoInicial() };
+state.literatura = literaturaEstadoInicial();
 var reviewWriteChain = Promise.resolve();
 var studyWriteChain = Promise.resolve();
 var examTimerId = null;
@@ -8865,6 +10059,343 @@ function morfologiaCard() {
   }
   return html + "</section>";
 }
+/* ----- Literatura (test.143): comparada y banco de textos ----- */
+function literaturaStats() {
+  return (state.study && state.study.literatura) || literaturaVacia();
+}
+function literaturaEstadoInicial() {
+  return { cmpId: COMPARACIONES[0].id, cmpAnswers: {},
+    cmpRevelado: false, cmpMarcados: [], cmpBorrador: "",
+    cmpStatus: "", cmpError: "",
+    txtId: TEXTOS_BANCO[0].id, txtRevelado: false,
+    txtMarcados: [], txtStatus: "", txtError: "" };
+}
+function temasChipsHtml(temas) {
+  return temas.map(function (n) {
+    var tema = temaCompleto(n);
+    return "<span style=\"display:inline-block;margin:2px 4px 2px 0;" +
+      "padding:3px 9px;border-radius:999px;background:#e8eef7;" +
+      "color:#2456a6;font-size:13px;font-weight:700\">Tema " + n +
+      (tema ? " · " + esc(tema.titulo) : "") + "</span>";
+  }).join("");
+}
+function escucharLiteratura(texto, campo) {
+  if (!texto) {
+    toast("No hay nada que escuchar todavía en esta tarjeta.");
+    return;
+  }
+  stopAudio(true); stopSemana(true);
+  state.literatura[campo + "Error"] = "";
+  state.literatura[campo + "Status"] =
+    "Leyendo con tu voz en español elegida…";
+  render();
+  speakVoz(texto, function () {
+    state.literatura[campo + "Status"] = "Lectura terminada.";
+    render();
+  }, function (mensaje) {
+    state.literatura[campo + "Error"] = mensaje;
+    state.literatura[campo + "Status"] = "";
+    render();
+  });
+}
+function comparacionTextoEscucha(cmp, conCorrecciones) {
+  var partes = ["Literatura comparada. " + cmp.titulo + ". " +
+    cmp.eje,
+    "Semejanzas. " + cmp.semejanzas.join(" "),
+    "Diferencias. " + cmp.diferencias.join(" ")];
+  if (conCorrecciones) {
+    cmp.preguntas.forEach(function (p, i) {
+      partes.push("Pregunta de relación " + (i + 1) + ". " + p.q +
+        " Respuesta correcta: " + p.options[p.answer] + ". " +
+        p.explicacion);
+    });
+  }
+  partes.push("Pregunta de desarrollo corto. " + cmp.relacion.q +
+    " Puntos clave. " + cmp.relacion.puntos.join(". ") + ".");
+  return partes.join(" ");
+}
+function answerComparacion(qIndex, chosen) {
+  var lit = state.literatura;
+  var cmp = comparacionLit(lit.cmpId);
+  if (!cmp) return;
+  var pregunta = cmp.preguntas[qIndex];
+  if (!pregunta || lit.cmpAnswers[pregunta.id] !== undefined) return;
+  if (chosen < 0 || chosen >= pregunta.options.length) return;
+  if (state.studyLoading) {
+    lit.cmpError = "Espera un instante: estamos cargando tus datos " +
+      "de estudio cifrados; la respuesta no se ha registrado.";
+    render();
+    return;
+  }
+  lit.cmpAnswers[pregunta.id] = chosen;
+  lit.cmpError = "";
+  state.study = recordComparacion(state.study, pregunta.id,
+    chosen === pregunta.answer, nowIso());
+  persistStudy();
+  lit.cmpStatus = "✓ Respuesta corregida y registrada cifrada en " +
+    "este dispositivo.";
+  render();
+}
+function comparadaCard() {
+  var lit = state.literatura;
+  var cmp = comparacionLit(lit.cmpId) || COMPARACIONES[0];
+  var stats = literaturaStats().comparaciones;
+  var relacionGuardada = literaturaStats().relacion[cmp.id];
+  var html = "<section class=\"card\"><h3>🔀 Literatura comparada " +
+    "entre temas</h3>" +
+    "<p class=\"muted\">" + COMPARACIONES.length +
+    " comparaciones guiadas entre autores, obras, movimientos y " +
+    "temas de tus 48 temas completos, con semejanzas y diferencias, " +
+    (COMPARACIONES.length * 2) + " preguntas de relación corregidas " +
+    "al momento y una pregunta de desarrollo corto con puntos clave " +
+    "de autoevaluación por comparación. Todo se escucha con tu voz " +
+    "en español elegida.</p>" +
+    "<p class=\"muted\">Tu registro: " + stats.aciertos + " de " +
+    stats.vistas + " preguntas de relación acertadas · " +
+    stats.falladas.length + " pendientes de repasar.</p>" +
+    "<div class=\"form-grid\"><div class=\"field\">" +
+    "<label for=\"quizComparacion\">Comparación</label>" +
+    "<select id=\"quizComparacion\" style=\"font-size:16px;" +
+    "min-height:44px\">" +
+    COMPARACIONES.map(function (c) {
+      return "<option value=\"" + esc(c.id) + "\"" +
+        (c.id === cmp.id ? " selected" : "") + ">" +
+        esc(c.titulo) + " (temas " + c.temas.join(", ") +
+        ")</option>";
+    }).join("") + "</select></div></div>" +
+    "<h4>" + esc(cmp.titulo) + "</h4>" +
+    "<p>" + temasChipsHtml(cmp.temas) + "</p>" +
+    "<p style=\"font-size:16px;line-height:1.5\"><b>Eje de la " +
+    "comparación:</b> " + esc(cmp.eje) + "</p>" +
+    "<h4><b>Semejanzas</b></h4><ul>" +
+    cmp.semejanzas.map(function (s) {
+      return "<li style=\"margin:6px 0\">" + esc(s) + "</li>";
+    }).join("") + "</ul>" +
+    "<h4><b>Diferencias</b></h4><ul>" +
+    cmp.diferencias.map(function (s) {
+      return "<li style=\"margin:6px 0\">" + esc(s) + "</li>";
+    }).join("") + "</ul>" +
+    "<div class=\"toolbar\" style=\"flex-wrap:wrap;gap:8px\">" +
+    "<button type=\"button\" class=\"btn secondary\" " +
+    "data-quiz-action=\"cmp-escuchar\" style=\"min-height:44px\">" +
+    "🔊 Escuchar la comparación</button>" +
+    "<button type=\"button\" class=\"btn secondary\" " +
+    "data-quiz-action=\"cmp-escuchar-correcciones\" " +
+    "style=\"min-height:44px\">🔊 Escuchar preguntas y " +
+    "correcciones</button></div>";
+  if (lit.cmpError) {
+    html += "<p role=\"alert\" style=\"color:#7a2e22\">⚠️ " +
+      esc(lit.cmpError) + "</p>";
+  }
+  if (lit.cmpStatus) {
+    html += "<p class=\"muted\">" + esc(lit.cmpStatus) + "</p>";
+  }
+  html += "<h4 style=\"margin-top:14px\"><b>Preguntas de relación " +
+    "(corregidas al momento)</b></h4>";
+  cmp.preguntas.forEach(function (pregunta, qi) {
+    var chosen = lit.cmpAnswers[pregunta.id];
+    var answered = chosen !== undefined;
+    html += "<p style=\"font-size:16px;line-height:1.5;margin-top:" +
+      "12px\"><b>" + (qi + 1) + ". " + esc(pregunta.q) +
+      "</b></p><div class=\"list\">";
+    pregunta.options.forEach(function (op, i) {
+      var style = "text-align:left;justify-content:flex-start;" +
+        "width:100%;padding:13px 16px;font-size:15px;" +
+        "min-height:44px;";
+      var mark = "";
+      if (answered) {
+        if (i === pregunta.answer) {
+          style += "background:#dcead9;color:#2f5233;" +
+            "border:1px solid #9dbf9a;";
+          mark = " ✓";
+        } else if (i === chosen) {
+          style += "background:#f6dcd8;color:#7a2e22;" +
+            "border:1px solid #d9a49b;";
+          mark = " ✗";
+        } else style += "opacity:0.55;";
+      }
+      html += "<button type=\"button\" class=\"btn secondary " +
+        "quiz-option-btn\" data-quiz-cmp-option=\"" + qi + ":" + i +
+        "\" style=\"" + style + "\"" +
+        (answered ? " disabled" : "") + ">" + esc(op) + mark +
+        "</button>";
+    });
+    html += "</div>";
+    if (answered) {
+      html += "<p class=\"muted\" style=\"margin-top:10px\">" +
+        (chosen === pregunta.answer
+          ? "¡Correcto! "
+          : "La respuesta correcta era: «" +
+            esc(pregunta.options[pregunta.answer]) + "». ") +
+        esc(pregunta.explicacion) + "</p>";
+    }
+  });
+  html += "<h4 style=\"margin-top:16px\"><b>Desarrollo corto de " +
+    "relación</b></h4>" +
+    "<p style=\"font-size:16px;line-height:1.5\">" +
+    esc(cmp.relacion.q) + "</p>" +
+    "<div class=\"field\"><label for=\"quizCmpBorrador\">Tu " +
+    "borrador (solo en esta sesión, no se guarda)</label>" +
+    "<textarea id=\"quizCmpBorrador\" rows=\"4\" " +
+    "style=\"font-size:16px;min-height:44px\" placeholder=" +
+    "\"Escribe tu relación antes de ver los puntos clave…\">" +
+    esc(lit.cmpBorrador) + "</textarea></div>" +
+    "<div class=\"toolbar\" style=\"flex-wrap:wrap;gap:8px\">" +
+    "<button type=\"button\" class=\"btn secondary\" " +
+    "data-quiz-action=\"cmp-revelar\" style=\"min-height:44px\" " +
+    "aria-expanded=\"" + !!lit.cmpRevelado + "\">" +
+    (lit.cmpRevelado ? "Ocultar puntos clave"
+      : "Ver puntos clave de autoevaluación") + "</button></div>";
+  if (lit.cmpRevelado) {
+    html += "<div class=\"quiz-explanation\" style=\"margin-top:" +
+      "10px\"><p><b>Puntos clave: marca los que has incluido</b>" +
+      "</p>" +
+      cmp.relacion.puntos.map(function (punto, i) {
+        return "<label style=\"display:flex;gap:10px;align-items:" +
+          "flex-start;margin:10px 0;min-height:44px\">" +
+          "<input type=\"checkbox\" id=\"quizCmpPunto" + i +
+          "\" data-quiz-cmp-punto=\"" + i + "\"" +
+          (lit.cmpMarcados.indexOf(i) >= 0 ? " checked" : "") +
+          " style=\"width:22px;height:22px;flex:0 0 auto\">" +
+          "<span>" + esc(punto) + "</span></label>";
+      }).join("") +
+      "<div class=\"toolbar\" style=\"flex-wrap:wrap;gap:8px\">" +
+      "<button type=\"button\" class=\"btn primary\" " +
+      "data-quiz-action=\"cmp-guardar\" style=\"min-height:44px\">" +
+      "Guardar autoevaluación</button></div></div>";
+  }
+  if (relacionGuardada) {
+    html += "<p class=\"muted\" style=\"margin-top:10px\">" +
+      "Autoevaluación guardada cifrada: " +
+      relacionGuardada.puntos.length + " de " +
+      relacionGuardada.total + " puntos clave (nota orientativa " +
+      String(relacionGuardada.nota).replace(".", ",") +
+      " sobre 10).</p>";
+  }
+  return html + "</section>";
+}
+function textoBancoTextoEscucha(texto, conComentario) {
+  var partes = [texto.titulo + ", de " + texto.autor + ". " +
+    texto.localizacion + " " + texto.derechos + ".",
+    texto.texto.join(" ")];
+  if (conComentario) {
+    partes.push("Comentario modelo.",
+      "Localización. " + texto.comentario.localizacion,
+      "Tema. " + texto.comentario.tema,
+      "Estructura. " + texto.comentario.estructura,
+      "Recursos. " + texto.comentario.recursos,
+      "Relación con el tema de oposiciones. " +
+        texto.comentario.relacion,
+      "Puntos clave de autoevaluación. " +
+        texto.puntos.join(". ") + ".");
+  }
+  return partes.join(" ");
+}
+function bancoTextosCard() {
+  var lit = state.literatura;
+  var texto = textoBanco(lit.txtId) || TEXTOS_BANCO[0];
+  var guardado = literaturaStats().textos[texto.id];
+  var hechos = Object.keys(literaturaStats().textos).length;
+  var apartados = [
+    ["Localización", texto.comentario.localizacion],
+    ["Tema", texto.comentario.tema],
+    ["Estructura", texto.comentario.estructura],
+    ["Recursos", texto.comentario.recursos],
+    ["Relación con el tema de oposiciones",
+      texto.comentario.relacion]
+  ];
+  var html = "<section class=\"card\"><h3>📖 Banco de textos " +
+    "comentados</h3>" +
+    "<p class=\"muted\">" + TEXTOS_BANCO.length + " textos de " +
+    "autores de tu temario con comentario modelo por apartados " +
+    "(localización, tema, estructura, recursos y relación con el " +
+    "tema). Son textos de dominio público o, cuando el autor no " +
+    "es dominio público, se describen sin reproducirlos: ningún " +
+    "texto con derechos se reproduce extensamente y cada texto " +
+    "declara su situación. Todo se escucha con tu voz en español " +
+    "elegida.</p>" +
+    "<p class=\"muted\">Tu registro: " + hechos + " de " +
+    TEXTOS_BANCO.length + " textos con autoevaluación guardada." +
+    "</p>" +
+    "<div class=\"form-grid\"><div class=\"field\">" +
+    "<label for=\"quizTextoBanco\">Texto del banco</label>" +
+    "<select id=\"quizTextoBanco\" style=\"font-size:16px;" +
+    "min-height:44px\">" +
+    TEXTOS_BANCO.map(function (t) {
+      return "<option value=\"" + esc(t.id) + "\"" +
+        (t.id === texto.id ? " selected" : "") + ">" +
+        esc(t.titulo) + " · " + esc(t.autor) + " (temas " +
+        t.temas.join(", ") + ")</option>";
+    }).join("") + "</select></div></div>" +
+    "<p class=\"muted\"><b>" + esc(texto.titulo) + "</b> · " +
+    esc(texto.autor) + "<br>" + esc(texto.localizacion) + "</p>" +
+    "<p>" + temasChipsHtml(texto.temas) +
+    "<span style=\"display:inline-block;margin:2px 4px 2px 0;" +
+    "padding:3px 9px;border-radius:999px;background:#f3e8d8;" +
+    "color:#7a4a12;font-size:13px;font-weight:700\">" +
+    esc(texto.derechos) + "</span></p>" +
+    "<blockquote class=\"comentario-texto\">" +
+    texto.texto.map(function (linea) {
+      return linea.length > 120
+        ? "<p>" + esc(linea) + "</p>"
+        : esc(linea) + "<br>";
+    }).join("") + "</blockquote>" +
+    "<div class=\"toolbar\" style=\"flex-wrap:wrap;gap:8px\">" +
+    "<button type=\"button\" class=\"btn secondary\" " +
+    "data-quiz-action=\"txt-escuchar\" style=\"min-height:44px\">" +
+    "🔊 Escuchar el texto</button>" +
+    "<button type=\"button\" class=\"btn secondary\" " +
+    "data-quiz-action=\"txt-escuchar-comentario\" " +
+    "style=\"min-height:44px\">🔊 Escuchar texto y comentario" +
+    "</button>" +
+    "<button type=\"button\" class=\"btn secondary\" " +
+    "data-quiz-action=\"txt-revelar\" style=\"min-height:44px\" " +
+    "aria-expanded=\"" + !!lit.txtRevelado + "\">" +
+    (lit.txtRevelado ? "Ocultar comentario modelo"
+      : "Ver comentario modelo") + "</button></div>";
+  if (lit.txtError) {
+    html += "<p role=\"alert\" style=\"color:#7a2e22\">⚠️ " +
+      esc(lit.txtError) + "</p>";
+  }
+  if (lit.txtStatus) {
+    html += "<p class=\"muted\">" + esc(lit.txtStatus) + "</p>";
+  }
+  if (lit.txtRevelado) {
+    html += "<div class=\"quiz-explanation\" style=\"margin-top:" +
+      "12px\">" +
+      apartados.map(function (par) {
+        return "<p style=\"margin:10px 0\"><b>" + esc(par[0]) +
+          ".</b> " + esc(par[1]) + "</p>";
+      }).join("") +
+      "<p style=\"margin:12px 0 4px\"><b>Puntos clave: marca " +
+      "los que dominas</b></p>" +
+      texto.puntos.map(function (punto, i) {
+        return "<label style=\"display:flex;gap:10px;align-items:" +
+          "flex-start;margin:10px 0;min-height:44px\">" +
+          "<input type=\"checkbox\" id=\"quizTxtPunto" + i +
+          "\" data-quiz-txt-punto=\"" + i + "\"" +
+          (lit.txtMarcados.indexOf(i) >= 0 ? " checked" : "") +
+          " style=\"width:22px;height:22px;flex:0 0 auto\">" +
+          "<span>" + esc(punto) + "</span></label>";
+      }).join("") +
+      "<div class=\"toolbar\" style=\"flex-wrap:wrap;gap:8px\">" +
+      "<button type=\"button\" class=\"btn primary\" " +
+      "data-quiz-action=\"txt-guardar\" style=\"min-height:44px\">" +
+      "Guardar autoevaluación</button></div></div>";
+  }
+  if (guardado) {
+    html += "<p class=\"muted\" style=\"margin-top:10px\">" +
+      "Autoevaluación guardada cifrada: " +
+      guardado.puntos.length + " de " + guardado.total +
+      " puntos clave (nota orientativa " +
+      String(guardado.nota).replace(".", ",") + " sobre 10).</p>";
+  }
+  return html + "</section>";
+}
+function literaturaCards() {
+  return comparadaCard() + bancoTextosCard();
+}
+
 function lenguaCards() {
   return sintaxisCard() + morfologiaCard();
 }
@@ -8930,6 +10461,7 @@ function render() {
       html += desarrolloCard();
       html += vozCards();
       html += lenguaCards();
+      html += literaturaCards();
       html += comentarioCard();
       html += ortografiaCard();
       html += glosarioCard();
@@ -8945,7 +10477,7 @@ function render() {
         }).join("") + "</section>";
     }
     html += "<section class=\"card\"><h3>Privacidad</h3>" +
-      "<p class=\"muted\">El juego es solo tuyo y no sale de este dispositivo: tu lista de repaso de oposiciones (solo los identificadores de las preguntas falladas y cuántas veces), tu plan de estudio (progreso y tiempo por tema, historial de simulacros, tarjetas del glosario marcadas, fallos de ortografía, autoevaluación del comentario guiado, diario por días, racha y objetivo, partidas de ahorcado, autoevaluaciones de desarrollo y de examen oral, registro de dictado y sesiones de repaso en el coche —nunca audio ni transcripciones— y registro de lengua: oraciones de sintaxis completadas y ejercicios de morfología fallados) se guarda cifrado con tu clave, y las mejores puntuaciones se guardan sin cifrar en este dispositivo. " + esc(REVIEW_BACKUP_NOTE) + " Nada se envía a ningún servidor.</p></section>";
+      "<p class=\"muted\">El juego es solo tuyo y no sale de este dispositivo: tu lista de repaso de oposiciones (solo los identificadores de las preguntas falladas y cuántas veces), tu plan de estudio (progreso y tiempo por tema, historial de simulacros, tarjetas del glosario marcadas, fallos de ortografía, autoevaluación del comentario guiado, diario por días, racha y objetivo, partidas de ahorcado, autoevaluaciones de desarrollo y de examen oral, registro de dictado y sesiones de repaso en el coche —nunca audio ni transcripciones— registro de lengua: oraciones de sintaxis completadas y ejercicios de morfología fallados, y registro de literatura: preguntas de relación acertadas o falladas y puntos clave de comparaciones y textos comentados —nunca tus borradores—) se guarda cifrado con tu clave, y las mejores puntuaciones se guardan sin cifrar en este dispositivo. " + esc(REVIEW_BACKUP_NOTE) + " Nada se envía a ningún servidor.</p></section>";
     rootEl.innerHTML = html;
     return;
   }
@@ -9047,7 +10579,7 @@ function finish() {
 
 /* ---------- Eventos ---------- */
 function onClick(e) {
-  var t = e.target && e.target.closest ? e.target.closest("[data-quiz-option],[data-quiz-exam-option],[data-quiz-orto-option],[data-quiz-sintaxis-option],[data-quiz-morfo-option],[data-quiz-auto],[data-quiz-letra],[data-quiz-action],[data-quiz-mode]") : null;
+  var t = e.target && e.target.closest ? e.target.closest("[data-quiz-option],[data-quiz-exam-option],[data-quiz-orto-option],[data-quiz-sintaxis-option],[data-quiz-morfo-option],[data-quiz-cmp-option],[data-quiz-auto],[data-quiz-letra],[data-quiz-action],[data-quiz-mode]") : null;
   if (!t) return;
   var mode = t.getAttribute("data-quiz-mode");
   if (mode) {
@@ -9089,6 +10621,13 @@ function onClick(e) {
   if (morfoOption !== null && morfoOption !== undefined &&
       morfoOption !== "") {
     answerMorfologia(Number(morfoOption)); return;
+  }
+  var cmpOption = t.getAttribute("data-quiz-cmp-option");
+  if (cmpOption !== null && cmpOption !== undefined &&
+      cmpOption !== "") {
+    var partesCmp = String(cmpOption).split(":");
+    answerComparacion(Number(partesCmp[0]), Number(partesCmp[1]));
+    return;
   }
   var letra = t.getAttribute("data-quiz-letra");
   if (letra) { guessAhorcado(letra); return; }
@@ -9343,6 +10882,87 @@ function onClick(e) {
     render();
     return;
   }
+  if (action === "cmp-escuchar" ||
+      action === "cmp-escuchar-correcciones" ||
+      action === "cmp-revelar" || action === "cmp-guardar") {
+    var litCmp = state.literatura;
+    var cmpActual = comparacionLit(litCmp.cmpId) ||
+      COMPARACIONES[0];
+    if (action === "cmp-escuchar") {
+      escucharLiteratura(
+        comparacionTextoEscucha(cmpActual, false), "cmp");
+    } else if (action === "cmp-escuchar-correcciones") {
+      var sinResponder = cmpActual.preguntas.some(function (p) {
+        return litCmp.cmpAnswers[p.id] === undefined;
+      });
+      if (sinResponder) {
+        litCmp.cmpError = "Responde primero las dos preguntas de " +
+          "relación: así la escucha de correcciones no te da las " +
+          "respuestas antes de intentarlo.";
+        render();
+      } else {
+        escucharLiteratura(
+          comparacionTextoEscucha(cmpActual, true), "cmp");
+      }
+    } else if (action === "cmp-revelar") {
+      litCmp.cmpRevelado = !litCmp.cmpRevelado;
+      render();
+    } else {
+      if (state.studyLoading) {
+        litCmp.cmpError = "Espera un instante: estamos cargando " +
+          "tus datos de estudio cifrados; la autoevaluación no " +
+          "se ha guardado.";
+        render(); return;
+      }
+      state.study = recordRelacion(state.study, cmpActual.id,
+        litCmp.cmpMarcados, nowIso());
+      persistStudy();
+      var regCmp = state.study.literatura.relacion[cmpActual.id];
+      litCmp.cmpStatus = "✓ Autoevaluación guardada cifrada: " +
+        regCmp.puntos.length + " de " + regCmp.total +
+        " puntos clave (nota orientativa " +
+        String(regCmp.nota).replace(".", ",") + " sobre 10).";
+      litCmp.cmpError = "";
+      toast(litCmp.cmpStatus);
+      render();
+    }
+    return;
+  }
+  if (action === "txt-escuchar" ||
+      action === "txt-escuchar-comentario" ||
+      action === "txt-revelar" || action === "txt-guardar") {
+    var litTxt = state.literatura;
+    var txtActual = textoBanco(litTxt.txtId) || TEXTOS_BANCO[0];
+    if (action === "txt-escuchar") {
+      escucharLiteratura(
+        textoBancoTextoEscucha(txtActual, false), "txt");
+    } else if (action === "txt-escuchar-comentario") {
+      escucharLiteratura(
+        textoBancoTextoEscucha(txtActual, true), "txt");
+    } else if (action === "txt-revelar") {
+      litTxt.txtRevelado = !litTxt.txtRevelado;
+      render();
+    } else {
+      if (state.studyLoading) {
+        litTxt.txtError = "Espera un instante: estamos cargando " +
+          "tus datos de estudio cifrados; la autoevaluación no " +
+          "se ha guardado.";
+        render(); return;
+      }
+      state.study = recordTextoBanco(state.study, txtActual.id,
+        litTxt.txtMarcados, nowIso());
+      persistStudy();
+      var regTxt = state.study.literatura.textos[txtActual.id];
+      litTxt.txtStatus = "✓ Autoevaluación guardada cifrada: " +
+        regTxt.puntos.length + " de " + regTxt.total +
+        " puntos clave (nota orientativa " +
+        String(regTxt.nota).replace(".", ",") + " sobre 10).";
+      litTxt.txtError = "";
+      toast(litTxt.txtStatus);
+      render();
+    }
+    return;
+  }
   if (action === "oral-start") { startOral(); return; }
   if (action === "oral-repetir") { oralEscucharPregunta(); return; }
   if (action === "oral-reconocer") { oralReconocer(); return; }
@@ -9519,6 +11139,43 @@ function onClick(e) {
 function onChange(e) {
   var t = e.target;
   if (!t) return;
+  if (t.id === "quizComparacion") {
+    if (!comparacionLit(t.value)) return;
+    var litSel = state.literatura;
+    litSel.cmpId = t.value;
+    litSel.cmpAnswers = {};
+    litSel.cmpRevelado = false;
+    litSel.cmpMarcados = [];
+    litSel.cmpBorrador = "";
+    litSel.cmpStatus = "";
+    litSel.cmpError = "";
+    render(); return;
+  }
+  if (t.id === "quizTextoBanco") {
+    if (!textoBanco(t.value)) return;
+    var litTxtSel = state.literatura;
+    litTxtSel.txtId = t.value;
+    litTxtSel.txtRevelado = false;
+    litTxtSel.txtMarcados = [];
+    litTxtSel.txtStatus = "";
+    litTxtSel.txtError = "";
+    render(); return;
+  }
+  if (/^quizCmpPunto\d+$/.test(t.id || "") ||
+      /^quizTxtPunto\d+$/.test(t.id || "")) {
+    var esCmp = t.id.indexOf("quizCmpPunto") === 0;
+    var puntoLit = Number(t.id.replace(
+      esCmp ? "quizCmpPunto" : "quizTxtPunto", ""));
+    var marcadosLit = (esCmp ? state.literatura.cmpMarcados
+      : state.literatura.txtMarcados).slice();
+    var posLit = marcadosLit.indexOf(puntoLit);
+    if (t.checked && posLit < 0) marcadosLit.push(puntoLit);
+    if (!t.checked && posLit >= 0) marcadosLit.splice(posLit, 1);
+    marcadosLit.sort(function (a, b) { return a - b; });
+    if (esCmp) state.literatura.cmpMarcados = marcadosLit;
+    else state.literatura.txtMarcados = marcadosLit;
+    return;
+  }
   if (t.id === "quizSintaxisNivel") {
     if (["todos", "1", "2", "3"].indexOf(t.value) < 0) return;
     state.lengua.sintaxis.nivel = t.value;
@@ -9770,7 +11427,10 @@ function onChange(e) {
 function onInput(e) {
   var t = e.target;
   if (!t) return;
-  if (t.id === "quizDictadoEscrito") {
+  if (t.id === "quizCmpBorrador") {
+    state.literatura.cmpBorrador =
+      String(t.value || "").slice(0, 6000);
+  } else if (t.id === "quizDictadoEscrito") {
     state.voz.dictado.escrito = String(t.value || "").slice(0, 600);
   } else if (t.id === "quizDesarrolloDraft") {
     state.desarrollo.borrador = String(t.value || "").slice(0, 6000);
@@ -9847,6 +11507,7 @@ function mount(root, deps) {
   stopSemana(true);
   state.semana = { playing: false, status: "", error: "" };
   state.exportStatus = "";
+  state.literatura = literaturaEstadoInicial();
   resetDesarrollo(false);
   if (state.studyTimer.running) flushStudyTimer(false);
   stopStudyInterval();
@@ -10026,6 +11687,11 @@ window.MiDiaQuiz = Object.freeze({
   morfologiaCatLabel: morfologiaCatLabel,
   recordSintaxis: recordSintaxis,
   recordMorfologia: recordMorfologia,
+  comparacionLit: comparacionLit,
+  textoBanco: textoBanco,
+  recordComparacion: recordComparacion,
+  recordRelacion: recordRelacion,
+  recordTextoBanco: recordTextoBanco,
   dayKeyFromIso: dayKeyFromIso,
   shiftDayKey: shiftDayKey,
   REVIEW_BACKUP_NOTE: REVIEW_BACKUP_NOTE,
@@ -10046,6 +11712,7 @@ window.MiDiaQuiz = Object.freeze({
     SECCIONES_TEMAS: SECCIONES_TEMAS,
     SECCIONES_EXTRA: SECCIONES_EXTRA,
     SINTAXIS: SINTAXIS, MORFOLOGIA: MORFOLOGIA,
+    COMPARACIONES: COMPARACIONES, TEXTOS_BANCO: TEXTOS_BANCO,
     MORFOLOGIA_CATS: MORFOLOGIA_CATS,
     mismaReferencia: mismaReferencia }
 });
