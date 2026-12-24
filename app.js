@@ -1,6 +1,6 @@
 "use strict";
 (() => {
-const APP_BUILD="2.0.0-test.140";
+const APP_BUILD="2.0.0-test.141";
 let updateAvailableBuild=null,updateDismissed=false;
 /* Festivos calculados por año (test.106): year.js reproduce la lista oficial 2027 y calcula otros años declarándolo. */
 const officialHolidays2027=globalThis.MiDiaYear?globalThis.MiDiaYear.holidaysForYear(2027):[];
@@ -3185,6 +3185,9 @@ function advisorNextTip(){
    reales de la versión nueva. Se guarda la última versión vista en local. */
 let releaseNotesOpen=false;
 const RELEASE_NOTES=[
+"🎙️ Examen oral: en Quiz → Oposiciones, la app te pregunta en voz alta una pregunta de desarrollo de tus temas completos (del tema que elijas o al azar entre los 48), respondes hablando y después ves y escuchas la respuesta modelo y sus puntos clave para autoevaluarte. Si tu navegador ofrece reconocimiento de voz, puedes ver tu respuesta transcrita solo en pantalla —la app te avisa antes de que ese reconocimiento es del sistema y podría procesar el audio fuera de la app— o responder sin transcripción; si no lo ofrece, te lo declara y la autoevaluación funciona igual. Nunca se graba ni se guarda tu audio ni la transcripción.",
+"✍️ Dictado corregido al momento: la app te dicta frases tal cual de los resúmenes de tus temas (439, sin cifras ambiguas) o palabras del banco de ortografía (63), escribes y te corrige al momento marcando cada diferencia de tilde, palabra o puntuación con su explicación. Puedes repetir el dictado, también despacio.",
+"🚗 Repaso en el coche: todo por voz sin tocar la pantalla. Lee la pregunta con sus opciones, espera tu pausa (10-30 segundos) para que respondas en voz alta y lee la respuesta correcta con su justificación, siguiendo solo con la siguiente. Comandos de voz opcionales en la pausa («respuesta», «siguiente», «repite», «para») si tu navegador ofrece reconocimiento. Prepara el repaso antes de arrancar, deja la pantalla desbloqueada y no la toques conduciendo: si bloqueas la pantalla, iOS puede pausar la voz.",
 "🎓 Estudiar el tema a fondo, lote E final: las diez secciones de estudio por tema llegan a los temas 62, 63, 64, 66, 67, 68, 69 y 72, que se suman a los de los lotes A, B, C y D. Ya están los 48 temas recibidos completos a fondo en Quiz → Oposiciones: esquema visual, línea de tiempo con las fechas que constan en tu resumen, mapa de conceptos enlazados, preguntas probables orientativas, errores típicos con cómo evitarlos, citas imprescindibles tal como constan, relación con otros temas, aplicación al aula como propuestas, repaso exprés de cinco minutos escuchable y tarjetas relámpago.",
 "✅ Ningún tema completo queda en preparación: los 48 recibidos tienen sus diez secciones. Los 24 temas aún no recibidos (3, 12, 13, 14, 21-29, 31, 38, 42-47, 65, 70 y 71) entrarán cuando los pases, con el mismo patrón y sin inventarlos. Si un tema no da para una sección sin inventarla, la propia app lo declara: en los temas 64, 67 y 72 las citas se completan con referencias tal como constan, declaradas como referencias y no como citas literales, y en los temas 64 y 67 los errores típicos son los que constan en sus explicaciones (5 y 7), sin rellenar.",
 "🪢 Ahorcado y vocabulario de tus temas: en Quiz → Oposiciones, palabras derivadas solo de tus temas completos (autores y obras de tus referencias y conceptos de tu desarrollo), con pista del tema, 6 fallos y corrección con la referencia o los puntos clave tal como constan.",

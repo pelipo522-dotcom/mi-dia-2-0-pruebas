@@ -380,22 +380,22 @@ test("escuchar pantalla: límites declarados y bóveda excluida", () => {
     "sin diálogos nativos en quiz");
 });
 
-test("versión test.140, SW v210 y pins coherentes", () => {
-  assert.ok(app.includes('APP_BUILD="2.0.0-test.140"'));
+test("versión test.141, SW v211 y pins coherentes", () => {
+  assert.ok(app.includes('APP_BUILD="2.0.0-test.141"'));
   assert.ok(app.includes("Ahorcado y vocabulario de tus temas"),
     "novedades de la versión");
   assert.ok(app.includes("Escuchar esta pantalla"));
-  assert.match(sw, /mi-dia-2-0-v210/);
-  assert.ok(index.includes("quiz.js?v=35"));
-  assert.ok(index.includes("app.js?v=166"));
+  assert.match(sw, /mi-dia-2-0-v211/);
+  assert.ok(index.includes("quiz.js?v=36"));
+  assert.ok(index.includes("app.js?v=167"));
   assert.ok(index.includes("styles.css?v=68"));
-  assert.ok(sw.includes('"./quiz.js?v=35"'));
-  assert.ok(sw.includes('"./app.js?v=166"'));
+  assert.ok(sw.includes('"./quiz.js?v=36"'));
+  assert.ok(sw.includes('"./app.js?v=167"'));
   assert.ok(sw.includes('"./styles.css?v=68"'));
-  assert.ok(release.includes("Build: 2.0.0-test.140"));
+  assert.ok(release.includes("Build: 2.0.0-test.141"));
   assert.ok(release.includes("Ahorcado y vocabulario"));
   assert.ok(release.includes("resumen semanal"));
   assert.ok(release.includes("Escuchar esta pantalla"));
-  assert.ok(release.includes("Service Worker actualizado a v210"));
+  assert.ok(release.includes("Service Worker actualizado a v211"));
   assert.ok(release.includes("actualización desde test.134"));
 });
