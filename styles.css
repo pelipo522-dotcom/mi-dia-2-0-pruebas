@@ -1489,3 +1489,32 @@ body.dark .esquema-nodo{box-shadow:inset 4px 0 0 #f2a56b}
  .ahorcado-palabra{font-size:24px}
  .listen-screen-bar .toolbar .btn{flex:1 1 40%}
 }
+
+/* Estudiar el tema a fondo: diez secciones por tema (test.136).
+   Tarjeta destacada, apartados en negrita y referencias en color
+   como los resúmenes; claro y oscuro; controles >=44px. */
+.estudio-tema-card{border:2px solid #b34724;background:linear-gradient(180deg,rgba(179,71,36,.08),transparent 240px),var(--surface)}
+body.dark .estudio-tema-card{border-color:#f2a56b;background:linear-gradient(180deg,rgba(242,165,107,.12),transparent 240px),var(--surface)}
+.estudio-tema-titulo{font-size:21px!important;line-height:1.3}
+.seccion-tema{border:1px solid var(--line);border-radius:14px;padding:6px 14px;margin:10px 0;background:var(--surface)}
+.seccion-tema>summary{padding:10px 2px;font-size:16px;line-height:1.4}
+.seccion-tema-cuerpo{padding:2px 0 12px}
+.seccion-lista{margin:8px 0;padding-left:22px;font-size:14px;line-height:1.65}
+.seccion-lista li{margin:4px 0;overflow-wrap:anywhere}
+.linea-tiempo{margin:8px 0;padding-left:22px;border-left:3px solid #b34724;font-size:14px;line-height:1.65}
+body.dark .linea-tiempo{border-left-color:#f2a56b}
+.linea-tiempo li{margin:8px 0;overflow-wrap:anywhere}
+.mapa-conceptos{display:grid;gap:8px;margin-top:10px}
+.mapa-nodo{padding:8px 12px;border-radius:12px;box-shadow:inset 4px 0 0 #b34724;background:var(--surface2)}
+body.dark .mapa-nodo{box-shadow:inset 4px 0 0 #f2a56b}
+.mapa-enlace{margin:6px 0 2px;font-size:13px;color:var(--muted)}
+.seccion-error{border-top:1px solid var(--line);padding:8px 0}
+.seccion-error p{margin:6px 0;font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+.seccion-cita{margin:12px 0;padding:12px 16px;border-left:4px solid #b34724;background:var(--surface2);border-radius:0 14px 14px 0}
+body.dark .seccion-cita{border-left-color:#f2a56b}
+.seccion-cita p{margin:0 0 8px;font-size:15px;line-height:1.65;overflow-wrap:anywhere}
+.seccion-cita p:last-child{margin-bottom:0}
+@media(max-width:650px){
+ .seccion-tema{padding:4px 10px}
+ .linea-tiempo{padding-left:16px}
+}
