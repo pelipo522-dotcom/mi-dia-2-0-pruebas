@@ -118,7 +118,15 @@
    flojo, PDF imprimible de esquemas y resúmenes por tema, bloque
    o todos, cuaderno de errores exportable y penalización
    configurable del simulacro con nota sobre 10 recalculada (las
-   blancas no penalizan). Todo local y cifrado como el resto. */
+   blancas no penalizan). Todo local y cifrado como el resto.
+   Modo tribunal (test.145): exposición oral cronometrada de un tema
+   entero como la prueba real —tema elegido de los 48 completos o
+   sorteado, preparación y exposición configurables, guion del
+   esquema visible al preparar y ocultable al exponer, avisos de
+   tiempo (mitad, 5 minutos y último minuto) y autoevaluación final
+   por apartados y puntos clave—. El intento se registra cifrado en
+   el mismo guardado local (campo opcional tribunal); las notas de
+   preparación viven solo en la sesión y no se guardan. */
 (function () {
 "use strict";
 
@@ -2083,6 +2091,12 @@ function normalizeStudyData(data) {
      simulacro. Campos OPCIONALES como voz/lengua/literatura: los
      datos de test.143 no los traen y no se añaden hasta que Josemi
      fija la fecha o elige penalización. */
+  /* test.145: modo tribunal. Campo OPCIONAL como calendario: los
+     datos de test.144 no lo traen y no se añade hasta que Josemi
+     guarda su primer intento. Solo tema, tiempos, nota orientativa
+     y valoración por apartado: nunca notas ni audio. */
+  var tribunal = normalizarTribunal(data.tribunal);
+  if (tribunal) out.tribunal = tribunal;
   var calendario = normalizarCalendario(data.calendario);
   if (calendario) out.calendario = calendario;
   var penGuardada = penalizacionValida(data.penalizacion);
@@ -6810,6 +6824,185 @@ function cuadernoErroresTexto(review, iso) {
   return lineas.join("\n");
 }
 
+
+/* ---------- Modo tribunal (test.145): exposición oral de un tema
+   entero como la prueba real. Funciones puras. El guion sale del
+   esquema ya generado de cada tema completo (apartados en orden con
+   sus ideas clave); la autoevaluación marca esos puntos clave y
+   valora cada apartado. El registro vive cifrado en el plan
+   (campo opcional tribunal): tema, tiempos, nota orientativa,
+   consultas del guion durante la exposición y valoración por
+   apartado. Las notas de preparación no se guardan nunca. */
+
+var TRIBUNAL_PREP_MINUTOS = [0, 5, 10, 15, 20, 30, 45, 60];
+var TRIBUNAL_EXPO_MINUTOS = [10, 15, 20, 25, 30, 35, 40, 45, 60];
+var TRIBUNAL_VALORES = ["bien", "media", "repasar"];
+
+function tribunalMinutosValidos(valor, lista, defecto) {
+  var n = Number(valor);
+  return lista.indexOf(n) >= 0 ? n : defecto;
+}
+
+/* Sortea un tema entre los 48 completos (nunca uno no recibido). */
+function pickTribunalTema(rng) {
+  var numeros = temasCompletosNumeros();
+  var random = typeof rng === "function" ? rng : Math.random;
+  var i = Math.floor(random() * numeros.length);
+  if (!Number.isFinite(i) || i < 0) i = 0;
+  if (i >= numeros.length) i = numeros.length - 1;
+  return numeros[i];
+}
+
+/* Guion de exposición de un tema: apartados del esquema en su
+   orden, cada uno con sus ideas clave como puntos a cubrir. */
+function guionTribunal(numero) {
+  var esquema = esquemaTema(numero);
+  if (!esquema) return null;
+  var apartados = esquema.secciones.map(function (seccion, i) {
+    var puntos = seccion.ideas.slice();
+    if (!puntos.length) {
+      /* Apartado padre sin idea propia en el esquema: su punto
+         clave es desarrollar sus subapartados en orden. */
+      var subs = [];
+      for (var j = i + 1; j < esquema.secciones.length; j++) {
+        if (esquema.secciones[j].nivel <= seccion.nivel) break;
+        if (esquema.secciones[j].nivel === seccion.nivel + 1) {
+          subs.push(esquema.secciones[j].titulo);
+        }
+      }
+      puntos.push(subs.length
+        ? "Desarrolla sus subapartados en orden: " +
+          subs.join(" ")
+        : "Desarrolla este apartado con un autor o un ejemplo " +
+          "de tu tema.");
+    }
+    return { titulo: seccion.titulo, nivel: seccion.nivel,
+      puntos: puntos };
+  });
+  var total = 0;
+  apartados.forEach(function (a) { total += a.puntos.length; });
+  return { numero: esquema.numero, titulo: esquema.titulo,
+    apartados: apartados, puntosTotal: total };
+}
+
+function normalizarTribunal(raw) {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  if (!Array.isArray(raw.intentos)) return null;
+  var intentos = [];
+  raw.intentos.forEach(function (entry) {
+    if (!entry || typeof entry !== "object") return;
+    var tema = temaCompleto(Number(entry.tema));
+    if (!tema) return;
+    var apartados = [];
+    if (Array.isArray(entry.apartados)) {
+      entry.apartados.slice(0, 40).forEach(function (a) {
+        if (!a || typeof a !== "object") return;
+        var total = studyInt(a.total, 20);
+        apartados.push({
+          titulo: typeof a.titulo === "string"
+            ? a.titulo.slice(0, 160) : "",
+          valor: TRIBUNAL_VALORES.indexOf(a.valor) >= 0
+            ? a.valor : "media",
+          puntos: Math.min(studyInt(a.puntos, 20), total),
+          total: total
+        });
+      });
+    }
+    var puntosTotal = studyInt(entry.puntosTotal, 200);
+    var puntosMarcados = Math.min(
+      studyInt(entry.puntosMarcados, 200), puntosTotal);
+    intentos.push({
+      date: typeof entry.date === "string"
+        ? entry.date.slice(0, 30) : "",
+      tema: tema.numero,
+      aleatorio: entry.aleatorio === true,
+      prepMin: tribunalMinutosValidos(
+        entry.prepMin, TRIBUNAL_PREP_MINUTOS, 15),
+      expoMin: tribunalMinutosValidos(
+        entry.expoMin, TRIBUNAL_EXPO_MINUTOS, 30),
+      prepSegundos: studyInt(entry.prepSegundos, 86400),
+      expoSegundos: studyInt(entry.expoSegundos, 86400),
+      completada: entry.completada === true,
+      consultasGuion: studyInt(entry.consultasGuion, 1000),
+      puntosMarcados: puntosMarcados,
+      puntosTotal: puntosTotal,
+      nota: puntosTotal
+        ? Math.round((puntosMarcados / puntosTotal) * 100) / 10 : 0,
+      apartados: apartados
+    });
+  });
+  intentos = intentos.slice(-50);
+  return intentos.length ? { intentos: intentos } : null;
+}
+
+/* Registra un intento de tribunal ya autoevaluado. La nota se
+   recalcula desde los puntos marcados: es orientativa, no una
+   calificación del tribunal. */
+function recordTribunal(data, entry, iso) {
+  var out = normalizeStudyData(data);
+  var limpio = normalizarTribunal({ intentos: [
+    Object.assign({}, entry || {}, {
+      date: typeof iso === "string" && iso
+        ? iso : (entry && entry.date) || ""
+    })] });
+  if (!limpio) return out;
+  var intentos = out.tribunal ? out.tribunal.intentos.slice() : [];
+  intentos.push(limpio.intentos[0]);
+  out.tribunal = normalizarTribunal({ intentos: intentos });
+  touchDiario(out, iso, { actividad: 1,
+    tema: limpio.intentos[0].tema });
+  return out;
+}
+
+/* Resumen del historial de tribunal para la tarjeta y para el
+   repaso de última semana: intentos, notas y apartados que más
+   veces quedaron «a repasar», sin inventar nada si no hay datos. */
+function tribunalResumen(data) {
+  var study = normalizeStudyData(data);
+  var intentos = study.tribunal ? study.tribunal.intentos : [];
+  if (!intentos.length) {
+    return { hayDatos: false, intentos: 0, ultimaNota: null,
+      mejorNota: null, mediaNota: null, ultimo: null,
+      apartadosFlojos: [], temasFlojos: [] };
+  }
+  var suma = 0, mejor = 0;
+  var flojosMap = {}, temasMap = {};
+  intentos.forEach(function (intento) {
+    suma += intento.nota;
+    if (intento.nota > mejor) mejor = intento.nota;
+    intento.apartados.forEach(function (a) {
+      if (a.valor !== "repasar") return;
+      var clave = intento.tema + "|" + a.titulo;
+      if (!flojosMap[clave]) {
+        flojosMap[clave] = { tema: intento.tema,
+          titulo: a.titulo, veces: 0 };
+      }
+      flojosMap[clave].veces += 1;
+      temasMap[intento.tema] = (temasMap[intento.tema] || 0) + 1;
+    });
+  });
+  var ultimo = intentos[intentos.length - 1];
+  return {
+    hayDatos: true,
+    intentos: intentos.length,
+    ultimaNota: ultimo.nota,
+    mejorNota: mejor,
+    mediaNota: Math.round((suma / intentos.length) * 10) / 10,
+    ultimo: ultimo,
+    apartadosFlojos: Object.keys(flojosMap).map(function (clave) {
+      return flojosMap[clave];
+    }).sort(function (a, b) {
+      return b.veces - a.veces || a.tema - b.tema;
+    }).slice(0, 10),
+    temasFlojos: Object.keys(temasMap).map(function (key) {
+      return { tema: Number(key), apartadosRepasar: temasMap[key] };
+    }).sort(function (a, b) {
+      return b.apartadosRepasar - a.apartadosRepasar ||
+        a.tema - b.tema;
+    })
+  };
+}
+
 /* ---------- PDF imprimible de texto (test.144) ----------
    Generador propio, sin dependencias ni red: páginas A4 con texto
    seleccionable y buscable (Helvetica), a partir de bloques
@@ -7145,6 +7338,7 @@ state.lengua = { sintaxis: sintaxisEstadoInicial(),
   morfologia: morfologiaEstadoInicial() };
 state.literatura = literaturaEstadoInicial();
 state.final144 = final144EstadoInicial();
+state.tribunal = tribunalEstadoInicial();
 state.filtroFalladas = null;
 state.filtroEtiqueta = "";
 var reviewWriteChain = Promise.resolve();
@@ -11855,6 +12049,458 @@ function repasarFiltroAccion(filtro, etiqueta) {
   render();
 }
 
+
+/* ---------- Modo tribunal (test.145): interfaz ---------- */
+var tribunalTimerId = null;
+function tribunalEstadoInicial() {
+  return { tema: 0, numero: 0, aleatorio: false,
+    prepMin: 15, expoMin: 30, fase: "inicio",
+    guionVisible: true, borrador: "",
+    deadline: 0, leftSeconds: 0, paused: false, running: false,
+    avisos: {}, aviso: "", prepSegundos: 0, expoSegundos: 0,
+    consultasGuion: 0, marcados: {}, valores: {},
+    status: "", error: "", guardado: "" };
+}
+function stopTribunalTimer() {
+  if (tribunalTimerId !== null &&
+      typeof clearInterval !== "undefined") {
+    clearInterval(tribunalTimerId);
+  }
+  tribunalTimerId = null;
+}
+function tribunalLeftSeconds() {
+  var tb = state.tribunal;
+  if (tb.running) {
+    return Math.max(0, Math.round((tb.deadline - Date.now()) / 1000));
+  }
+  return tb.leftSeconds;
+}
+function tribunalClockText() {
+  var tb = state.tribunal;
+  if (tb.fase === "preparacion") {
+    return "⏱ Preparación: quedan " +
+      formatClock(tribunalLeftSeconds());
+  }
+  if (tb.fase === "exposicion") {
+    return "⏱ Exposición: quedan " +
+      formatClock(tribunalLeftSeconds());
+  }
+  return "";
+}
+function tribunalGuionHtml(numero, conPuntos) {
+  var guion = guionTribunal(numero);
+  if (!guion) return "";
+  var html = "<div class=\"esquema-arbol\">";
+  guion.apartados.forEach(function (apartado, i) {
+    html += "<div class=\"esquema-nodo esquema-nivel-" +
+      apartado.nivel + (apartado.nivel === 0
+        ? " esquema-nodo-clave" : "") + "\">" +
+      "<h4 class=\"resumen-apartado esquema-apartado\">" +
+      esc(apartado.titulo) + "</h4>";
+    if (apartado.puntos.length) {
+      html += "<ul class=\"esquema-ideas\">" +
+        apartado.puntos.map(function (punto, j) {
+          if (!conPuntos) return "<li>" + esc(punto) + "</li>";
+          var clave = i + "-" + j;
+          return "<li><label style=\"display:flex;gap:10px;" +
+            "align-items:flex-start;min-height:44px;padding:6px 0\">" +
+            "<input type=\"checkbox\" id=\"quizTribunalPunto" +
+            i + "-" + j + "\" style=\"width:24px;height:24px;" +
+            "flex:none\"" +
+            (state.tribunal.marcados[clave] ? " checked" : "") +
+            "><span>" + esc(punto) + "</span></label></li>";
+        }).join("") + "</ul>";
+    }
+    if (conPuntos) {
+      var valor = state.tribunal.valores[i] || "media";
+      html += "<div class=\"field\"><label for=\"quizTribunalValor" +
+        i + "\">¿Cómo te ha salido este apartado?</label>" +
+        "<select id=\"quizTribunalValor" + i +
+        "\" style=\"font-size:16px;min-height:44px\">" +
+        [["bien", "Bien, lo domino"],
+         ["media", "Regular, con dudas"],
+         ["repasar", "A repasar, flojo"]].map(function (op) {
+          return "<option value=\"" + op[0] + "\"" +
+            (valor === op[0] ? " selected" : "") + ">" +
+            op[1] + "</option>";
+        }).join("") + "</select></div>";
+    }
+    html += "</div>";
+  });
+  return html + "</div>";
+}
+function tribunalNotaActual() {
+  var guion = guionTribunal(state.tribunal.numero);
+  if (!guion || !guion.puntosTotal) {
+    return { marcados: 0, total: 0, nota: 0 };
+  }
+  var marcados = Object.keys(state.tribunal.marcados).filter(
+    function (clave) { return state.tribunal.marcados[clave]; }
+  ).length;
+  marcados = Math.min(marcados, guion.puntosTotal);
+  return { marcados: marcados, total: guion.puntosTotal,
+    nota: Math.round((marcados / guion.puntosTotal) * 100) / 10 };
+}
+function tribunalCard() {
+  var tb = state.tribunal;
+  var resumen = tribunalResumen(state.study);
+  var html = "<section class=\"card tribunal-card\">" +
+    "<h3>🎓 Modo tribunal: exposición oral de un tema entero</h3>" +
+    "<p class=\"muted\">Como la prueba real: eliges un tema de " +
+    "los <b>48 completos</b> o dejas que se sortee, te preparas " +
+    "con el guion del esquema a la vista y expones en voz alta " +
+    "con el guion <b>oculto</b> (puedes mostrarlo si lo " +
+    "necesitas; las consultas quedan registradas en el intento). " +
+    "Avisos a mitad de tiempo, a 5 minutos y en el último " +
+    "minuto. Al terminar te autoevalúas por apartados y puntos " +
+    "clave y el intento se guarda cifrado solo en tu " +
+    "dispositivo; tus notas de preparación viven solo en esta " +
+    "sesión y no se guardan.</p>";
+  if (tb.error) {
+    html += "<p role=\"alert\">⚠️ " + esc(tb.error) + "</p>";
+  }
+  if (tb.fase === "inicio") {
+    html += "<div class=\"form-grid\">" +
+      "<div class=\"field\"><label for=\"quizTribunalTema\">" +
+      "Tema a exponer</label><select id=\"quizTribunalTema\" " +
+      "style=\"font-size:16px;min-height:44px\">" +
+      "<option value=\"0\"" + (tb.tema === 0 ? " selected" : "") +
+      ">🎲 Tema aleatorio de los 48 completos</option>" +
+      temaCompletoOptions(tb.tema || 1).replace(
+        tb.tema ? "" : " selected", "") +
+      "</select></div>" +
+      "<div class=\"field\"><label for=\"quizTribunalPrep\">" +
+      "Tiempo de preparación</label><select id=\"quizTribunalPrep\" " +
+      "style=\"font-size:16px;min-height:44px\">" +
+      TRIBUNAL_PREP_MINUTOS.map(function (m) {
+        return "<option value=\"" + m + "\"" +
+          (tb.prepMin === m ? " selected" : "") + ">" +
+          (m === 0 ? "Sin preparación (directo a exponer)"
+            : m + " minutos") + "</option>";
+      }).join("") + "</select></div>" +
+      "<div class=\"field\"><label for=\"quizTribunalExpo\">" +
+      "Tiempo de exposición</label><select id=\"quizTribunalExpo\" " +
+      "style=\"font-size:16px;min-height:44px\">" +
+      TRIBUNAL_EXPO_MINUTOS.map(function (m) {
+        return "<option value=\"" + m + "\"" +
+          (tb.expoMin === m ? " selected" : "") + ">" + m +
+          " minutos</option>";
+      }).join("") + "</select></div></div>" +
+      "<div class=\"toolbar\" style=\"flex-wrap:wrap;gap:8px\">" +
+      "<button type=\"button\" class=\"btn primary\" " +
+      "data-quiz-action=\"tribunal-start\" " +
+      "style=\"min-height:44px\">" +
+      (tb.tema === 0 ? "🎲 Sortear tema y empezar"
+        : "Empezar el tribunal") + "</button></div>";
+    if (resumen.hayDatos) {
+      var ultimo = resumen.ultimo;
+      html += "<p class=\"muted\" style=\"margin-top:12px\">" +
+        "Intentos guardados: <b>" + resumen.intentos +
+        "</b> · nota orientativa media " +
+        String(resumen.mediaNota).replace(".", ",") +
+        " y mejor " + String(resumen.mejorNota).replace(".", ",") +
+        " sobre 10. Último: tema " + ultimo.tema + " (" +
+        String(ultimo.nota).replace(".", ",") + " sobre 10" +
+        (ultimo.date
+          ? ", el " + esc(formatStudyDate(ultimo.date)) : "") +
+        ").</p>";
+      if (resumen.apartadosFlojos.length) {
+        html += "<p class=\"muted\">Apartados que más veces " +
+          "marcaste «a repasar»: " +
+          resumen.apartadosFlojos.slice(0, 5).map(function (a) {
+            return "tema " + a.tema + " · " + esc(a.titulo) +
+              " (" + a.veces + (a.veces === 1 ? " vez" : " veces") +
+              ")";
+          }).join("; ") + ".</p>";
+      }
+    } else {
+      html += "<p class=\"muted\" style=\"margin-top:12px\">" +
+        "Aún no hay intentos de tribunal guardados: el primero " +
+        "quedará registrado aquí con su nota orientativa.</p>";
+    }
+    return html + "</section>";
+  }
+  var tema = temaCompleto(tb.numero);
+  if (!tema) {
+    return html + "<p role=\"alert\">⚠️ El tema del intento ya " +
+      "no está entre los completos; vuelve a empezar.</p>" +
+      "<div class=\"toolbar\"><button type=\"button\" " +
+      "class=\"btn secondary\" data-quiz-action=\"tribunal-reset\" " +
+      "style=\"min-height:44px\">Volver</button></div></section>";
+  }
+  html += "<p><b>Tema " + tema.numero + ". " + esc(tema.titulo) +
+    "</b>" + (tb.aleatorio ? " (sorteado)" : "") + "</p>";
+  if (tb.fase === "preparacion" || tb.fase === "exposicion") {
+    html += "<p style=\"font-size:28px;margin:10px 0\">" +
+      "<b id=\"quizTribunalClock\">" + tribunalClockText() +
+      "</b> <span class=\"muted\" style=\"font-size:15px\">" +
+      (tb.paused ? "en pausa"
+        : tb.fase === "preparacion"
+          ? "prepara tu guion y tus notas"
+          : "exponiendo en voz alta") + "</span></p>" +
+      "<p class=\"muted\" id=\"quizTribunalAviso\" " +
+      "role=\"status\">" + esc(tb.aviso) + "</p>" +
+      "<div class=\"toolbar\" style=\"flex-wrap:wrap;gap:8px\">" +
+      "<button type=\"button\" class=\"btn secondary\" " +
+      "data-quiz-action=\"tribunal-pause\" " +
+      "style=\"min-height:44px\">" +
+      (tb.paused ? "▶ Seguir" : "⏸ Pausar") + "</button>";
+    if (tb.fase === "preparacion") {
+      html += "<button type=\"button\" class=\"btn primary\" " +
+        "data-quiz-action=\"tribunal-exponer\" " +
+        "style=\"min-height:44px\">🎤 Terminar preparación y " +
+        "exponer</button>";
+    } else {
+      html += "<button type=\"button\" class=\"btn secondary\" " +
+        "data-quiz-action=\"tribunal-guion\" " +
+        "style=\"min-height:44px\">" +
+        (tb.guionVisible ? "🙈 Ocultar guion"
+          : "👀 Mostrar guion") + "</button>" +
+        "<button type=\"button\" class=\"btn primary\" " +
+        "data-quiz-action=\"tribunal-terminar\" " +
+        "style=\"min-height:44px\">Terminar exposición y " +
+        "autoevaluarme</button>";
+    }
+    html += "<button type=\"button\" class=\"btn secondary\" " +
+      "data-quiz-action=\"tribunal-abandonar\" " +
+      "style=\"min-height:44px\">Abandonar sin guardar</button>" +
+      "</div>";
+    if (tb.fase === "preparacion") {
+      html += "<div class=\"field\"><label " +
+        "for=\"quizTribunalNotas\">Tus notas de preparación " +
+        "(solo esta sesión, no se guardan)</label>" +
+        "<textarea id=\"quizTribunalNotas\" rows=\"6\" " +
+        "maxlength=\"6000\" style=\"font-size:16px;width:100%\" " +
+        "placeholder=\"Orden de apartados, autores y ejemplos " +
+        "que quieres citar…\">" + esc(tb.borrador) +
+        "</textarea></div><h4>Guion del tema</h4>" +
+        tribunalGuionHtml(tb.numero, false);
+    } else if (tb.guionVisible) {
+      html += "<p class=\"muted\">Guion visible durante la " +
+        "exposición (consulta " + tb.consultasGuion +
+        " registrada en este intento).</p><h4>Guion del tema</h4>" +
+        tribunalGuionHtml(tb.numero, false);
+    } else {
+      html += "<p class=\"muted\">Guion oculto, como ante el " +
+        "tribunal. Expón el tema entero en voz alta: " +
+        "introducción, apartados en orden con un autor o " +
+        "ejemplo por apartado, y conclusión.</p>";
+    }
+    return html + "</section>";
+  }
+  if (tb.fase === "autoevaluacion") {
+    var nota = tribunalNotaActual();
+    html += "<p>Exposición terminada: <b>" +
+      formatDuration(tb.expoSegundos) + "</b> de " + tb.expoMin +
+      " minutos" + (tb.prepMin
+        ? ", con " + formatDuration(tb.prepSegundos) +
+          " de preparación" : ", sin preparación cronometrada") +
+      ". Consultas del guion al exponer: " + tb.consultasGuion +
+      ".</p><p class=\"muted\">Marca los puntos clave que de " +
+      "verdad cubriste y valora cada apartado con honestidad: " +
+      "la nota es orientativa (puntos marcados entre total, " +
+      "sobre 10), no la calificación de un tribunal.</p>" +
+      tribunalGuionHtml(tb.numero, true) +
+      "<p role=\"status\"><b>Nota orientativa: " +
+      String(nota.nota).replace(".", ",") + " sobre 10</b> (" +
+      nota.marcados + " de " + nota.total +
+      " puntos clave marcados).</p>" +
+      "<div class=\"toolbar\" style=\"flex-wrap:wrap;gap:8px\">" +
+      "<button type=\"button\" class=\"btn primary\" " +
+      "data-quiz-action=\"tribunal-guardar\" " +
+      "style=\"min-height:44px\">Guardar intento</button>" +
+      "<button type=\"button\" class=\"btn secondary\" " +
+      "data-quiz-action=\"tribunal-abandonar\" " +
+      "style=\"min-height:44px\">Descartar sin guardar</button>" +
+      "</div>";
+    return html + "</section>";
+  }
+  /* fase guardado */
+  html += "<p role=\"status\">" + esc(tb.guardado) + "</p>" +
+    "<div class=\"toolbar\" style=\"flex-wrap:wrap;gap:8px\">" +
+    "<button type=\"button\" class=\"btn primary\" " +
+    "data-quiz-action=\"tribunal-reset\" " +
+    "style=\"min-height:44px\">Otro tribunal</button></div>";
+  return html + "</section>";
+}
+function tribunalArmarTimer() {
+  stopTribunalTimer();
+  if (typeof setInterval !== "undefined") {
+    tribunalTimerId = setInterval(tribunalTick, 500);
+  }
+}
+function tribunalEmpezarFase(fase, minutos) {
+  var tb = state.tribunal;
+  tb.fase = fase;
+  tb.avisos = {};
+  tb.aviso = "";
+  tb.paused = false;
+  tb.running = true;
+  tb.leftSeconds = minutos * 60;
+  tb.deadline = Date.now() + minutos * 60000;
+  tribunalArmarTimer();
+}
+function startTribunal() {
+  var tb = state.tribunal;
+  if (state.studyLoading) {
+    tb.error = "Espera un instante: estamos cargando tu plan " +
+      "cifrado.";
+    render(); return;
+  }
+  var aleatorio = tb.tema === 0;
+  var numero = aleatorio ? pickTribunalTema() : tb.tema;
+  if (!temaCompleto(numero)) {
+    tb.error = "Ese tema aún no está entre los 48 completos; " +
+      "elige otro o sortea.";
+    render(); return;
+  }
+  var prepMin = tb.prepMin, expoMin = tb.expoMin, temaSel = tb.tema;
+  state.tribunal = tribunalEstadoInicial();
+  tb = state.tribunal;
+  tb.tema = temaSel;
+  tb.numero = numero;
+  tb.aleatorio = aleatorio;
+  tb.prepMin = prepMin;
+  tb.expoMin = expoMin;
+  tb.error = "";
+  if (prepMin > 0) {
+    tb.guionVisible = true;
+    tribunalEmpezarFase("preparacion", prepMin);
+    toast("🎓 Tema " + numero + (aleatorio ? " sorteado" : "") +
+      ": tienes " + prepMin + " minutos de preparación con el " +
+      "guion a la vista.");
+  } else {
+    tb.guionVisible = false;
+    tribunalEmpezarFase("exposicion", expoMin);
+    toast("🎓 Tema " + numero + (aleatorio ? " sorteado" : "") +
+      ": a exponer, " + expoMin + " minutos y guion oculto.");
+  }
+  render();
+}
+function tribunalPasarAExposicion(auto) {
+  var tb = state.tribunal;
+  tb.prepSegundos = Math.max(0,
+    tb.prepMin * 60 - tribunalLeftSeconds());
+  tb.guionVisible = false;
+  tribunalEmpezarFase("exposicion", tb.expoMin);
+  toast(auto
+    ? "⏱ Se acabó la preparación: a exponer el tema " +
+      tb.numero + " en " + tb.expoMin + " minutos, guion oculto."
+    : "🎤 A exponer el tema " + tb.numero + ": " + tb.expoMin +
+      " minutos, guion oculto.");
+  render();
+}
+function tribunalTerminarExposicion(auto) {
+  var tb = state.tribunal;
+  tb.expoSegundos = Math.max(0,
+    tb.expoMin * 60 - tribunalLeftSeconds());
+  stopTribunalTimer();
+  tb.running = false;
+  tb.paused = false;
+  tb.fase = "autoevaluacion";
+  tb.aviso = "";
+  toast(auto
+    ? "⏱ Tiempo de exposición cumplido. Autoevalúate por " +
+      "apartados y puntos clave."
+    : "Exposición terminada. Autoevalúate por apartados y " +
+      "puntos clave.");
+  render();
+}
+function tribunalTick() {
+  var tb = state.tribunal;
+  if (!tb.running || tb.paused) return;
+  var left = tribunalLeftSeconds();
+  var total = (tb.fase === "preparacion"
+    ? tb.prepMin : tb.expoMin) * 60;
+  var faseLabel = tb.fase === "preparacion"
+    ? "preparación" : "exposición";
+  var avisos = [
+    ["mitad", Math.floor(total / 2),
+     "⏱ Mitad del tiempo de " + faseLabel + ": te quedan " +
+       formatClock(left) + "."],
+    ["cinco", 300,
+     "⏱ Quedan 5 minutos de " + faseLabel + "."],
+    ["uno", 60,
+     "⏱ ¡Último minuto de " + faseLabel + "!"]
+  ];
+  avisos.forEach(function (aviso) {
+    if (total > aviso[1] && left <= aviso[1] &&
+        !tb.avisos[aviso[0]]) {
+      tb.avisos[aviso[0]] = true;
+      tb.aviso = aviso[2];
+      toast(aviso[2]);
+      var avisoEl = rootEl && rootEl.querySelector
+        ? rootEl.querySelector("#quizTribunalAviso") : null;
+      if (avisoEl) avisoEl.textContent = aviso[2];
+    }
+  });
+  if (left <= 0) {
+    if (tb.fase === "preparacion") tribunalPasarAExposicion(true);
+    else tribunalTerminarExposicion(true);
+    return;
+  }
+  var el = rootEl && rootEl.querySelector
+    ? rootEl.querySelector("#quizTribunalClock") : null;
+  if (el) el.textContent = tribunalClockText();
+}
+function guardarTribunalAccion() {
+  var tb = state.tribunal;
+  if (state.studyLoading) {
+    tb.error = "Espera un instante: estamos cargando tu plan " +
+      "cifrado.";
+    render(); return;
+  }
+  var guion = guionTribunal(tb.numero);
+  if (!guion) {
+    tb.error = "No se pudo guardar: el tema ya no está entre " +
+      "los completos.";
+    render(); return;
+  }
+  var nota = tribunalNotaActual();
+  var apartados = guion.apartados.map(function (apartado, i) {
+    var marcados = 0;
+    apartado.puntos.forEach(function (_, j) {
+      if (tb.marcados[i + "-" + j]) marcados += 1;
+    });
+    return { titulo: apartado.titulo,
+      valor: tb.valores[i] || "media",
+      puntos: marcados, total: apartado.puntos.length };
+  });
+  var flojos = apartados.filter(function (a) {
+    return a.valor === "repasar";
+  }).length;
+  state.study = recordTribunal(state.study, {
+    tema: tb.numero, aleatorio: tb.aleatorio,
+    prepMin: tb.prepMin, expoMin: tb.expoMin,
+    prepSegundos: tb.prepSegundos,
+    expoSegundos: tb.expoSegundos,
+    completada: tb.expoSegundos >= tb.expoMin * 60 - 5,
+    consultasGuion: tb.consultasGuion,
+    puntosMarcados: nota.marcados,
+    puntosTotal: nota.total,
+    apartados: apartados
+  }, nowIso());
+  var segundosEstudio = tb.prepSegundos + tb.expoSegundos;
+  if (segundosEstudio > 0) {
+    state.study = addStudySeconds(state.study, tb.numero,
+      segundosEstudio, nowIso());
+  }
+  persistStudy();
+  tb.fase = "guardado";
+  tb.error = "";
+  tb.guardado = "✓ Intento guardado cifrado: tema " + tb.numero +
+    ", nota orientativa " + String(nota.nota).replace(".", ",") +
+    " sobre 10 (" + nota.marcados + " de " + nota.total +
+    " puntos clave), " + flojos +
+    (flojos === 1 ? " apartado" : " apartados") +
+    " a repasar y " + tb.consultasGuion +
+    (tb.consultasGuion === 1
+      ? " consulta del guion" : " consultas del guion") +
+    " al exponer.";
+  toast(tb.guardado);
+  render();
+}
+
 function literaturaCards() {
   return comparadaCard() + bancoTextosCard();
 }
@@ -11927,6 +12573,7 @@ function render() {
       html += rachaSemanaExportCard();
       html += ahorcadoCard();
       html += desarrolloCard();
+      html += tribunalCard();
       html += vozCards();
       html += lenguaCards();
       html += literaturaCards();
@@ -11945,7 +12592,7 @@ function render() {
         }).join("") + "</section>";
     }
     html += "<section class=\"card\"><h3>Privacidad</h3>" +
-      "<p class=\"muted\">El juego es solo tuyo y no sale de este dispositivo: tu lista de repaso de oposiciones (solo los identificadores de las preguntas falladas y cuántas veces), tu plan de estudio (progreso y tiempo por tema, historial de simulacros, tarjetas del glosario marcadas, fallos de ortografía, autoevaluación del comentario guiado, diario por días, racha y objetivo, partidas de ahorcado, autoevaluaciones de desarrollo y de examen oral, registro de dictado y sesiones de repaso en el coche —nunca audio ni transcripciones— registro de lengua: oraciones de sintaxis completadas y ejercicios de morfología fallados, y registro de literatura: preguntas de relación acertadas o falladas y puntos clave de comparaciones y textos comentados —nunca tus borradores—, tu calendario hasta el examen con los temas marcados como hechos y la penalización elegida para el simulacro) se guarda cifrado con tu clave, y las mejores puntuaciones se guardan sin cifrar en este dispositivo. " + esc(REVIEW_BACKUP_NOTE) + " Nada se envía a ningún servidor.</p></section>";
+      "<p class=\"muted\">El juego es solo tuyo y no sale de este dispositivo: tu lista de repaso de oposiciones (solo los identificadores de las preguntas falladas y cuántas veces), tu plan de estudio (progreso y tiempo por tema, historial de simulacros, tarjetas del glosario marcadas, fallos de ortografía, autoevaluación del comentario guiado, diario por días, racha y objetivo, partidas de ahorcado, autoevaluaciones de desarrollo y de examen oral, registro de dictado y sesiones de repaso en el coche —nunca audio ni transcripciones— registro de lengua: oraciones de sintaxis completadas y ejercicios de morfología fallados, y registro de literatura: preguntas de relación acertadas o falladas y puntos clave de comparaciones y textos comentados —nunca tus borradores—, tu calendario hasta el examen con los temas marcados como hechos, la penalización elegida para el simulacro y tus intentos de modo tribunal —tema, tiempos, nota orientativa y valoración por apartado, nunca tus notas de preparación—) se guarda cifrado con tu clave, y las mejores puntuaciones se guardan sin cifrar en este dispositivo. " + esc(REVIEW_BACKUP_NOTE) + " Nada se envía a ningún servidor.</p></section>";
     rootEl.innerHTML = html;
     return;
   }
@@ -12255,6 +12902,57 @@ function onClick(e) {
     var wasPlaying = state.semana.playing;
     stopSemana(false);
     if (!wasPlaying) toast("El resumen semanal no se estaba leyendo.");
+    render(); return;
+  }
+  if (action === "tribunal-start") { startTribunal(); return; }
+  if (action === "tribunal-pause") {
+    var tbPausa = state.tribunal;
+    if (tbPausa.paused) {
+      tbPausa.paused = false;
+      tbPausa.running = true;
+      tbPausa.deadline = Date.now() + tbPausa.leftSeconds * 1000;
+      tribunalArmarTimer();
+      toast("▶ Tribunal en marcha otra vez: quedan " +
+        formatClock(tbPausa.leftSeconds) + ".");
+    } else if (tbPausa.running) {
+      tbPausa.leftSeconds = tribunalLeftSeconds();
+      tbPausa.paused = true;
+      tbPausa.running = false;
+      stopTribunalTimer();
+      toast("⏸ Tribunal en pausa: te quedan " +
+        formatClock(tbPausa.leftSeconds) + ".");
+    }
+    render(); return;
+  }
+  if (action === "tribunal-exponer") {
+    tribunalPasarAExposicion(false); return;
+  }
+  if (action === "tribunal-terminar") {
+    tribunalTerminarExposicion(false); return;
+  }
+  if (action === "tribunal-guion") {
+    var tbGuion = state.tribunal;
+    tbGuion.guionVisible = !tbGuion.guionVisible;
+    if (tbGuion.guionVisible) tbGuion.consultasGuion += 1;
+    render(); return;
+  }
+  if (action === "tribunal-guardar") {
+    guardarTribunalAccion(); return;
+  }
+  if (action === "tribunal-abandonar" ||
+      action === "tribunal-reset") {
+    var tbSel = { tema: state.tribunal.tema,
+      prepMin: state.tribunal.prepMin,
+      expoMin: state.tribunal.expoMin };
+    stopTribunalTimer();
+    state.tribunal = tribunalEstadoInicial();
+    state.tribunal.tema = tbSel.tema;
+    state.tribunal.prepMin = tbSel.prepMin;
+    state.tribunal.expoMin = tbSel.expoMin;
+    if (action === "tribunal-abandonar") {
+      toast("Intento de tribunal descartado: no se ha guardado " +
+        "nada.");
+    }
     render(); return;
   }
   if (action === "cal-guardar") { guardarCalendarioAccion(); return; }
@@ -12659,6 +13357,35 @@ function onClick(e) {
 function onChange(e) {
   var t = e.target;
   if (!t) return;
+  if (t.id === "quizTribunalTema") {
+    var tbTema = Number(t.value);
+    if (tbTema !== 0 && !temaCompleto(tbTema)) return;
+    state.tribunal.tema = tbTema;
+    state.tribunal.error = "";
+    render(); return;
+  }
+  if (t.id === "quizTribunalPrep") {
+    state.tribunal.prepMin = tribunalMinutosValidos(
+      t.value, TRIBUNAL_PREP_MINUTOS, state.tribunal.prepMin);
+    render(); return;
+  }
+  if (t.id === "quizTribunalExpo") {
+    state.tribunal.expoMin = tribunalMinutosValidos(
+      t.value, TRIBUNAL_EXPO_MINUTOS, state.tribunal.expoMin);
+    render(); return;
+  }
+  if (/^quizTribunalPunto\d+-\d+$/.test(t.id || "")) {
+    var tbClave = t.id.replace("quizTribunalPunto", "");
+    if (t.checked) state.tribunal.marcados[tbClave] = true;
+    else delete state.tribunal.marcados[tbClave];
+    render(); return;
+  }
+  if (/^quizTribunalValor\d+$/.test(t.id || "")) {
+    if (TRIBUNAL_VALORES.indexOf(t.value) < 0) return;
+    state.tribunal.valores[
+      Number(t.id.replace("quizTribunalValor", ""))] = t.value;
+    return;
+  }
   if (t.id === "quizCalExamen" || t.id === "quizCalInicio" ||
       t.id === "quizCalRitmo" || t.id === "quizCalPendientes") {
     var draftCal = calendarioDraft();
@@ -13023,7 +13750,10 @@ function onChange(e) {
 function onInput(e) {
   var t = e.target;
   if (!t) return;
-  if (t.id === "quizCmpBorrador") {
+  if (t.id === "quizTribunalNotas") {
+    state.tribunal.borrador =
+      String(t.value || "").slice(0, 6000);
+  } else if (t.id === "quizCmpBorrador") {
     state.literatura.cmpBorrador =
       String(t.value || "").slice(0, 6000);
   } else if (t.id === "quizDictadoEscrito") {
@@ -13104,6 +13834,8 @@ function mount(root, deps) {
   state.semana = { playing: false, status: "", error: "" };
   state.exportStatus = "";
   state.final144 = final144EstadoInicial();
+  stopTribunalTimer();
+  state.tribunal = tribunalEstadoInicial();
   state.filtroFalladas = null;
   state.filtroEtiqueta = "";
   state.literatura = literaturaEstadoInicial();
@@ -13300,6 +14032,10 @@ window.MiDiaQuiz = Object.freeze({
   pdfBloquesSeleccion: pdfBloquesSeleccion,
   pdfBloquesCuaderno: pdfBloquesCuaderno,
   buildPdfTexto: buildPdfTexto,
+  pickTribunalTema: pickTribunalTema,
+  guionTribunal: guionTribunal,
+  recordTribunal: recordTribunal,
+  tribunalResumen: tribunalResumen,
   penalizacionDe: penalizacionDe,
   setPenalizacion: setPenalizacion,
   recordComparacion: recordComparacion,
@@ -13327,6 +14063,8 @@ window.MiDiaQuiz = Object.freeze({
     SINTAXIS: SINTAXIS, MORFOLOGIA: MORFOLOGIA,
     COMPARACIONES: COMPARACIONES, TEXTOS_BANCO: TEXTOS_BANCO,
     PENALIZACIONES: PENALIZACIONES,
+    TRIBUNAL_PREP_MINUTOS: TRIBUNAL_PREP_MINUTOS,
+    TRIBUNAL_EXPO_MINUTOS: TRIBUNAL_EXPO_MINUTOS,
     MORFOLOGIA_CATS: MORFOLOGIA_CATS,
     mismaReferencia: mismaReferencia }
 });
