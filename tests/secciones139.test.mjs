@@ -389,22 +389,22 @@ test("actualización desde test.138: datos ficticios intactos", async () => {
   assert.ok(styles.includes(".linea-tiempo"));
 });
 
-test("versión test.144, SW v214 y pins coherentes", () => {
-  assert.ok(app.includes('APP_BUILD="2.0.0-test.144"'));
+test("versión test.145, SW v215 y pins coherentes", () => {
+  assert.ok(app.includes('APP_BUILD="2.0.0-test.145"'));
   assert.ok(app.includes("Estudiar el tema a fondo"),
     "novedades de la versión");
   assert.ok(app.includes("entrarán cuando los pases"));
-  assert.match(sw, /mi-dia-2-0-v214/);
-  assert.ok(index.includes("quiz.js?v=39"));
-  assert.ok(index.includes("app.js?v=170"));
+  assert.match(sw, /mi-dia-2-0-v215/);
+  assert.ok(index.includes("quiz.js?v=40"));
+  assert.ok(index.includes("app.js?v=171"));
   assert.ok(index.includes("styles.css?v=68"));
-  assert.ok(sw.includes('"./quiz.js?v=39"'));
-  assert.ok(sw.includes('"./app.js?v=170"'));
+  assert.ok(sw.includes('"./quiz.js?v=40"'));
+  assert.ok(sw.includes('"./app.js?v=171"'));
   assert.ok(sw.includes('"./styles.css?v=68"'));
-  assert.ok(release.includes("Build: 2.0.0-test.144"));
+  assert.ok(release.includes("Build: 2.0.0-test.145"));
   assert.ok(release.includes("Estudiar el tema a fondo"));
   assert.ok(release.includes("temas 52, 53, 54, 55, 56, 57, 58, 59, 60 y 61"));
   assert.ok(release.includes("entrarán cuando los pases"));
-  assert.ok(release.includes("Service Worker actualizado a v214"));
+  assert.ok(release.includes("Service Worker actualizado a v215"));
   assert.ok(release.includes("actualización desde test.138"));
 });

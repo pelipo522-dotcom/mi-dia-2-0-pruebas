@@ -422,22 +422,22 @@ test("privacidad y límites declarados en el código", () => {
     "sin diálogos nativos en quiz");
 });
 
-test("versión test.144, SW v214 y pins coherentes", () => {
-  assert.ok(app.includes('APP_BUILD="2.0.0-test.144"'));
+test("versión test.145, SW v215 y pins coherentes", () => {
+  assert.ok(app.includes('APP_BUILD="2.0.0-test.145"'));
   assert.ok(app.includes("Calendario de estudio hasta el examen"));
   assert.ok(app.includes("Estadísticas de fallos"));
   assert.ok(app.includes("Cuaderno de errores"));
-  assert.match(sw, /mi-dia-2-0-v214/);
-  assert.ok(index.includes("quiz.js?v=39"));
-  assert.ok(index.includes("app.js?v=170"));
+  assert.match(sw, /mi-dia-2-0-v215/);
+  assert.ok(index.includes("quiz.js?v=40"));
+  assert.ok(index.includes("app.js?v=171"));
   assert.ok(index.includes("styles.css?v=68"));
-  assert.ok(sw.includes('"./quiz.js?v=39"'));
-  assert.ok(sw.includes('"./app.js?v=170"'));
+  assert.ok(sw.includes('"./quiz.js?v=40"'));
+  assert.ok(sw.includes('"./app.js?v=171"'));
   assert.ok(sw.includes('"./styles.css?v=68"'));
-  assert.ok(release.includes("Build: 2.0.0-test.144"));
+  assert.ok(release.includes("Build: 2.0.0-test.145"));
   assert.ok(release.includes("Calendario de estudio hasta el examen"));
   assert.ok(release.includes("Estadísticas de fallos por apartado"));
   assert.ok(release.includes("Cuaderno de errores"));
-  assert.ok(release.includes("Service Worker actualizado a v214"));
+  assert.ok(release.includes("Service Worker actualizado a v215"));
   assert.ok(release.includes("actualización desde test.143"));
 });

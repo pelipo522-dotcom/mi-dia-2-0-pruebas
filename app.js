@@ -1,6 +1,6 @@
 "use strict";
 (() => {
-const APP_BUILD="2.0.0-test.144";
+const APP_BUILD="2.0.0-test.145";
 let updateAvailableBuild=null,updateDismissed=false;
 /* Festivos calculados por año (test.106): year.js reproduce la lista oficial 2027 y calcula otros años declarándolo. */
 const officialHolidays2027=globalThis.MiDiaYear?globalThis.MiDiaYear.holidaysForYear(2027):[];
@@ -3185,6 +3185,7 @@ function advisorNextTip(){
    reales de la versión nueva. Se guarda la última versión vista en local. */
 let releaseNotesOpen=false;
 const RELEASE_NOTES=[
+"🎓 Modo tribunal: en Quiz → Oposiciones, exposición oral cronometrada de un tema entero como la prueba real. Eliges un tema de los 48 completos o se sortea, te preparas con el guion del esquema a la vista (5 a 60 minutos, o directo a exponer) y expones en voz alta (10 a 60 minutos) con el guion oculto —puedes mostrarlo, y las consultas quedan registradas—, con avisos a mitad de tiempo, a 5 minutos y en el último minuto. Al terminar te autoevalúas por apartados y puntos clave y el intento se guarda cifrado solo en tu dispositivo; tus notas de preparación no se guardan.",
 "📅 Calendario de estudio hasta el examen: en Quiz → Oposiciones fijas tu fecha de examen y el inicio del plan, y la app reparte los 48 temas completos por semana (ritmo automático parejo o fijo de 1 a 6 temas por semana), con la última semana de repaso general si cabe. Si quieres, deja hueco declarado para los 24 temas aún no recibidos. Marca cada tema como hecho y sigue tu progreso; todo queda guardado cifrado solo en tu dispositivo.",
 "📊 Estadísticas de fallos por apartado, tema y bloque: qué temas y apartados fallas más, cómo va cada bloque, tu evolución de las últimas 4 semanas y tus últimos simulacros, solo con tus datos locales ya guardados. Si aún no hay datos suficientes lo declara sin inventar cifras, y cada lista trae un botón para repasar directamente lo más flojo.",
 "🖨️ Esquemas y resúmenes en PDF para imprimir: en Quiz → Oposiciones genera un PDF A4 con texto seleccionable de un tema, un bloque o los 48 temas completos, solo esquemas, solo resúmenes o ambos, sin conexión. En iPhone usa «Compartir PDF» para guardarlo en Archivos o imprimirlo, porque la app no puede guardar directamente en Archivos.",
