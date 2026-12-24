@@ -376,7 +376,7 @@ function attachmentsBlockHtml(item){
       (busy ? "Guardando cifrado…" : "＋ Añadir PDF o foto") +
       "<input type=\"file\" hidden multiple accept=\"" + ATTACHMENT_ACCEPT + "\" data-course-file=\"" + esc(item.id) + "\"" +
       (busy ? " disabled" : "") + " aria-label=\"Añadir PDF o foto al curso " + esc(item.title) + "\"></label>" +
-      "<small class=\"muted\" style=\"font-size:10px;line-height:1.5\">PDF o fotos, hasta 40 MB cada uno. Se guardan cifrados en este dispositivo, asociados a este curso.</small></div>";
+      "<small class=\"muted\" style=\"font-size:11px;line-height:1.5\">PDF o fotos, hasta 40 MB cada uno. Se guardan cifrados en este dispositivo, asociados a este curso.</small></div>";
   }
   return html + "</div>";
 }

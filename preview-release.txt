@@ -1,9 +1,17 @@
 Mi Todo — preview-release
 Fecha: 2026-12-24
-Build: 2.0.0-test.146
+Build: 2.0.0-test.147
 Rama: mi-dia-2-0
 
-Cambios de esta versión (repaso de última semana para oposiciones):
+Cambios de esta versión (auditoría completa y remate):
+- 🔍 Auditoría completa de test.146 con datos ficticios: núcleo y los 37 módulos abiertos en navegador con perfil nuevo, seguridad y LOPD, escala (48 temas, banco de preguntas, biblioteca y copia), accesibilidad, coherencia de textos y estados, fechas de tests y entorno de validación (Node 22, UTC, sin vendor). Suite en verde antes y después.
+- 🗑️ Borrado total completo de verdad: «Borrar todos los datos» ahora también elimina las posiciones de escucha de oposiciones de cada tema y los contadores técnicos de reintento de noticias, que antes sobrevivían al borrado en el almacenamiento local sin cifrar.
+- 🔒 Declaración de privacidad coherente: Ajustes y la nota de Quiz declaran ahora expresamente que la posición de escucha de cada tema (tema, apartado, fragmento, velocidad y voz) y los contadores de reintento de noticias se guardan sin cifrar en este dispositivo; nada de eso sale del dispositivo.
+- ♿ Accesibilidad: el texto de ayuda de adjuntos en Formación y cursos sube de 10 a 11 px, el mínimo de la app.
+- Tus datos no se tocan: identificadores, repaso guardado, plan e historial, glosario, ortografía, comentario, referencias, mejores puntuaciones, diario, racha, objetivo, ahorcado, desarrollo, posiciones de escucha, registro de voz, de lengua, de literatura, calendario, penalización y registro de tribunal intactos, con prueba de actualización desde test.146 con datos ficticios en la suite; no se añade ningún campo nuevo.
+- Service Worker actualizado a v217.
+
+Cambios de la versión anterior (repaso de última semana para oposiciones):
 - 🏁 Repaso de última semana: Quiz → Oposiciones → «🏁 Repaso de última semana: plan intensivo de 7 días». Plan automático para los 7 días anteriores a tu examen construido solo con tus datos locales reales ya guardados y cifrados: falladas pendientes con sus apartados más flojos, temas con peor porcentaje de acierto, temas sin tocar todavía, temas sin repasar desde hace más de tres semanas e intentos de modo tribunal con apartados marcados a repasar. La tarjeta resume lo más flojo con sus motivos y cifras reales, sin inventar progreso.
 - Fecha de examen: usa la que ya fijaste en el calendario de estudio (test.144); si no la fijaste, la fijas en la propia tarjeta y queda guardada cifrada en ese mismo calendario, conservando inicio, ritmo y temas hechos. Si el examen está a más de una semana, ves la vista previa de tu última semana y se recalcula sola; si ya estás dentro de esa semana, los días pasados quedan marcados y el foco es desde hoy; si es hoy o la fecha ya pasó, lo declara y te deja fijar la nueva.
 - Sesiones concretas día a día, enlazadas a lo existente con un botón cada una: repaso exprés de 5 minutos (sección 9 abierta en el tema), repaso de falladas del tema y apartado, simulacro de 50 preguntas en 60 minutos con tu penalización, modo tribunal preparado con el tema que más lo necesita, tarjetas relámpago (sección 10 abierta), dictado con frases del tema y examen oral de desarrollo. La víspera queda ligera (exprés, falladas, tarjetas y dictado corto) para descansar.
