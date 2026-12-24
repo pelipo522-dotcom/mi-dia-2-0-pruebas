@@ -110,7 +110,15 @@
    dominio público o descritos sin reproducir cuando el autor no
    es dominio público, con comentario modelo por apartados.
    Escuchable con la voz elegida; registro opcional cifrado con
-   contadores, falladas y puntos clave, nunca texto escrito. */
+   contadores, falladas y puntos clave, nunca texto escrito.
+   Tanda final (test.144): calendario de estudio hasta la fecha de
+   examen que fije Josemi (48 temas completos y, si quiere, hueco
+   declarado para los 24 no recibidos), estadísticas de fallos por
+   apartado/tema/bloque con evolución y repaso directo de lo más
+   flojo, PDF imprimible de esquemas y resúmenes por tema, bloque
+   o todos, cuaderno de errores exportable y penalización
+   configurable del simulacro con nota sobre 10 recalculada (las
+   blancas no penalizan). Todo local y cifrado como el resto. */
 (function () {
 "use strict";
 
@@ -1681,22 +1689,33 @@ function pickFalladas(review, n) {
 /* Corrige un examen entregado: answers[i] es la opción elegida o -1
    si quedó en blanco (cuenta como fallo). Devuelve nota, porcentaje
    y la lista de fallos con lo necesario para revisarlos. */
-function gradeExam(questions, answers) {
+function gradeExam(questions, answers, penalizacion) {
   var list = Array.isArray(questions) ? questions : [];
   var given = Array.isArray(answers) ? answers : [];
-  var correct = 0, blank = 0, failures = [], temas = {}, temasList = [];
+  var pen = penalizacionValida(penalizacion);
+  var correct = 0, blank = 0, wrong = 0, failures = [], temas = {},
+    temasList = [];
   list.forEach(function (q, i) {
     if (q.topic && !temas[q.topic]) { temas[q.topic] = true; temasList.push(q.topic); }
     var chosen = Number.isFinite(given[i]) ? Math.floor(given[i]) : -1;
     if (chosen < 0 || chosen >= q.options.length) { blank++; chosen = -1; }
     if (chosen === q.answer) { correct++; return; }
+    if (chosen >= 0) wrong++;
     failures.push({ index: i, id: q.id, topic: q.topic || 0,
       topicTitle: q.topicTitle || "", apartado: q.apartado || "",
       q: q.q, options: q.options.slice(), answer: q.answer,
       chosen: chosen, explanation: q.explanation || "" });
   });
   temasList.sort(function (a, b) { return a - b; });
+  /* Nota sobre 10 con la penalización elegida (test.144): cada
+     fallo respondido resta `pen` aciertos; las dejadas en blanco
+     no penalizan. Sin penalización, la nota es el porcentaje. */
+  var puntosNetos = Math.max(0, correct - pen * wrong);
   return { correct: correct, total: list.length, blank: blank,
+    wrong: wrong, penalizacion: pen,
+    puntosNetos: Math.round(puntosNetos * 100) / 100,
+    nota10: list.length
+      ? Math.round((puntosNetos / list.length) * 1000) / 100 : 0,
     percent: list.length ? Math.round((correct / list.length) * 100) : 0,
     failures: failures, temas: temasList };
 }
@@ -1760,6 +1779,16 @@ function normalizeStudyData(data) {
         minutes: studyInt(entry.minutes, 10000),
         auto: entry.auto === true
       });
+      var penHist = penalizacionValida(entry.penalizacion);
+      if (penHist > 0) {
+        out.simulacros[out.simulacros.length - 1].penalizacion =
+          penHist;
+        var notaHist = Number(entry.nota10);
+        out.simulacros[out.simulacros.length - 1].nota10 =
+          Number.isFinite(notaHist)
+            ? Math.min(10, Math.max(0,
+                Math.round(notaHist * 100) / 100)) : 0;
+      }
     });
     out.simulacros = out.simulacros.slice(-100);
   }
@@ -2050,6 +2079,14 @@ function normalizeStudyData(data) {
       out.literatura = literatura;
     }
   }
+  /* test.144: calendario hasta el examen y penalización del
+     simulacro. Campos OPCIONALES como voz/lengua/literatura: los
+     datos de test.143 no los traen y no se añaden hasta que Josemi
+     fija la fecha o elige penalización. */
+  var calendario = normalizarCalendario(data.calendario);
+  if (calendario) out.calendario = calendario;
+  var penGuardada = penalizacionValida(data.penalizacion);
+  if (penGuardada > 0) out.penalizacion = penGuardada;
   return out;
 }
 
@@ -6350,6 +6387,693 @@ function recordTextoBanco(data, textoId, puntos, iso) {
   return out;
 }
 
+/* ---------- Tanda final (test.144): calendario hasta el examen,
+   estadísticas de fallos, PDF imprimible, cuaderno de errores y
+   penalización configurable del simulacro. Funciones puras.
+   Privacidad (LOPD): todo sale de los datos locales ya guardados
+   (plan cifrado y repaso cifrado) y de lo ya generado de los temas;
+   nada se envía a ningún servidor. El calendario y la penalización
+   son campos OPCIONALES del plan cifrado: los datos de test.143 no
+   los traen y no se añaden hasta que Josemi los fija. Las
+   estadísticas no inventan cifras: donde no hay datos suficientes
+   se declara, y los apartados salen solo de las falladas aún
+   pendientes (el histórico guardado no trae apartado por fallo). */
+
+var PENALIZACIONES = [0, 0.1, 0.25, 0.33, 0.5, 1];
+var RITMOS_CALENDARIO = [0, 1, 2, 3, 4, 5, 6];
+
+function penalizacionValida(valor) {
+  var n = Number(valor);
+  for (var i = 0; i < PENALIZACIONES.length; i++) {
+    if (Math.abs(PENALIZACIONES[i] - n) < 0.001) {
+      return PENALIZACIONES[i];
+    }
+  }
+  return 0;
+}
+function penalizacionDe(data) {
+  var study = normalizeStudyData(data);
+  return penalizacionValida(study.penalizacion);
+}
+function setPenalizacion(data, valor) {
+  var out = normalizeStudyData(data);
+  var pen = penalizacionValida(valor);
+  if (pen > 0) out.penalizacion = pen;
+  else delete out.penalizacion;
+  return out;
+}
+function formatoPenalizacion(pen) {
+  var n = penalizacionValida(pen);
+  if (!n) return "sin penalización";
+  return "-" + String(n).replace(".", ",") + " por fallo";
+}
+function formatoNota(nota) {
+  return (Math.round(Number(nota || 0) * 100) / 100)
+    .toFixed(2).replace(".", ",");
+}
+
+/* Fecha de calendario real en formato YYYY-MM-DD (rechaza, por
+   ejemplo, un 30 de febrero escrito a mano). */
+function fechaCalendarioValida(key) {
+  var m = String(key || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return false;
+  var y = Number(m[1]), mes = Number(m[2]), dia = Number(m[3]);
+  if (mes < 1 || mes > 12 || dia < 1 || dia > 31) return false;
+  var d = new Date(Date.UTC(y, mes - 1, dia));
+  return d.getUTCFullYear() === y && d.getUTCMonth() === mes - 1 &&
+    d.getUTCDate() === dia;
+}
+function diasEntreFechas(desde, hasta) {
+  function aUtc(key) {
+    var p = String(key).split("-");
+    return Date.UTC(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+  }
+  return Math.round((aUtc(hasta) - aUtc(desde)) / 86400000);
+}
+function temasPendientesNumeros() {
+  var completos = {};
+  temasCompletosNumeros().forEach(function (n) { completos[n] = true; });
+  var out = [];
+  for (var n = 1; n <= 72; n++) if (!completos[n]) out.push(n);
+  return out;
+}
+function calendarioDe(data) {
+  var study = normalizeStudyData(data);
+  return study.calendario || null;
+}
+function setCalendario(data, cfg) {
+  var out = normalizeStudyData(data);
+  var limpio = normalizarCalendario(cfg);
+  if (limpio) {
+    /* Los temas marcados hechos se conservan al reajustar fechas
+       o ritmo, salvo que el nuevo cfg traiga su propia lista. */
+    if (!cfg || !Array.isArray(cfg.hechos)) {
+      limpio.hechos = out.calendario
+        ? out.calendario.hechos.slice() : [];
+    }
+    out.calendario = limpio;
+  } else delete out.calendario;
+  return out;
+}
+function normalizarCalendario(cfg) {
+  if (!cfg || typeof cfg !== "object" || Array.isArray(cfg)) return null;
+  if (!fechaCalendarioValida(cfg.examen)) return null;
+  var ritmo = Number(cfg.ritmo);
+  if (RITMOS_CALENDARIO.indexOf(ritmo) < 0) ritmo = 0;
+  var hechos = [];
+  if (Array.isArray(cfg.hechos)) {
+    cfg.hechos.forEach(function (n) {
+      n = Number(n);
+      if (Number.isInteger(n) && n >= 1 && n <= 72 &&
+          hechos.indexOf(n) < 0) hechos.push(n);
+    });
+    hechos.sort(function (a, b) { return a - b; });
+  }
+  return {
+    examen: cfg.examen,
+    inicio: fechaCalendarioValida(cfg.inicio) ? cfg.inicio : "",
+    incluirPendientes: cfg.incluirPendientes === true,
+    ritmo: ritmo,
+    hechos: hechos
+  };
+}
+function toggleTemaHecho(data, numero) {
+  var out = normalizeStudyData(data);
+  if (!out.calendario) return out;
+  var n = Number(numero);
+  if (!Number.isInteger(n) || n < 1 || n > 72) return out;
+  var pos = out.calendario.hechos.indexOf(n);
+  if (pos >= 0) out.calendario.hechos.splice(pos, 1);
+  else {
+    out.calendario.hechos.push(n);
+    out.calendario.hechos.sort(function (a, b) { return a - b; });
+  }
+  return out;
+}
+
+/* Reparte los temas por semana desde el inicio hasta la fecha de
+   examen que fije Josemi. Con ritmo automático se reparte lo más
+   parejo posible y, si hay al menos 4 semanas, la última queda de
+   repaso general. Con ritmo fijo (temas por semana) se respeta ese
+   ritmo: si sobran semanas quedan de repaso y si faltan se declara
+   qué temas quedan fuera, nunca se finge que caben. Si se incluyen
+   los 24 temas aún no recibidos, entran en su orden numérico como
+   huecos declarados, sin material en la app. */
+function calendarioEstudio(cfg, hoyKey) {
+  var limpio = normalizarCalendario(cfg);
+  var hoy = fechaCalendarioValida(hoyKey) ? hoyKey : todayDayKey();
+  if (!limpio) {
+    return { ok: false, sinFecha: true,
+      error: "Aún no has fijado la fecha de examen: elige una y " +
+        "pulsa «Guardar calendario» para repartir los temas por semana.",
+      semanas: [], temasFuera: [], hechosCount: 0, progresoPct: 0 };
+  }
+  var inicio = limpio.inicio || hoy;
+  var completos = temasCompletosNumeros();
+  var lista = limpio.incluirPendientes
+    ? Array.from({ length: 72 }, function (_, i) { return i + 1; })
+    : completos.slice();
+  var hechosSet = {};
+  limpio.hechos.forEach(function (n) { hechosSet[n] = true; });
+  var hechosCount = lista.filter(function (n) {
+    return hechosSet[n];
+  }).length;
+  var base = {
+    examen: limpio.examen, inicio: inicio,
+    incluirPendientes: limpio.incluirPendientes,
+    ritmo: limpio.ritmo, totalTemas: lista.length,
+    completosCount: completos.length,
+    pendientesCount: temasPendientesNumeros().length,
+    hechosCount: hechosCount,
+    progresoPct: lista.length
+      ? Math.round((hechosCount / lista.length) * 100) : 0,
+    diasRestantes: diasEntreFechas(hoy, limpio.examen)
+  };
+  if (diasEntreFechas(inicio, limpio.examen) <= 0) {
+    base.ok = false;
+    base.error = "La fecha de examen debe ser posterior a la de " +
+      "inicio del plan. Ajusta una de las dos y vuelve a guardar.";
+    base.semanas = [];
+    base.temasFuera = [];
+    return base;
+  }
+  var dias = diasEntreFechas(inicio, limpio.examen);
+  var semanasTotales = Math.max(1, Math.ceil(dias / 7));
+  var ritmo = limpio.ritmo;
+  var semanasEstudio = semanasTotales;
+  var reservaRepaso = false;
+  if (semanasTotales >= 4) {
+    if (!ritmo || ritmo * (semanasTotales - 1) >= lista.length) {
+      semanasEstudio = semanasTotales - 1;
+      reservaRepaso = true;
+    }
+  }
+  var reparto = [];
+  var temasFuera = [];
+  if (!ritmo) {
+    var porSemana = Math.floor(lista.length / semanasEstudio);
+    var resto = lista.length % semanasEstudio;
+    var cursor = 0;
+    for (var s = 0; s < semanasEstudio; s++) {
+      var cuantos = porSemana + (s < resto ? 1 : 0);
+      reparto.push(lista.slice(cursor, cursor + cuantos));
+      cursor += cuantos;
+    }
+  } else {
+    for (var s2 = 0; s2 < semanasEstudio; s2++) {
+      reparto.push(lista.slice(s2 * ritmo, (s2 + 1) * ritmo));
+    }
+    temasFuera = lista.slice(semanasEstudio * ritmo);
+  }
+  var completosSet = {};
+  completos.forEach(function (n) { completosSet[n] = true; });
+  var semanas = [];
+  for (var i = 0; i < semanasTotales; i++) {
+    var desde = shiftDayKey(inicio, i * 7);
+    var hasta = shiftDayKey(desde, 6);
+    var vispera = shiftDayKey(limpio.examen, -1);
+    if (hasta > vispera) hasta = vispera;
+    if (hasta < desde) hasta = desde;
+    var temasSemana = (reparto[i] || []).map(function (n) {
+      var completo = temaCompleto(n);
+      return { numero: n,
+        titulo: completo ? completo.titulo : TOPICS[n - 1],
+        completo: !!completosSet[n], hecho: !!hechosSet[n] };
+    });
+    semanas.push({
+      numero: i + 1, desde: desde, hasta: hasta,
+      tipo: temasSemana.length ? "temas" : "repaso",
+      temas: temasSemana,
+      esActual: hoy >= desde && hoy <= hasta,
+      pasada: hoy > hasta
+    });
+  }
+  base.ok = true;
+  base.error = "";
+  base.semanas = semanas;
+  base.semanasTotales = semanasTotales;
+  base.reservaRepaso = reservaRepaso;
+  base.temasFuera = temasFuera;
+  base.aviso = temasFuera.length
+    ? "Con este ritmo no caben todos los temas antes del examen: " +
+      "quedan fuera los temas " + temasFuera.join(", ") +
+      ". Sube el ritmo, adelanta el inicio o retrasa la fecha."
+    : (reservaRepaso
+      ? "La última semana queda reservada a repaso general."
+      : "No queda semana de repaso general: el reparto llega " +
+        "hasta la víspera del examen.");
+  return base;
+}
+
+/* Estadísticas de fallos solo con datos locales ya guardados:
+   - temas y bloques: preguntas vistas/aciertos del plan cifrado
+     (desde test.132) y falladas pendientes del repaso cifrado;
+   - apartados: solo de las falladas aún pendientes, porque el
+     histórico guardado no registra el apartado de cada fallo ya
+     superado (así se declara en pantalla);
+   - evolución: diario por días (desde test.135) e historial de
+     simulacros. Sin datos suficientes se declara, sin inventar. */
+function estadisticasFallos(data, review, hoyKey) {
+  var study = normalizeStudyData(data);
+  var hoy = fechaCalendarioValida(hoyKey) ? hoyKey : todayDayKey();
+  var pendientesPorTema = {};
+  var fallosPorTema = {};
+  var apartadosMap = {};
+  normalizeReview(review).forEach(function (entry) {
+    var q = OPOS_BY_ID[entry.id];
+    if (!q || !temaCompleto(q.topic) ||
+        q.id.indexOf("op" + q.topic + "p-") !== 0) return;
+    pendientesPorTema[q.topic] =
+      (pendientesPorTema[q.topic] || 0) + 1;
+    fallosPorTema[q.topic] = (fallosPorTema[q.topic] || 0) + entry.fails;
+    var apartado = q.apartado || "Sin apartado";
+    var clave = q.topic + "|" + apartado;
+    if (!apartadosMap[clave]) {
+      apartadosMap[clave] = { tema: q.topic, apartado: apartado,
+        pendientes: 0, fallos: 0 };
+    }
+    apartadosMap[clave].pendientes += 1;
+    apartadosMap[clave].fallos += entry.fails;
+  });
+  var temas = TEMAS_COMPLETOS.map(function (tema) {
+    var t = study.temas[String(tema.numero)] || null;
+    var seen = t ? t.seen : 0;
+    var correct = t ? t.correct : 0;
+    return { tema: tema.numero, titulo: tema.titulo, seen: seen,
+      correct: correct, fallos: seen - correct,
+      pctAcierto: seen ? Math.round((correct / seen) * 100) : null,
+      pendientes: pendientesPorTema[tema.numero] || 0,
+      fallosPendientes: fallosPorTema[tema.numero] || 0,
+      seconds: t ? t.seconds : 0, last: t ? t.last : "" };
+  });
+  var temasConDatos = temas.filter(function (t) { return t.seen > 0; });
+  var temasFiables = temasConDatos.filter(function (t) {
+    return t.seen >= 5;
+  }).sort(function (a, b) {
+    return a.pctAcierto - b.pctAcierto || b.fallos - a.fallos ||
+      b.pendientes - a.pendientes || a.tema - b.tema;
+  });
+  var apartados = Object.keys(apartadosMap).map(function (clave) {
+    return apartadosMap[clave];
+  }).sort(function (a, b) {
+    return b.fallos - a.fallos || b.pendientes - a.pendientes ||
+      a.tema - b.tema;
+  });
+  var bloques = BLOCKS.map(function (bloque) {
+    var numeros = temasCompletosEnBloque(bloque.id);
+    var seen = 0, correct = 0, pendientes = 0;
+    temas.forEach(function (t) {
+      if (numeros.indexOf(t.tema) < 0) return;
+      seen += t.seen; correct += t.correct;
+      pendientes += t.pendientes;
+    });
+    return { id: bloque.id, label: bloque.label, temas: numeros,
+      seen: seen, correct: correct, fallos: seen - correct,
+      pctAcierto: seen ? Math.round((correct / seen) * 100) : null,
+      pendientes: pendientes };
+  }).sort(function (a, b) {
+    var pa = a.pctAcierto === null ? 101 : a.pctAcierto;
+    var pb = b.pctAcierto === null ? 101 : b.pctAcierto;
+    return pa - pb || b.pendientes - a.pendientes;
+  });
+  var diario = study.diario || {};
+  var semanasEvolucion = [];
+  for (var w = 3; w >= 0; w--) {
+    var hastaW = shiftDayKey(hoy, -7 * w);
+    var desdeW = shiftDayKey(hastaW, -6);
+    var preguntas = 0, aciertos = 0, dias = 0;
+    Object.keys(diario).forEach(function (key) {
+      if (key < desdeW || key > hastaW) return;
+      preguntas += diario[key].preguntas;
+      aciertos += diario[key].aciertos;
+      if (diarioActivo(diario[key])) dias++;
+    });
+    semanasEvolucion.push({ desde: desdeW, hasta: hastaW,
+      preguntas: preguntas, aciertos: aciertos, dias: dias,
+      pctAcierto: preguntas
+        ? Math.round((aciertos / preguntas) * 100) : null });
+  }
+  var ultimos7 = semanasEvolucion[3];
+  var previos7 = semanasEvolucion[2];
+  var tendencia = null;
+  if (ultimos7.preguntas >= 10 && previos7.preguntas >= 10) {
+    tendencia = ultimos7.pctAcierto - previos7.pctAcierto;
+  }
+  var totalSeen = temasConDatos.reduce(function (n, t) {
+    return n + t.seen;
+  }, 0);
+  var totalPendientes = apartados.reduce(function (n, a) {
+    return n + a.pendientes;
+  }, 0);
+  return {
+    hayDatos: totalSeen > 0 || totalPendientes > 0 ||
+      study.simulacros.length > 0,
+    totalSeen: totalSeen,
+    totalCorrect: temasConDatos.reduce(function (n, t) {
+      return n + t.correct;
+    }, 0),
+    totalPendientes: totalPendientes,
+    temasConDatos: temasConDatos.length,
+    temasSinDatos: TEMAS_COMPLETOS.length - temasConDatos.length,
+    temasFlojos: temasFiables.slice(0, 8),
+    temasFiablesCount: temasFiables.length,
+    apartadosFlojos: apartados.slice(0, 10),
+    apartadosCount: apartados.length,
+    bloques: bloques,
+    evolucion: semanasEvolucion,
+    tendencia: tendencia,
+    simulacros: study.simulacros.slice(-10)
+  };
+}
+
+/* Falladas pendientes filtradas por tema, apartado o bloque, para
+   repasar directamente lo más flojo desde las estadísticas. */
+function pickFalladasFiltro(review, filtro, n) {
+  var count = Number(n);
+  if (!Number.isFinite(count) || count < 1) count = 80;
+  var f = filtro || {};
+  var temasBloque = f.bloque ? temasCompletosEnBloque(f.bloque) : null;
+  var out = [];
+  normalizeReview(review).forEach(function (entry) {
+    var q = OPOS_BY_ID[entry.id];
+    if (!q || !temaCompleto(q.topic) ||
+        q.id.indexOf("op" + q.topic + "p-") !== 0) return;
+    if (f.tema && q.topic !== Number(f.tema)) return;
+    if (f.apartado && (q.apartado || "Sin apartado") !== f.apartado) {
+      return;
+    }
+    if (temasBloque && temasBloque.indexOf(q.topic) < 0) return;
+    out.push(q);
+  });
+  return out.slice(0, Math.min(Math.floor(count), out.length));
+}
+
+/* Cuaderno de errores: las falladas pendientes con su respuesta
+   correcta y explicación, ordenadas por número de fallos. El
+   repaso guardado no conserva qué opción marcaste, así que el
+   cuaderno no la inventa: pregunta, respuesta correcta,
+   explicación y veces fallada. */
+function cuadernoErrores(review) {
+  var out = [];
+  normalizeReview(review).forEach(function (entry) {
+    var q = OPOS_BY_ID[entry.id];
+    if (!q || !temaCompleto(q.topic) ||
+        q.id.indexOf("op" + q.topic + "p-") !== 0) return;
+    out.push({ id: q.id, tema: q.topic, titulo: q.topicTitle || "",
+      apartado: q.apartado || "", q: q.q,
+      correcta: q.options[q.answer], explanation: q.explanation || "",
+      fails: entry.fails });
+  });
+  out.sort(function (a, b) {
+    return b.fails - a.fails || a.tema - b.tema ||
+      (a.id < b.id ? -1 : 1);
+  });
+  return out;
+}
+function cuadernoErroresTexto(review, iso) {
+  var errores = cuadernoErrores(review);
+  var lineas = ["Mi Todo · Cuaderno de errores de oposiciones",
+    "Generado en tu dispositivo" +
+      (iso ? " el " + formatStudyDate(iso) : "") + ".",
+    "Falladas pendientes: " + errores.length +
+      ". No se guarda qué opción marcaste; cada entrada trae la " +
+      "pregunta, la respuesta correcta y su explicación.", ""];
+  errores.forEach(function (e, i) {
+    lineas.push((i + 1) + ". Tema " + e.tema +
+      (e.apartado ? " · Apartado " + e.apartado : "") +
+      " · fallada " + e.fails + (e.fails === 1 ? " vez" : " veces"));
+    lineas.push(e.q);
+    lineas.push("Respuesta correcta: " + e.correcta);
+    if (e.explanation) lineas.push(e.explanation);
+    lineas.push("");
+  });
+  return lineas.join("\n");
+}
+
+/* ---------- PDF imprimible de texto (test.144) ----------
+   Generador propio, sin dependencias ni red: páginas A4 con texto
+   seleccionable y buscable (Helvetica), a partir de bloques
+   { texto, estilo, nivel } o { salto: true }. Los caracteres que
+   no caben en WinAnsi se sustituyen por «?»; el contenido de los
+   resúmenes y esquemas ya generado usa casi todo WinAnsi. */
+function pdfBloquesTema(numero, tipo) {
+  var tema = temaCompleto(numero);
+  if (!tema) return [];
+  var bloques = [{ texto: "Tema " + tema.numero + ". " + tema.titulo,
+    estilo: "titulo" }];
+  if (tipo === "esquema" || tipo === "ambos") {
+    bloques.push({ texto: "Esquema del tema", estilo: "apartado" });
+    var esquema = esquemaTema(tema.numero);
+    (esquema ? esquema.secciones : []).forEach(function (seccion) {
+      bloques.push({ texto: seccion.titulo, estilo: "apartado",
+        nivel: seccion.nivel });
+      seccion.ideas.forEach(function (idea) {
+        bloques.push({ texto: "• " + idea, estilo: "idea",
+          nivel: seccion.nivel });
+      });
+    });
+  }
+  if (tipo === "resumen" || tipo === "ambos") {
+    if (tipo === "ambos") {
+      bloques.push({ texto: "Resumen del tema", estilo: "apartado" });
+    }
+    tema.resumenAudio.forEach(function (para, i) {
+      if (i === 0 && new RegExp("^Tema " + tema.numero + "\\.")
+          .test(para)) return;
+      var enc = resumenEncabezado(para);
+      if (enc) {
+        bloques.push({ texto: enc[0], estilo: "apartado",
+          nivel: nivelApartado(enc[0]) });
+        if (enc[1]) bloques.push({ texto: enc[1], estilo: "normal" });
+      } else {
+        bloques.push({ texto: para, estilo: "normal" });
+      }
+    });
+  }
+  return bloques;
+}
+function pdfBloquesSeleccion(numeros, tipo, iso) {
+  var validos = (numeros || []).filter(function (n) {
+    return !!temaCompleto(n);
+  });
+  var etiqueta = tipo === "esquema" ? "Esquemas"
+    : tipo === "resumen" ? "Resúmenes" : "Esquemas y resúmenes";
+  var bloques = [
+    { texto: "Mi Todo · Oposiciones de Lengua Castellana y Literatura",
+      estilo: "titulo" },
+    { texto: etiqueta + " para imprimir", estilo: "apartado" },
+    { texto: "Temas incluidos (" + validos.length + "): " +
+        validos.join(", ") + ". Generado en tu dispositivo" +
+        (iso ? " el " + formatStudyDate(iso) : "") +
+        " desde los esquemas y resúmenes ya generados en la app. " +
+        "Nada se ha enviado a ningún servidor.", estilo: "normal" }
+  ];
+  validos.forEach(function (n) {
+    bloques.push({ salto: true });
+    pdfBloquesTema(n, tipo).forEach(function (b) { bloques.push(b); });
+  });
+  return bloques;
+}
+function pdfBloquesCuaderno(review, iso) {
+  var errores = cuadernoErrores(review);
+  var bloques = [
+    { texto: "Mi Todo · Cuaderno de errores de oposiciones",
+      estilo: "titulo" },
+    { texto: "Falladas pendientes: " + errores.length +
+        ". Generado en tu dispositivo" +
+        (iso ? " el " + formatStudyDate(iso) : "") +
+        ". No se guarda qué opción marcaste; cada entrada trae la " +
+        "pregunta, la respuesta correcta y su explicación.",
+      estilo: "normal" }
+  ];
+  errores.forEach(function (e, i) {
+    bloques.push({ texto: (i + 1) + ". Tema " + e.tema +
+        (e.apartado ? " · Apartado " + e.apartado : "") +
+        " · fallada " + e.fails + (e.fails === 1 ? " vez" : " veces"),
+      estilo: "apartado" });
+    bloques.push({ texto: e.q, estilo: "normal" });
+    bloques.push({ texto: "Respuesta correcta: " + e.correcta,
+      estilo: "idea" });
+    if (e.explanation) {
+      bloques.push({ texto: e.explanation, estilo: "normal" });
+    }
+  });
+  return bloques;
+}
+function pdfAnchoLinea(estilo, nivel) {
+  if (estilo === "titulo") return 44;
+  if (estilo === "apartado") return 72 - (nivel || 0) * 4;
+  return 92 - (nivel || 0) * 4;
+}
+function pdfPartirLineas(texto, maxChars) {
+  var palabras = String(texto || "").replace(/\s+/g, " ").trim()
+    .split(" ").filter(Boolean);
+  var lineas = [];
+  var actual = "";
+  palabras.forEach(function (palabra) {
+    while (palabra.length > maxChars) {
+      if (actual) { lineas.push(actual); actual = ""; }
+      lineas.push(palabra.slice(0, maxChars));
+      palabra = palabra.slice(maxChars);
+    }
+    if (!actual) actual = palabra;
+    else if (actual.length + 1 + palabra.length <= maxChars) {
+      actual += " " + palabra;
+    } else {
+      lineas.push(actual);
+      actual = palabra;
+    }
+  });
+  if (actual) lineas.push(actual);
+  return lineas.length ? lineas : [""];
+}
+var PDF_CP1252 = { 0x20ac: 0x80, 0x201a: 0x82, 0x0192: 0x83,
+  0x201e: 0x84, 0x2026: 0x85, 0x2020: 0x86, 0x2021: 0x87,
+  0x02c6: 0x88, 0x2030: 0x89, 0x0160: 0x8a, 0x2039: 0x8b,
+  0x0152: 0x8c, 0x017d: 0x8e, 0x2018: 0x91, 0x2019: 0x92,
+  0x201c: 0x93, 0x201d: 0x94, 0x2022: 0x95, 0x2013: 0x96,
+  0x2014: 0x97, 0x02dc: 0x98, 0x2122: 0x99, 0x0161: 0x9a,
+  0x203a: 0x9b, 0x0153: 0x9c, 0x017e: 0x9e, 0x0178: 0x9f };
+function pdfBytesTexto(texto) {
+  var bytes = [];
+  var limpio = String(texto || "")
+    .replace(/✓/g, "(correcta)").replace(/✗/g, "(incorrecta)");
+  for (var i = 0; i < limpio.length; i++) {
+    var code = limpio.codePointAt(i);
+    if (code > 0xffff) i++;
+    var byte = (code >= 32 && code <= 126) ||
+      (code >= 160 && code <= 255)
+      ? code : (PDF_CP1252[code] || 63);
+    bytes.push(byte);
+  }
+  return bytes;
+}
+function pdfCadenaLiteral(texto) {
+  var bytes = [];
+  pdfBytesTexto(texto).forEach(function (byte) {
+    if (byte === 40 || byte === 41 || byte === 92) bytes.push(92);
+    bytes.push(byte);
+  });
+  return bytes;
+}
+function buildPdfTexto(bloques) {
+  var paginas = [[]];
+  var y = 792;
+  function nuevaPagina() {
+    paginas.push([]);
+    y = 792;
+  }
+  (bloques || []).forEach(function (bloque) {
+    if (!bloque) return;
+    if (bloque.salto) {
+      if (paginas[paginas.length - 1].length) nuevaPagina();
+      return;
+    }
+    var estilo = bloque.estilo || "normal";
+    var nivel = Math.min(3, Math.max(0, bloque.nivel || 0));
+    var fuente = estilo === "titulo" || estilo === "apartado"
+      ? "F2" : "F1";
+    var tamano = estilo === "titulo" ? 15
+      : estilo === "apartado" ? 11.5 : 10;
+    var alto = estilo === "titulo" ? 20
+      : estilo === "apartado" ? 16 : 13.5;
+    var sangria = 48 + nivel * 14 +
+      (estilo === "idea" ? 12 : 0);
+    var lineas = pdfPartirLineas(bloque.texto,
+      pdfAnchoLinea(estilo, nivel));
+    lineas.forEach(function (linea, idx) {
+      var extra = idx === 0 &&
+        (estilo === "titulo" || estilo === "apartado") ? 8 : 0;
+      if (y - alto - extra < 56) nuevaPagina();
+      else y -= extra;
+      y -= alto;
+      paginas[paginas.length - 1].push({
+        texto: linea, fuente: fuente, tamano: tamano,
+        x: sangria, y: Math.round(y * 10) / 10 });
+    });
+    if (estilo === "normal" || estilo === "idea") y -= 4;
+  });
+  if (!paginas[paginas.length - 1].length && paginas.length > 1) {
+    paginas.pop();
+  }
+  var objetos = [];
+  function objeto(bytes) {
+    objetos.push(bytes);
+    return objetos.length;
+  }
+  function ascii(texto) {
+    var out = [];
+    for (var i = 0; i < texto.length; i++) {
+      out.push(texto.charCodeAt(i) & 0xff);
+    }
+    return out;
+  }
+  var totalPaginas = paginas.length;
+  objeto(ascii("<< /Type /Catalog /Pages 2 0 R >>"));
+  var kids = paginas.map(function (_, i) {
+    return (5 + i * 2) + " 0 R";
+  }).join(" ");
+  objeto(ascii("<< /Type /Pages /Count " + totalPaginas +
+    " /Kids [" + kids + "] >>"));
+  objeto(ascii("<< /Type /Font /Subtype /Type1 /BaseFont " +
+    "/Helvetica /Encoding /WinAnsiEncoding >>"));
+  objeto(ascii("<< /Type /Font /Subtype /Type1 /BaseFont " +
+    "/Helvetica-Bold /Encoding /WinAnsiEncoding >>"));
+  function unirBytes(partes) {
+    var total = 0;
+    partes.forEach(function (parte) { total += parte.length; });
+    var out = new Uint8Array(total);
+    var pos = 0;
+    partes.forEach(function (parte) {
+      out.set(parte, pos);
+      pos += parte.length;
+    });
+    return out;
+  }
+  paginas.forEach(function (lineas, paginaIdx) {
+    var partes = [];
+    lineas.forEach(function (linea) {
+      partes.push(ascii(
+        "BT /" + linea.fuente + " " + linea.tamano + " Tf 1 0 0 1 " +
+        linea.x + " " + linea.y + " Tm ("));
+      partes.push(pdfCadenaLiteral(linea.texto));
+      partes.push(ascii(") Tj ET\n"));
+    });
+    var pie = "Mi Todo · Oposiciones · Página " +
+      (paginaIdx + 1) + " de " + totalPaginas;
+    partes.push(ascii("BT /F1 8 Tf 1 0 0 1 48 36 Tm ("));
+    partes.push(pdfCadenaLiteral(pie));
+    partes.push(ascii(") Tj ET\n"));
+    var contenido = unirBytes(partes);
+    objeto(ascii("<< /Type /Page /Parent 2 0 R /MediaBox " +
+      "[0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R " +
+      "/F2 4 0 R >> >> /Contents " + (6 + paginaIdx * 2) +
+      " 0 R >>"));
+    objeto(unirBytes([ascii("<< /Length " + contenido.length +
+      " >>\nstream\n"), contenido, ascii("endstream")]));
+  });
+  var cabecera = ascii("%PDF-1.4\n% Mi Todo oposiciones\n");
+  var offsets = [0];
+  var posicion = cabecera.length;
+  var partesSalida = [cabecera];
+  objetos.forEach(function (cuerpo, idx) {
+    offsets.push(posicion);
+    var trozo = unirBytes([ascii((idx + 1) + " 0 obj\n"),
+      cuerpo, ascii("\nendobj\n")]);
+    partesSalida.push(trozo);
+    posicion += trozo.length;
+  });
+  var tabla = "xref\n0 " + (objetos.length + 1) +
+    "\n0000000000 65535 f \n";
+  for (var i = 1; i < offsets.length; i++) {
+    tabla += String(offsets[i]).padStart(10, "0") + " 00000 n \n";
+  }
+  tabla += "trailer\n<< /Size " + (objetos.length + 1) +
+    " /Root 1 0 R >>\nstartxref\n" + posicion + "\n%%EOF";
+  partesSalida.push(ascii(tabla));
+  return { bytes: unirBytes(partesSalida), paginas: totalPaginas };
+}
+
 /* ---------- Interfaz ---------- */
 var api = {};
 var rootEl = null;
@@ -6420,6 +7144,9 @@ state.voz = { oral: { tema: 0, numero: 0, index: -1, fase: "inicio",
 state.lengua = { sintaxis: sintaxisEstadoInicial(),
   morfologia: morfologiaEstadoInicial() };
 state.literatura = literaturaEstadoInicial();
+state.final144 = final144EstadoInicial();
+state.filtroFalladas = null;
+state.filtroEtiqueta = "";
 var reviewWriteChain = Promise.resolve();
 var studyWriteChain = Promise.resolve();
 var examTimerId = null;
@@ -6591,7 +7318,8 @@ function startExam(kind) {
     answers: picked.map(function () { return -1; }),
     index: 0, minutes: minutes, startedAt: Date.now(),
     deadline: minutes ? Date.now() + minutes * 60000 : 0,
-    submitted: false, auto: false, warned: false, result: null
+    submitted: false, auto: false, warned: false, result: null,
+    penalizacion: penalizacionDe(state.study)
   };
   state.questions = [];
   state.finished = false;
@@ -6606,7 +7334,8 @@ function submitExam(auto) {
   stopExamTimer();
   exam.submitted = true;
   exam.auto = !!auto;
-  var result = gradeExam(exam.questions, exam.answers);
+  var result = gradeExam(exam.questions, exam.answers,
+    exam.penalizacion);
   exam.result = result;
   /* Corrección al entregar: falladas y en blanco entran en el repaso
      espaciado; las acertadas salen si estaban pendientes. */
@@ -6622,12 +7351,16 @@ function submitExam(auto) {
   state.study = addSimulacroHistory(state.study, {
     date: nowIso(), kind: exam.kind, label: exam.label,
     correct: result.correct, total: result.total, percent: result.percent,
-    temas: result.temas, minutes: exam.minutes, auto: exam.auto
+    temas: result.temas, minutes: exam.minutes, auto: exam.auto,
+    penalizacion: result.penalizacion, nota10: result.nota10
   });
   persistStudy();
   if (auto) {
     toast("⏱ Se acabó el tiempo: tu examen se ha entregado automáticamente. Nota: " +
-      result.correct + " de " + result.total + " (" + result.percent + " %).");
+      result.correct + " de " + result.total + " (" + result.percent +
+      " %)" + (result.penalizacion
+        ? ", " + formatoNota(result.nota10) + " sobre 10 con " +
+          formatoPenalizacion(result.penalizacion) : "") + ".");
   }
   render();
 }
@@ -6745,6 +7478,10 @@ function startGame(kind) {
     picked = pickTemaCompleto(state.temaCompleto, 80, null, state.reviewOposiciones, false);
   } else if (state.mode === "oposiciones" && state.gameKind === "falladas") {
     picked = pickFalladas(state.reviewOposiciones, 80);
+  } else if (state.mode === "oposiciones" &&
+      state.gameKind === "falladas-filtro") {
+    picked = pickFalladasFiltro(state.reviewOposiciones,
+      state.filtroFalladas, 80);
   } else if (state.mode === "oposiciones" && state.gameKind === "tema-repaso") {
     picked = pickTemaCompleto(state.temaCompleto, 80, null, state.reviewOposiciones, true);
   } else if (state.mode === "oposiciones") {
@@ -7355,7 +8092,19 @@ function simulacroCard() {
     examCountOptions(state.examCount) + "</select></div>" +
     "<div class=\"field\"><label for=\"quizExamMinutes\">Tiempo</label>" +
     "<select id=\"quizExamMinutes\" style=\"font-size:16px;min-height:44px\">" +
-    examMinutesOptions(state.examMinutes) + "</select></div></div>" +
+    examMinutesOptions(state.examMinutes) + "</select></div>" +
+    "<div class=\"field\"><label for=\"quizPenalizacion\">Penalización por fallo (también en examen por bloques; las blancas no penalizan)</label>" +
+    "<select id=\"quizPenalizacion\" style=\"font-size:16px;min-height:44px\">" +
+    PENALIZACIONES.map(function (pen) {
+      return "<option value=\"" + pen + "\"" +
+        (pen === penalizacionDe(state.study) ? " selected" : "") +
+        ">" + (pen ? formatoPenalizacion(pen) + " respondido"
+          : "Sin penalización") + "</option>";
+    }).join("") + "</select></div></div>" +
+    "<p class=\"muted\">Con penalización, tu nota sobre 10 se " +
+    "recalcula al entregar: cada fallo respondido resta lo " +
+    "elegido y las dejadas en blanco no restan. La elección se " +
+    "guarda cifrada y se aplica igual al examen por bloques.</p>" +
     "<div class=\"toolbar\" style=\"flex-wrap:wrap;gap:8px\">" +
     "<button type=\"button\" class=\"btn primary\" data-quiz-action=\"start-simulacro\" style=\"min-height:44px\">Empezar simulacro</button>" +
     "</div>";
@@ -7363,7 +8112,12 @@ function simulacroCard() {
     html += "<h4>Historial de simulacros y exámenes por bloques</h4><ul>" +
       history.map(function (h) {
         return "<li><b>" + h.correct + " de " + h.total + " (" + h.percent +
-          " %)</b> · " + esc(h.label || (h.kind === "bloque" ? "Examen por bloques" : "Simulacro")) +
+          " %)</b>" +
+          (h.penalizacion
+            ? " · nota " + formatoNota(h.nota10) + " sobre 10 con " +
+              formatoPenalizacion(h.penalizacion)
+            : "") +
+          " · " + esc(h.label || (h.kind === "bloque" ? "Examen por bloques" : "Simulacro")) +
           (h.date ? " · " + esc(formatStudyDate(h.date)) : "") +
           (h.minutes ? " · " + h.minutes + " min" : " · sin tiempo") +
           (h.auto ? " · entregado por tiempo" : "") +
@@ -7519,9 +8273,26 @@ function examHtml() {
     html += "<section class=\"card\"><h3>📝 " + esc(exam.label) + " · Resultado</h3>" +
       (exam.auto ? "<p role=\"alert\">⏱ <b>Se acabó el tiempo y el examen se entregó automáticamente.</b></p>" : "") +
       "<p style=\"font-size:20px\"><b>Nota: " + r.correct + " de " + r.total +
-      " (" + r.percent + " %)</b></p>" +
-      "<p class=\"muted\">Respondidas: " + (r.total - r.blank) + " · En blanco: " +
-      r.blank + " (cuentan como fallo) · Temas que salieron: " +
+      " (" + r.percent + " %)" +
+      (r.penalizacion
+        ? " · " + formatoNota(r.nota10) + " sobre 10 con " +
+          formatoPenalizacion(r.penalizacion)
+        : " · " + formatoNota(r.nota10) + " sobre 10") +
+      "</b></p>" +
+      "<p class=\"muted\">Nota recalculada según penalización: " +
+      [0, 0.25, 0.5].concat(
+        [0, 0.25, 0.5].indexOf(r.penalizacion) < 0
+          ? [r.penalizacion] : []).map(function (pen) {
+        var nota = gradeExam(exam.questions, exam.answers, pen)
+          .nota10;
+        return (pen ? formatoPenalizacion(pen)
+            : "sin penalización") + ": <b>" + formatoNota(nota) +
+          "</b>" + (pen === r.penalizacion ? " (la tuya)" : "");
+      }).join(" · ") +
+      ". Las dejadas en blanco no penalizan.</p>" +
+      "<p class=\"muted\">Respondidas: " + (r.total - r.blank) +
+      " · Fallos respondidos: " + r.wrong + " · En blanco: " +
+      r.blank + " (cuentan como fallo, sin penalización extra) · Temas que salieron: " +
       r.temas.join(", ") + ". Las falladas y las dejadas en blanco han entrado en " +
       "tu repaso espaciado (" + state.reviewOposiciones.length +
       " pendientes en total) y la nota ha quedado en tu historial, cifrado en tu dispositivo.</p>" +
@@ -10392,6 +11163,698 @@ function bancoTextosCard() {
   }
   return html + "</section>";
 }
+/* ---------- Tanda final (test.144): interfaz ---------- */
+function final144EstadoInicial() {
+  return { calDraft: null, calStatus: "", calError: "",
+    pdf: { alcance: "tema", tipo: "ambos", tema: 1,
+      bloque: "lengua", status: "", error: "", busy: false },
+    cuadernoStatus: "", cuadernoError: "" };
+}
+function calendarioDraft() {
+  if (state.final144.calDraft) return state.final144.calDraft;
+  var guardado = state.study.calendario;
+  return guardado
+    ? { examen: guardado.examen, inicio: guardado.inicio || todayDayKey(),
+        incluirPendientes: guardado.incluirPendientes,
+        ritmo: guardado.ritmo }
+    : { examen: "", inicio: todayDayKey(),
+        incluirPendientes: false, ritmo: 0 };
+}
+function calendarioCard() {
+  var f = state.final144;
+  var draft = calendarioDraft();
+  var cal = calendarioEstudio(state.study.calendario, todayDayKey());
+  var html = "<section class=\"card\"><h3>📅 Calendario de estudio " +
+    "hasta el examen</h3>" +
+    "<p class=\"muted\">Fija tu fecha de examen y la app reparte " +
+    "los <b>48 temas completos</b> por semana desde el inicio que " +
+    "elijas. Si quieres, deja hueco también para los <b>24 temas " +
+    "aún no recibidos</b> (3, 12, 13, 14, 21–29, 31, 38, 42–47, " +
+    "65, 70 y 71): entrarán en su orden como huecos declarados, " +
+    "sin material en la app hasta que los pases. Marca cada tema " +
+    "como hecho cuando lo des por estudiado; el progreso se " +
+    "guarda cifrado solo en tu dispositivo.</p>" +
+    "<div class=\"form-grid\">" +
+    "<div class=\"field\"><label for=\"quizCalExamen\">Fecha de " +
+    "examen</label><input id=\"quizCalExamen\" type=\"date\" value=\"" +
+    esc(draft.examen) + "\" style=\"font-size:16px;min-height:44px\">" +
+    "</div>" +
+    "<div class=\"field\"><label for=\"quizCalInicio\">Inicio del " +
+    "plan</label><input id=\"quizCalInicio\" type=\"date\" value=\"" +
+    esc(draft.inicio) + "\" style=\"font-size:16px;min-height:44px\">" +
+    "</div>" +
+    "<div class=\"field\"><label for=\"quizCalRitmo\">Ritmo</label>" +
+    "<select id=\"quizCalRitmo\" style=\"font-size:16px;" +
+    "min-height:44px\">" +
+    RITMOS_CALENDARIO.map(function (r) {
+      return "<option value=\"" + r + "\"" +
+        (r === draft.ritmo ? " selected" : "") + ">" +
+        (r === 0 ? "Automático (reparto parejo)"
+          : r + (r === 1 ? " tema" : " temas") + " por semana") +
+        "</option>";
+    }).join("") + "</select></div>" +
+    "<div class=\"field\"><label for=\"quizCalPendientes\" " +
+    "style=\"display:flex;gap:10px;align-items:center;" +
+    "min-height:44px\"><input id=\"quizCalPendientes\" " +
+    "type=\"checkbox\"" + (draft.incluirPendientes ? " checked" : "") +
+    " style=\"width:22px;height:22px\"> Dejar hueco para los 24 " +
+    "temas no recibidos</label></div></div>" +
+    "<div class=\"toolbar\" style=\"flex-wrap:wrap;gap:8px\">" +
+    "<button type=\"button\" class=\"btn primary\" " +
+    "data-quiz-action=\"cal-guardar\" style=\"min-height:44px\">" +
+    "Guardar calendario</button>" +
+    (state.study.calendario
+      ? "<button type=\"button\" class=\"btn secondary\" " +
+        "data-quiz-action=\"cal-borrar\" style=\"min-height:44px\">" +
+        "Borrar calendario</button>" : "") +
+    "</div>";
+  if (f.calError) {
+    html += "<p role=\"alert\" style=\"margin-top:10px\">⚠️ " +
+      esc(f.calError) + "</p>";
+  }
+  if (f.calStatus) {
+    html += "<p class=\"muted\" role=\"status\" " +
+      "style=\"margin-top:10px\">" + esc(f.calStatus) + "</p>";
+  }
+  if (!cal.ok) {
+    html += "<p class=\"muted\" style=\"margin-top:10px\">" +
+      esc(cal.error) + "</p></section>";
+    return html;
+  }
+  html += "<p style=\"margin-top:12px\"><b>Examen: " +
+    esc(formatStudyDate(cal.examen)) + "</b> · " +
+    (cal.diasRestantes > 0
+      ? "quedan " + cal.diasRestantes +
+        (cal.diasRestantes === 1 ? " día" : " días")
+      : cal.diasRestantes === 0 ? "es hoy. ¡A por él!"
+      : "la fecha ya pasó: ajusta el calendario cuando quieras") +
+    " · " + cal.totalTemas + " temas en el plan (" +
+    cal.completosCount + " completos" +
+    (cal.incluirPendientes
+      ? " + " + cal.pendientesCount + " huecos" : "") +
+    ") · " + cal.semanasTotales +
+    (cal.semanasTotales === 1 ? " semana" : " semanas") + "</p>" +
+    "<div class=\"progress\" style=\"margin-bottom:8px\">" +
+    "<span style=\"width:" + cal.progresoPct + "%\"></span></div>" +
+    "<p class=\"muted\">Progreso marcado por ti: <b>" +
+    cal.hechosCount + " de " + cal.totalTemas + " temas hechos (" +
+    cal.progresoPct + " %)</b>. " + esc(cal.aviso) + "</p>" +
+    cal.semanas.map(function (semana) {
+      var tituloSemana = "Semana " + semana.numero + " · " +
+        formatStudyDate(semana.desde) + " – " +
+        formatStudyDate(semana.hasta) +
+        (semana.esActual ? " · estás aquí" : "") +
+        (semana.tipo === "repaso" ? " · repaso general" : "");
+      var cuerpo = semana.tipo === "repaso"
+        ? "<p class=\"muted\">Semana de repaso: falladas, " +
+          "esquemas y simulacros, sin temas nuevos.</p>"
+        : "<ul style=\"list-style:none;padding-left:0\">" +
+          semana.temas.map(function (tema) {
+            return "<li style=\"margin:8px 0\">" +
+              "<label style=\"display:flex;gap:10px;" +
+              "align-items:flex-start;min-height:44px\">" +
+              "<input id=\"quizHecho" + tema.numero +
+              "\" type=\"checkbox\"" + (tema.hecho ? " checked" : "") +
+              " style=\"width:22px;height:22px;flex:none\">" +
+              "<span><b>Tema " + tema.numero + "</b> · " +
+              esc(tema.titulo) +
+              (tema.completo
+                ? ""
+                : "<br><span class=\"muted\">Hueco: tema aún no " +
+                  "recibido, sin material en la app todavía.</span>") +
+              "</span></label>" +
+              (tema.completo
+                ? "<button type=\"button\" class=\"btn secondary\" " +
+                  "data-quiz-action=\"cal-estudiar\" data-quiz-tema=\"" +
+                  tema.numero + "\" style=\"min-height:44px\">" +
+                  "Estudiar tema " + tema.numero + "</button>"
+                : "") +
+              "</li>";
+          }).join("") + "</ul>";
+      return "<details" + (semana.esActual ? " open" : "") +
+        " style=\"margin:10px 0\"><summary style=\"min-height:44px;" +
+        "cursor:pointer\"><b>" + esc(tituloSemana) + "</b>" +
+        (semana.tipo === "temas"
+          ? " · temas " + semana.temas.map(function (t) {
+              return t.numero;
+            }).join(", ")
+          : "") +
+        "</summary>" + cuerpo + "</details>";
+    }).join("");
+  return html + "</section>";
+}
+
+function estadisticasCard() {
+  var stats = estadisticasFallos(state.study,
+    state.reviewOposiciones, todayDayKey());
+  var html = "<section class=\"card\"><h3>📊 Estadísticas de " +
+    "fallos por apartado, tema y bloque</h3>";
+  if (!stats.hayDatos) {
+    return html + "<p class=\"muted\">Sin datos aún: todavía no " +
+      "hay preguntas respondidas, falladas pendientes ni " +
+      "simulacros guardados en este dispositivo, así que no hay " +
+      "cifras que mostrar y no se inventa ninguna. En cuanto " +
+      "practiques temas completos, aquí verás qué apartados, " +
+      "temas y bloques fallas más, tu evolución y un acceso " +
+      "directo a repasar lo más flojo.</p></section>";
+  }
+  html += "<p class=\"muted\">Solo con tus datos locales ya " +
+    "guardados y cifrados: preguntas vistas y aciertos por tema " +
+    "(desde test.132), falladas pendientes del repaso, diario " +
+    "por días (desde test.135) e historial de simulacros. Los " +
+    "apartados salen de las falladas <b>aún pendientes</b>, " +
+    "porque el histórico guardado no registra el apartado de los " +
+    "fallos ya superados.</p>" +
+    "<div class=\"stats-grid\">" +
+    "<div class=\"stat-card\"><span class=\"stat-icon\">👀</span>" +
+    "<small>Preguntas vistas</small><strong>" + stats.totalSeen +
+    "</strong></div>" +
+    "<div class=\"stat-card\"><span class=\"stat-icon\">✅</span>" +
+    "<small>Aciertos</small><strong>" + stats.totalCorrect +
+    (stats.totalSeen
+      ? " (" + Math.round((stats.totalCorrect / stats.totalSeen) *
+          100) + " %)" : "") + "</strong></div>" +
+    "<div class=\"stat-card\"><span class=\"stat-icon\">🔁</span>" +
+    "<small>Falladas pendientes</small><strong>" +
+    stats.totalPendientes + "</strong></div>" +
+    "<div class=\"stat-card\"><span class=\"stat-icon\">📚</span>" +
+    "<small>Temas con datos</small><strong>" +
+    stats.temasConDatos + " de " + TEMAS_COMPLETOS.length +
+    "</strong></div></div>";
+  html += "<h4>Temas más flojos</h4>";
+  if (stats.temasFlojos.length) {
+    html += "<p class=\"muted\">Entre los temas con al menos 5 " +
+      "preguntas vistas (" + stats.temasFiablesCount +
+      "), ordenados por menor porcentaje de acierto:</p><ul>" +
+      stats.temasFlojos.map(function (t) {
+        return "<li><b>Tema " + t.tema + "</b> · " + esc(t.titulo) +
+          "<br><span class=\"muted\">" + t.pctAcierto +
+          " % de acierto (" + t.correct + " de " + t.seen +
+          ") · " + t.fallos + " fallos · " + t.pendientes +
+          " falladas pendientes</span>" +
+          (t.pendientes
+            ? "<br><button type=\"button\" class=\"btn secondary\" " +
+              "data-quiz-action=\"stats-repasar\" data-quiz-tema=\"" +
+              t.tema + "\" style=\"min-height:44px\">Repasar " +
+              "falladas del tema " + t.tema + " (" + t.pendientes +
+              ")</button>"
+            : "") + "</li>";
+      }).join("") + "</ul>";
+  } else {
+    html += "<p class=\"muted\">Datos insuficientes para ordenar " +
+      "temas: ninguno llega aún a 5 preguntas vistas. Practica " +
+      "un poco más y el ranking aparecerá solo.</p>";
+  }
+  if (stats.temasSinDatos) {
+    html += "<p class=\"muted\">Temas completos sin preguntas " +
+      "vistas aún: " + stats.temasSinDatos + ".</p>";
+  }
+  html += "<h4>Apartados con más falladas pendientes</h4>";
+  if (stats.apartadosFlojos.length) {
+    html += "<ul>" + stats.apartadosFlojos.map(function (a) {
+      return "<li><b>Tema " + a.tema + " · Apartado " +
+        esc(a.apartado) + "</b><br><span class=\"muted\">" +
+        a.pendientes + (a.pendientes === 1
+          ? " pregunta pendiente" : " preguntas pendientes") +
+        " · " + a.fallos + " fallos acumulados en ellas</span>" +
+        "<br><button type=\"button\" class=\"btn secondary\" " +
+        "data-quiz-action=\"stats-repasar\" data-quiz-tema=\"" +
+        a.tema + "\" data-quiz-apartado=\"" + esc(a.apartado) +
+        "\" style=\"min-height:44px\">Repasar este apartado (" +
+        a.pendientes + ")</button></li>";
+    }).join("") + "</ul>" +
+      (stats.apartadosCount > stats.apartadosFlojos.length
+        ? "<p class=\"muted\">Y " +
+          (stats.apartadosCount - stats.apartadosFlojos.length) +
+          " apartados más con falladas pendientes.</p>" : "");
+  } else {
+    html += "<p class=\"muted\">Sin falladas pendientes ahora " +
+      "mismo: ningún apartado acumula fallos por repasar.</p>";
+  }
+  html += "<h4>Bloques del temario</h4><ul>" +
+    stats.bloques.map(function (b) {
+      return "<li><b>" + esc(b.label) + "</b><br>" +
+        "<span class=\"muted\">Temas completos: " +
+        b.temas.join(", ") + " · " +
+        (b.seen
+          ? b.pctAcierto + " % de acierto (" + b.correct + " de " +
+            b.seen + ")"
+          : "sin preguntas vistas aún") +
+        " · " + b.pendientes + " falladas pendientes</span>" +
+        (b.pendientes
+          ? "<br><button type=\"button\" class=\"btn secondary\" " +
+            "data-quiz-action=\"stats-repasar\" data-quiz-bloque=\"" +
+            esc(b.id) + "\" style=\"min-height:44px\">Repasar " +
+            "falladas del bloque (" + b.pendientes + ")</button>"
+          : "") + "</li>";
+    }).join("") + "</ul>";
+  html += "<h4>Evolución (últimas 4 semanas)</h4>";
+  var hayEvolucion = stats.evolucion.some(function (s) {
+    return s.preguntas > 0;
+  });
+  if (hayEvolucion) {
+    html += "<ul>" + stats.evolucion.map(function (s, i) {
+      return "<li><b>" + (i === 3 ? "Esta semana" :
+          "Hace " + (3 - i) + (3 - i === 1 ? " semana" : " semanas")) +
+        "</b> (" + formatStudyDate(s.desde) + " – " +
+        formatStudyDate(s.hasta) + "): " +
+        (s.preguntas
+          ? s.preguntas + " preguntas · " + s.pctAcierto +
+            " % de acierto · " + s.dias +
+            (s.dias === 1 ? " día activo" : " días activos")
+          : "sin preguntas registradas") + "</li>";
+    }).join("") + "</ul>" +
+      "<p class=\"muted\">" +
+      (stats.tendencia === null
+        ? "Tendencia: datos insuficientes (hacen falta al menos " +
+          "10 preguntas en cada una de las dos últimas semanas)."
+        : stats.tendencia > 0
+          ? "Tendencia: +" + stats.tendencia +
+            " puntos de acierto frente a la semana anterior. 📈"
+          : stats.tendencia < 0
+            ? "Tendencia: " + stats.tendencia +
+              " puntos de acierto frente a la semana anterior; " +
+              "repasar lo más flojo de arriba es el mejor paso."
+            : "Tendencia: mismo porcentaje de acierto que la " +
+              "semana anterior.") + "</p>";
+  } else {
+    html += "<p class=\"muted\">Sin preguntas registradas en el " +
+      "diario de las últimas 4 semanas: la evolución aparecerá " +
+      "cuando practiques. El diario empieza en test.135, así que " +
+      "lo anterior no se reconstruye.</p>";
+  }
+  if (stats.simulacros.length) {
+    html += "<h4>Últimos simulacros</h4><ul>" +
+      stats.simulacros.slice().reverse().map(function (h) {
+        return "<li><b>" + h.correct + " de " + h.total + " (" +
+          h.percent + " %)</b>" +
+          (h.penalizacion
+            ? " · nota " + formatoNota(h.nota10) + " sobre 10 con " +
+              formatoPenalizacion(h.penalizacion)
+            : "") +
+          " · " + esc(h.label || "Simulacro") +
+          (h.date ? " · " + esc(formatStudyDate(h.date)) : "") +
+          "</li>";
+      }).join("") + "</ul>";
+  }
+  return html + "</section>";
+}
+
+function cuadernoCard() {
+  var f = state.final144;
+  var errores = cuadernoErrores(state.reviewOposiciones);
+  var html = "<section class=\"card\"><h3>📓 Cuaderno de " +
+    "errores</h3>";
+  if (!errores.length) {
+    return html + "<p class=\"muted\">Sin errores pendientes: " +
+      "no tienes preguntas falladas por repasar ahora mismo. " +
+      "Cuando falles alguna, quedará aquí con su respuesta " +
+      "correcta y su explicación, ordenada por veces fallada, " +
+      "y podrás exportarla en PDF o texto para imprimirla.</p>" +
+      "</section>";
+  }
+  html += "<p class=\"muted\">Tus <b>" + errores.length +
+    " preguntas falladas pendientes</b>, ordenadas por veces " +
+    "fallada, con la respuesta correcta y su explicación. No se " +
+    "guarda qué opción marcaste, así que el cuaderno no la " +
+    "inventa. Al acertar una en el repaso, sale del cuaderno. " +
+    "Exportarlo genera un archivo en claro solo en tu " +
+    "dispositivo: tú eliges dónde guardarlo o con quién " +
+    "compartirlo; nada se envía automáticamente.</p>" +
+    "<div class=\"toolbar\" style=\"flex-wrap:wrap;gap:8px\">" +
+    "<button type=\"button\" class=\"btn primary\" " +
+    "data-quiz-action=\"cuaderno-pdf-descargar\" " +
+    "style=\"min-height:44px\">⬇ PDF del cuaderno</button>" +
+    "<button type=\"button\" class=\"btn secondary\" " +
+    "data-quiz-action=\"cuaderno-pdf-compartir\" " +
+    "style=\"min-height:44px\">📤 Compartir PDF</button>" +
+    "<button type=\"button\" class=\"btn secondary\" " +
+    "data-quiz-action=\"cuaderno-texto\" " +
+    "style=\"min-height:44px\">⬇ Texto del cuaderno</button>" +
+    "<button type=\"button\" class=\"btn secondary\" " +
+    "data-quiz-action=\"start-falladas\" " +
+    "style=\"min-height:44px\">Repasarlas ahora (" +
+    errores.length + ")</button></div>";
+  if (f.cuadernoError) {
+    html += "<p role=\"alert\" style=\"margin-top:10px\">⚠️ " +
+      esc(f.cuadernoError) + "</p>";
+  }
+  if (f.cuadernoStatus) {
+    html += "<p class=\"muted\" role=\"status\" " +
+      "style=\"margin-top:10px\">" + esc(f.cuadernoStatus) + "</p>";
+  }
+  html += "<details style=\"margin-top:10px\"><summary " +
+    "style=\"min-height:44px;cursor:pointer\"><b>Ver el cuaderno " +
+    "(" + errores.length + ")</b></summary>" +
+    errores.slice(0, 50).map(function (e, i) {
+      return "<div style=\"margin:14px 0;padding-top:10px;" +
+        "border-top:1px solid var(--border,#ddd)\">" +
+        "<p style=\"margin:0\"><b>" + (i + 1) + ". Tema " + e.tema +
+        (e.apartado ? " · Apartado " + esc(e.apartado) : "") +
+        " · fallada " + e.fails +
+        (e.fails === 1 ? " vez" : " veces") + "</b></p>" +
+        "<p style=\"margin:6px 0\">" + esc(e.q) + "</p>" +
+        "<p style=\"margin:4px 0\">Respuesta correcta: <b>«" +
+        esc(e.correcta) + "» ✓</b></p>" +
+        (e.explanation
+          ? "<p class=\"muted\" style=\"margin:4px 0\">" +
+            esc(e.explanation) + "</p>" : "") + "</div>";
+    }).join("") +
+    (errores.length > 50
+      ? "<p class=\"muted\">Se muestran las 50 más falladas; " +
+        "el PDF y el texto exportan las " + errores.length +
+        " completas.</p>" : "") +
+    "</details></section>";
+  return html;
+}
+
+function pdfCard() {
+  var f = state.final144;
+  var pdf = f.pdf;
+  var html = "<section class=\"card\"><h3>🖨️ Esquemas y " +
+    "resúmenes en PDF para imprimir</h3>" +
+    "<p class=\"muted\">Genera un PDF A4 con texto seleccionable " +
+    "desde los esquemas y resúmenes ya generados en la app, sin " +
+    "conexión y sin enviar nada a ningún servidor. Elige un " +
+    "tema, un bloque o los 48 temas completos. <b>En iPhone</b>, " +
+    "la app no puede guardar directamente en Archivos: usa " +
+    "«Compartir PDF» y elige «Guardar en Archivos» o tu " +
+    "impresora en la hoja de compartir; con «Descargar PDF» " +
+    "quedará en tus descargas. Generar los 48 temas puede " +
+    "tardar unos segundos.</p>" +
+    "<div class=\"form-grid\">" +
+    "<div class=\"field\"><label for=\"quizPdfTipo\">Contenido" +
+    "</label><select id=\"quizPdfTipo\" style=\"font-size:16px;" +
+    "min-height:44px\">" +
+    [["esquema", "Solo esquemas"], ["resumen", "Solo resúmenes"],
+     ["ambos", "Esquemas y resúmenes"]].map(function (op) {
+      return "<option value=\"" + op[0] + "\"" +
+        (op[0] === pdf.tipo ? " selected" : "") + ">" + op[1] +
+        "</option>";
+    }).join("") + "</select></div>" +
+    "<div class=\"field\"><label for=\"quizPdfAlcance\">Alcance" +
+    "</label><select id=\"quizPdfAlcance\" style=\"font-size:16px;" +
+    "min-height:44px\">" +
+    [["tema", "Un tema"], ["bloque", "Un bloque"],
+     ["todos", "Los 48 temas completos"]].map(function (op) {
+      return "<option value=\"" + op[0] + "\"" +
+        (op[0] === pdf.alcance ? " selected" : "") + ">" + op[1] +
+        "</option>";
+    }).join("") + "</select></div>" +
+    "<div class=\"field\"><label for=\"quizPdfTema\">Tema</label>" +
+    "<select id=\"quizPdfTema\" style=\"font-size:16px;" +
+    "min-height:44px\"" +
+    (pdf.alcance === "tema" ? "" : " disabled") + ">" +
+    temaCompletoOptions(pdf.tema) + "</select></div>" +
+    "<div class=\"field\"><label for=\"quizPdfBloque\">Bloque" +
+    "</label><select id=\"quizPdfBloque\" style=\"font-size:16px;" +
+    "min-height:44px\"" +
+    (pdf.alcance === "bloque" ? "" : " disabled") + ">" +
+    BLOCKS.map(function (b) {
+      return "<option value=\"" + esc(b.id) + "\"" +
+        (b.id === pdf.bloque ? " selected" : "") + ">" +
+        esc(b.label) + "</option>";
+    }).join("") + "</select></div></div>" +
+    "<div class=\"toolbar\" style=\"flex-wrap:wrap;gap:8px\">" +
+    "<button type=\"button\" class=\"btn primary\" " +
+    "data-quiz-action=\"pdf-descargar\" style=\"min-height:44px\"" +
+    (pdf.busy ? " disabled" : "") + ">" +
+    (pdf.busy ? "Generando PDF…" : "⬇ Descargar PDF") +
+    "</button>" +
+    "<button type=\"button\" class=\"btn secondary\" " +
+    "data-quiz-action=\"pdf-compartir\" style=\"min-height:44px\"" +
+    (pdf.busy ? " disabled" : "") + ">📤 Compartir PDF</button>" +
+    "</div>";
+  if (pdf.error) {
+    html += "<p role=\"alert\" style=\"margin-top:10px\">⚠️ " +
+      esc(pdf.error) + "</p>";
+  }
+  if (pdf.status) {
+    html += "<p class=\"muted\" role=\"status\" " +
+      "style=\"margin-top:10px\">" + esc(pdf.status) + "</p>";
+  }
+  return html + "</section>";
+}
+
+function descargarBytes(filename, bytes, type) {
+  try {
+    if (typeof document === "undefined" ||
+        typeof Blob === "undefined" ||
+        typeof URL === "undefined" || !URL.createObjectURL) {
+      return false;
+    }
+    var blob = new Blob([bytes], { type: type });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    if (typeof setTimeout !== "undefined") {
+      setTimeout(function () { URL.revokeObjectURL(url); }, 30000);
+    }
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+/* Genera y entrega un PDF. Compartir se hace en el mismo toque
+   (sin esperas) para que iOS no pierda el gesto y abra la hoja de
+   compartir; descargar puede esperar un instante para pintar
+   «Generando PDF…» antes del trabajo pesado. */
+function entregarPdf(bloques, filename, modo, titulo, alTerminar) {
+  var terminar = function (ok, mensaje) {
+    alTerminar(ok, mensaje);
+  };
+  var generar = function () {
+    var pdf;
+    try {
+      pdf = buildPdfTexto(bloques);
+    } catch (e) {
+      terminar(false, "No se pudo generar el PDF en este " +
+        "dispositivo. Prueba con un solo tema o con el texto.");
+      return;
+    }
+    var detalle = " (" + pdf.paginas +
+      (pdf.paginas === 1 ? " página" : " páginas") + ", " +
+      Math.max(1, Math.round(pdf.bytes.length / 1024)) + " KB)";
+    if (modo === "compartir" && typeof navigator !== "undefined" &&
+        navigator.share && typeof File !== "undefined") {
+      var file = null;
+      try {
+        file = new File([pdf.bytes], filename,
+          { type: "application/pdf" });
+      } catch (e) { file = null; }
+      var puedeCompartirArchivo = file &&
+        (typeof navigator.canShare !== "function" ||
+          navigator.canShare({ files: [file] }));
+      if (puedeCompartirArchivo) {
+        Promise.resolve(navigator.share(
+          { title: titulo, files: [file] }))
+          .then(function () {
+            terminar(true, "PDF" + detalle + " compartido desde " +
+              "la hoja de tu iPhone: ahí puedes guardarlo en " +
+              "Archivos o imprimirlo.");
+          }).catch(function (error) {
+            if (error && error.name === "AbortError") {
+              terminar(true, "Compartir cancelado. No se ha " +
+                "guardado ni enviado nada.");
+            } else {
+              var okDescarga = descargarBytes(filename, pdf.bytes,
+                "application/pdf");
+              terminar(okDescarga, okDescarga
+                ? "La hoja de compartir no aceptó el archivo: el " +
+                  "PDF" + detalle + " se ha descargado en su lugar."
+                : "No se pudo compartir ni descargar el PDF en " +
+                  "este navegador.");
+            }
+          });
+        return;
+      }
+    }
+    var ok = descargarBytes(filename, pdf.bytes, "application/pdf");
+    terminar(ok, ok
+      ? (modo === "compartir"
+          ? "Este navegador no ofrece compartir archivos: el PDF" +
+            detalle + " se ha descargado. Búscalo en tus " +
+            "descargas o en Archivos."
+          : "PDF" + detalle + " generado en tu dispositivo. " +
+            "Búscalo en tus descargas o en Archivos; en iPhone, " +
+            "«Compartir PDF» permite guardarlo en Archivos o " +
+            "imprimirlo directamente.")
+      : "No se pudo generar la descarga en este navegador. " +
+        "Prueba con «Compartir PDF».");
+  };
+  if (modo === "compartir") generar();
+  else if (typeof setTimeout !== "undefined") {
+    setTimeout(generar, 30);
+  } else generar();
+}
+function pdfSeleccionAccion(modo) {
+  var pdf = state.final144.pdf;
+  if (pdf.busy) return;
+  var numeros = pdf.alcance === "todos"
+    ? temasCompletosNumeros()
+    : pdf.alcance === "bloque"
+      ? temasCompletosEnBloque(pdf.bloque)
+      : [pdf.tema];
+  if (!numeros.length) {
+    pdf.error = "Ese bloque no tiene temas completos cargados " +
+      "todavía: no hay nada que imprimir de él.";
+    pdf.status = "";
+    render();
+    return;
+  }
+  var etiqueta = pdf.tipo === "esquema" ? "esquemas"
+    : pdf.tipo === "resumen" ? "resumenes" : "esquemas-y-resumenes";
+  var alcanceTxt = pdf.alcance === "todos" ? "48-temas"
+    : pdf.alcance === "bloque" ? "bloque-" + pdf.bloque
+    : "tema-" + pdf.tema;
+  pdf.busy = true;
+  pdf.error = "";
+  pdf.status = "Generando tu PDF de " + numeros.length +
+    (numeros.length === 1 ? " tema" : " temas") + "…";
+  render();
+  entregarPdf(pdfBloquesSeleccion(numeros, pdf.tipo, nowIso()),
+    "mi-todo-oposiciones-" + etiqueta + "-" + alcanceTxt + ".pdf",
+    modo, "Oposiciones · " + etiqueta,
+    function (ok, mensaje) {
+      pdf.busy = false;
+      if (ok) { pdf.status = mensaje; pdf.error = ""; }
+      else { pdf.error = mensaje; pdf.status = ""; }
+      toast(mensaje);
+      render();
+    });
+}
+function cuadernoAccion(modo) {
+  var f = state.final144;
+  if (!cuadernoErrores(state.reviewOposiciones).length) {
+    f.cuadernoError = "Tu cuaderno está vacío ahora mismo: no " +
+      "hay falladas pendientes que exportar.";
+    f.cuadernoStatus = "";
+    render();
+    return;
+  }
+  if (modo === "texto") {
+    var okTexto = downloadTextFile(
+      "mi-todo-cuaderno-errores-" + todayDayKey() + ".txt",
+      cuadernoErroresTexto(state.reviewOposiciones, nowIso()),
+      "text/plain;charset=utf-8");
+    if (okTexto) {
+      f.cuadernoStatus = "Texto del cuaderno generado en tu " +
+        "dispositivo. Búscalo en tus descargas o en Archivos.";
+      f.cuadernoError = "";
+    } else {
+      f.cuadernoError = "No se pudo generar el archivo de texto " +
+        "en este navegador. Prueba con el PDF.";
+      f.cuadernoStatus = "";
+    }
+    toast(f.cuadernoStatus || f.cuadernoError);
+    render();
+    return;
+  }
+  entregarPdf(pdfBloquesCuaderno(state.reviewOposiciones, nowIso()),
+    "mi-todo-cuaderno-errores-" + todayDayKey() + ".pdf",
+    modo, "Cuaderno de errores de oposiciones",
+    function (ok, mensaje) {
+      if (ok) { f.cuadernoStatus = mensaje; f.cuadernoError = ""; }
+      else { f.cuadernoError = mensaje; f.cuadernoStatus = ""; }
+      toast(mensaje);
+      render();
+    });
+}
+function guardarCalendarioAccion() {
+  var f = state.final144;
+  if (state.studyLoading) {
+    f.calError = "Espera un instante: estamos cargando tu plan " +
+      "cifrado; el calendario no se ha guardado todavía.";
+    f.calStatus = "";
+    render();
+    return;
+  }
+  var draft = calendarioDraft();
+  if (!fechaCalendarioValida(draft.examen)) {
+    f.calError = "Elige primero la fecha de examen: sin ella no " +
+      "se puede repartir el calendario y no se inventa ninguna.";
+    f.calStatus = "";
+    render();
+    return;
+  }
+  if (!fechaCalendarioValida(draft.inicio)) {
+    draft.inicio = todayDayKey();
+  }
+  if (diasEntreFechas(draft.inicio, draft.examen) <= 0) {
+    f.calError = "La fecha de examen debe ser posterior a la de " +
+      "inicio del plan. Ajusta una de las dos y vuelve a guardar.";
+    f.calStatus = "";
+    render();
+    return;
+  }
+  state.study = setCalendario(state.study, draft);
+  persistStudy();
+  f.calDraft = null;
+  var cal = calendarioEstudio(state.study.calendario, todayDayKey());
+  f.calError = "";
+  f.calStatus = "✓ Calendario guardado cifrado: " + cal.totalTemas +
+    " temas en " + cal.semanasTotales +
+    (cal.semanasTotales === 1 ? " semana" : " semanas") +
+    " hasta el " + formatStudyDate(cal.examen) + ". " + cal.aviso;
+  toast(f.calStatus);
+  render();
+}
+function borrarCalendarioAccion() {
+  var f = state.final144;
+  var hacer = function () {
+    state.study = setCalendario(state.study, null);
+    persistStudy();
+    f.calDraft = null;
+    f.calError = "";
+    f.calStatus = "Calendario borrado. Tu progreso, tu repaso y " +
+      "el resto del plan quedan intactos.";
+    toast(f.calStatus);
+    render();
+  };
+  if (api.confirm) {
+    Promise.resolve(api.confirm(
+      "¿Borrar tu calendario de estudio? Se pierde la fecha de " +
+      "examen y los temas marcados como hechos; tu progreso y " +
+      "tu repaso no se tocan.", "Borrar calendario"))
+      .then(function (ok) {
+        if (ok) hacer();
+        else {
+          f.calStatus = "Borrado cancelado: tu calendario sigue " +
+            "como estaba.";
+          render();
+        }
+      }).catch(function () {
+        f.calError = "No se pudo abrir la confirmación; tu " +
+          "calendario sigue como estaba.";
+        render();
+      });
+  } else hacer();
+}
+function repasarFiltroAccion(filtro, etiqueta) {
+  if (state.reviewLoading || state.studyLoading) {
+    toast("Espera un instante: estamos cargando tu repaso y tu " +
+      "plan cifrados.");
+    return;
+  }
+  var picked = pickFalladasFiltro(state.reviewOposiciones, filtro, 80);
+  if (!picked.length) {
+    toast("No tienes preguntas falladas pendientes de " +
+      etiqueta + " ahora mismo.");
+    render();
+    return;
+  }
+  state.filtroFalladas = filtro;
+  state.filtroEtiqueta = etiqueta;
+  stopExamTimer();
+  state.exam = null;
+  startGame("falladas-filtro");
+  render();
+}
+
 function literaturaCards() {
   return comparadaCard() + bancoTextosCard();
 }
@@ -10428,6 +11891,7 @@ function render() {
       html += "<section class=\"card\"><h3>🎉 Resultado final</h3>" +
         "<p>" + esc(resultMessage(state.correct, total, state.mode)) + "</p>" +
         (state.gameKind === "falladas" ? "<p><b>Repaso de solo falladas terminado.</b> Te quedan " + state.reviewOposiciones.length + " preguntas falladas pendientes entre todos los temas.</p>" : "") +
+        (state.gameKind === "falladas-filtro" ? "<p><b>Repaso de lo más flojo terminado</b> (" + esc(state.filtroEtiqueta || "falladas") + "). Te quedan " + state.reviewOposiciones.length + " preguntas falladas pendientes entre todos los temas.</p>" : "") +
         (state.gameKind === "tema-80" ? "<p><b>Nota del examen del tema " + state.gameTema + ": " + state.correct + " de " + total + " (" + Math.round((state.correct / total) * 100) + " %).</b> Las falladas quedan en tu repaso.</p>" : "") +
         "<div class=\"stats-grid\" style=\"margin-top:12px\">" +
         "<div class=\"stat-card\"><span class=\"stat-icon\">⭐</span><small>Puntos</small><strong>" + state.score + "</strong></div>" +
@@ -10456,6 +11920,10 @@ function render() {
       html += simulacroCard();
       html += bloquesFalladasCard();
       html += planCard();
+      html += calendarioCard();
+      html += estadisticasCard();
+      html += cuadernoCard();
+      html += pdfCard();
       html += rachaSemanaExportCard();
       html += ahorcadoCard();
       html += desarrolloCard();
@@ -10477,7 +11945,7 @@ function render() {
         }).join("") + "</section>";
     }
     html += "<section class=\"card\"><h3>Privacidad</h3>" +
-      "<p class=\"muted\">El juego es solo tuyo y no sale de este dispositivo: tu lista de repaso de oposiciones (solo los identificadores de las preguntas falladas y cuántas veces), tu plan de estudio (progreso y tiempo por tema, historial de simulacros, tarjetas del glosario marcadas, fallos de ortografía, autoevaluación del comentario guiado, diario por días, racha y objetivo, partidas de ahorcado, autoevaluaciones de desarrollo y de examen oral, registro de dictado y sesiones de repaso en el coche —nunca audio ni transcripciones— registro de lengua: oraciones de sintaxis completadas y ejercicios de morfología fallados, y registro de literatura: preguntas de relación acertadas o falladas y puntos clave de comparaciones y textos comentados —nunca tus borradores—) se guarda cifrado con tu clave, y las mejores puntuaciones se guardan sin cifrar en este dispositivo. " + esc(REVIEW_BACKUP_NOTE) + " Nada se envía a ningún servidor.</p></section>";
+      "<p class=\"muted\">El juego es solo tuyo y no sale de este dispositivo: tu lista de repaso de oposiciones (solo los identificadores de las preguntas falladas y cuántas veces), tu plan de estudio (progreso y tiempo por tema, historial de simulacros, tarjetas del glosario marcadas, fallos de ortografía, autoevaluación del comentario guiado, diario por días, racha y objetivo, partidas de ahorcado, autoevaluaciones de desarrollo y de examen oral, registro de dictado y sesiones de repaso en el coche —nunca audio ni transcripciones— registro de lengua: oraciones de sintaxis completadas y ejercicios de morfología fallados, y registro de literatura: preguntas de relación acertadas o falladas y puntos clave de comparaciones y textos comentados —nunca tus borradores—, tu calendario hasta el examen con los temas marcados como hechos y la penalización elegida para el simulacro) se guarda cifrado con tu clave, y las mejores puntuaciones se guardan sin cifrar en este dispositivo. " + esc(REVIEW_BACKUP_NOTE) + " Nada se envía a ningún servidor.</p></section>";
     rootEl.innerHTML = html;
     return;
   }
@@ -10788,6 +12256,58 @@ function onClick(e) {
     stopSemana(false);
     if (!wasPlaying) toast("El resumen semanal no se estaba leyendo.");
     render(); return;
+  }
+  if (action === "cal-guardar") { guardarCalendarioAccion(); return; }
+  if (action === "cal-borrar") { borrarCalendarioAccion(); return; }
+  if (action === "cal-estudiar") {
+    var calTema = Number(t.getAttribute("data-quiz-tema"));
+    if (!temaCompleto(calTema)) return;
+    if (state.audio.playing) stopAudio(true);
+    else saveAudioPosition();
+    state.temaCompleto = calTema;
+    state.studyTema = calTema;
+    state.final144.pdf.tema = calTema;
+    loadAudioPosition(calTema);
+    toast("Tema " + calTema + " elegido: su estudio a fondo, " +
+      "esquema, resumen y práctica están en esta misma pantalla.");
+    render();
+    return;
+  }
+  if (action === "stats-repasar") {
+    var statsTema = t.getAttribute("data-quiz-tema");
+    var statsApartado = t.getAttribute("data-quiz-apartado");
+    var statsBloque = t.getAttribute("data-quiz-bloque");
+    if (statsBloque) {
+      var bloqueStats = null;
+      BLOCKS.forEach(function (b) {
+        if (b.id === statsBloque) bloqueStats = b;
+      });
+      repasarFiltroAccion({ bloque: statsBloque },
+        bloqueStats ? bloqueStats.label : "ese bloque");
+    } else if (statsApartado) {
+      repasarFiltroAccion(
+        { tema: Number(statsTema), apartado: statsApartado },
+        "el tema " + statsTema + ", apartado " + statsApartado);
+    } else {
+      repasarFiltroAccion({ tema: Number(statsTema) },
+        "el tema " + statsTema);
+    }
+    return;
+  }
+  if (action === "pdf-descargar") {
+    pdfSeleccionAccion("descargar"); return;
+  }
+  if (action === "pdf-compartir") {
+    pdfSeleccionAccion("compartir"); return;
+  }
+  if (action === "cuaderno-pdf-descargar") {
+    cuadernoAccion("descargar"); return;
+  }
+  if (action === "cuaderno-pdf-compartir") {
+    cuadernoAccion("compartir"); return;
+  }
+  if (action === "cuaderno-texto") {
+    cuadernoAccion("texto"); return;
   }
   if (action === "export-json" || action === "export-texto" ||
       action === "export-compartir") {
@@ -11139,6 +12659,82 @@ function onClick(e) {
 function onChange(e) {
   var t = e.target;
   if (!t) return;
+  if (t.id === "quizCalExamen" || t.id === "quizCalInicio" ||
+      t.id === "quizCalRitmo" || t.id === "quizCalPendientes") {
+    var draftCal = calendarioDraft();
+    if (t.id === "quizCalExamen") draftCal.examen = t.value || "";
+    if (t.id === "quizCalInicio") draftCal.inicio = t.value || "";
+    if (t.id === "quizCalRitmo") {
+      var ritmoCal = Number(t.value);
+      if (RITMOS_CALENDARIO.indexOf(ritmoCal) >= 0) {
+        draftCal.ritmo = ritmoCal;
+      }
+    }
+    if (t.id === "quizCalPendientes") {
+      draftCal.incluirPendientes = !!t.checked;
+    }
+    state.final144.calDraft = draftCal;
+    state.final144.calError = "";
+    return;
+  }
+  if (/^quizHecho\d+$/.test(t.id || "")) {
+    if (state.studyLoading) {
+      toast("Espera un instante: estamos cargando tu plan cifrado.");
+      render(); return;
+    }
+    var temaHecho = Number(t.id.replace("quizHecho", ""));
+    var yaHecho = state.study.calendario &&
+      state.study.calendario.hechos.indexOf(temaHecho) >= 0;
+    if (!!t.checked !== !!yaHecho) {
+      state.study = toggleTemaHecho(state.study, temaHecho);
+      persistStudy();
+      toast(t.checked
+        ? "✓ Tema " + temaHecho + " marcado como hecho y " +
+          "guardado cifrado."
+        : "Tema " + temaHecho + " desmarcado.");
+    }
+    render();
+    return;
+  }
+  if (t.id === "quizPenalizacion") {
+    if (state.studyLoading) {
+      toast("Espera un instante: estamos cargando tu plan cifrado.");
+      render(); return;
+    }
+    state.study = setPenalizacion(state.study, Number(t.value));
+    persistStudy();
+    var penElegida = penalizacionDe(state.study);
+    toast(penElegida
+      ? "Penalización guardada cifrada: " +
+        formatoPenalizacion(penElegida) +
+        " respondido en simulacro y examen por bloques; las " +
+        "blancas no penalizan."
+      : "Sin penalización en simulacro y examen por bloques.");
+    render();
+    return;
+  }
+  if (t.id === "quizPdfTipo" || t.id === "quizPdfAlcance" ||
+      t.id === "quizPdfTema" || t.id === "quizPdfBloque") {
+    var pdfSel = state.final144.pdf;
+    if (t.id === "quizPdfTipo" &&
+        ["esquema", "resumen", "ambos"].indexOf(t.value) >= 0) {
+      pdfSel.tipo = t.value;
+    }
+    if (t.id === "quizPdfAlcance" &&
+        ["tema", "bloque", "todos"].indexOf(t.value) >= 0) {
+      pdfSel.alcance = t.value;
+    }
+    if (t.id === "quizPdfTema" && temaCompleto(Number(t.value))) {
+      pdfSel.tema = Number(t.value);
+    }
+    if (t.id === "quizPdfBloque" &&
+        BLOCKS.some(function (b) { return b.id === t.value; })) {
+      pdfSel.bloque = t.value;
+    }
+    pdfSel.error = "";
+    render();
+    return;
+  }
   if (t.id === "quizComparacion") {
     if (!comparacionLit(t.value)) return;
     var litSel = state.literatura;
@@ -11507,6 +13103,9 @@ function mount(root, deps) {
   stopSemana(true);
   state.semana = { playing: false, status: "", error: "" };
   state.exportStatus = "";
+  state.final144 = final144EstadoInicial();
+  state.filtroFalladas = null;
+  state.filtroEtiqueta = "";
   state.literatura = literaturaEstadoInicial();
   resetDesarrollo(false);
   if (state.studyTimer.running) flushStudyTimer(false);
@@ -11689,6 +13288,20 @@ window.MiDiaQuiz = Object.freeze({
   recordMorfologia: recordMorfologia,
   comparacionLit: comparacionLit,
   textoBanco: textoBanco,
+  calendarioEstudio: calendarioEstudio,
+  setCalendario: setCalendario,
+  toggleTemaHecho: toggleTemaHecho,
+  temasPendientesNumeros: temasPendientesNumeros,
+  estadisticasFallos: estadisticasFallos,
+  pickFalladasFiltro: pickFalladasFiltro,
+  cuadernoErrores: cuadernoErrores,
+  cuadernoErroresTexto: cuadernoErroresTexto,
+  pdfBloquesTema: pdfBloquesTema,
+  pdfBloquesSeleccion: pdfBloquesSeleccion,
+  pdfBloquesCuaderno: pdfBloquesCuaderno,
+  buildPdfTexto: buildPdfTexto,
+  penalizacionDe: penalizacionDe,
+  setPenalizacion: setPenalizacion,
   recordComparacion: recordComparacion,
   recordRelacion: recordRelacion,
   recordTextoBanco: recordTextoBanco,
@@ -11713,6 +13326,7 @@ window.MiDiaQuiz = Object.freeze({
     SECCIONES_EXTRA: SECCIONES_EXTRA,
     SINTAXIS: SINTAXIS, MORFOLOGIA: MORFOLOGIA,
     COMPARACIONES: COMPARACIONES, TEXTOS_BANCO: TEXTOS_BANCO,
+    PENALIZACIONES: PENALIZACIONES,
     MORFOLOGIA_CATS: MORFOLOGIA_CATS,
     mismaReferencia: mismaReferencia }
 });
