@@ -1940,6 +1940,55 @@ function normalizeStudyData(data) {
       out.voz = voz;
     }
   }
+  /* test.142: lengua (sintaxis guiada y morfología). Campo OPCIONAL
+     como voz: los datos de test.141 no lo traen y no se añade hasta
+     que hay actividad de lengua. Solo contadores e identificadores
+     de ejercicios fallados. */
+  if (data.lengua && typeof data.lengua === "object" &&
+      !Array.isArray(data.lengua)) {
+    var lengua = lenguaVacia();
+    if (data.lengua.sintaxis &&
+        typeof data.lengua.sintaxis === "object") {
+      lengua.sintaxis.completadas =
+        studyInt(data.lengua.sintaxis.completadas, 1000000);
+      lengua.sintaxis.pasos =
+        studyInt(data.lengua.sintaxis.pasos, 10000000);
+      lengua.sintaxis.aciertos = Math.min(
+        studyInt(data.lengua.sintaxis.aciertos, 10000000),
+        lengua.sintaxis.pasos);
+      if (Array.isArray(data.lengua.sintaxis.falladas)) {
+        var seenSin = {};
+        data.lengua.sintaxis.falladas.forEach(function (id) {
+          if (typeof id === "string" && SINTAXIS_BY_ID[id] &&
+              !seenSin[id] && lengua.sintaxis.falladas.length < 500) {
+            seenSin[id] = true;
+            lengua.sintaxis.falladas.push(id);
+          }
+        });
+      }
+    }
+    if (data.lengua.morfologia &&
+        typeof data.lengua.morfologia === "object") {
+      lengua.morfologia.vistas =
+        studyInt(data.lengua.morfologia.vistas, 1000000);
+      lengua.morfologia.aciertos = Math.min(
+        studyInt(data.lengua.morfologia.aciertos, 1000000),
+        lengua.morfologia.vistas);
+      if (Array.isArray(data.lengua.morfologia.falladas)) {
+        var seenMor = {};
+        data.lengua.morfologia.falladas.forEach(function (id) {
+          if (typeof id === "string" && MORFOLOGIA_BY_ID[id] &&
+              !seenMor[id] && lengua.morfologia.falladas.length < 500) {
+            seenMor[id] = true;
+            lengua.morfologia.falladas.push(id);
+          }
+        });
+      }
+    }
+    if (lengua.sintaxis.completadas || lengua.morfologia.vistas) {
+      out.lengua = lengua;
+    }
+  }
   return out;
 }
 
@@ -4380,6 +4429,679 @@ function corregirDictado(esperado, escrito) {
   return { correcto: correcto, esperado: esp, escrito: esc2,
     diferencias: diferencias };
 }
+/* ---------- Lengua: sintaxis guiada y morfología (test.142) ----------
+   Oraciones y ejercicios GENERADOS para practicar, declarados como
+   práctica en pantalla: no salen del temario de Josemi ni afirman
+   hechos de él. Terminología y norma según la RAE (Nueva gramática
+   y Ortografía): complemento directo/indirecto, complemento de
+   régimen verbal, predicativo, pasiva refleja, impersonal, tiempos
+   con su nombre académico (pretérito perfecto simple/compuesto,
+   pretérito imperfecto, condicional simple...). */
+function pasoSintaxis(pregunta, pista, opciones, answer, explicacion) {
+  return { pregunta: pregunta, pista: pista, opciones: opciones,
+    answer: answer, explicacion: explicacion };
+}
+var SINTAXIS = [
+ { id: "sin-01", nivel: 1, oracion: "La profesora explica la lección con calma.",
+   pasos: [
+    pasoSintaxis("¿Cuál es el núcleo verbal (el verbo conjugado)?",
+      "Busca la palabra que se conjuga y concuerda con quien realiza la acción.",
+      ["explica", "profesora", "lección", "calma"], 0,
+      "«Explica» es el verbo conjugado (3.ª persona del singular del presente de indicativo de explicar) y núcleo del predicado."),
+    pasoSintaxis("¿Cuál es el sujeto?",
+      "Pregunta al verbo: ¿quién explica? Comprueba la concordancia en número.",
+      ["la lección", "la profesora", "con calma", "sujeto omitido"], 1,
+      "El sujeto es «la profesora»: concuerda con «explica» (singular) y responde a ¿quién explica?"),
+    pasoSintaxis("¿Qué función cumple «la lección»?",
+      "Prueba a sustituirlo por «la»: «La profesora la explica».",
+      ["complemento indirecto", "atributo", "complemento directo", "complemento circunstancial"], 2,
+      "«La lección» es el complemento directo: se sustituye por el pronombre átono «la» y pasa a sujeto en la pasiva («La lección es explicada…»)."),
+    pasoSintaxis("¿Qué función cumple «con calma»?",
+      "Pregunta: ¿cómo explica la lección?",
+      ["complemento circunstancial de modo", "complemento de régimen verbal", "complemento predicativo", "complemento agente"], 0,
+      "«Con calma» es un complemento circunstancial de modo: indica cómo se realiza la acción."),
+    pasoSintaxis("¿Cómo se clasifica la oración?",
+      "Fíjate en si el verbo es copulativo o predicativo y en si lleva complemento directo.",
+      ["atributiva", "predicativa transitiva", "impersonal", "pasiva refleja"], 1,
+      "Es una oración simple predicativa transitiva: verbo predicativo («explica») con complemento directo.")
+   ] },
+ { id: "sin-02", nivel: 1, oracion: "Los alumnos llegaron temprano al instituto.",
+   pasos: [
+    pasoSintaxis("¿Cuál es el núcleo verbal?",
+      "Es la forma conjugada; el resto son sustantivos, adverbios o grupos preposicionales.",
+      ["alumnos", "temprano", "llegaron", "instituto"], 2,
+      "«Llegaron» es el verbo conjugado (pretérito perfecto simple, 3.ª persona del plural)."),
+    pasoSintaxis("¿Cuál es el sujeto?",
+      "¿Quiénes llegaron? Debe concordar con «llegaron» en plural.",
+      ["los alumnos", "el instituto", "temprano", "sujeto omitido (ellos)"], 0,
+      "El sujeto es «los alumnos», en plural como el verbo. No está omitido porque aparece expreso en la oración."),
+    pasoSintaxis("¿Qué función cumple «temprano»?",
+      "Pregunta: ¿cuándo llegaron?",
+      ["complemento directo", "atributo", "complemento circunstancial de tiempo", "complemento indirecto"], 2,
+      "«Temprano» es un adverbio con función de complemento circunstancial de tiempo."),
+    pasoSintaxis("¿Cómo se clasifica la oración?",
+      "¿Lleva complemento directo sustituible por «lo/la/los/las»?",
+      ["predicativa transitiva", "predicativa intransitiva", "atributiva", "pasiva"], 1,
+      "Es predicativa intransitiva: «llegar» no lleva complemento directo en esta oración.")
+   ] },
+ { id: "sin-03", nivel: 1, oracion: "María es una excelente pianista.",
+   pasos: [
+    pasoSintaxis("¿Cuál es el verbo y de qué tipo es?",
+      "Ser, estar y parecer unen el sujeto con una cualidad o identidad.",
+      ["«es», verbo predicativo", "«pianista», verbo copulativo", "«es», verbo copulativo", "«excelente», verbo copulativo"], 2,
+      "«Es» es una forma del verbo copulativo ser: no expresa una acción, sino que une el sujeto con el atributo."),
+    pasoSintaxis("¿Cuál es el sujeto?",
+      "¿De quién se dice que es pianista?",
+      ["una excelente pianista", "María", "excelente", "sujeto omitido"], 1,
+      "El sujeto es «María»; concuerda con «es» en singular."),
+    pasoSintaxis("¿Qué función cumple «una excelente pianista»?",
+      "Con ser, lo que se predica del sujeto se sustituye por «lo»: «María lo es».",
+      ["complemento directo", "complemento predicativo", "atributo", "complemento circunstancial"], 2,
+      "Es el atributo: el elemento que, con un verbo copulativo, expresa la identidad o cualidad del sujeto y se sustituye por «lo»."),
+    pasoSintaxis("¿Cómo se clasifica la oración?",
+      "Verbo copulativo + atributo = …",
+      ["atributiva (copulativa)", "transitiva", "impersonal", "reflexiva"], 0,
+      "Es una oración atributiva o copulativa, construida con ser y un atributo.")
+   ] },
+ { id: "sin-04", nivel: 1, oracion: "El viento movía las ramas del parque.",
+   pasos: [
+    pasoSintaxis("¿Cuál es el núcleo verbal?",
+      "Forma conjugada en pretérito imperfecto.",
+      ["viento", "movía", "ramas", "parque"], 1,
+      "«Movía» es el verbo conjugado (pretérito imperfecto de indicativo, 3.ª persona del singular)."),
+    pasoSintaxis("¿Cuál es el sujeto?",
+      "¿Qué movía las ramas?",
+      ["las ramas del parque", "el parque", "el viento", "sujeto omitido"], 2,
+      "El sujeto es «el viento»: realiza la acción y concuerda con «movía»."),
+    pasoSintaxis("¿Qué función cumple «las ramas del parque»?",
+      "Sustitúyelo por «las»: «El viento las movía».",
+      ["complemento directo", "sujeto", "complemento indirecto", "atributo"], 0,
+      "Es el complemento directo. Dentro de él, «del parque» es un complemento del nombre «ramas»."),
+    pasoSintaxis("Dentro del complemento directo, ¿qué es «del parque»?",
+      "Depende de un sustantivo, no del verbo.",
+      ["complemento circunstancial de lugar", "complemento del nombre", "complemento agente", "aposición"], 1,
+      "«Del parque» complementa al sustantivo «ramas»: es un complemento del nombre (grupo preposicional)."),
+    pasoSintaxis("¿Cómo se clasifica la oración?",
+      "Verbo predicativo con complemento directo.",
+      ["intransitiva", "atributiva", "predicativa transitiva", "impersonal"], 2,
+      "Es predicativa transitiva: «movía» lleva complemento directo.")
+   ] },
+ { id: "sin-05", nivel: 1, oracion: "Nosotros estudiaremos mañana en la biblioteca.",
+   pasos: [
+    pasoSintaxis("¿Cuál es el núcleo verbal y en qué tiempo está?",
+      "La desinencia -emos con raíz de futuro (estudiar-) da la pista.",
+      ["«estudiaremos», futuro simple de indicativo", "«estudiaremos», presente de subjuntivo", "«mañana», adverbio verbal", "«estudiaremos», condicional simple"], 0,
+      "«Estudiaremos» es el futuro simple de indicativo, 1.ª persona del plural."),
+    pasoSintaxis("¿Cuál es el sujeto?",
+      "Aparece expreso y concuerda con el verbo en 1.ª persona del plural.",
+      ["mañana", "la biblioteca", "nosotros", "sujeto omitido"], 2,
+      "El sujeto expreso es «nosotros». Podría omitirse porque la desinencia ya marca la persona."),
+    pasoSintaxis("¿Qué funciones cumplen «mañana» y «en la biblioteca»?",
+      "Pregunta ¿cuándo? y ¿dónde?",
+      ["complemento directo y complemento indirecto", "complemento circunstancial de tiempo y de lugar", "atributo y predicativo", "complemento de régimen y agente"], 1,
+      "«Mañana» es complemento circunstancial de tiempo y «en la biblioteca», de lugar."),
+    pasoSintaxis("¿Cómo se clasifica la oración?",
+      "Aquí «estudiar» no lleva complemento directo expreso.",
+      ["transitiva", "atributiva", "pasiva refleja", "predicativa sin complemento directo (intransitiva en este uso)"], 3,
+      "En este uso «estudiar» no lleva complemento directo, así que la oración es predicativa intransitiva.")
+   ] },
+ { id: "sin-06", nivel: 1, oracion: "La carta fue escrita por Ana.",
+   pasos: [
+    pasoSintaxis("¿Cuál es el núcleo verbal?",
+      "Es una perífrasis: ser conjugado + participio.",
+      ["carta", "fue escrita", "escrita por Ana", "Ana"], 1,
+      "«Fue escrita» es la perífrasis pasiva (ser + participio), núcleo del predicado."),
+    pasoSintaxis("¿Cuál es el sujeto y de qué tipo?",
+      "«La carta» no escribe: recibe la acción y concuerda con «fue».",
+      ["Ana, sujeto agente", "la carta, sujeto paciente", "sujeto omitido", "la carta, complemento directo"], 1,
+      "«La carta» es el sujeto paciente: recibe la acción y concuerda con el verbo."),
+    pasoSintaxis("¿Qué función cumple «por Ana»?",
+      "En la activa sería el sujeto: «Ana escribió la carta».",
+      ["complemento circunstancial de causa", "complemento indirecto", "complemento agente", "complemento de régimen verbal"], 2,
+      "«Por Ana» es el complemento agente: quien realiza la acción en la oración pasiva."),
+    pasoSintaxis("¿Cómo se clasifica la oración?",
+      "Ser + participio con sujeto paciente.",
+      ["pasiva perifrástica", "pasiva refleja", "impersonal", "atributiva"], 0,
+      "Es una pasiva perifrástica, formada con ser + participio. No es atributiva aunque lleve «fue», porque «escrita» es participio de un verbo predicativo.")
+   ] },
+ { id: "sin-07", nivel: 2, oracion: "Le entregué el libro a mi hermano ayer.",
+   pasos: [
+    pasoSintaxis("¿Cuál es el núcleo verbal y cuál es el sujeto?",
+      "La desinencia de «entregué» marca la persona aunque no aparezca el pronombre.",
+      ["«entregué»; sujeto omitido (yo)", "«entregué»; sujeto «el libro»", "«le»; sujeto omitido (él)", "«entregué»; sujeto «mi hermano»"], 0,
+      "«Entregué» es 1.ª persona del singular: el sujeto está omitido y es «yo»."),
+    pasoSintaxis("¿Qué función cumple «el libro»?",
+      "Sustitúyelo por «lo»: «Se lo entregué».",
+      ["complemento indirecto", "complemento directo", "atributo", "sujeto"], 1,
+      "«El libro» es el complemento directo: lo entregado."),
+    pasoSintaxis("¿Qué función cumplen «le» y «a mi hermano»?",
+      "¿A quién entregué el libro? El pronombre duplica al grupo con «a».",
+      ["complemento directo duplicado", "complemento circunstancial", "complemento indirecto (duplicado)", "complemento de régimen verbal"], 2,
+      "Ambos forman el complemento indirecto duplicado: el pronombre átono «le» anticipa «a mi hermano», duplicación habitual y correcta con el CI."),
+    pasoSintaxis("¿Qué función cumple «ayer»?",
+      "Pregunta ¿cuándo?",
+      ["complemento circunstancial de tiempo", "complemento predicativo", "complemento agente", "complemento del nombre"], 0,
+      "«Ayer» es un adverbio con función de complemento circunstancial de tiempo."),
+    pasoSintaxis("¿Cómo se clasifica la oración?",
+      "Verbo predicativo con CD y CI.",
+      ["atributiva", "impersonal", "predicativa transitiva", "pasiva refleja"], 2,
+      "Es predicativa transitiva, con complemento directo e indirecto.")
+   ] },
+ { id: "sin-08", nivel: 2, oracion: "Se venden pisos en el centro.",
+   pasos: [
+    pasoSintaxis("¿Cuál es el núcleo verbal?",
+      "Forma conjugada en 3.ª persona del plural.",
+      ["se", "venden", "pisos", "centro"], 1,
+      "«Venden» es el verbo conjugado; «se» es la marca que acompaña a la construcción."),
+    pasoSintaxis("¿Cuál es el sujeto?",
+      "El verbo está en plural: busca el elemento plural que concuerda con él.",
+      ["se", "el centro", "pisos", "no hay sujeto (impersonal)"], 2,
+      "«Pisos» es el sujeto (paciente): concuerda con «venden». Si fuera impersonal, el verbo iría en singular: «Se vende pisos» sería incorrecto con este sentido."),
+    pasoSintaxis("¿Qué valor tiene «se» en esta oración?",
+      "Equivale a «Los pisos son vendidos…» sin expresar quién vende.",
+      ["pronombre reflexivo", "marca de pasiva refleja", "complemento indirecto", "marca de impersonalidad con sujeto omitido"], 1,
+      "«Se» es marca de pasiva refleja: hay sujeto paciente que concuerda con el verbo y no se expresa el agente."),
+    pasoSintaxis("¿Qué función cumple «en el centro»?",
+      "Pregunta ¿dónde?",
+      ["complemento circunstancial de lugar", "complemento de régimen verbal", "complemento del nombre", "atributo"], 0,
+      "«En el centro» es complemento circunstancial de lugar."),
+    pasoSintaxis("¿Cómo se clasifica la oración?",
+      "Se + verbo en concordancia con un sujeto paciente.",
+      ["impersonal", "reflexiva", "pasiva refleja", "atributiva"], 2,
+      "Es una pasiva refleja, muy frecuente para anunciar ventas sin nombrar al agente.")
+   ] },
+ { id: "sin-09", nivel: 2, oracion: "Llovió mucho durante la noche.",
+   pasos: [
+    pasoSintaxis("¿Cuál es el núcleo verbal?",
+      "Verbo meteorológico en pretérito perfecto simple.",
+      ["mucho", "llovió", "noche", "durante"], 1,
+      "«Llovió» es el verbo conjugado (3.ª persona del singular)."),
+    pasoSintaxis("¿Cuál es el sujeto?",
+      "¿Quién o qué llovió? Con los verbos meteorológicos no hay respuesta posible.",
+      ["la noche", "mucho", "sujeto omitido (él/ella)", "no hay sujeto: es impersonal"], 3,
+      "No hay sujeto: «llover» es un verbo impersonal (meteorológico). No es un sujeto omitido, porque no puede aparecer ningún sujeto."),
+    pasoSintaxis("¿Qué función cumple «mucho»?",
+      "Indica la cantidad o intensidad de la lluvia.",
+      ["complemento circunstancial de cantidad", "complemento directo", "atributo", "sujeto"], 0,
+      "«Mucho» es un adverbio con función de complemento circunstancial de cantidad."),
+    pasoSintaxis("¿Qué función cumple «durante la noche»?",
+      "Pregunta ¿cuándo / en qué período?",
+      ["complemento de régimen verbal", "complemento circunstancial de tiempo", "complemento agente", "complemento predicativo"], 1,
+      "«Durante la noche» es complemento circunstancial de tiempo."),
+    pasoSintaxis("¿Cómo se clasifica la oración?",
+      "Verbo meteorológico sin sujeto posible.",
+      ["pasiva refleja", "atributiva", "impersonal", "reflexiva"], 2,
+      "Es una oración impersonal: el verbo no admite sujeto.")
+   ] },
+ { id: "sin-10", nivel: 2, oracion: "Los niños se lavaron las manos.",
+   pasos: [
+    pasoSintaxis("¿Cuál es el núcleo verbal?",
+      "Pretérito perfecto simple, 3.ª persona del plural.",
+      ["niños", "se", "lavaron", "manos"], 2,
+      "«Lavaron» es el verbo conjugado (pretérito perfecto simple, 3.ª persona del plural) y núcleo del predicado."),
+    pasoSintaxis("¿Cuál es el sujeto?",
+      "¿Quiénes se lavaron las manos?",
+      ["las manos", "los niños", "se", "sujeto omitido"], 1,
+      "El sujeto es «los niños», que concuerda con «lavaron»."),
+    pasoSintaxis("¿Qué función cumple «las manos»?",
+      "Es lo lavado: sustitúyelo por «las».",
+      ["complemento indirecto", "sujeto", "complemento directo", "atributo"], 2,
+      "«Las manos» es el complemento directo: es lo lavado y se sustituye por «las» («se las lavaron»)."),
+    pasoSintaxis("¿Qué función cumple «se»?",
+      "La acción recae sobre los propios niños, pero el CD ya es «las manos».",
+      ["complemento directo reflexivo", "complemento indirecto reflexivo", "marca de pasiva refleja", "marca de impersonalidad"], 1,
+      "«Se» es complemento indirecto reflexivo: los niños se lavan las manos a sí mismos. Por eso la construcción es reflexiva indirecta (el CD es «las manos»)."),
+    pasoSintaxis("¿Cómo se clasifica la oración?",
+      "Sujeto que realiza y recibe la acción, con CD distinto del pronombre.",
+      ["reflexiva indirecta", "pasiva refleja", "impersonal", "atributiva"], 0,
+      "Es una oración reflexiva indirecta: «se» es CI reflexivo y «las manos», CD.")
+   ] },
+ { id: "sin-11", nivel: 2, oracion: "Confío en tu palabra.",
+   pasos: [
+    pasoSintaxis("¿Cuál es el núcleo verbal y el sujeto?",
+      "La desinencia -o marca 1.ª persona del singular.",
+      ["«confío»; sujeto omitido (yo)", "«confío»; sujeto «tu palabra»", "«palabra»; sujeto omitido", "«confío»; sin sujeto (impersonal)"], 0,
+      "«Confío» es 1.ª persona del singular del presente: sujeto omitido «yo»."),
+    pasoSintaxis("¿Qué función cumple «en tu palabra»?",
+      "El verbo exige esa preposición: confiar en algo. No se sustituye por «lo/la».",
+      ["complemento directo", "complemento circunstancial de lugar", "complemento de régimen verbal", "complemento agente"], 2,
+      "Es un complemento de régimen verbal: el verbo «confiar» selecciona la preposición «en» y el grupo no puede sustituirse por «lo/la» (se dice «confío en ella»)."),
+    pasoSintaxis("¿Cómo se comprueba que no es complemento directo?",
+      "Piensa en la sustitución pronominal y en la pasiva.",
+      ["Porque lleva preposición y no admite «lo/la» ni pasiva", "Porque va al final de la oración", "Porque «palabra» es femenino", "Porque el sujeto está omitido"], 0,
+      "El CD se sustituye por «lo/la/los/las» y pasa a sujeto en pasiva; «en tu palabra» no admite ninguna de las dos pruebas y la preposición la exige el verbo."),
+    pasoSintaxis("¿Cómo se clasifica la oración?",
+      "Verbo predicativo con complemento de régimen.",
+      ["transitiva", "predicativa con complemento de régimen verbal", "atributiva", "impersonal"], 1,
+      "Es predicativa con complemento de régimen verbal, sin complemento directo.")
+   ] },
+ { id: "sin-12", nivel: 2, oracion: "El director nombró a Laura delegada.",
+   pasos: [
+    pasoSintaxis("¿Cuál es el núcleo verbal?",
+      "Pretérito perfecto simple de nombrar.",
+      ["director", "nombró", "Laura", "delegada"], 1,
+      "«Nombró» es el verbo conjugado (3.ª persona del singular)."),
+    pasoSintaxis("¿Cuál es el sujeto?",
+      "¿Quién nombró a Laura?",
+      ["Laura", "delegada", "el director", "sujeto omitido"], 2,
+      "El sujeto es «el director»: realiza la acción de nombrar y concuerda con «nombró» en singular."),
+    pasoSintaxis("¿Qué función cumple «a Laura»?",
+      "Es la persona nombrada; con CD de persona se usa la preposición «a». Sustitúyelo por «la».",
+      ["complemento indirecto", "complemento directo", "complemento de régimen verbal", "complemento circunstancial"], 1,
+      "«A Laura» es el complemento directo (con «a» por ser persona determinada): «El director la nombró delegada»."),
+    pasoSintaxis("¿Qué función cumple «delegada»?",
+      "Dice qué cargo pasa a tener Laura y concuerda con ella, pero el verbo no es copulativo.",
+      ["atributo", "complemento predicativo (del complemento directo)", "complemento del nombre", "aposición"], 1,
+      "«Delegada» es un complemento predicativo referido al CD: predica de Laura a través de un verbo predicativo, por eso no es atributo."),
+    pasoSintaxis("¿Cómo se clasifica la oración?",
+      "Verbo predicativo con CD y predicativo.",
+      ["atributiva", "predicativa transitiva con predicativo", "pasiva refleja", "impersonal"], 1,
+      "Es predicativa transitiva con complemento predicativo del CD.")
+   ] },
+ { id: "sin-13", nivel: 3, oracion: "Cuando terminó la clase, salimos al patio.",
+   pasos: [
+    pasoSintaxis("¿Cuáles son los verbos conjugados?",
+      "Hay dos proposiciones: busca dos formas conjugadas.",
+      ["terminó y salimos", "clase y patio", "cuando y salimos", "solo salimos"], 0,
+      "Hay dos verbos conjugados: «terminó» y «salimos», luego hay dos proposiciones."),
+    pasoSintaxis("¿Cuál es la proposición principal?",
+      "Es la que puede funcionar sola como oración.",
+      ["cuando terminó la clase", "salimos al patio", "la clase", "al patio"], 1,
+      "La principal es «salimos al patio» (sujeto omitido: nosotros). La otra depende de ella."),
+    pasoSintaxis("¿Qué tipo de subordinada es «cuando terminó la clase»?",
+      "Indica el momento en que salimos; equivale a un complemento circunstancial de tiempo.",
+      ["subordinada sustantiva", "subordinada adjetiva o de relativo", "subordinada adverbial temporal", "coordinada copulativa"], 2,
+      "Es una subordinada adverbial temporal, introducida por «cuando», que sitúa en el tiempo la acción principal."),
+    pasoSintaxis("Dentro de la subordinada, ¿cuál es el sujeto de «terminó»?",
+      "¿Qué terminó?",
+      ["cuando", "la clase", "nosotros (omitido)", "el patio"], 1,
+      "El sujeto de «terminó» es «la clase»: es lo que terminó y concuerda con el verbo en singular."),
+    pasoSintaxis("¿Cómo se clasifica la oración completa?",
+      "Principal + subordinada adverbial.",
+      ["simple", "compuesta por subordinación adverbial", "compuesta por coordinación", "yuxtapuesta"], 1,
+      "Es una oración compuesta por subordinación: principal con una subordinada adverbial temporal.")
+   ] },
+ { id: "sin-14", nivel: 3, oracion: "El libro que me prestaste es interesantísimo.",
+   pasos: [
+    pasoSintaxis("¿Cuál es el verbo de la proposición principal?",
+      "El que sostiene la afirmación principal sobre el libro.",
+      ["prestaste", "es", "interesantísimo", "que"], 1,
+      "El verbo principal es «es» (copulativo); «prestaste» es el verbo de la subordinada."),
+    pasoSintaxis("¿Cuál es el sujeto de «es»?",
+      "Todo el grupo que concuerda con «es», incluida la subordinada que lo modifica.",
+      ["que me prestaste", "el libro que me prestaste", "interesantísimo", "me"], 1,
+      "El sujeto es «el libro que me prestaste»: el núcleo es «libro» y la subordinada lo complementa."),
+    pasoSintaxis("¿Qué tipo de subordinada es «que me prestaste»?",
+      "Modifica a un sustantivo («libro») como lo haría un adjetivo y la introduce un relativo.",
+      ["subordinada sustantiva", "subordinada adjetiva o de relativo", "subordinada adverbial", "coordinada adversativa"], 1,
+      "Es una subordinada adjetiva o de relativo: complementa al antecedente «libro»."),
+    pasoSintaxis("¿Qué función cumple «que» dentro de la subordinada?",
+      "Equivale a «el libro»: «me prestaste el libro». Sustitúyelo por «lo».",
+      ["sujeto", "complemento indirecto", "complemento directo", "nexo sin función"], 2,
+      "El relativo «que» funciona como complemento directo de «prestaste» («me lo prestaste»); «me» es el complemento indirecto."),
+    pasoSintaxis("¿Qué función cumple «interesantísimo» y cómo es la oración?",
+      "Con «ser» se sustituye por «lo»: «El libro lo es».",
+      ["atributo; oración atributiva con subordinada de relativo", "complemento directo; transitiva", "predicativo; impersonal", "sujeto; pasiva refleja"], 0,
+      "«Interesantísimo» es el atributo: la oración principal es atributiva y contiene una subordinada de relativo dentro del sujeto.")
+   ] },
+ { id: "sin-15", nivel: 3, oracion: "Quiero que vengas mañana.",
+   pasos: [
+    pasoSintaxis("¿Cuáles son los verbos conjugados?",
+      "Dos proposiciones: un deseo y lo deseado.",
+      ["quiero y vengas", "quiero y mañana", "que y vengas", "solo quiero"], 0,
+      "«Quiero» (principal) y «vengas» (subordinada, en subjuntivo)."),
+    pasoSintaxis("¿Qué función cumple «que vengas mañana» respecto a «quiero»?",
+      "¿Qué quiero? Sustitúyelo por «lo»: «Lo quiero».",
+      ["sujeto", "complemento directo (subordinada sustantiva)", "complemento circunstancial", "atributo"], 1,
+      "Es una subordinada sustantiva con función de complemento directo de «quiero»."),
+    pasoSintaxis("¿Por qué «vengas» va en subjuntivo?",
+      "El verbo principal expresa voluntad o deseo sobre otra persona.",
+      ["Porque es una orden directa", "Porque los verbos de voluntad/deseo rigen subjuntivo en la subordinada", "Porque «mañana» es futuro", "Porque «que» siempre exige subjuntivo"], 1,
+      "Los verbos de voluntad, deseo o influencia («querer que…») rigen subjuntivo en la subordinada sustantiva."),
+    pasoSintaxis("¿Cuál es el sujeto de «vengas»?",
+      "La desinencia marca la persona.",
+      ["yo (omitido)", "tú (omitido)", "que", "mañana"], 1,
+      "«Vengas» es 2.ª persona del singular: sujeto omitido «tú», distinto del sujeto de «quiero» (yo)."),
+    pasoSintaxis("¿Cómo se clasifica la oración completa?",
+      "Principal + subordinada sustantiva de CD.",
+      ["compuesta por subordinación sustantiva", "coordinada copulativa", "simple transitiva", "yuxtapuesta"], 0,
+      "Es compuesta por subordinación sustantiva: la subordinada funciona como complemento directo.")
+   ] },
+ { id: "sin-16", nivel: 3, oracion: "Aunque llovía, fuimos a la playa.",
+   pasos: [
+    pasoSintaxis("¿Cuál es la proposición principal?",
+      "La que afirma el hecho central y puede ir sola.",
+      ["aunque llovía", "fuimos a la playa", "la playa", "aunque"], 1,
+      "La principal es «fuimos a la playa» (sujeto omitido: nosotros)."),
+    pasoSintaxis("¿Qué tipo de subordinada es «aunque llovía»?",
+      "Expresa un obstáculo que no impide lo principal.",
+      ["subordinada adverbial concesiva", "subordinada adverbial causal", "subordinada sustantiva", "coordinada adversativa"], 0,
+      "Es una subordinada adverbial concesiva: la lluvia era un obstáculo, pero no impidió ir a la playa."),
+    pasoSintaxis("¿Qué tipo de palabra es «aunque»?",
+      "Introduce la subordinada y marca la relación de concesión.",
+      ["preposición", "conjunción subordinante concesiva", "adverbio", "pronombre relativo"], 1,
+      "«Aunque» es una conjunción subordinante concesiva."),
+    pasoSintaxis("¿Cómo se clasifica la oración completa?",
+      "Principal + subordinada adverbial.",
+      ["compuesta por subordinación adverbial concesiva", "coordinada", "simple impersonal", "yuxtapuesta"], 0,
+      "Es compuesta por subordinación adverbial concesiva. «Llovía» es impersonal dentro de la subordinada, pero la oración completa no es impersonal.")
+   ] },
+ { id: "sin-17", nivel: 3, oracion: "Estudia mucho y aprobarás el examen.",
+   pasos: [
+    pasoSintaxis("¿Cuáles son los verbos conjugados?",
+      "Una orden y una consecuencia en futuro.",
+      ["estudia y aprobarás", "mucho y examen", "y aprobarás", "solo estudia"], 0,
+      "«Estudia» (imperativo) y «aprobarás» (futuro simple de indicativo)."),
+    pasoSintaxis("¿Qué relación hay entre las dos proposiciones?",
+      "Ninguna depende de la otra: las une «y» al mismo nivel.",
+      ["subordinación sustantiva", "coordinación copulativa", "subordinación adverbial", "yuxtaposición"], 1,
+      "Están coordinadas copulativamente mediante la conjunción «y»: ninguna funciona como elemento de la otra."),
+    pasoSintaxis("¿Cuál es el sujeto de ambas proposiciones?",
+      "El imperativo se dirige a la 2.ª persona; «aprobarás» también es 2.ª del singular.",
+      ["yo (omitido)", "tú (omitido) en las dos", "el examen", "nosotros (omitido)"], 1,
+      "En ambas el sujeto omitido es «tú»: se ordena y se predice sobre la misma persona."),
+    pasoSintaxis("¿Qué función cumple «el examen»?",
+      "Es lo que aprobarás: sustitúyelo por «lo».",
+      ["complemento directo de «aprobarás»", "sujeto", "complemento indirecto", "complemento circunstancial"], 0,
+      "«El examen» es el complemento directo de «aprobarás»."),
+    pasoSintaxis("¿Cómo se clasifica la oración completa?",
+      "Dos proposiciones al mismo nivel unidas por «y».",
+      ["compuesta por coordinación copulativa", "compuesta por subordinación", "simple", "impersonal"], 0,
+      "Es una oración compuesta por coordinación copulativa.")
+   ] },
+ { id: "sin-18", nivel: 3, oracion: "Me preguntó si vendría al día siguiente.",
+   pasos: [
+    pasoSintaxis("¿Cuál es el verbo principal?",
+      "El que introduce la pregunta indirecta.",
+      ["preguntó", "vendría", "si", "siguiente"], 0,
+      "El verbo principal es «preguntó» (pretérito perfecto simple, 3.ª persona del singular, sujeto omitido él/ella)."),
+    pasoSintaxis("¿Qué función cumple «me»?",
+      "¿A quién preguntó?",
+      ["complemento directo", "complemento indirecto", "sujeto", "marca de reflexiva"], 1,
+      "«Me» es el complemento indirecto: la persona a la que se pregunta."),
+    pasoSintaxis("¿Qué tipo de subordinada es «si vendría al día siguiente»?",
+      "Reproduce una pregunta total (de sí/no) sin signos de interrogación y funciona como lo preguntado.",
+      ["subordinada sustantiva interrogativa indirecta", "subordinada adverbial condicional", "subordinada adjetiva", "coordinada disyuntiva"], 0,
+      "Es una subordinada sustantiva interrogativa indirecta, introducida por «si», con función de complemento directo de «preguntó». No es condicional: no expresa una condición, sino el contenido de la pregunta."),
+    pasoSintaxis("¿En qué tiempo está «vendría»?",
+      "Forma en -ría: expresa posterioridad respecto al pasado «preguntó».",
+      ["futuro simple de indicativo", "condicional simple", "pretérito imperfecto de subjuntivo", "presente de subjuntivo"], 1,
+      "«Vendría» es el condicional simple, que aquí expresa futuro respecto al momento pasado de la pregunta."),
+    pasoSintaxis("¿Cómo se clasifica la oración completa?",
+      "Principal + subordinada sustantiva.",
+      ["compuesta por subordinación sustantiva", "coordinada", "simple", "impersonal"], 0,
+      "Es compuesta por subordinación sustantiva (interrogativa indirecta).")
+   ] }
+];
+var SINTAXIS_BY_ID = {};
+SINTAXIS.forEach(function (item) { SINTAXIS_BY_ID[item.id] = item; });
+function sintaxisPool(nivel) {
+  var n = Number(nivel);
+  if ([1, 2, 3].indexOf(n) < 0) return SINTAXIS.slice();
+  return SINTAXIS.filter(function (item) { return item.nivel === n; });
+}
+function pickSintaxis(nivel, rng, evitarId) {
+  var pool = sintaxisPool(nivel);
+  if (!pool.length) return null;
+  var random = typeof rng === "function" ? rng : Math.random;
+  var item = pool[Math.floor(random() * pool.length) % pool.length];
+  if (pool.length > 1 && evitarId && item.id === evitarId) {
+    item = pool[(pool.indexOf(item) + 1) % pool.length];
+  }
+  return item;
+}
+
+var MORFOLOGIA_CATS = [
+  { id: "analisis", label: "Análisis morfológico de palabras" },
+  { id: "conjugacion", label: "Identificar tiempos, modos y personas" },
+  { id: "irregulares", label: "Formas correctas e irregulares frecuentes" }
+];
+function ejercicioMorfo(id, cat, q, options, answer, explicacion) {
+  return { id: id, cat: cat, q: q, options: options, answer: answer,
+    explicacion: explicacion };
+}
+var MORFOLOGIA = [
+ ejercicioMorfo("mor-a01", "analisis",
+  "En «Llegó rápidamente», ¿qué es «rápidamente»?",
+  ["adjetivo calificativo", "adverbio de modo", "sustantivo abstracto", "preposición"],
+  1, "«Rápidamente» es un adverbio de modo formado con el sufijo -mente sobre el adjetivo «rápida»; modifica al verbo «llegó»."),
+ ejercicioMorfo("mor-a02", "analisis",
+  "¿Cómo se analiza «cantábamos»?",
+  ["1.ª persona del plural del pretérito imperfecto de indicativo de cantar",
+   "1.ª persona del plural del presente de subjuntivo de cantar",
+   "3.ª persona del plural del pretérito perfecto simple de cantar",
+   "gerundio de cantar"],
+  0, "«Cantábamos»: raíz cant- + vocal temática -á- + desinencia -bamos, pretérito imperfecto de indicativo, 1.ª persona del plural."),
+ ejercicioMorfo("mor-a03", "analisis",
+  "En «Este libro es mío», ¿qué es «mío»?",
+  ["pronombre personal", "determinante posesivo tónico (pronombre posesivo)",
+   "adjetivo calificativo", "adverbio de lugar"],
+  1, "«Mío» es la forma tónica del posesivo; aquí funciona sin sustantivo, como pronombre posesivo (determinante posesivo tónico en la terminología académica)."),
+ ejercicioMorfo("mor-a04", "analisis",
+  "En «Quienes estudien aprobarán», ¿qué es «quienes»?",
+  ["pronombre interrogativo", "conjunción subordinante", "pronombre relativo",
+   "determinante demostrativo"],
+  2, "«Quienes» es un pronombre relativo: introduce la subordinada y funciona como sujeto de «estudien»."),
+ ejercicioMorfo("mor-a05", "analisis",
+  "¿Qué grado expresa «hermosísima»?",
+  ["comparativo de superioridad", "superlativo absoluto", "superlativo relativo",
+   "grado positivo"],
+  1, "El sufijo -ísima forma el superlativo absoluto: expresa la cualidad en grado máximo sin compararla con un grupo (eso sería el superlativo relativo: «la más hermosa de…»)."),
+ ejercicioMorfo("mor-a06", "analisis",
+  "En «Estaba cantando», ¿qué forma es «cantando»?",
+  ["participio", "infinitivo", "gerundio", "imperativo"],
+  2, "«Cantando» es el gerundio simple de cantar, forma no personal que aquí forma la perífrasis estar + gerundio."),
+ ejercicioMorfo("mor-a07", "analisis",
+  "En «Entre tú y yo no hay secretos», ¿qué es «entre»?",
+  ["adverbio de lugar", "preposición", "conjunción copulativa", "pronombre personal"],
+  1, "«Entre» es una preposición; rige los pronombres «tú» y «yo» en su forma de sujeto, caso especial que admite la norma con esta preposición."),
+ ejercicioMorfo("mor-a08", "analisis",
+  "¿Qué clase de palabra es «¡ay!»?",
+  ["adverbio de modo", "interjección", "conjunción", "determinante"],
+  1, "«¡Ay!» es una interjección: expresa una emoción (dolor, sorpresa) y forma por sí sola un enunciado exclamativo."),
+ ejercicioMorfo("mor-a09", "analisis",
+  "En «Tengo dos hermanas», ¿qué es «dos»?",
+  ["determinante numeral cardinal", "pronombre personal", "adjetivo calificativo",
+   "sustantivo común"],
+  0, "«Dos» es un determinante numeral cardinal: indica la cantidad exacta del sustantivo «hermanas»."),
+ ejercicioMorfo("mor-a10", "analisis",
+  "En «Cantar es saludable», ¿qué función cumple el infinitivo «cantar»?",
+  ["complemento directo", "sujeto, con valor de sustantivo", "atributo",
+   "complemento circunstancial"],
+  1, "El infinitivo puede funcionar como sustantivo; aquí «cantar» es el sujeto de «es»."),
+ ejercicioMorfo("mor-a11", "analisis",
+  "¿Cómo se analiza «niños»?",
+  ["sustantivo común, concreto, contable, masculino y plural",
+   "sustantivo propio, abstracto, femenino y singular",
+   "adjetivo calificativo en grado positivo",
+   "determinante demostrativo plural"],
+  0, "«Niños» es un sustantivo común (no propio), concreto y contable, masculino y plural."),
+ ejercicioMorfo("mor-a12", "analisis",
+  "En «Aquella casa es grande», ¿qué es «aquella»?",
+  ["pronombre personal", "determinante demostrativo", "adverbio de lugar",
+   "determinante posesivo"],
+  1, "«Aquella» acompaña al sustantivo «casa» e indica lejanía respecto al hablante: es un determinante demostrativo."),
+ ejercicioMorfo("mor-c01", "conjugacion",
+  "«Habré cantado» es…",
+  ["futuro compuesto de indicativo, 1.ª persona del singular",
+   "condicional compuesto, 1.ª persona del singular",
+   "pretérito perfecto compuesto, 1.ª persona del singular",
+   "futuro simple de indicativo, 1.ª persona del singular"],
+  0, "Haber en futuro simple («habré») + participio forma el futuro compuesto de indicativo: acción futura anterior a otra también futura."),
+ ejercicioMorfo("mor-c02", "conjugacion",
+  "«Cantaría» es…",
+  ["pretérito imperfecto de subjuntivo", "condicional simple de indicativo",
+   "futuro simple de indicativo", "pretérito imperfecto de indicativo"],
+  1, "«Cantaría» es el condicional simple (1.ª o 3.ª persona del singular): infinitivo + desinencias de imperfecto de haber (-ía)."),
+ ejercicioMorfo("mor-c03", "conjugacion",
+  "«Cantara» es…",
+  ["pretérito imperfecto de subjuntivo", "condicional simple",
+   "pretérito perfecto simple de indicativo", "presente de subjuntivo"],
+  0, "«Cantara» es el pretérito imperfecto de subjuntivo en su forma en -ra (equivalente a «cantase», forma en -se)."),
+ ejercicioMorfo("mor-c04", "conjugacion",
+  "«Cantad» es…",
+  ["presente de subjuntivo, 2.ª persona del plural",
+   "imperativo, 2.ª persona del plural (vosotros)",
+   "infinitivo con pronombre", "pretérito perfecto simple, 2.ª del plural"],
+  1, "«Cantad» es el imperativo de vosotros: se forma sustituyendo la -r del infinitivo por -d."),
+ ejercicioMorfo("mor-c05", "conjugacion",
+  "«Había cantado» es…",
+  ["pretérito perfecto compuesto", "pretérito pluscuamperfecto de indicativo",
+   "condicional compuesto", "futuro compuesto"],
+  1, "Haber en pretérito imperfecto («había») + participio forma el pretérito pluscuamperfecto: acción pasada anterior a otra también pasada."),
+ ejercicioMorfo("mor-c06", "conjugacion",
+  "«Cantemos» en «Cantemos juntos» es…",
+  ["presente de subjuntivo con valor exhortativo, 1.ª persona del plural",
+   "pretérito perfecto simple, 1.ª persona del plural",
+   "imperativo de vosotros", "futuro simple, 1.ª persona del plural"],
+  0, "El imperativo no tiene forma propia para nosotros: se usa el presente de subjuntivo («cantemos») con valor exhortativo."),
+ ejercicioMorfo("mor-c07", "conjugacion",
+  "«Cantasteis» es…",
+  ["pretérito imperfecto, 2.ª persona del plural",
+   "pretérito perfecto simple de indicativo, 2.ª persona del plural",
+   "presente de indicativo, 2.ª persona del plural",
+   "pretérito perfecto compuesto, 2.ª persona del plural"],
+  1, "«Cantasteis» es el pretérito perfecto simple (canté, cantaste, cantó, cantamos, cantasteis, cantaron). Ojo con la 2.ª persona del singular: es «cantaste», no «cantastes»."),
+ ejercicioMorfo("mor-c08", "conjugacion",
+  "«Cantarás» es…",
+  ["condicional simple, 2.ª persona del singular",
+   "futuro simple de indicativo, 2.ª persona del singular",
+   "presente de subjuntivo, 2.ª persona del singular",
+   "pretérito imperfecto, 2.ª persona del singular"],
+  1, "«Cantarás»: infinitivo + desinencia -ás, futuro simple de indicativo, 2.ª persona del singular."),
+ ejercicioMorfo("mor-c09", "conjugacion",
+  "«Cantado» es…",
+  ["gerundio", "participio", "infinitivo compuesto", "adjetivo verbal en -nte"],
+  1, "«Cantado» es el participio de cantar, forma no personal que interviene en los tiempos compuestos y en la pasiva."),
+ ejercicioMorfo("mor-c10", "conjugacion",
+  "«Cantase» es…",
+  ["pretérito imperfecto de subjuntivo (forma en -se)",
+   "condicional simple", "presente de subjuntivo",
+   "pretérito perfecto simple"],
+  0, "«Cantase» es la forma en -se del pretérito imperfecto de subjuntivo, equivalente a «cantara» en la mayoría de los contextos."),
+ ejercicioMorfo("mor-c11", "conjugacion",
+  "«Habiendo cantado» es…",
+  ["infinitivo compuesto", "gerundio compuesto", "participio compuesto",
+   "pretérito pluscuamperfecto"],
+  1, "Gerundio de haber («habiendo») + participio forma el gerundio compuesto, que expresa anterioridad respecto al verbo principal."),
+ ejercicioMorfo("mor-c12", "conjugacion",
+  "«Cantando» frente a «cantado»: ¿qué los distingue?",
+  ["«Cantando» es gerundio (acción en curso) y «cantado», participio (acción acabada)",
+   "Ambos son participios", "«Cantando» es infinitivo y «cantado», gerundio",
+   "No hay diferencia: son variantes libres"],
+  0, "El gerundio (-ando/-iendo) presenta la acción en su desarrollo; el participio (-ado/-ido), como acabada, y forma los tiempos compuestos."),
+ ejercicioMorfo("mor-i01", "irregulares",
+  "1.ª persona del singular del presente de indicativo de «tener»",
+  ["teno", "tengo", "tieno", "tendré"], 1,
+  "«Tengo»: tener es irregular en la 1.ª persona del presente (como salir → salgo, poner → pongo). «Tendré» es el futuro."),
+ ejercicioMorfo("mor-i02", "irregulares",
+  "1.ª persona del singular del presente de indicativo de «decir»",
+  ["deco", "dizo", "digo", "deciré"], 2,
+  "«Digo»: decir cambia la vocal temática y añade -g- en la 1.ª persona del presente (digo, dices, dice…)."),
+ ejercicioMorfo("mor-i03", "irregulares",
+  "3.ª persona del singular del pretérito perfecto simple de «hacer»",
+  ["hacó", "hizo", "hació", "ha hecho"], 1,
+  "«Hizo»: hacer tiene pretérito fuerte (hice, hiciste, hizo…), con cambio de c a z ante o para mantener el sonido."),
+ ejercicioMorfo("mor-i04", "irregulares",
+  "1.ª persona del plural del pretérito perfecto simple de «ir»",
+  ["ímos", "fuimos", "vamos", "iríamos"], 1,
+  "«Fuimos»: ir comparte el pretérito con ser (fui, fuiste, fue, fuimos, fuisteis, fueron)."),
+ ejercicioMorfo("mor-i05", "irregulares",
+  "1.ª persona del singular del presente de subjuntivo de «saber»",
+  ["sabo", "sepa", "sabe", "sabré"], 1,
+  "«Sepa»: saber es muy irregular en el presente de subjuntivo (sepa, sepas, sepa…), como en «que yo sepa»."),
+ ejercicioMorfo("mor-i06", "irregulares",
+  "1.ª persona del singular del presente de indicativo de «caber»",
+  ["cabo", "quepo", "caberé", "cupo"], 1,
+  "«Quepo»: caber es irregular en la 1.ª persona del presente; «cupo» es la 3.ª del pretérito perfecto simple."),
+ ejercicioMorfo("mor-i07", "irregulares",
+  "3.ª persona del plural del pretérito perfecto simple de «traer»",
+  ["traieron", "trajeron", "trayeron", "han traído"], 1,
+  "«Trajeron»: traer tiene pretérito fuerte con -j- (traje, trajiste, trajo, trajimos, trajisteis, trajeron); ante j desaparece la i de la desinencia."),
+ ejercicioMorfo("mor-i08", "irregulares",
+  "3.ª persona del plural del presente de subjuntivo de «pedir»",
+  ["pedan", "pidan", "piden", "pedirán"], 1,
+  "«Pidan»: pedir cambia e → i en las formas tónicas y en todo el presente de subjuntivo (pida, pidas, pida, pidamos, pidáis, pidan)."),
+ ejercicioMorfo("mor-i09", "irregulares",
+  "Gerundio de «dormir»",
+  ["dormiendo", "durmiendo", "dormido", "duermiendo"], 1,
+  "«Durmiendo»: dormir cambia o → u en el gerundio (como morir → muriendo) y en la 3.ª persona del pretérito (durmió)."),
+ ejercicioMorfo("mor-i10", "irregulares",
+  "1.ª persona del singular del pretérito perfecto simple de «conducir»",
+  ["conducí", "conduje", "conduzco", "conducía"], 1,
+  "«Conduje»: los verbos en -ducir tienen pretérito fuerte en -j- (conduje, condujiste, condujo…), como decir → dije."),
+ ejercicioMorfo("mor-i11", "irregulares",
+  "Imperativo de «estar» para «tú»",
+  ["esta", "está", "estés", "estate siempre obligatorio"], 1,
+  "«Está» (con tilde, por ser aguda acabada en vocal): «Está tranquilo». «Estés» es presente de subjuntivo, usado en el imperativo negativo: «No estés nervioso»."),
+ ejercicioMorfo("mor-i12", "irregulares",
+  "1.ª persona del plural del presente de indicativo de «haber» (auxiliar)",
+  ["habemos", "hemos", "hay", "habíamos"], 1,
+  "«Hemos» es la forma del auxiliar («hemos cantado»). «Habemos» es arcaica y no se usa en la lengua actual; «hay» es la forma impersonal.")
+];
+var MORFOLOGIA_BY_ID = {};
+MORFOLOGIA.forEach(function (item) { MORFOLOGIA_BY_ID[item.id] = item; });
+function morfologiaPool(cat) {
+  if (!cat || cat === "todas") return MORFOLOGIA.slice();
+  return MORFOLOGIA.filter(function (item) { return item.cat === cat; });
+}
+function pickMorfologia(n, cat, rng) {
+  var pool = morfologiaPool(cat);
+  var count = Number(n);
+  if (!Number.isFinite(count) || count < 1) count = 10;
+  return shuffleCopy(pool, rng).slice(0, Math.min(count, pool.length));
+}
+function morfologiaCatLabel(cat) {
+  for (var i = 0; i < MORFOLOGIA_CATS.length; i++) {
+    if (MORFOLOGIA_CATS[i].id === cat) return MORFOLOGIA_CATS[i].label;
+  }
+  return "Morfología";
+}
+
+/* Registro de lengua: campo OPCIONAL «lengua» en el mismo guardado
+   cifrado del plan. Los datos de test.141 no lo traen y no se añade
+   hasta que hay actividad; solo contadores e identificadores de
+   ejercicios fallados, nunca texto escrito por la persona. */
+function lenguaVacia() {
+  return { sintaxis: { completadas: 0, pasos: 0, aciertos: 0,
+             falladas: [] },
+           morfologia: { vistas: 0, aciertos: 0, falladas: [] } };
+}
+function asegurarLengua(out) {
+  if (!out.lengua) out.lengua = lenguaVacia();
+  return out.lengua;
+}
+function recordSintaxis(data, itemId, aciertos, pasos, iso) {
+  var out = normalizeStudyData(data);
+  var item = SINTAXIS_BY_ID[String(itemId || "")];
+  if (!item) return out;
+  var total = item.pasos.length;
+  var bien = Math.min(studyInt(aciertos, total), total);
+  if (Number(pasos) !== total) return out;
+  var s = asegurarLengua(out).sintaxis;
+  s.completadas += 1;
+  s.pasos += total;
+  s.aciertos += bien;
+  var idx = s.falladas.indexOf(item.id);
+  if (bien === total && idx >= 0) s.falladas.splice(idx, 1);
+  if (bien < total && idx < 0) s.falladas.push(item.id);
+  touchDiario(out, iso, { actividad: 1 });
+  return out;
+}
+function recordMorfologia(data, itemId, correcto, iso) {
+  var out = normalizeStudyData(data);
+  var item = MORFOLOGIA_BY_ID[String(itemId || "")];
+  if (!item) return out;
+  var m = asegurarLengua(out).morfologia;
+  m.vistas += 1;
+  if (correcto) m.aciertos += 1;
+  var idx = m.falladas.indexOf(item.id);
+  if (correcto && idx >= 0) m.falladas.splice(idx, 1);
+  if (!correcto && idx < 0) m.falladas.push(item.id);
+  touchDiario(out, iso, { actividad: 1 });
+  return out;
+}
+
 function vozVacia() {
   return { oral: {}, dictado: { vistas: 0, aciertos: 0, falladas: [] },
     coche: { sesiones: 0, preguntas: 0 } };
@@ -4502,6 +5224,8 @@ state.voz = { oral: { tema: 0, numero: 0, index: -1, fase: "inicio",
   coche: { tema: 0, total: 10, pausa: 15, comandos: false, items: [],
     index: 0, fase: "inicio", pausado: false, restante: 0,
     completadas: 0, registrada: false, status: "", error: "" } };
+state.lengua = { sintaxis: sintaxisEstadoInicial(),
+  morfologia: morfologiaEstadoInicial() };
 var reviewWriteChain = Promise.resolve();
 var studyWriteChain = Promise.resolve();
 var examTimerId = null;
@@ -7732,6 +8456,419 @@ function cocheCard() {
   }
   return html + "</section>";
 }
+/* ----- Lengua (test.142): sintaxis guiada y morfología ----- */
+function lenguaStats() {
+  return (state.study && state.study.lengua) || lenguaVacia();
+}
+function sintaxisEstadoInicial() {
+  return { nivel: "todos", item: null, paso: 0, chosen: -1,
+    answered: false, aciertos: 0, finished: false, pista: false,
+    registrada: false, status: "", error: "" };
+}
+function startSintaxis() {
+  if (state.studyLoading) {
+    toast("Espera un instante: estamos cargando tus datos de estudio cifrados.");
+    return;
+  }
+  var anterior = state.lengua.sintaxis.item;
+  var item = pickSintaxis(state.lengua.sintaxis.nivel, null,
+    anterior ? anterior.id : "");
+  if (!item) {
+    state.lengua.sintaxis.error =
+      "No hay oraciones de ese nivel. Elige otro nivel.";
+    render(); return;
+  }
+  stopVoz();
+  var nivel = state.lengua.sintaxis.nivel;
+  state.lengua.sintaxis = sintaxisEstadoInicial();
+  state.lengua.sintaxis.nivel = nivel;
+  state.lengua.sintaxis.item = item;
+  render();
+}
+function answerSintaxis(chosen) {
+  var s = state.lengua.sintaxis;
+  if (!s.item || s.answered || s.finished) return;
+  var paso = s.item.pasos[s.paso];
+  if (!paso || chosen < 0 || chosen >= paso.opciones.length) return;
+  s.chosen = chosen;
+  s.answered = true;
+  if (chosen === paso.answer) s.aciertos++;
+  render();
+}
+function nextSintaxis() {
+  var s = state.lengua.sintaxis;
+  if (!s.item || !s.answered || s.finished) return;
+  if (s.paso >= s.item.pasos.length - 1) {
+    s.finished = true;
+    if (!s.registrada) {
+      s.registrada = true;
+      if (state.studyLoading) {
+        s.error = "Tu análisis no se ha guardado porque tus datos " +
+          "cifrados aún se están cargando; el resultado queda en " +
+          "pantalla y puedes repetir la oración.";
+        toast(s.error);
+      } else {
+        state.study = recordSintaxis(state.study, s.item.id,
+          s.aciertos, s.item.pasos.length, nowIso());
+        persistStudy();
+        s.status = "✓ Resultado guardado cifrado en este dispositivo.";
+      }
+    }
+  } else {
+    s.paso++;
+    s.chosen = -1;
+    s.answered = false;
+    s.pista = false;
+  }
+  render();
+}
+function sintaxisTextoEscucha() {
+  var s = state.lengua.sintaxis;
+  if (!s.item) return "";
+  if (s.finished) {
+    return "Análisis completo de la oración. " + s.item.oracion + " " +
+      s.item.pasos.map(function (paso) {
+        return paso.pregunta + " Respuesta: " +
+          paso.opciones[paso.answer] + ". " + paso.explicacion;
+      }).join(" ");
+  }
+  var paso = s.item.pasos[s.paso];
+  return "Oración. " + s.item.oracion + " Paso " + (s.paso + 1) +
+    " de " + s.item.pasos.length + ". " + paso.pregunta +
+    " Opciones. " + paso.opciones.map(function (op, i) {
+      return "Opción " + "abcd".charAt(i) + ". " + op + ".";
+    }).join(" ");
+}
+function escucharSintaxis() {
+  var s = state.lengua.sintaxis;
+  if (!s.item) {
+    toast("Empieza primero una oración para poder escucharla.");
+    return;
+  }
+  stopAudio(true); stopSemana(true);
+  s.error = "";
+  s.status = "Leyendo con tu voz en español elegida…";
+  render();
+  speakVoz(sintaxisTextoEscucha(), function () {
+    state.lengua.sintaxis.status = "Lectura terminada.";
+    render();
+  }, function (mensaje) {
+    state.lengua.sintaxis.error = mensaje;
+    state.lengua.sintaxis.status = "";
+    render();
+  });
+}
+function sintaxisCard() {
+  var s = state.lengua.sintaxis;
+  var stats = lenguaStats().sintaxis;
+  var html = "<section class=\"card\"><h3>🧩 Análisis sintáctico guiado paso a paso</h3>" +
+    "<p class=\"muted\">Oraciones de práctica generadas para esta " +
+    "herramienta (no salen de tu temario), graduadas en tres niveles: " +
+    SINTAXIS.length + " oraciones y " +
+    SINTAXIS.reduce(function (n, i) { return n + i.pasos.length; }, 0) +
+    " pasos. La guía te lleva en orden —verbo, sujeto, predicado y " +
+    "complementos, y subordinadas si las hay—: respondes cada paso " +
+    "eligiendo una opción, puedes pedir una pista sin ver la " +
+    "solución y la corrección te explica la norma al momento, paso " +
+    "a paso, sin darte el análisis entero de golpe.</p>" +
+    "<p class=\"muted\">Tu registro: " + stats.completadas +
+    " oraciones completadas · " + stats.aciertos + " de " +
+    stats.pasos + " pasos acertados · " + stats.falladas.length +
+    " oraciones con algún paso fallado pendientes de repetir.</p>" +
+    "<div class=\"form-grid\"><div class=\"field\">" +
+    "<label for=\"quizSintaxisNivel\">Nivel de las oraciones</label>" +
+    "<select id=\"quizSintaxisNivel\" style=\"font-size:16px;min-height:44px\">" +
+    [["todos", "Todos los niveles (" + SINTAXIS.length + ")"],
+     ["1", "Nivel 1 · Oraciones simples (" + sintaxisPool(1).length + ")"],
+     ["2", "Nivel 2 · Complementos y construcciones especiales (" +
+       sintaxisPool(2).length + ")"],
+     ["3", "Nivel 3 · Subordinadas y coordinadas (" +
+       sintaxisPool(3).length + ")"]].map(function (par) {
+      return "<option value=\"" + par[0] + "\"" +
+        (String(s.nivel) === par[0] ? " selected" : "") + ">" +
+        esc(par[1]) + "</option>";
+    }).join("") + "</select></div></div>";
+  if (s.error) {
+    html += "<p role=\"alert\" style=\"color:#7a2e22\">⚠️ " +
+      esc(s.error) + "</p>";
+  }
+  if (s.status) html += "<p class=\"muted\">" + esc(s.status) + "</p>";
+  if (!s.item) {
+    html += "<div class=\"toolbar\" style=\"flex-wrap:wrap;gap:8px\">" +
+      "<button type=\"button\" class=\"btn primary\" data-quiz-action=\"sintaxis-start\" style=\"min-height:44px\">Empezar una oración</button></div>";
+    return html + "</section>";
+  }
+  html += "<h4>Oración de nivel " + s.item.nivel + "</h4>" +
+    "<p style=\"font-size:18px;line-height:1.5\"><b>«" +
+    esc(s.item.oracion) + "»</b></p>" +
+    "<div class=\"toolbar\" style=\"flex-wrap:wrap;gap:8px\">" +
+    "<button type=\"button\" class=\"btn secondary\" data-quiz-action=\"sintaxis-escuchar\" style=\"min-height:44px\">🔊 Escuchar " +
+    (s.finished ? "el análisis completo" : "la oración y el paso") +
+    "</button>" +
+    "<button type=\"button\" class=\"btn secondary\" data-quiz-action=\"sintaxis-start\" style=\"min-height:44px\">Otra oración</button></div>";
+  if (s.finished) {
+    html += "<p style=\"margin-top:12px\"><b>Análisis terminado: " +
+      s.aciertos + " de " + s.item.pasos.length + " pasos acertados (" +
+      Math.round((s.aciertos / s.item.pasos.length) * 100) + " %).</b> " +
+      (s.aciertos === s.item.pasos.length
+        ? "Análisis completo sin fallos. 🎉"
+        : "La oración queda en tu registro para repetirla hasta " +
+          "completarla sin fallos.") + "</p>" +
+      "<h4>El análisis completo, paso a paso</h4><ol>" +
+      s.item.pasos.map(function (paso) {
+        return "<li style=\"margin:8px 0\"><b>" + esc(paso.pregunta) +
+          "</b> Respuesta: «" + esc(paso.opciones[paso.answer]) +
+          "». " + esc(paso.explicacion) + "</li>";
+      }).join("") + "</ol>";
+    return html + "</section>";
+  }
+  var paso = s.item.pasos[s.paso];
+  html += "<h4 style=\"margin-top:14px\">Paso " + (s.paso + 1) +
+    " de " + s.item.pasos.length + "</h4>" +
+    "<div class=\"progress\" style=\"margin-bottom:14px\"><span style=\"width:" +
+    Math.round((s.paso / s.item.pasos.length) * 100) + "%\"></span></div>" +
+    "<p style=\"font-size:16px;line-height:1.5\"><b>" +
+    esc(paso.pregunta) + "</b></p>";
+  if (!s.answered) {
+    html += "<div class=\"toolbar\" style=\"flex-wrap:wrap;gap:8px\">" +
+      "<button type=\"button\" class=\"btn secondary\" data-quiz-action=\"sintaxis-pista\" style=\"min-height:44px\" aria-expanded=\"" +
+      !!s.pista + "\">💡 " + (s.pista ? "Ocultar la pista" :
+        "Pedir una pista (sin ver la solución)") + "</button></div>" +
+      (s.pista ? "<p class=\"muted\" style=\"margin-top:10px\">Pista: " +
+        esc(paso.pista) + "</p>" : "");
+  }
+  html += "<div class=\"list\" style=\"margin-top:12px\">";
+  paso.opciones.forEach(function (op, i) {
+    var style = "text-align:left;justify-content:flex-start;width:100%;" +
+      "padding:13px 16px;font-size:15px;min-height:44px;";
+    var mark = "";
+    if (s.answered) {
+      if (i === paso.answer) {
+        style += "background:#dcead9;color:#2f5233;border:1px solid #9dbf9a;";
+        mark = " ✓";
+      } else if (i === s.chosen) {
+        style += "background:#f6dcd8;color:#7a2e22;border:1px solid #d9a49b;";
+        mark = " ✗";
+      } else style += "opacity:0.55;";
+    }
+    html += "<button type=\"button\" class=\"btn secondary quiz-option-btn\" " +
+      "data-quiz-sintaxis-option=\"" + i + "\" style=\"" + style + "\"" +
+      (s.answered ? " disabled" : "") + ">" + esc(op) + mark + "</button>";
+  });
+  html += "</div>";
+  if (s.answered) {
+    var last = s.paso === s.item.pasos.length - 1;
+    html += "<p class=\"muted\" style=\"margin-top:12px\">" +
+      (s.chosen === paso.answer
+        ? "¡Correcto! "
+        : "La respuesta correcta era: «" +
+          esc(paso.opciones[paso.answer]) + "». ") +
+      esc(paso.explicacion) + "</p>" +
+      "<div class=\"toolbar\" style=\"margin-top:12px\">" +
+      "<button type=\"button\" class=\"btn primary\" data-quiz-action=\"sintaxis-next\" style=\"min-height:44px\">" +
+      (last ? "Ver el análisis completo" : "Siguiente paso") +
+      "</button></div>";
+  }
+  return html + "</section>";
+}
+
+function morfologiaEstadoInicial() {
+  return { cat: "todas", items: [], index: 0, chosen: -1,
+    answered: false, correct: 0, finished: false, modo: "tanda",
+    answers: [], status: "", error: "" };
+}
+function startMorfologia(modo) {
+  if (state.studyLoading) {
+    toast("Espera un instante: estamos cargando tus datos de estudio cifrados.");
+    return;
+  }
+  var items;
+  if (modo === "falladas") {
+    items = shuffleCopy(lenguaStats().morfologia.falladas
+      .map(function (id) { return MORFOLOGIA_BY_ID[id]; })
+      .filter(Boolean), null).slice(0, 10);
+    if (!items.length) {
+      toast("No tienes ejercicios de morfología fallados pendientes. ¡Bien!");
+      return;
+    }
+  } else {
+    items = pickMorfologia(10, state.lengua.morfologia.cat, null);
+  }
+  stopVoz();
+  var cat = state.lengua.morfologia.cat;
+  state.lengua.morfologia = morfologiaEstadoInicial();
+  state.lengua.morfologia.cat = cat;
+  state.lengua.morfologia.items = items;
+  state.lengua.morfologia.modo = modo;
+  state.lengua.morfologia.answers = items.map(function () { return -1; });
+  render();
+}
+function answerMorfologia(chosen) {
+  var m = state.lengua.morfologia;
+  if (!m.items.length || m.answered || m.finished) return;
+  var item = m.items[m.index];
+  if (!item || chosen < 0 || chosen >= item.options.length) return;
+  m.chosen = chosen;
+  m.answered = true;
+  m.answers[m.index] = chosen;
+  var correct = chosen === item.answer;
+  if (correct) m.correct++;
+  if (state.studyLoading) {
+    m.error = "Este ejercicio no se ha guardado porque tus datos " +
+      "cifrados aún se están cargando; la corrección queda en pantalla.";
+    toast(m.error);
+  } else {
+    state.study = recordMorfologia(state.study, item.id, correct,
+      nowIso());
+    persistStudy();
+  }
+  render();
+}
+function escucharMorfologia() {
+  var m = state.lengua.morfologia;
+  var item = m.items[m.index];
+  if (!item || m.finished) {
+    toast("Empieza primero una tanda para poder escucharla.");
+    return;
+  }
+  stopAudio(true); stopSemana(true);
+  m.error = "";
+  m.status = "Leyendo con tu voz en español elegida…";
+  render();
+  var texto = "Ejercicio de " + morfologiaCatLabel(item.cat) + ". " +
+    item.q + " Opciones. " + item.options.map(function (op, i) {
+      return "Opción " + "abcd".charAt(i) + ". " + op + ".";
+    }).join(" ") + (m.answered
+      ? " Respuesta correcta: " + item.options[item.answer] + ". " +
+        item.explicacion : "");
+  speakVoz(texto, function () {
+    state.lengua.morfologia.status = "Lectura terminada.";
+    render();
+  }, function (mensaje) {
+    state.lengua.morfologia.error = mensaje;
+    state.lengua.morfologia.status = "";
+    render();
+  });
+}
+function morfologiaCard() {
+  var m = state.lengua.morfologia;
+  var stats = lenguaStats().morfologia;
+  var html = "<section class=\"card\"><h3>🔠 Morfología y conjugaciones</h3>" +
+    "<p class=\"muted\">Tandas de 10 ejercicios de práctica generados " +
+    "para esta herramienta (no salen de tu temario), corregidos al " +
+    "momento con la explicación de la norma académica (RAE): análisis " +
+    "morfológico de palabras, identificación de tiempos, modos y " +
+    "personas, y formas correctas de verbos irregulares frecuentes. " +
+    "Banco de " + MORFOLOGIA.length + " ejercicios. Tus fallos quedan " +
+    "guardados cifrados para repasarlos.</p>" +
+    "<p class=\"muted\">Tu registro: " + stats.vistas +
+    " ejercicios vistos · " + stats.aciertos + " aciertos · " +
+    stats.falladas.length + " fallados pendientes de repasar.</p>" +
+    "<div class=\"form-grid\"><div class=\"field\">" +
+    "<label for=\"quizMorfoCat\">Categoría</label>" +
+    "<select id=\"quizMorfoCat\" style=\"font-size:16px;min-height:44px\">" +
+    "<option value=\"todas\"" + (m.cat === "todas" ? " selected" : "") +
+    ">Todas las categorías</option>" +
+    MORFOLOGIA_CATS.map(function (cat) {
+      var n = MORFOLOGIA.filter(function (i) {
+        return i.cat === cat.id;
+      }).length;
+      return "<option value=\"" + cat.id + "\"" +
+        (m.cat === cat.id ? " selected" : "") + ">" +
+        esc(cat.label) + " (" + n + ")</option>";
+    }).join("") + "</select></div></div>";
+  if (m.error) {
+    html += "<p role=\"alert\" style=\"color:#7a2e22\">⚠️ " +
+      esc(m.error) + "</p>";
+  }
+  if (m.status) html += "<p class=\"muted\">" + esc(m.status) + "</p>";
+  if (!m.items.length) {
+    html += "<div class=\"toolbar\" style=\"flex-wrap:wrap;gap:8px\">" +
+      "<button type=\"button\" class=\"btn primary\" data-quiz-action=\"morfo-start\" style=\"min-height:44px\">Empezar tanda de 10</button>" +
+      "<button type=\"button\" class=\"btn secondary\" data-quiz-action=\"morfo-start-falladas\" style=\"min-height:44px\"" +
+      (stats.falladas.length ? "" : " disabled") +
+      ">Repasar solo falladas (" + stats.falladas.length +
+      ")</button></div>";
+    return html + "</section>";
+  }
+  if (m.finished) {
+    var fallos = m.items.filter(function (item, i) {
+      return m.answers[i] !== item.answer;
+    });
+    html += "<p><b>Resultado: " + m.correct + " de " +
+      m.items.length + " (" +
+      Math.round((m.correct / m.items.length) * 100) + " %).</b> " +
+      (m.modo === "falladas"
+        ? "Las acertadas salen de tu lista de falladas."
+        : "Las falladas quedan guardadas para repasarlas.") + "</p>";
+    if (fallos.length) {
+      html += "<h4>Repaso de fallos de esta tanda</h4><ul>" +
+        fallos.map(function (item) {
+          return "<li><b>" + esc(morfologiaCatLabel(item.cat)) +
+            ".</b> " + esc(item.q) + " Respuesta correcta: «" +
+            esc(item.options[item.answer]) + "». " +
+            esc(item.explicacion) + "</li>";
+        }).join("") + "</ul>";
+    } else {
+      html += "<p class=\"muted\">Sin fallos en esta tanda. 🎉</p>";
+    }
+    html += "<div class=\"toolbar\" style=\"flex-wrap:wrap;gap:8px\">" +
+      "<button type=\"button\" class=\"btn primary\" data-quiz-action=\"morfo-start\" style=\"min-height:44px\">Otra tanda de 10</button>" +
+      "<button type=\"button\" class=\"btn secondary\" data-quiz-action=\"morfo-start-falladas\" style=\"min-height:44px\"" +
+      (stats.falladas.length ? "" : " disabled") +
+      ">Repasar solo falladas (" + stats.falladas.length +
+      ")</button></div>";
+    return html + "</section>";
+  }
+  var item = m.items[m.index];
+  html += "<h4>Ejercicio " + (m.index + 1) + " de " +
+    m.items.length + " · " + esc(morfologiaCatLabel(item.cat)) +
+    "</h4>" +
+    "<div class=\"progress\" style=\"margin-bottom:14px\"><span style=\"width:" +
+    Math.round((m.index / m.items.length) * 100) + "%\"></span></div>" +
+    "<p style=\"font-size:16px;line-height:1.5\"><b>" +
+    esc(item.q) + "</b></p>" +
+    "<div class=\"toolbar\" style=\"flex-wrap:wrap;gap:8px\">" +
+    "<button type=\"button\" class=\"btn secondary\" data-quiz-action=\"morfo-escuchar\" style=\"min-height:44px\">🔊 Escuchar el ejercicio" +
+    (m.answered ? " y la explicación" : "") + "</button></div>" +
+    "<div class=\"list\" style=\"margin-top:12px\">";
+  item.options.forEach(function (op, i) {
+    var style = "text-align:left;justify-content:flex-start;width:100%;" +
+      "padding:13px 16px;font-size:15px;min-height:44px;";
+    var mark = "";
+    if (m.answered) {
+      if (i === item.answer) {
+        style += "background:#dcead9;color:#2f5233;border:1px solid #9dbf9a;";
+        mark = " ✓";
+      } else if (i === m.chosen) {
+        style += "background:#f6dcd8;color:#7a2e22;border:1px solid #d9a49b;";
+        mark = " ✗";
+      } else style += "opacity:0.55;";
+    }
+    html += "<button type=\"button\" class=\"btn secondary quiz-option-btn\" " +
+      "data-quiz-morfo-option=\"" + i + "\" style=\"" + style + "\"" +
+      (m.answered ? " disabled" : "") + ">" + esc(op) + mark + "</button>";
+  });
+  html += "</div>";
+  if (m.answered) {
+    var last = m.index === m.items.length - 1;
+    html += "<p class=\"muted\" style=\"margin-top:12px\">" +
+      (m.chosen === item.answer
+        ? "¡Correcto! "
+        : "La respuesta correcta era: «" +
+          esc(item.options[item.answer]) + "». ") +
+      esc(item.explicacion) + "</p>" +
+      "<div class=\"toolbar\" style=\"margin-top:12px\">" +
+      "<button type=\"button\" class=\"btn primary\" data-quiz-action=\"morfo-next\" style=\"min-height:44px\">" +
+      (last ? "Ver resultado" : "Siguiente ejercicio") +
+      "</button></div>";
+  }
+  return html + "</section>";
+}
+function lenguaCards() {
+  return sintaxisCard() + morfologiaCard();
+}
+
 function vozCards() {
   return examenOralCard() + dictadoCard() + cocheCard();
 }
@@ -7792,6 +8929,7 @@ function render() {
       html += ahorcadoCard();
       html += desarrolloCard();
       html += vozCards();
+      html += lenguaCards();
       html += comentarioCard();
       html += ortografiaCard();
       html += glosarioCard();
@@ -7807,7 +8945,7 @@ function render() {
         }).join("") + "</section>";
     }
     html += "<section class=\"card\"><h3>Privacidad</h3>" +
-      "<p class=\"muted\">El juego es solo tuyo y no sale de este dispositivo: tu lista de repaso de oposiciones (solo los identificadores de las preguntas falladas y cuántas veces), tu plan de estudio (progreso y tiempo por tema, historial de simulacros, tarjetas del glosario marcadas, fallos de ortografía, autoevaluación del comentario guiado, diario por días, racha y objetivo, partidas de ahorcado, autoevaluaciones de desarrollo y de examen oral, registro de dictado y sesiones de repaso en el coche; nunca audio ni transcripciones) se guarda cifrado con tu clave, y las mejores puntuaciones se guardan sin cifrar en este dispositivo. " + esc(REVIEW_BACKUP_NOTE) + " Nada se envía a ningún servidor.</p></section>";
+      "<p class=\"muted\">El juego es solo tuyo y no sale de este dispositivo: tu lista de repaso de oposiciones (solo los identificadores de las preguntas falladas y cuántas veces), tu plan de estudio (progreso y tiempo por tema, historial de simulacros, tarjetas del glosario marcadas, fallos de ortografía, autoevaluación del comentario guiado, diario por días, racha y objetivo, partidas de ahorcado, autoevaluaciones de desarrollo y de examen oral, registro de dictado y sesiones de repaso en el coche —nunca audio ni transcripciones— y registro de lengua: oraciones de sintaxis completadas y ejercicios de morfología fallados) se guarda cifrado con tu clave, y las mejores puntuaciones se guardan sin cifrar en este dispositivo. " + esc(REVIEW_BACKUP_NOTE) + " Nada se envía a ningún servidor.</p></section>";
     rootEl.innerHTML = html;
     return;
   }
@@ -7909,7 +9047,7 @@ function finish() {
 
 /* ---------- Eventos ---------- */
 function onClick(e) {
-  var t = e.target && e.target.closest ? e.target.closest("[data-quiz-option],[data-quiz-exam-option],[data-quiz-orto-option],[data-quiz-auto],[data-quiz-letra],[data-quiz-action],[data-quiz-mode]") : null;
+  var t = e.target && e.target.closest ? e.target.closest("[data-quiz-option],[data-quiz-exam-option],[data-quiz-orto-option],[data-quiz-sintaxis-option],[data-quiz-morfo-option],[data-quiz-auto],[data-quiz-letra],[data-quiz-action],[data-quiz-mode]") : null;
   if (!t) return;
   var mode = t.getAttribute("data-quiz-mode");
   if (mode) {
@@ -7941,6 +9079,16 @@ function onClick(e) {
   var ortoOption = t.getAttribute("data-quiz-orto-option");
   if (ortoOption !== null && ortoOption !== undefined && ortoOption !== "") {
     answerOrtografia(Number(ortoOption)); return;
+  }
+  var sintaxisOption = t.getAttribute("data-quiz-sintaxis-option");
+  if (sintaxisOption !== null && sintaxisOption !== undefined &&
+      sintaxisOption !== "") {
+    answerSintaxis(Number(sintaxisOption)); return;
+  }
+  var morfoOption = t.getAttribute("data-quiz-morfo-option");
+  if (morfoOption !== null && morfoOption !== undefined &&
+      morfoOption !== "") {
+    answerMorfologia(Number(morfoOption)); return;
   }
   var letra = t.getAttribute("data-quiz-letra");
   if (letra) { guessAhorcado(letra); return; }
@@ -8175,6 +9323,26 @@ function onClick(e) {
     render();
     return;
   }
+  if (action === "sintaxis-start") { startSintaxis(); return; }
+  if (action === "sintaxis-pista") {
+    state.lengua.sintaxis.pista = !state.lengua.sintaxis.pista;
+    render(); return;
+  }
+  if (action === "sintaxis-next") { nextSintaxis(); return; }
+  if (action === "sintaxis-escuchar") { escucharSintaxis(); return; }
+  if (action === "morfo-start") { startMorfologia("tanda"); return; }
+  if (action === "morfo-start-falladas") {
+    startMorfologia("falladas"); return;
+  }
+  if (action === "morfo-escuchar") { escucharMorfologia(); return; }
+  if (action === "morfo-next") {
+    var morfo = state.lengua.morfologia;
+    if (!morfo.items.length || !morfo.answered) return;
+    if (morfo.index >= morfo.items.length - 1) morfo.finished = true;
+    else { morfo.index++; morfo.answered = false; morfo.chosen = -1; }
+    render();
+    return;
+  }
   if (action === "oral-start") { startOral(); return; }
   if (action === "oral-repetir") { oralEscucharPregunta(); return; }
   if (action === "oral-reconocer") { oralReconocer(); return; }
@@ -8351,6 +9519,17 @@ function onClick(e) {
 function onChange(e) {
   var t = e.target;
   if (!t) return;
+  if (t.id === "quizSintaxisNivel") {
+    if (["todos", "1", "2", "3"].indexOf(t.value) < 0) return;
+    state.lengua.sintaxis.nivel = t.value;
+    render(); return;
+  }
+  if (t.id === "quizMorfoCat") {
+    if (["todas", "analisis", "conjugacion", "irregulares"]
+        .indexOf(t.value) < 0) return;
+    state.lengua.morfologia.cat = t.value;
+    render(); return;
+  }
   if (t.id === "quizOralTema") {
     var oralTema = Number(t.value);
     if (oralTema !== 0 && !temaCompleto(oralTema)) return;
@@ -8840,6 +10019,13 @@ window.MiDiaQuiz = Object.freeze({
   recordVozOral: recordVozOral,
   recordDictado: recordDictado,
   recordCoche: recordCoche,
+  sintaxisPool: sintaxisPool,
+  pickSintaxis: pickSintaxis,
+  morfologiaPool: morfologiaPool,
+  pickMorfologia: pickMorfologia,
+  morfologiaCatLabel: morfologiaCatLabel,
+  recordSintaxis: recordSintaxis,
+  recordMorfologia: recordMorfologia,
   dayKeyFromIso: dayKeyFromIso,
   shiftDayKey: shiftDayKey,
   REVIEW_BACKUP_NOTE: REVIEW_BACKUP_NOTE,
@@ -8859,6 +10045,8 @@ window.MiDiaQuiz = Object.freeze({
     REFERENCIAS_WEB: REFERENCIAS_WEB,
     SECCIONES_TEMAS: SECCIONES_TEMAS,
     SECCIONES_EXTRA: SECCIONES_EXTRA,
+    SINTAXIS: SINTAXIS, MORFOLOGIA: MORFOLOGIA,
+    MORFOLOGIA_CATS: MORFOLOGIA_CATS,
     mismaReferencia: mismaReferencia }
 });
 
