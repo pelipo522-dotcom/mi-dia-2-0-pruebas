@@ -1,12 +1,20 @@
 {
  "version": 1,
- "generatedAt": "2026-12-24T19:10:51.277Z",
+ "generatedAt": "2026-12-24T19:57:44.628Z",
  "home": {
   "sections": [
    {
     "key": "malaga",
     "title": "Málaga y provincia",
     "items": [
+     {
+      "title": "Así funciona la inteligencia artificial que se adapta a tu forma de conducir para optimizar el vehículo",
+      "url": "https://www.diariosur.es/motor/novedades/funciona-inteligencia-artificial-adapta-forma-conducir-optimizar-20261224121600-nt.html",
+      "date": "Thu, 24 Dec 2026 19:48:21 +0100",
+      "source": "Patxi Fernández",
+      "image": "https://s1.ppllstatics.com/abc/www/multimedia/motor/2026/12/24/bosch-inteligencia-artificial-RHZRol6NpK5HSB6Jha2Xr5K-1200x840@diario_abc.jpg",
+      "description": "Bosch y Microsoft presentan en el CES 2027 de Las Vegas una evolución de su sistema híbrido que permite controlar el aparcamiento, la navegación y los asistentes a la conducción mediante comandos de voz naturales"
+     },
      {
       "title": "Cines de Málaga, Fuengirola y Vélez emitirán el concierto Fin de Año de la Filarmónica de Berlín",
       "url": "https://www.malagahoy.es/malaga/cines-malaga-fuengirola-velez-emitiran-concierto-fin-ano-filarmonica-berlin_0_2008814005.html",
@@ -22,14 +30,6 @@
       "source": "Ignacio Lillo",
       "image": "https://s1.ppllstatics.com/diariosur/www/multimedia/local/2026/12/18/foto_sur_1Muccq4kgtWPt3SYFwGVMWqdyTPCkoqDS_1797601007960-ROVBqEwdsEylxsIWpndxGaK-1200x840@Diario%20Sur.jpg",
       "description": ""
-     },
-     {
-      "title": "María Cabello, talento malagueño en el rodaje más caro de Hollywood en España",
-      "url": "https://www.diariosur.es/culturas/maria-cabello-talento-malagueno-rodaje-caro-hollywood-20261222191641-nt.html",
-      "date": "Thu, 24 Dec 2026 19:26:15 +0100",
-      "source": "Paco Griñán",
-      "image": "https://s2.ppllstatics.com/diariosur/www/multimedia/culturas/2026/12/22/anima%20(7)-RDw4AXgWw1x8eoMp8g6ideM-1200x840@Diario%20Sur.jpg",
-      "description": ""
      }
     ],
     "sourcesOk": 3,
@@ -40,6 +40,14 @@
     "key": "andalucia",
     "title": "Andalucía",
     "items": [
+     {
+      "title": "La Junta de Andalucía abona los 100 millones comprometidos para la Base Logística del Ejército en Córdoba - MONCLOA.COM",
+      "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxPcHdCNGgwNVhMal93eGhCRnFRSjRuZUJiLTNkTl94TWkwdGNxRG02a3FOb21UVG9qb2Fael9hcndvNDBoZktobk9NTVVXeWZ4bEJsNDFGU2tka1gzMjRWMnA2SnNla01kNHBQa1MzdnphYVJ4YTZtbmdGcVpncS1ONUpYWmZ0aUJVWXJjc2pn?oc=5",
+      "date": "Thu, 24 Dec 2026 19:26:48 GMT",
+      "source": "MONCLOA.COM",
+      "image": "",
+      "description": "<a href=\"https://news.google.com/rss/articles/CBMijgFBVV95cUxPcHdCNGgwNVhMal93eGhCRnFRSjRuZUJiLTNkTl94TWkwdGNxRG02a3FOb21UVG9qb2Fael9hcndvNDBoZktobk9NTVVXeWZ4bEJsNDFGU2tka1gzMjRWMnA2SnNla01kNHBQa1MzdnphYVJ4YTZtbmdGcVpncS1ONUpYWmZ0aUJVWXJjc2pn?oc=5\" target=\"_bl"
+     },
      {
       "title": "Abrazos, lágrimas y una coreografía: los reencuentros más emotivos en el aeropuerto de Málaga - Canal Sur",
       "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxOMWdTXzRKbDlIQVcyN2w2ZFFwYkFQUUEwSDdxZW9OWjVpWmJlRWdBaDQxN2FzSERvZHlNNVZKVnAxd01GOHJ0VDhmU01XZmJpcUNqSkItdkRXSzgwRGZnYzhJVFhpemdEUmZPc2tpa2F5NS1HRHQ5aElJcWpKT1JrZ0ctWWtqQ1liS0pBM19qYWdTTGYzQjFBVlVtUEJ2YUdHeHEtT0hoRFlFWVBIVWlwV3pZNDAyQUptamc?oc=5",
@@ -55,14 +63,6 @@
       "source": "Diario de Sevilla",
       "image": "",
       "description": "<a href=\"https://news.google.com/rss/articles/CBMikAFBVV95cUxPZEw1SEV0MEs0Y2Y3NzJVaExsZEU5ZG5zTUtfdTNLQmNyOVdEb1E2RG9xOGFEOG82ODhJNjdndmdBalpQVzZBVzRIQThlS0NzUkxGX3Z5TDFFdjN6ZndHWTVZeThoc3hhaDdXRldHX3g5WTlHcFVNZm1oVUdFZnpNUmJZUTFLeUNIZnpaVVFCXzfSAZYBQVVfeXFMTW"
-     },
-     {
-      "title": "Muere una mujer en el incendio de una vivienda en La Línea de la Concepción (Cádiz) - El Mundo",
-      "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTE9QVGJ3QUhXTGJjR2RGSWZ6TTZaRHRyc0V2d1NjM0ZTa2VteDJ0aUxOUXNzWWotWXlMeDRkU0RxRXFuZDI2STMxaTBMbUVyZGlnOEZ1QVJWTE5JbW9pWVVSMGR1dlVzRjM3V3FzbEV4MVBCWnIwS01JNlNQaGpVUQ?oc=5",
-      "date": "Thu, 24 Dec 2026 16:45:00 GMT",
-      "source": "El Mundo",
-      "image": "",
-      "description": "<a href=\"https://news.google.com/rss/articles/CBMifkFVX3lxTE9QVGJ3QUhXTGJjR2RGSWZ6TTZaRHRyc0V2d1NjM0ZTa2VteDJ0aUxOUXNzWWotWXlMeDRkU0RxRXFuZDI2STMxaTBMbUVyZGlnOEZ1QVJWTE5JbW9pWVVSMGR1dlVzRjM3V3FzbEV4MVBCWnIwS01JNlNQaGpVUQ?oc=5\" target=\"_blank\">Muere una mujer e"
      }
     ],
     "sourcesOk": 2,
@@ -104,11 +104,31 @@
    }
   ],
   "partial": false,
-  "savedAt": 1798139451277
+  "savedAt": 1798142264628
  },
  "sports": {
-  "fetchedAt": "2026-12-24T19:10:51.277Z",
+  "fetchedAt": "2026-12-24T19:57:44.628Z",
   "items": [
+   {
+    "id": "MARCA-https://www.marca.com/otros-deportes/2026/12/24/nacidas-brillar.html",
+    "publisher": "MARCA",
+    "sport": "Otros",
+    "title": "Nacidas para brillar",
+    "summary": "Un equipo mágico para una noche mágica",
+    "date": "Thu, 24 Dec 2026 20:51:56 +0100",
+    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/23/6b2c4a7684208.jpeg",
+    "url": "https://www.marca.com/otros-deportes/2026/12/24/nacidas-brillar.html"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/otros-deportes/2026/12/24/hoy-24-diciembre-abrimos-casilla-especial-nuestro-calendario-advient-video.html",
+    "publisher": "MARCA",
+    "sport": "Otros",
+    "title": "¡Hoy, 24 de diciembre, abrimos una casilla muy especial de nuestro calendario de Adviento!",
+    "summary": "",
+    "date": "Thu, 24 Dec 2026 20:26:17 +0100",
+    "image": "https://www.dailymotion.com/crawler/video/xc81u66",
+    "url": "https://www.marca.com/otros-deportes/2026/12/24/hoy-24-diciembre-abrimos-casilla-especial-nuestro-calendario-advient-video.html"
+   },
    {
     "id": "MARCA-https://www.marca.com/futbol/real-madrid/2026/12/24/guardaespaldas-mourinho.html",
     "publisher": "MARCA",
@@ -1088,26 +1108,6 @@
     "date": "24 Dec 2026 13:05:00 +0100",
     "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/24/6b2d09a005871.jpeg",
     "url": "https://www.mundodeportivo.com/futbol/fc-barcelona/20261224/1004266616/kounde-emociona-visita-sorpresa-ninos-club-inicios-francia.html"
-   },
-   {
-    "id": "AS · Fútbol-https://as.com/futbol/mas_futbol/dazn-podria-cambiar-de-dueno-f202612-n/",
-    "publisher": "AS · Fútbol",
-    "sport": "Fútbol",
-    "title": "DAZN podría cambiar de dueño",
-    "summary": "La plataforma, liderada por Len Blavatnik, está explorando un cambio de estrategia que podría suponer la venta del negocio según Reuters.",
-    "date": "Thu, 24 Dec 2026 12:04:05 GMT",
-    "image": "https://img.asmedia.epimg.net/resizer/v2/XRBCZCEWR5POTKIFJ4LD6MADFA.jpg?auth=bb856d308c5485b0d8d4044b7917a86b1f2ad793d3741eb7cb1eab6bc6bf42f7",
-    "url": "https://as.com/futbol/mas_futbol/dazn-podria-cambiar-de-dueno-f202612-n/"
-   },
-   {
-    "id": "MARCA-https://www.marca.com/ciclismo/2026/12/24/segovia-lista-albergar-91-edicion-carrera-pavo.html",
-    "publisher": "MARCA",
-    "sport": "Ciclismo",
-    "title": "Segovia, lista para albergar la 91 edición de la Carrera del Pavo",
-    "summary": "Una de las citas más singulares del calendario navideño: una carrera de 550 metros con bicis sin cadena donde los ciclistas deben demostrar una habilidad única",
-    "date": "Thu, 24 Dec 2026 13:00:18 +0100",
-    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/24/6b2d0944f21d9.jpeg",
-    "url": "https://www.marca.com/ciclismo/2026/12/24/segovia-lista-albergar-91-edicion-carrera-pavo.html"
    }
   ],
   "errors": [],
