@@ -1,4 +1,4 @@
-/* Secciones por tema, lote C (test.138), pedidas por Josemi el
+/* Secciones por tema, lote C (test.139), pedidas por Josemi el
    2026-12-24: las diez secciones de estudio para los temas
    35, 36, 37, 39, 40, 41, 48, 49, 50 y 51, que se suman a los
    lotes A y B (30 temas disponibles). Solo datos ficticios.
@@ -78,7 +78,7 @@ function temaEnPreparacion() {
 test("lote C: 35-37, 39-41, 48-51 con secciones; 30 disponibles", () => {
   const disponibles = Quiz.seccionesTemasDisponibles();
   for (const n of DISPONIBLES) assert.ok(disponibles.includes(n),
-    "tema " + n + " disponible a fondo (30 en test.138)");
+    "tema " + n + " disponible a fondo (30 en test.139)");
   for (const n of LOTE_A) {
     assert.equal(Quiz.temaConSecciones(n), true, "tema " + n);
     const s = Quiz.seccionesTema(n);
@@ -383,22 +383,22 @@ test("actualización desde test.137: datos ficticios intactos", async () => {
   assert.ok(styles.includes(".linea-tiempo"));
 });
 
-test("versión test.138, SW v208 y pins coherentes", () => {
-  assert.ok(app.includes('APP_BUILD="2.0.0-test.138"'));
+test("versión test.139, SW v209 y pins coherentes", () => {
+  assert.ok(app.includes('APP_BUILD="2.0.0-test.139"'));
   assert.ok(app.includes("Estudiar el tema a fondo"),
     "novedades de la versión");
   assert.ok(app.includes("en preparación y llegarán en la siguiente tanda"));
-  assert.match(sw, /mi-dia-2-0-v208/);
-  assert.ok(index.includes("quiz.js?v=33"));
-  assert.ok(index.includes("app.js?v=164"));
+  assert.match(sw, /mi-dia-2-0-v209/);
+  assert.ok(index.includes("quiz.js?v=34"));
+  assert.ok(index.includes("app.js?v=165"));
   assert.ok(index.includes("styles.css?v=68"));
-  assert.ok(sw.includes('"./quiz.js?v=33"'));
-  assert.ok(sw.includes('"./app.js?v=164"'));
+  assert.ok(sw.includes('"./quiz.js?v=34"'));
+  assert.ok(sw.includes('"./app.js?v=165"'));
   assert.ok(sw.includes('"./styles.css?v=68"'));
-  assert.ok(release.includes("Build: 2.0.0-test.138"));
+  assert.ok(release.includes("Build: 2.0.0-test.139"));
   assert.ok(release.includes("Estudiar el tema a fondo"));
   assert.ok(release.includes("temas 35, 36, 37, 39, 40, 41, 48, 49, 50 y 51"));
   assert.ok(release.includes("en preparación y llegarán en la siguiente tanda"));
-  assert.ok(release.includes("Service Worker actualizado a v208"));
+  assert.ok(release.includes("Service Worker actualizado a v209"));
   assert.ok(release.includes("actualización desde test.137"));
 });

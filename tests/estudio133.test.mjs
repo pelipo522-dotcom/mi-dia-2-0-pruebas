@@ -331,20 +331,20 @@ test("UI: esquema protagonista, comentario, ortografía y glosario", async () =>
   }
 });
 
-test("versión test.138, SW v208 y pins coherentes", () => {
-  assert.ok(app.includes('APP_BUILD="2.0.0-test.138"'));
+test("versión test.139, SW v209 y pins coherentes", () => {
+  assert.ok(app.includes('APP_BUILD="2.0.0-test.139"'));
   assert.ok(app.includes("Esquema del tema"), "novedades de la versión");
-  assert.match(sw, /mi-dia-2-0-v208/);
-  assert.ok(index.includes("quiz.js?v=33"));
-  assert.ok(index.includes("app.js?v=164"));
+  assert.match(sw, /mi-dia-2-0-v209/);
+  assert.ok(index.includes("quiz.js?v=34"));
+  assert.ok(index.includes("app.js?v=165"));
   assert.ok(index.includes("styles.css?v=68"));
-  assert.ok(sw.includes('"./quiz.js?v=33"'));
-  assert.ok(sw.includes('"./app.js?v=164"'));
+  assert.ok(sw.includes('"./quiz.js?v=34"'));
+  assert.ok(sw.includes('"./app.js?v=165"'));
   assert.ok(sw.includes('"./styles.css?v=68"'));
-  assert.ok(release.includes("Build: 2.0.0-test.138"));
+  assert.ok(release.includes("Build: 2.0.0-test.139"));
   assert.ok(release.includes("Esquema del tema"));
   assert.ok(release.includes("Comentario de texto guiado"));
-  assert.ok(release.includes("Service Worker actualizado a v208"));
+  assert.ok(release.includes("Service Worker actualizado a v209"));
   assert.ok(!/window\.confirm|[^.\w]confirm\(/.test(quizSrc),
     "sin diálogos nativos: solo el diálogo propio de la app");
   for (const id of ["quizEsquemaTema", "quizEsquemaVoice",

@@ -1,6 +1,6 @@
 "use strict";
 (() => {
-const APP_BUILD="2.0.0-test.138";
+const APP_BUILD="2.0.0-test.139";
 let updateAvailableBuild=null,updateDismissed=false;
 /* Festivos calculados por año (test.106): year.js reproduce la lista oficial 2027 y calcula otros años declarándolo. */
 const officialHolidays2027=globalThis.MiDiaYear?globalThis.MiDiaYear.holidaysForYear(2027):[];
@@ -3185,8 +3185,8 @@ function advisorNextTip(){
    reales de la versión nueva. Se guarda la última versión vista en local. */
 let releaseNotesOpen=false;
 const RELEASE_NOTES=[
-"🎓 Estudiar el tema a fondo, lote C: las diez secciones de estudio por tema llegan a los temas 35, 36, 37, 39, 40, 41, 48, 49, 50 y 51, que se suman a los de los lotes A y B. Ya son 30 temas disponibles a fondo en Quiz → Oposiciones: esquema visual, línea de tiempo con las fechas que constan en tu resumen, mapa de conceptos enlazados, preguntas probables orientativas, errores típicos con cómo evitarlos, citas imprescindibles tal como constan, relación con otros temas, aplicación al aula como propuestas, repaso exprés de cinco minutos escuchable y tarjetas relámpago.",
-"🛠️ Los demás temas completos declaran en esa tarjeta que sus diez secciones están en preparación y llegarán en la siguiente tanda, con la lista de temas ya disponibles; mientras tanto se estudian como hasta ahora, sin perder nada de tu progreso. Si un tema no da para una sección sin inventarla, la propia app lo declara: en los temas 37 y 39 las citas se completan con referencias tal como constan, declaradas como referencias y no como citas literales.",
+"🎓 Estudiar el tema a fondo, lote D: las diez secciones de estudio por tema llegan a los temas 52, 53, 54, 55, 56, 57, 58, 59, 60 y 61, que se suman a los de los lotes A, B y C. Ya son 40 temas disponibles a fondo en Quiz → Oposiciones: esquema visual, línea de tiempo con las fechas que constan en tu resumen, mapa de conceptos enlazados, preguntas probables orientativas, errores típicos con cómo evitarlos, citas imprescindibles tal como constan, relación con otros temas, aplicación al aula como propuestas, repaso exprés de cinco minutos escuchable y tarjetas relámpago.",
+"🛠️ Los demás temas completos declaran en esa tarjeta que sus diez secciones están en preparación y llegarán en la siguiente tanda, con la lista de temas ya disponibles; mientras tanto se estudian como hasta ahora, sin perder nada de tu progreso. Si un tema no da para una sección sin inventarla, la propia app lo declara: en el tema 61 las citas se completan con una referencia tal como consta, declarada como referencia y no como cita literal, y en los temas 52, 55, 56 y 60 los errores típicos son los que constan en sus explicaciones, sin rellenar.",
 "🪢 Ahorcado y vocabulario de tus temas: en Quiz → Oposiciones, palabras derivadas solo de tus temas completos (autores y obras de tus referencias y conceptos de tu desarrollo), con pista del tema, 6 fallos y corrección con la referencia o los puntos clave tal como constan.",
 "🌱 Racha y objetivo diario sin castigos, resumen semanal hablado con tu voz (temas, aciertos, falladas, tiempo y simulacros de los últimos siete días; si no hay datos lo declara) y exportación local de tu progreso en JSON o texto para descargar o compartir, sin datos personales ajenos.",
 "⏱️ Desarrollo corto cronometrado: elige tema y pregunta de las 20 de desarrollo, escribe con tiempo y autoevalúate marcando los puntos clave de la respuesta modelo, con nota orientativa guardada cifrada.",
@@ -3225,7 +3225,7 @@ const RELEASE_NOTES=[
 "Lugares visitados: al añadir un lugar nuevo, el nombre y la ubicación se rellenan solos desde tu posición, editables antes de guardar.",
 "Biblioteca de archivos: tus archivos clasificados por apartado y por tipo, con contadores por grupo.",
 "Volver desde un módulo abierto desde Módulos te devuelve al directorio Módulos, con tu filtro y posición.",
-"Service Worker actualizado a v208 (caché renovada, con activación bajo demanda).",
+"Service Worker actualizado a v209 (caché renovada, con activación bajo demanda).",
 ];
 function isExistingInstall(){
  return !!((data.settings&&data.settings.name)||(data.settings&&data.settings.lastBackupAt)||["tasks","transactions","habits","diary","meals","shopping"].some(k=>(data[k]||[]).length));
