@@ -79,8 +79,9 @@
    citas completas en el cuerpo), por tema y por bloque
    deduplicado, buscables y escuchables por tema. Solo entran las
    referencias extraídas, nunca el temario.
-   Secciones por tema (test.136, lote A: temas 1, 2, 4, 5, 6, 7, 8,
-   9, 10 y 11): «Estudiar el tema a fondo» reúne por tema el esquema
+   Secciones por tema (test.136 lote A y test.137 lote B: temas
+   1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 15, 16, 17, 18, 19, 20, 30, 32,
+   33 y 34): «Estudiar el tema a fondo» reúne por tema el esquema
    ya existente, línea de tiempo con las fechas que constan en su
    resumen, mapa de conceptos, preguntas probables orientativas,
    errores típicos de sus distractores y explicaciones, citas que
@@ -2384,8 +2385,10 @@ function referenciasAudioParas(numero) {
 }
 
 
-/* ---------- Secciones por tema: estudiar a fondo (test.136) ----------
-   Lote A: temas 1, 2, 4, 5, 6, 7, 8, 9, 10 y 11. Cada sección se
+/* ---------- Secciones por tema: estudiar a fondo (test.136-137) ----------
+   Lote A: temas 1, 2, 4, 5, 6, 7, 8, 9, 10 y 11. Lote B
+   (test.137): temas 15, 16, 17, 18, 19, 20, 30, 32, 33 y 34.
+   Cada sección se
    deriva de lo ya generado del tema (resumen, esquema, desarrollo,
    test con sus distractores y explicaciones, y referencias tal
    como constan): ninguna fecha, cita ni hecho se inventa. Lo único
@@ -2394,7 +2397,8 @@ function referenciasAudioParas(numero) {
    en la app como propuestas didácticas genéricas. Para añadir el
    siguiente lote basta sumar sus números a SECCIONES_TEMAS y una
    entrada por tema en SECCIONES_EXTRA; la interfaz es genérica. */
-var SECCIONES_TEMAS = [1, 2, 4, 5, 6, 7, 8, 9, 10, 11];
+var SECCIONES_TEMAS = [1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 15, 16, 17,
+  18, 19, 20, 30, 32, 33, 34];
 var SECCIONES_EXTRA = {
   "1": {
     relaciones: [
@@ -2525,8 +2529,139 @@ var SECCIONES_EXTRA = {
       "Separar sonido y letra con ejemplos donde una letra suena de dos modos o dos letras suenan igual.",
       "Trabajar acento y entonación en la lectura en voz alta como propiedades prosódicas, no como adorno."
     ]
+  },
+  "15": {
+    relaciones: [
+      { tema: 16, texto: "Sujeto y predicado estudia las funciones que articula el sintagma verbal como núcleo del predicado y sus complementos." },
+      { tema: 17, texto: "La oración clasifica estructuras y modalidades y trata la pasiva, cuya voz se analiza en este tema." },
+      { tema: 20, texto: "Aserción, opinión, deseo y exhortación se expresan con los modos y tiempos verbales aquí organizados." },
+      { tema: 19, texto: "Tiempo, espacio y modo completan con adverbios y circunstanciales lo que el verbo ancla con sus morfemas." }
+    ],
+    aula: [
+      "Cambiar el tiempo y el modo de un mismo hecho breve y discutir qué cambia: realizado o en curso, seguro o supuesto, narrado o comentado.",
+      "Detectar perífrasis verbales en textos del alumnado y distinguirlas de la simple unión de dos verbos en la oración.",
+      "Separar infinitivo, gerundio y participio de las formas personales en ejemplos reales, atendiendo a qué morfemas faltan en cada uno."
+    ]
+  },
+  "16": {
+    relaciones: [
+      { tema: 15, texto: "El sintagma verbal aporta el núcleo del predicado cuyas funciones y complementos se describen en este tema." },
+      { tema: 17, texto: "La oración clasifica por sujeto y predicado lo que aquí se fundamenta como relaciones constitutivas y de dependencia." },
+      { tema: 19, texto: "Los complementos de tiempo, espacio y modo desarrollan la función circunstancial esbozada entre los complementos del predicado." },
+      { tema: 2, texto: "Las tendencias lingüísticas sitúan la perspectiva funcional desde la que se define aquí la función sintáctica." }
+    ],
+    aula: [
+      "Distinguir complemento directo, indirecto y atributo con pruebas de sustitución y concordancia, no solo preguntando al verbo.",
+      "Quitar complementos de una oración y comprobar cuáles son argumentales y cuáles adjuntos, explicando qué se pierde en cada caso.",
+      "Corregir análisis que confunden categoría y función: la misma clase de palabra puede cumplir funciones distintas según la relación."
+    ]
+  },
+  "17": {
+    relaciones: [
+      { tema: 16, texto: "Sujeto y predicado fundamenta las funciones constitutivas sobre las que se clasifica aquí la oración." },
+      { tema: 20, texto: "Aserción, opinión, deseo y exhortación desarrollan las modalidades oracionales y su fuerza ilocutiva." },
+      { tema: 15, texto: "El sintagma verbal explica la voz y las formas con las que se construye la pasiva en español." },
+      { tema: 19, texto: "Tiempo, espacio y modo aportan los circunstanciales que completan la estructura de la oración predicativa." }
+    ],
+    aula: [
+      "Mantener la misma estructura y cambiar la modalidad (asertar, preguntar, exclamar, mandar) para separar estructura y actitud del enunciador.",
+      "Clasificar oraciones impersonales y de sujeto indeterminado con ejemplos, cuidando no inventar un sujeto donde no lo hay.",
+      "Distinguir proposiciones coordinadas, subordinadas y yuxtapuestas atendiendo al nexo y a la dependencia, no solo a la coma."
+    ]
+  },
+  "18": {
+    relaciones: [
+      { tema: 19, texto: "Tiempo, espacio y modo comparte los adverbios y su gradación con la expresión del grado de este tema." },
+      { tema: 27, texto: "El texto descriptivo pone en uso adjetivos, cuantificadores y grado para caracterizar lo descrito." },
+      { tema: 14, texto: "El sintagma nominal es el marco donde determinantes, cuantificadores y adjetivos califican al nombre." },
+      { tema: 33, texto: "Los recursos expresivos aprovechan comparaciones y superlativos como procedimientos de intensificación." }
+    ],
+    aula: [
+      "Mover el adjetivo de posición y comprobar cuándo cambia el significado y cuándo solo cambia el matiz o el énfasis.",
+      "Describir lo mismo con comparativos y superlativos distintos, justificando qué grado conviene a cada afirmación.",
+      "Trabajar cuantificadores como cada, demás y sendos con sus restricciones, en frases donde el error se vea y se pueda corregir."
+    ]
+  },
+  "19": {
+    relaciones: [
+      { tema: 16, texto: "Sujeto y predicado sitúa el complemento circunstancial entre las funciones del predicado que aquí se detallan." },
+      { tema: 15, texto: "El sintagma verbal incluye el adverbio y el tiempo verbal, que anclan lo dicho junto a estos complementos." },
+      { tema: 18, texto: "Cantidad, cualidad y grado comparte adverbios y gradación con la expresión del modo de este tema." },
+      { tema: 6, texto: "El proceso de comunicación y su situación explican el centro de referencia del emisor para aquí, ahora y así." }
+    ],
+    aula: [
+      "Mostrar que el circunstancial no es solo un adverbio: un sintagma nominal o una oración pueden cumplir la misma función.",
+      "Cambiar el emisor o el momento de un mensaje y revisar qué deícticos de tiempo y espacio hay que ajustar para que se entienda.",
+      "Narrar una secuencia breve con antes, mientras y después, y reordenarla comprobando que el orden temporal sigue claro."
+    ]
+  },
+  "20": {
+    relaciones: [
+      { tema: 17, texto: "La oración presenta las modalidades que aquí se estudian como actitudes del sujeto que enuncia." },
+      { tema: 6, texto: "El proceso de comunicación sitúa emisor, receptor y situación para exhortar, opinar u objetar." },
+      { tema: 30, texto: "El texto argumentativo organiza opinión y objeción con tesis, argumentos y contraargumentos." },
+      { tema: 5, texto: "Medios y publicidad combinan aserción y opinión en géneros como el editorial, la crítica y el anuncio." }
+    ],
+    aula: [
+      "Clasificar enunciados breves según afirmen, opinen, deseen, exhorten u objeten, justificando la marca lingüística de cada uno.",
+      "Debatir con concesivas y adversativas (aunque, pero) distinguiendo conceder un punto de rendirse ante él.",
+      "Reformular exhortaciones directas con vocativo y atenuadores, comparando el efecto sobre el interlocutor."
+    ]
+  },
+  "30": {
+    relaciones: [
+      { tema: 20, texto: "Opinión y objeción aportan las actitudes enunciativas que la argumentación organiza y defiende." },
+      { tema: 5, texto: "Medios y publicidad son ámbitos centrales del discurso argumentativo: editorial, crítica y anuncio persuaden." },
+      { tema: 32, texto: "La comprensión y expresión de textos escritos da las estrategias para leer y producir textos argumentativos." },
+      { tema: 40, texto: "El ensayo y el periodismo desarrollan históricamente los géneros de opinión y argumentación." }
+    ],
+    aula: [
+      "Desmontar un texto breve en tesis, argumentos y contraargumentos, marcando qué se afirma y con qué se sostiene.",
+      "Distinguir argumentar de demostrar con un ejemplo de cada uno, sin dar por probado lo que solo se ha defendido bien.",
+      "Reescribir una opinión suelta como párrafo argumentativo con una razón, un ejemplo y una concesión respondida."
+    ]
+  },
+  "32": {
+    relaciones: [
+      { tema: 30, texto: "El texto argumentativo aplica la comprensión y la producción escrita a defender una tesis por escrito y oralmente." },
+      { tema: 33, texto: "El discurso literario plantea qué se lee cuando el texto busca un efecto estético y social, no solo informar." },
+      { tema: 35, texto: "La didáctica de la literatura lleva la comprensión lectora y la expresión escrita a la educación literaria." },
+      { tema: 23, texto: "El texto como unidad comunicativa fundamenta las propiedades que lector y escritor deben atender." }
+    ],
+    aula: [
+      "Leer en tres tiempos: fijar un objetivo antes, predecir y verificar durante, y resumir la idea principal después de leer.",
+      "Escribir con planificación, redacción y revisión en borradores separados, pensando en un lector que no está presente.",
+      "Distinguir descifrar en voz alta de comprender: preguntas de inferencia sobre lo leído, no solo de localización literal."
+    ]
+  },
+  "33": {
+    relaciones: [
+      { tema: 34, texto: "El análisis y la crítica literaria ofrecen métodos para estudiar el discurso literario aquí delimitado." },
+      { tema: 35, texto: "La didáctica de la literatura convierte esta idea de literatura en educación literaria en el aula." },
+      { tema: 36, texto: "El género literario clasifica las formas que adopta el discurso literario y sus convenciones." },
+      { tema: 5, texto: "Medios y publicidad ayudan por contraste a distinguir el texto literario del periodístico o publicitario." }
+    ],
+    aula: [
+      "Comparar un texto literario breve con uno publicitario o periodístico sobre lo mismo: qué busca cada uno y con qué recursos.",
+      "Identificar figuras retóricas en un poema corto atendiendo a su efecto, no solo a ponerles nombre en una lista.",
+      "Seguir el recorrido autor, editor y público de una obra conocida y discutir quién decide que algo es literatura."
+    ]
+  },
+  "34": {
+    relaciones: [
+      { tema: 33, texto: "El discurso literario delimita el objeto que los métodos de análisis y crítica aquí comparados estudian." },
+      { tema: 35, texto: "La didáctica de la literatura traslada instrumentos de análisis y crítica al comentario en el aula." },
+      { tema: 36, texto: "El género literario aporta las convenciones que cada método crítico presupone o discute al leer." },
+      { tema: 2, texto: "Las tendencias lingüísticas comparten con la crítica el estructuralismo y el giro pragmático y semiótico." }
+    ],
+    aula: [
+      "Leer el mismo texto breve desde dos métodos (por ejemplo, formalista y de la recepción) y comparar qué mira cada uno.",
+      "Separar datos externos de la obra (autor, época) del análisis interno, y decidir qué aporta cada uno a la interpretación.",
+      "Escribir una reseña crítica breve fundamentada en citas del texto, distinguiendo gusto personal de juicio argumentado."
+    ]
   }
 };
+
 function seccionesTemasDisponibles() { return SECCIONES_TEMAS.slice(); }
 function temaConSecciones(numero) {
   return SECCIONES_TEMAS.indexOf(Number(numero)) >= 0 &&
@@ -4881,7 +5016,7 @@ function examHtml() {
 
 /* ---------- Esquema protagonista del tema (test.133) ---------- */
 
-/* ---------- Estudiar el tema a fondo (test.136) ---------- */
+/* ---------- Estudiar el tema a fondo (test.136-137) ---------- */
 function seccionTemaHtml(numeroSeccion, titulo, cuerpoHtml) {
   return "<details class=\"seccion-tema\"><summary style=\"min-height:44px;cursor:pointer\">" +
     "<b>" + numeroSeccion + ". " + esc(titulo) + "</b></summary>" +
