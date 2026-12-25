@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generatedAt": "2026-12-25T14:08:55.146Z",
+ "generatedAt": "2026-12-25T15:00:20.043Z",
  "home": {
   "sections": [
    {
@@ -8,12 +8,20 @@
     "title": "Málaga y provincia",
     "items": [
      {
+      "title": "Estafa mortal en las trincheras de Putin",
+      "url": "https://www.diariosur.es/internacional/europa/estafa-mortal-trincheras-putin-20261224154954-ntrc.html",
+      "date": "Fri, 25 Dec 2026 15:49:56 +0100",
+      "source": "Jesús Gómez Peña",
+      "image": "https://s3.ppllstatics.com/rc/www/multimedia/internacional/2026/12/24/1522016351-RBhBmakqwrGYwD3Fp7s6sPO-1200x840@RC.jpg",
+      "description": "Rusia recluta con promesas de trabajo falsas a ciudadanos extranjeros de países pobres que acaban en el frente sin formación militar"
+     },
+     {
       "title": "El 112 gestina en Málaga casi 800 incidencias durante la Nochebuena y la madrugada de Navidad",
       "url": "https://www.malagahoy.es/malaga/112-gestina-malaga-incidencias-nochebuena-navidad_0_2008817028.html",
       "date": "Fri, 25 Dec 2026 14:58:59 +0100",
       "source": "Málaga Hoy",
       "image": "https://static.grupojoly.com/clip/5632bc54-9335-4370-8c5b-a501c39f55ee_source-aspect-ratio_default_0.jpg",
-      "description": "Esta cifra supone un incremento del 2,3 por ciento con respecto al mismo periodo en el año anterior Localizan a un niño de cuatro años que deambulaba solo por una calle de Mijas la madrugada de Navidad"
+      "description": "Esta cifra supone un incremento del 2,3% con respecto al mismo periodo en el año anterior Localizan a un niño de cuatro años que deambulaba solo por una calle de Mijas la madrugada de Navidad"
      },
      {
       "title": "El Málaga, en conversaciones con el Betis para firmar a Iker Losada",
@@ -22,14 +30,6 @@
       "source": "Jorge Garrido",
       "image": "https://s1.ppllstatics.com/diariosur/www/multimedia/malagacf/2026/12/25/1515241921-RLSgAchvceAQuN2n6jZrdZK-1200x840@Diario%20Sur.jpg",
       "description": "Hay predisposición desde todas las partes en que se acabe cerrando esta operación, pero deben encajar aún múltiples piezas para que la negociación llegue a buen puerto"
-     },
-     {
-      "title": "¿Se estrenan demasiadas series?",
-      "url": "https://www.diariosur.es/pantallas/series/mikel-labastida-estrenan-demasiadas-series-20261225144119-ntrc.html",
-      "date": "Fri, 25 Dec 2026 14:41:19 +0100",
-      "source": "Mikel Labastida",
-      "image": "https://s1.ppllstatics.com/rc/www/multimedia/pantallas/2026/12/26/1515370043-ktBD-U401055959527z1F-1200x840@RC.JPG",
-      "description": "Si los estándares de calidad son buenos, ¿qué está ocurriendo?"
      }
     ],
     "sourcesOk": 3,
@@ -41,28 +41,28 @@
     "title": "Andalucía",
     "items": [
      {
-      "title": "Santa deja un reguero de ilusión a su paso por Andalucía - Canal Sur",
-      "url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxQMjNmWnNWX1Q4S3lxWk9NcWVySEtLQ3U0X09hd0syU2Y1VUgxaUhDSDkzQ1BpRTJHdmFabFFxTWt4dUhOajRZMm5HTlFHZkhCVDBwZGhyZkpHcHY2WWZMUkNteE5tTUhFUkRGMXhRX3M0NGQtX2Vsc1I2clVoaHB4TzhQOWJEWDRrZ0pyRXNlTXgwUWc?oc=5",
-      "date": "Fri, 25 Dec 2026 13:57:00 GMT",
-      "source": "Canal Sur",
+      "title": "El 112 gestiona en Andalucía más de 3.700 incidencias durante la Nochebuena y la madrugada de Navidad - ABC",
+      "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxOWFBFUkdNay02cnltV09BX0ZIMHB2RzhsNTluUUhrUzNzbkNQN1pYMDVvYXd0OXRzQkVWVl9EOXRKeVFHTjVBQVUzTWVpNnJ2Qlgzbzdqb1N2NU1GS1lNSXlLejRwcmZtczNNMzFZWDNRMzMwaXRHTHRCWkZYSkVhalJxT01JbU5ScWhBN3h2dnIzdmJ1clJqR09GcXB3MF9JM1dJMzF1YUlMTkdZZmE0b3FtUmUtbXkyMXlqedIBwgFBVV95cUxQRTJDRjJNRWxmN05xbWJEVEo2WVZ1QUs5MEQ4NXZGVU80b0JyZjdKMElJalY0aVpSd1pKUXNsRGVjSVkyUEtiY2M3WmIzb19tcmZZZWNHZkRtSm5OOVpmVmY4TWt3QzVURUtyNWJIaVl2Q3gyZmNkdmZZS0g2Y3o5TWFzczd5MGFEYzdSc1R5VE5lWHR4X2JBaDRVd0ZTVjlacF9NRXByTnc3dGxGZlQ2RW9jNGt2bkhRNG9UTlQtOTB4UQ?oc=5",
+      "date": "Fri, 25 Dec 2026 14:47:13 GMT",
+      "source": "ABC",
       "image": "",
-      "description": "<a href=\"https://news.google.com/rss/articles/CBMikwFBVV95cUxQMjNmWnNWX1Q4S3lxWk9NcWVySEtLQ3U0X09hd0syU2Y1VUgxaUhDSDkzQ1BpRTJHdmFabFFxTWt4dUhOajRZMm5HTlFHZkhCVDBwZGhyZkpHcHY2WWZMUkNteE5tTUhFUkRGMXhRX3M0NGQtX2Vsc1I2clVoaHB4TzhQOWJEWDRrZ0pyRXNlTXgwUWc?oc=5\" targ"
+      "description": "<a href=\"https://news.google.com/rss/articles/CBMivAFBVV95cUxOWFBFUkdNay02cnltV09BX0ZIMHB2RzhsNTluUUhrUzNzbkNQN1pYMDVvYXd0OXRzQkVWVl9EOXRKeVFHTjVBQVUzTWVpNnJ2Qlgzbzdqb1N2NU1GS1lNSXlLejRwcmZtczNNMzFZWDNRMzMwaXRHTHRCWkZYSkVhalJxT01JbU5ScWhBN3h2dnIzdmJ1clJqR09GcX"
      },
      {
-      "title": "Avalon reactiva el proyecto Jaulón: 130 MW de hidrógeno verde en Andalucía con 167,7 MW solares y 916 MWh de baterías - MONCLOA.COM",
-      "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxQTVlyLWxQYTNCSDNSaHRnNVVBNFdWeXhBY051RnlndS1oS3h3cnBScXRhTjE2bW01bjJCSWV2QlVIMTk2UlNLNG8zVHNLdXhTVi1VUm5RM0l6bFVINGJwVU8wYW1rRGdDcXVmUHNRcVk1amFYaUxkTzluVUhiSzVmS2dkeWtURFhjXzl3?oc=5",
-      "date": "Fri, 25 Dec 2026 13:43:45 GMT",
-      "source": "MONCLOA.COM",
+      "title": "Andalucía refuerza su solvencia financiera y reduce deuda 2,6 puntos por debajo de la media, el menor nivel desde 2012 - Ultima Hora",
+      "url": "https://news.google.com/rss/articles/CBMi_wFBVV95cUxOSHF1TlJoYlpoUUZZRXhFSG92MkxBblhTWWFybDN3WmtIMGNqVlNJQ0hvQXh4QndHX21Zdlo5UDl2LXM2STZSN0JmejJ3YUk2R00wNXd1djFRMlpNR1Vvd01QREZ0WHg5RDVaV2xoSFZtUnczUkF5TUFrSG5yWFVjZnY5ang0VFI3X0tEU3lvaEdibExmUmVmQkpwbTFVNFBxUzZZR1cxNml4TVZIcHBYd2stYmNMWnZQRVJadl9TS25yRUhvMjdSckJUNzZEbk1NTXlNcXdpclhoWk4yaHhfeEh2MjRYSkpJN2w1ZGhNWnhfVzIwWnFEa0c0bGJ0c00?oc=5",
+      "date": "Fri, 25 Dec 2026 14:25:40 GMT",
+      "source": "Ultima Hora",
       "image": "",
-      "description": "<a href=\"https://news.google.com/rss/articles/CBMiiwFBVV95cUxQTVlyLWxQYTNCSDNSaHRnNVVBNFdWeXhBY051RnlndS1oS3h3cnBScXRhTjE2bW01bjJCSWV2QlVIMTk2UlNLNG8zVHNLdXhTVi1VUm5RM0l6bFVINGJwVU8wYW1rRGdDcXVmUHNRcVk1amFYaUxkTzluVUhiSzVmS2dkeWtURFhjXzl3?oc=5\" target=\"_blank\""
+      "description": "<a href=\"https://news.google.com/rss/articles/CBMi_wFBVV95cUxOSHF1TlJoYlpoUUZZRXhFSG92MkxBblhTWWFybDN3WmtIMGNqVlNJQ0hvQXh4QndHX21Zdlo5UDl2LXM2STZSN0JmejJ3YUk2R00wNXd1djFRMlpNR1Vvd01QREZ0WHg5RDVaV2xoSFZtUnczUkF5TUFrSG5yWFVjZnY5ang0VFI3X0tEU3lvaEdibExmUmVmQkpwbT"
      },
      {
-      "title": "Andalucía cierra 2026 con planes de emergencias activos \"el 70% de los días\": \"Ha sido un año tremendamente difícil\" - Europa Press",
-      "url": "https://news.google.com/rss/articles/CBMi5wFBVV95cUxOdk05aF81R0ZjMFVvUmxqQUpULTFlT1J6U1VZRm9JSmY0bi1nRE40ZEdONXhKYmdtXzV5TEpKT0dzZFRMei1ZU011WWVJdDQ4ak52SEY5cTN3eWxJOVNLUjJpS3VXb2Y2YXNPcGFMby1mNTVQS2hxZUo1TGxrRmNwNHhpMm5qbC1pVTU5eHZYWEVSbFdjT1QzbEFEUlhZWHFBWW1oX2Z5ZlF5UW1MVW9YRm05OGU0ckw3aWhNVG90VjA0U0VFbjRNcEVoN3ZKTTRDbXdrZW1OWklUNUhJT2F4UlJya01ZRWM?oc=5",
-      "date": "Fri, 25 Dec 2026 13:36:48 GMT",
+      "title": "Andalucía refuerza su solvencia financiera y reduce deuda 2,6 puntos por debajo de la media, el menor nivel desde 2012 - Europa Press",
+      "url": "https://news.google.com/rss/articles/CBMi-wFBVV95cUxOVHMzclJsX3V4WWVEdVVqbkNBeVctcUpRNUNKSFhETFB6bE9VNnk4QnVrQmdXY21xcFFQTGMzVFFrYmRuSEFLV0kzN3NfMGJZdDlxQ0VWR29wM0doQlNpSEo0bmtRMFFUUEtRTGt2UFRuMl80dzA2QnFITWhaUVNlQkh2blVMMTY4eHVZdHlKVmpaMklaQWIyRWVMVWF5SGFVX1JPRElZcTdjU3dDekYwODhNelFha1B4SWgtd3NvVktRLXhuRjhqdTdjY3VCalBUUW5TaHo0YVlqdEZTdHVSalF6MUlLNXFZWHZzZjZIYUYwMXdFeVNyVGJLNA?oc=5",
+      "date": "Fri, 25 Dec 2026 14:25:40 GMT",
       "source": "Europa Press",
       "image": "",
-      "description": "<a href=\"https://news.google.com/rss/articles/CBMi5wFBVV95cUxOdk05aF81R0ZjMFVvUmxqQUpULTFlT1J6U1VZRm9JSmY0bi1nRE40ZEdONXhKYmdtXzV5TEpKT0dzZFRMei1ZU011WWVJdDQ4ak52SEY5cTN3eWxJOVNLUjJpS3VXb2Y2YXNPcGFMby1mNTVQS2hxZUo1TGxrRmNwNHhpMm5qbC1pVTU5eHZYWEVSbFdjT1QzbEFEUl"
+      "description": "<a href=\"https://news.google.com/rss/articles/CBMi-wFBVV95cUxOVHMzclJsX3V4WWVEdVVqbkNBeVctcUpRNUNKSFhETFB6bE9VNnk4QnVrQmdXY21xcFFQTGMzVFFrYmRuSEFLV0kzN3NfMGJZdDlxQ0VWR29wM0doQlNpSEo0bmtRMFFUUEtRTGt2UFRuMl80dzA2QnFITWhaUVNlQkh2blVMMTY4eHVZdHlKVmpaMklaQWIyRWVMVW"
      }
     ],
     "sourcesOk": 2,
@@ -73,6 +73,14 @@
     "key": "espana",
     "title": "España",
     "items": [
+     {
+      "title": "El PP y el PSOE cierran filas con el discurso del Rey",
+      "url": "https://elpais.com/espana/2026-12-25/feijoo-y-sus-barones-cierran-filas-con-el-discurso-del-rey.html",
+      "date": "Fri, 25 Dec 2026 14:37:56 GMT",
+      "source": "Paula Chouza Candeira",
+      "image": "https://vdmedia.elpais.com/mcv/elpais/multimedia/20261224/1253114_201709_video_1800.mp4",
+      "description": "Los socialistas se adhieren a las “reflexiones bienintencionadas” de Felipe VI, pero recuerdan también a los migrantes fallecidos “intentando llegar a nuestras costas” y a las víctimas de la violencia de género. Las izquierdas cargan contra la “falsa equidista"
+     },
      {
       "title": "Diciembre es la época de mayor protagonismo de los renos, pero en el Ártico tienen problemas mucho más importantes que tirar de un trineo: esto es lo único que hacen",
       "url": "https://www.eldiario.es/spin/mundo-animal/diciembre-epoca-mayor-protagonismo-renos-artico-problemas-importantes-tirar-trineo-unico-pm_1_13739150.html",
@@ -88,14 +96,6 @@
       "source": "EFE",
       "image": "https://static.eldiario.es/clip/ddcde2d6-56d2-421b-a4f1-cd07fa29efde_16-9-discover-aspect-ratio_default_0_x1018y590.jpg",
       "description": "La Comisión Europea tilda la situación de \"preocupante\" y junto con el Consejo Europeo y la alianza atlántica muestran su \"solidaridad\" al Gobierno del país La Fuerza Aérea finlandesa confirma que el dron derribado en Finlandia procedía de Rusia La Uni&oacute;"
-     },
-     {
-      "title": "¿Quién decidió que Papá Noel debía ser rechoncho, llevar barba y vivir en el Polo Norte? Buena parte de la respuesta está en un dibujante alemán",
-      "url": "https://www.eldiario.es/spin/decidio-papa-noel-debia-rechoncho-llevar-barba-vivir-polo-norte-buena-parte-respuesta-dibujante-aleman-pm_1_13738738.html",
-      "date": "Fri, 25 Dec 2026 13:00:18 +0000",
-      "source": "Héctor Farrés",
-      "image": "https://static.eldiario.es/clip/c5a8ccc7-5597-4c56-9c0b-2e01798ecdee_16-9-discover-aspect-ratio_default_0_x572y569.jpg",
-      "description": "Orígen navideño - Gran culpa recae sobre Thomas Nast, un caricaturista germanoestadounidense que publicó 33 ilustraciones navideñas en la revista Harper's Weekly entre 1863 y 1886 El retrato de Pap&aacute; Noel tiene tantos rasgos reconocibles que hasta alguie"
      }
     ],
     "sourcesOk": 3,
@@ -104,11 +104,91 @@
    }
   ],
   "partial": false,
-  "savedAt": 1798207735146
+  "savedAt": 1798210820043
  },
  "sports": {
-  "fetchedAt": "2026-12-25T14:08:55.146Z",
+  "fetchedAt": "2026-12-25T15:00:20.043Z",
   "items": [
+   {
+    "id": "AS · Fútbol-https://as.com/futbol/internacional/mercado-de-fichajes-en-directo-rumores-altas-y-bajas-de-laliga-premier-serie-a-f202612-d-25/",
+    "publisher": "AS · Fútbol",
+    "sport": "Fútbol",
+    "title": "Mercado de fichajes, en directo: rumores, altas y bajas de LaLiga, Premier, Serie A...",
+    "summary": "Sigue en directo las últimas noticias sobre el mercado de fichajes del 25 de diciembre de 2026: bajas, altas...",
+    "date": "Fri, 25 Dec 2026 14:46:00 GMT",
+    "image": "https://img.asmedia.epimg.net/resizer/v2/3NVSSANF7BHCNJ3KWDY6R3CUU4.jpg?auth=5051b718661a0dd3d7a39f6a2575e58a7b1099f7a1aa583f9ee85620d5498e17",
+    "url": "https://as.com/futbol/internacional/mercado-de-fichajes-en-directo-rumores-altas-y-bajas-de-laliga-premier-serie-a-f202612-d-25/"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/futbol/real-madrid/2026/12/25/altintop-presion-externa-repercusion-mediatica-mundial-son-especialmente-intensas-madrid.html",
+    "publisher": "MARCA",
+    "sport": "Fútbol",
+    "title": "Altintop: “La presión externa y la repercusión mediática mundial son especialmente intensas en el Madrid\"",
+    "summary": "El exfutbolista turco recuerda su etapa en el conjunto blanco, destaca el liderazgo de Cristiano Ronaldo y analiza el futuro del fútbol",
+    "date": "Fri, 25 Dec 2026 15:43:09 +0100",
+    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2025/07/02/6864f23ef2311.jpeg",
+    "url": "https://www.marca.com/futbol/real-madrid/2026/12/25/altintop-presion-externa-repercusion-mediatica-mundial-son-especialmente-intensas-madrid.html"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/ciclismo/2026/12/25/boogerd-hizo-doblete-tour-arrepiente-haberse-dopado-pudiera-volver-hacerlo-haria.html",
+    "publisher": "MARCA",
+    "sport": "Ciclismo",
+    "title": "Boogerd, que hizo 'doblete' en el Tour, no se arrepiente de haberse dopado: “Si pudiera volver a hacerlo, lo haría\"",
+    "summary": "El exciclista neerlandés, ganador de dos etapas del Tour de Francia, asegura que sin recurrir a sustancias prohibidas no habría podido desarrollar su carrera profesional.",
+    "date": "Fri, 25 Dec 2026 15:37:54 +0100",
+    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/25/6b2e7fb05e1bf.jpeg",
+    "url": "https://www.marca.com/ciclismo/2026/12/25/boogerd-hizo-doblete-tour-arrepiente-haberse-dopado-pudiera-volver-hacerlo-haria.html"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/atletismo/2026/12/25/muere-velocista-sudafricano-clarence-munyai-28-anos.html",
+    "publisher": "MARCA",
+    "sport": "Otros",
+    "title": "Muere el velocista sudafricano Clarence Munyai a los 28 años",
+    "summary": "El atleta, que participó en dos ediciones de los Juegos Olímpicos, estableció el récord nacional de los 200 metros con una marca de 19,69 segundos",
+    "date": "Fri, 25 Dec 2026 15:31:24 +0100",
+    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/25/6b2e7e2590001.jpeg",
+    "url": "https://www.marca.com/atletismo/2026/12/25/muere-velocista-sudafricano-clarence-munyai-28-anos.html"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/futbol/betis/2026/12/25/manu-fajardo-director-deportivo-betis-negocia-marcha-febrero-liverpool.html",
+    "publisher": "MARCA",
+    "sport": "Otros",
+    "title": "Manu Fajardo, director deportivo del Betis, negocia su marcha en febrero al Liverpool",
+    "summary": "El actual director deportivo del Betis, Manu Fajardo, negocia su marcha el próximo febrero como secretario técnico al Liverpool inglés, una vez que concluya el mercado invernal de esta temporada, según ha adelantado el portal 'The Athletic'.",
+    "date": "Fri, 25 Dec 2026 15:27:52 +0100",
+    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/21/6b29818f95649.jpeg",
+    "url": "https://www.marca.com/futbol/betis/2026/12/25/manu-fajardo-director-deportivo-betis-negocia-marcha-febrero-liverpool.html"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/ciclismo/2026/12/25/peticion-perico-delgado-gobierno-impulsar-deporte-espanol.html",
+    "publisher": "MARCA",
+    "sport": "Ciclismo",
+    "title": "La petición de Perico Delgado al Gobierno para impulsar el deporte español",
+    "summary": "El ganador del Tour de 1988 reclama facilidades fiscales para los pequeños patrocinadores y confía en la nueva generación de ciclistas españoles",
+    "date": "Fri, 25 Dec 2026 15:26:30 +0100",
+    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/03/25/69c3b30118845.jpeg",
+    "url": "https://www.marca.com/ciclismo/2026/12/25/peticion-perico-delgado-gobierno-impulsar-deporte-espanol.html"
+   },
+   {
+    "id": "AS · Baloncesto-https://as.com/baloncesto/euroliga/llull-a-pesar-del-ruido-recuerdo-la-canasta-ganadora-de-2023-en-silencio-f202612-n/",
+    "publisher": "AS · Baloncesto",
+    "sport": "Baloncesto",
+    "title": "Llull: “A pesar del ruido, recuerdo la canasta ganadora de 2023 en silencio”",
+    "summary": "El balear repasa su carrera en una entrevista con la Euroliga. “El día en el que volví a jugar tras el cruzado es de los más felices de mi vida”.",
+    "date": "Fri, 25 Dec 2026 14:20:53 GMT",
+    "image": "https://img.asmedia.epimg.net/resizer/v2/DOVTN7QLSVCB5ISTM64ZGG2PS4.jpg?auth=e7793a8b85dc79afe85f990941567a0ed7cb154d513289a2085c490da160e10f",
+    "url": "https://as.com/baloncesto/euroliga/llull-a-pesar-del-ruido-recuerdo-la-canasta-ganadora-de-2023-en-silencio-f202612-n/"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/tiramillas/sociedad/2026/12/25/pulpos-llevan-cabeza-reino-unido-visitante-inesperado-fauna-marina-altera-ecosistema-economia.html",
+    "publisher": "MARCA",
+    "sport": "Otros",
+    "title": "Los pulpos llevan de cabeza al Reino Unido: un 'visitante' inesperado en su fauna marina con unas duras consecuencias",
+    "summary": "Está causando estragos en las costas del Reino Unido porque se ha convertido en una auténtica plaga atendiendo a los cambios climáticos",
+    "date": "Fri, 25 Dec 2026 15:12:38 +0100",
+    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2025/06/11/68498760a2bfb.jpeg",
+    "url": "https://www.marca.com/tiramillas/sociedad/2026/12/25/pulpos-llevan-cabeza-reino-unido-visitante-inesperado-fauna-marina-altera-ecosistema-economia.html"
+   },
    {
     "id": "MARCA-https://www.marca.com/natacion/2026/12/25/400-personas-lanzan-agua-barcelona-tradicional-copa-nadal-video.html",
     "publisher": "MARCA",
@@ -128,16 +208,6 @@
     "date": "Fri, 25 Dec 2026 14:47:23 +0100",
     "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/25/6b2e68e749098.jpeg",
     "url": "https://www.marca.com/motor/formula1/2026/12/25/alonso-elige-tres-mejores-pilotos-actual-parrilla-anade-propina.html"
-   },
-   {
-    "id": "AS · Fútbol-https://as.com/futbol/internacional/mercado-de-fichajes-en-directo-rumores-altas-y-bajas-de-laliga-premier-serie-a-f202612-d-25/",
-    "publisher": "AS · Fútbol",
-    "sport": "Fútbol",
-    "title": "Mercado de fichajes, en directo: rumores, altas y bajas de LaLiga, Premier, Serie A...",
-    "summary": "Sigue en directo las últimas noticias sobre el mercado de fichajes del 25 de diciembre de 2026: bajas, altas...",
-    "date": "Fri, 25 Dec 2026 13:46:00 GMT",
-    "image": "https://img.asmedia.epimg.net/resizer/v2/3NVSSANF7BHCNJ3KWDY6R3CUU4.jpg?auth=5051b718661a0dd3d7a39f6a2575e58a7b1099f7a1aa583f9ee85620d5498e17",
-    "url": "https://as.com/futbol/internacional/mercado-de-fichajes-en-directo-rumores-altas-y-bajas-de-laliga-premier-serie-a-f202612-d-25/"
    },
    {
     "id": "Relevo-https://www.relevo.com/futbol/liga-primera/mercado-invierno-laliga-necesidades-equipos.html",
@@ -178,6 +248,16 @@
     "date": "Fri, 25 Dec 2026 13:14:59 GMT",
     "image": "https://vdmedia.as.com/mcv/diarioas/multimedia/20261221/1251784_102914_video_1200.mp4",
     "url": "https://as.com/futbol/primera/la-aficion-esta-con-mou-f202612-n/"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/ciclismo/2026/12/25/hugo-sanz-reina-tradicional-carrera-pavo-perico-delgado-protagonista.html",
+    "publisher": "MARCA",
+    "sport": "Otros",
+    "title": "Hugo Sanz reina en la tradicional Carrera del Pavo con Perico Delgado como protagonista",
+    "summary": "El segoviano conquista la 91ª edición de una singular prueba navideña en la que los participantes compiten sobre bicicletas sin cadena",
+    "date": "Fri, 25 Dec 2026 14:07:29 +0100",
+    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/25/i4dLQ1hBdbKqxK7h7.jpeg",
+    "url": "https://www.marca.com/ciclismo/2026/12/25/hugo-sanz-reina-tradicional-carrera-pavo-perico-delgado-protagonista.html"
    },
    {
     "id": "AS · Baloncesto-https://as.com/baloncesto/nba/los-knicks-y-towns-intercambian-regalos-f202612-n/",
@@ -338,16 +418,6 @@
     "date": "25 Dec 2026 12:54:48 +0100",
     "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/files/fp/uploads/2025/05/21/682da718795a7.r_d.2018-1676-0.jpeg",
     "url": "https://www.mundodeportivo.com/otros-deportes/20261225/1004266772/carlsen-favorito-revalidar-corona-ajedrez-rapido-blitz-ampliar-leyenda.html"
-   },
-   {
-    "id": "MARCA-https://www.marca.com/tiramillas/sucesos/2026/12/25/atropellada-autobus-emt-valencia-chica-15-anos-plena-nochebuena-sufre-traumatismo-craneoencefalico.html",
-    "publisher": "MARCA",
-    "sport": "Otros",
-    "title": "Un autobús de Valencia atropella a una chica de 15 años en Nochebuena: sufre un traumatismo craneoencefálico",
-    "summary": "La adolescente fue trasladada al Hospital La Fe tras el accidente",
-    "date": "Fri, 25 Dec 2026 12:53:41 +0100",
-    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/25/6b2e56be34ddf.png",
-    "url": "https://www.marca.com/tiramillas/sucesos/2026/12/25/atropellada-autobus-emt-valencia-chica-15-anos-plena-nochebuena-sufre-traumatismo-craneoencefalico.html"
    },
    {
     "id": "Mundo Deportivo-https://www.mundodeportivo.com/tenis/20261225/1004266770/swiatek-no-perdona-paolini-cierra-semifinales-lujo-the-six.html",
@@ -518,16 +588,6 @@
     "date": "Fri, 25 Dec 2026 12:06:49 +0100",
     "image": "https://www.dailymotion.com/crawler/video/xc86tmy",
     "url": "https://www.marca.com/futbol/barcelona/2026/12/25/lamine-yamal-diomande-nochebuena-duba-video.html"
-   },
-   {
-    "id": "MARCA-https://www.marca.com/tenis/2026/12/25/jack-draper-disputara-open-australia.html",
-    "publisher": "MARCA",
-    "sport": "Otros",
-    "title": "Jack Draper no disputará el Open de Australia",
-    "summary": "Prefiere arrancar la temporada a finales de enero tras un 2026 en el que se vio mermado por las lesiones",
-    "date": "Fri, 25 Dec 2026 12:04:07 +0100",
-    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/25/6b2e4d9a2fbd6.jpeg",
-    "url": "https://www.marca.com/tenis/2026/12/25/jack-draper-disputara-open-australia.html"
    },
    {
     "id": "AS · Fútbol-https://as.com/futbol/primera/expediente-lo-celso-f202612-n/",
@@ -870,16 +930,6 @@
     "url": "https://www.relevo.com/baloncesto/euroliga-derechos-television-grecia-skai.html"
    },
    {
-    "id": "MARCA-https://www.marca.com/futbol/barcelona/2026/12/25/vacaciones-gavi-suiza.html",
-    "publisher": "MARCA",
-    "sport": "Otros",
-    "title": "Las vacaciones de Gavi en Suiza",
-    "summary": "El medio ha escogido el país helvético para pasar unos días: bicicleta, frío, naturaleza...",
-    "date": "Fri, 25 Dec 2026 10:25:03 +0100",
-    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/25/6b2e32c8e07cb.jpeg",
-    "url": "https://www.marca.com/futbol/barcelona/2026/12/25/vacaciones-gavi-suiza.html"
-   },
-   {
     "id": "MARCA-https://www.marca.com/motor/mas-motor/2026/12/25/bautista-lanza-aventura-americana.html",
     "publisher": "MARCA",
     "sport": "Otros",
@@ -1058,56 +1108,6 @@
     "date": "25 Dec 2026 09:38:29 +0100",
     "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/files/fp/uploads/2026/09/13/6aa5d70668d23.r_d.1542-629-0.jpeg",
     "url": "https://www.mundodeportivo.com/tenis/20261225/1004266751/sabalenka-arrolla-osaka-cita-rybakina-primer-gran-duelo-temporada.html"
-   },
-   {
-    "id": "MARCA-https://www.marca.com/futbol/barcelona/2026/12/25/eric-garcia-sido-ano-espectacular-quedan-objetivos-cumplir.html",
-    "publisher": "MARCA",
-    "sport": "Fútbol",
-    "title": "\"He vivido una experiencia inolvidable con la selección española\"",
-    "summary": "El catalán repasa con MARCA su excelente 2026 y desvela sus ambiciones para el 2027",
-    "date": "Fri, 25 Dec 2026 09:37:49 +0100",
-    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/22/6b2a91dfda261.jpeg",
-    "url": "https://www.marca.com/futbol/barcelona/2026/12/25/eric-garcia-sido-ano-espectacular-quedan-objetivos-cumplir.html"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/elotromundo/television/20261225/1004266747/sentencia-masiva-concierto-nochebuena-raphael-rtve-todos-senalan-dct.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Otros",
-    "title": "Sentencia masiva al concierto de Nochebuena de Raphael en RTVE: todos señalan lo mismo",
-    "summary": "<b>Raphael </b>ha vuelto a ser uno de los grandes protagonistas de la programación navideña de <b>RTVE</b>. Como cada año, la cadena pública ha preparado una oferta televisiva especial para acompañar a los espectadores durante la Nochebuena, con la música y al",
-    "date": "25 Dec 2026 09:31:53 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/25/6b2e1ad1cb423.jpeg",
-    "url": "https://www.mundodeportivo.com/elotromundo/television/20261225/1004266747/sentencia-masiva-concierto-nochebuena-raphael-rtve-todos-senalan-dct.html"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/baloncesto/nba/20261225/1004266748/renovacion-millonaria-karl-anthony-towns.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Baloncesto",
-    "title": "Renovación millonaria para Karl-Anthony Towns",
-    "summary": "<b>Los New York Knicks y su pívot Karl-Anthony Towns</b>, campeón de la NBA con el equipo en junio, han llegado finalmente a un acuerdo para una<b> renovación de contrato de cuatro años, hasta 2031, por 220 millones de dólares</b>, según informó este jueves su",
-    "date": "25 Dec 2026 09:31:25 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/files/fp/uploads/2026/10/06/6ac47a32cce2a.r_d.736-513-0.jpeg",
-    "url": "https://www.mundodeportivo.com/baloncesto/nba/20261225/1004266748/renovacion-millonaria-karl-anthony-towns.html"
-   },
-   {
-    "id": "Relevo-https://www.relevo.com/futbol/trampa-de-presion-futbol.html",
-    "publisher": "Relevo",
-    "sport": "Otros",
-    "title": "Qué es la trampa de presión y cómo se tiende",
-    "summary": "Así funciona la trampa de presión: guiar al rival, cerrar pases y saltar con un disparador, del Atlético de Simeone al Liverpool de Klopp, y su antídoto. The post Qué es la trampa de presión y cómo se tiende appeared first on Relevo .",
-    "date": "Fri, 25 Dec 2026 08:30:27 +0000",
-    "image": "https://www.relevo.com/wp-content/uploads/2026/12/simeone-klopp-trampa-de-presion-atletico-liverpool.jpg",
-    "url": "https://www.relevo.com/futbol/trampa-de-presion-futbol.html"
-   },
-   {
-    "id": "MARCA-https://www.marca.com/baloncesto/nba/2026/12/25/nba-regalo-navidad-doncic.html",
-    "publisher": "MARCA",
-    "sport": "Baloncesto",
-    "title": "La NBA, un regalo en Navidad pero con una pesadilla: no juega Doncic",
-    "summary": "Partidos estelares para este 25 de diciembre con un Knicks-Spurs y un Lakers-Sixers, con la baja del esloveno, en una tradición que se remonta a 1947 y ahora se ve amenazada por la NFL",
-    "date": "Fri, 25 Dec 2026 09:27:27 +0100",
-    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/24/6b2cfe7892dec.jpeg",
-    "url": "https://www.marca.com/baloncesto/nba/2026/12/25/nba-regalo-navidad-doncic.html"
    }
   ],
   "errors": [],
