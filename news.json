@@ -1,12 +1,20 @@
 {
  "version": 1,
- "generatedAt": "2026-12-25T04:15:09.437Z",
+ "generatedAt": "2026-12-25T05:16:03.331Z",
  "home": {
   "sections": [
    {
     "key": "malaga",
     "title": "Málaga y provincia",
     "items": [
+     {
+      "title": "Soborno fallido a un policía tras ser cazado con un arsenal de droga en Marbella",
+      "url": "https://www.diariosur.es/sucesos/soborno-fallido-policia-tras-cazado-arsenal-droga-20261223054500-nt.html",
+      "date": "Fri, 25 Dec 2026 05:45:01 +0100",
+      "source": "Irene Quirante",
+      "image": "https://s3.ppllstatics.com/diariosur/www/multimedia/sucesos/2026/12/23/tsjamalaga-R5gJ1kmJu4GBqZKdGp7PV-RmnFFIBK7ES5l6hmyWO7LQK-1200x840@Diario%20Sur.jpg",
+      "description": "El hombre intentó convencer a un agente de que se quedase con más de 11.000 euros a cambio de dejarlo ir; acepta la pena de tres años de cárcel como autor de un delito de cohecho"
+     },
      {
       "title": "Un dron, dos salones y la memoria de un año intenso",
       "url": "https://www.diariosur.es/nacional/dron-dos-salones-memoria-ano-intenso-20261224211048-ntrc.html",
@@ -22,14 +30,6 @@
       "source": "María Eugenia Alonso",
       "image": "https://s1.ppllstatics.com/rc/www/multimedia/nacional/2026/12/24/010_FCO4604-kOsB-RDZvzt9N3729z4CgDNCCgFK-1200x840@RC.jpg",
       "description": "En pleno cambio de ciclo político, Felipe VI señala la crisis de la vivienda como un freno para los jóvenes y advierte de que normalizar el enfrentamiento supone «fallar como sociedad»"
-     },
-     {
-      "title": "'Sucederá esta noche': amor pasional",
-      "url": "https://www.diariosur.es/pantallas/cine/sucedera-noche-amor-pasional-20261225000052-ntrc.html",
-      "date": "Fri, 25 Dec 2026 00:01:41 +0100",
-      "source": "Borja Crespo",
-      "image": "https://s2.ppllstatics.com/rc/www/multimedia/pantallas/2026/12/25/Clipboard-k1wE-U401041092429vb-1200x840@RC.jpg",
-      "description": "El cineasta italiano Nanni Moretti, responsable de 'Caro diario', vuelve a la cartelera con un drama romántico con toques de comedia sobre el azar, el deseo y el arrepentimiento"
      }
     ],
     "sourcesOk": 3,
@@ -74,28 +74,28 @@
     "title": "España",
     "items": [
      {
-      "title": "La automoción insta a la UE a cerrar acuerdos para frenar la invasión de marcas chinas",
-      "url": "https://www.eldiario.es/motor/sector_y_mercado/automocion-insta-ue-cerrar-acuerdos-frenar-invasion-marcas-chinas_1_13754402.html",
-      "date": "Thu, 24 Dec 2026 20:13:55 +0000",
-      "source": "Toni Fuentes",
-      "image": "https://static.eldiario.es/clip/7c23964a-bb92-4023-b3b5-53d997e5fd99_16-9-discover-aspect-ratio_default_0_x159y595.jpg",
-      "description": "Los fabricantes europeos reclaman acelerar las negociaciones para acordar la protección de la industria europea con pactos sobre los coches 'Made in Europe' y sobre la rebaja de los objetivos de descarbonización tras la aplicación de cuotas a las importaciones"
+      "title": "Por qué algunos países europeos regalan cerditos de la suerte en fin de año",
+      "url": "https://www.eldiario.es/spin/paises-europeos-regalan-cerditos-suerte-ano-pm_1_13735371.html",
+      "date": "Fri, 25 Dec 2026 05:00:56 +0000",
+      "source": "Judith Vives",
+      "image": "https://static.eldiario.es/clip/a5d585a0-838d-4aee-89c6-5c4a236b4988_16-9-discover-aspect-ratio_default_0.jpg",
+      "description": "Esta costumbre tiene su origen en la Edad Media y es habitual en Alemania, Austria y Suiza Los mejores mercados de Navidad para visitar en Alemania Cuando el 31 de diciembre suenen las doce campanadas que marcan el final del a&ntilde;o y el inicio de uno nuevo"
      },
      {
-      "title": "El abrazo para unos, la expulsión para otros",
-      "url": "https://www.eldiario.es/opinion/zona-critica/abrazo-expulsion_129_13758382.html",
-      "date": "Thu, 24 Dec 2026 20:13:30 +0000",
-      "source": "Esther Palomera",
-      "image": "https://static.eldiario.es/clip/9b722231-b385-42f3-8b96-dc9ec4e7a308_16-9-discover-aspect-ratio_default_0_x1270y155.jpg",
-      "description": "La dignidad no es un adorno retórico para envolver en terciopelo institucional un relevo político que puede suponer un retroceso brutal en derechos. Si, como dice Felipe VI, tenemos “una conciencia nítida de la innegociable dignidad de la persona”, ésta no pue"
+      "title": "Nueve consultas con el Rey para activar la cuenta atrás de la investidura",
+      "url": "https://elpais.com/espana/2026-12-25/nueve-consultas-con-el-rey-para-activar-la-cuenta-atras-de-la-investidura.html",
+      "date": "Fri, 25 Dec 2026 04:30:01 GMT",
+      "source": "Laura Llach",
+      "image": "https://imagenes.elpais.com/resizer/v2/FPLRPVPO3RMDZH4Y7IJVWJUQIQ.jpg?auth=885b78fa1e6a902ea0ea37df205091704da284a8e6d6ec7ddf06561760ac166e",
+      "description": "Felipe VI recibirá la próxima semana a los representantes de los partidos antes de proponer un candidato. Adelante Andalucía, ERC, Junts, Bildu y BNG no acudirán a las reuniones"
      },
      {
-      "title": "Un discurso que pone el énfasis en el “todos”",
-      "url": "https://elpais.com/espana/2026-12-24/un-discurso-que-pone-el-enfasis-en-el-todos.html",
-      "date": "Thu, 24 Dec 2026 20:12:41 GMT",
-      "source": "Anabel Díez Navarrete",
-      "image": "https://vdmedia.elpais.com/mcv/elpais/multimedia/20261224/1253114_201709_video_1800.mp4",
-      "description": "El Rey hace equilibrios en su mensaje de Navidad entre el gobierno saliente y el que está por llegar"
+      "title": "Los socialistas ven “una despedida en diferido” de Montero su elección como vicepresidenta del Senado",
+      "url": "https://elpais.com/espana/2026-12-25/los-socialistas-ven-una-despedida-en-diferido-de-montero-su-eleccion-como-vicepresidenta-del-senado.html",
+      "date": "Fri, 25 Dec 2026 04:30:01 GMT",
+      "source": "Lourdes Lucio-Villegas Galán",
+      "image": "https://imagenes.elpais.com/resizer/v2/QV27AWWWDJAFFNCAAMAQOKNWGM.jpg?auth=9aa76e630d2b9d799de85e420cea5f9d7409913d063c86c0e422155f818ddf81",
+      "description": "Ningún secretario provincial ha pedido la dimisión de la líder del PSOE andaluz, pero cuentan con que no se presentará al próximo congreso regional"
      }
     ],
     "sourcesOk": 3,
@@ -104,10 +104,10 @@
    }
   ],
   "partial": false,
-  "savedAt": 1798172109437
+  "savedAt": 1798175763331
  },
  "sports": {
-  "fetchedAt": "2026-12-25T04:15:09.437Z",
+  "fetchedAt": "2026-12-25T05:16:03.331Z",
   "items": [
    {
     "id": "MARCA-https://www.marca.com/tiramillas/sociedad/2026/12/24/felipe-vi-pide-superar-divisiones-advierte-deterioro-bienestar-mereceis-heredar-pais-enfadado-dividido.html",
