@@ -127,7 +127,7 @@ test("OCR: parseo de páginas y aviso de almacenamiento", () => {
 test("tarjeta en el directorio Ocio y contador 38", () => {
   assert.match(app, /\{id:"audiolibro",name:"Audiolibro",icon:"🎧"/);
   assert.match(app, /id:"leisure"[^\]]*"music","audiolibro","games"/);
-  assert.match(app, /38 módulos de los grupos \+ Bóveda y Ajustes = 40 tarjetas/);
+  assert.match(app, /40 módulos de los grupos \+ Bóveda y Ajustes = 42 tarjetas/);
   assert.match(app, /case"audiolibro":\{const n=records\("audiobooks"\)/);
   assert.match(app, /audiobooks:\[\]/);
   assert.match(app, /MiDiaAudiolibro\.mount/);

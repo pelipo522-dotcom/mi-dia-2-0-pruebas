@@ -1,4 +1,4 @@
-/* test.149: Medicinas + Salud completa. Solo datos ficticios.
+/* test.150: Medicinas + Salud completa. Solo datos ficticios.
    Lógica pura extraída de app.js (bloques MEDICINAS149 y SALUD149),
    ICS/RRULE para Apple Calendar sin descargar archivo, tomas,
    historial, avisos y actualización desde test.148. */
@@ -180,14 +180,14 @@ test("actualización desde test.148: campos nuevos opcionales y datos intactos",
   assert.ok(app.includes('id:"oposiciones"') && app.includes("mi-dia-2-0"));
 });
 
-test("versión test.149, SW v219 y pins coherentes", () => {
-  assert.ok(app.includes('APP_BUILD="2.0.0-test.149"'));
-  assert.match(sw, /mi-dia-2-0-v219/);
-  assert.ok(index.includes("app.js?v=175"));
+test("versión test.150, SW v220 y pins coherentes", () => {
+  assert.ok(app.includes('APP_BUILD="2.0.0-test.150"'));
+  assert.match(sw, /mi-dia-2-0-v220/);
+  assert.ok(index.includes("app.js?v=176"));
   assert.ok(index.includes("styles.css?v=69"));
-  assert.ok(sw.includes('"./app.js?v=175"'));
+  assert.ok(sw.includes('"./app.js?v=176"'));
   assert.ok(sw.includes('"./styles.css?v=69"'));
-  assert.ok(release.startsWith("Mi Todo — preview-release\nFecha: 2026-12-26\nBuild: 2.0.0-test.149\nRama: mi-dia-2-0"));
-  assert.ok(release.includes("Service Worker actualizado a v219"));
+  assert.ok(release.startsWith("Mi Todo — preview-release\nFecha: 2026-12-26\nBuild: 2.0.0-test.150\nRama: mi-dia-2-0"));
+  assert.ok(release.includes("Service Worker actualizado a v220"));
   assert.ok(release.includes("Medicinas") && release.includes("Salud"));
 });
