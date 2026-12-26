@@ -397,20 +397,20 @@ test("privacidad y límites declarados en el código", () => {
     "sin diálogos nativos en quiz");
 });
 
-test("versión test.158, SW v228 y pins coherentes", () => {
-  assert.ok(app.includes('APP_BUILD="2.0.0-test.158"'));
+test("versión test.158, SW v229 y pins coherentes", () => {
+  assert.ok(app.includes('APP_BUILD="2.0.0-test.159"'));
   assert.ok(app.includes("Literatura comparada entre temas"));
   assert.ok(app.includes("Banco de textos comentados"));
-  assert.match(sw, /mi-dia-2-0-v228/);
+  assert.match(sw, /mi-dia-2-0-v229/);
   assert.ok(index.includes("quiz.js?v=43"));
-  assert.ok(index.includes("app.js?v=184"));
-  assert.ok(index.includes("styles.css?v=72"));
+  assert.ok(index.includes("app.js?v=185"));
+  assert.ok(index.includes("styles.css?v=73"));
   assert.ok(sw.includes('"./quiz.js?v=43"'));
-  assert.ok(sw.includes('"./app.js?v=184"'));
-  assert.ok(sw.includes('"./styles.css?v=72"'));
-  assert.ok(release.includes("Build: 2.0.0-test.158"));
+  assert.ok(sw.includes('"./app.js?v=185"'));
+  assert.ok(sw.includes('"./styles.css?v=73"'));
+  assert.ok(release.includes("Build: 2.0.0-test.159"));
   assert.ok(release.includes("Literatura comparada entre temas"));
   assert.ok(release.includes("Banco de textos comentados"));
-  assert.ok(release.includes("Service Worker actualizado a v228"));
+  assert.ok(release.includes("Service Worker actualizado a v229"));
   assert.ok(release.includes("actualización desde test.142"));
 });

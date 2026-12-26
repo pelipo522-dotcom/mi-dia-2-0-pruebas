@@ -55,7 +55,7 @@ test("156 favoritos: recientes por defecto, elección suya, tope 8", () => {
   assert.ok(app.includes("Elige solo 8 favoritos."));
 });
 
-test("156 grupos Salud/Casa/Dinero/Oposiciones/Ocio/Mis cosas, 44 módulos", () => {
+test("156 grupos Salud/Casa/Dinero/Oposiciones/Ocio/Mis cosas, 49 módulos", () => {
   for (const g of ['{id:"oposiciones",name:"Oposiciones",emoji:"🎓"',
     '{id:"salud",name:"Salud",emoji:"🩺",className:"group-salud",modules:["medicines","health","habits","workouts"]}',
     '{id:"casa",name:"Casa",emoji:"🏠",className:"group-casa",modules:["house","plants","shopping","stored","warranties","storePrices"]}',
@@ -101,9 +101,9 @@ test("156 actualización desde test.155 con datos ficticios: ajustes intactos", 
 });
 
 test("156 versión, SW y pins coherentes", () => {
-  assert.ok(app.includes('APP_BUILD="2.0.0-test.158"'));
-  assert.ok(index.includes("app.js?v=184") && index.includes("styles.css?v=72"));
-  assert.ok(sw.includes('"mi-dia-2-0-v228"') && sw.includes('"./app.js?v=184"') && sw.includes('"./styles.css?v=72"'));
-  assert.ok(preview.includes("Build: 2.0.0-test.158"));
-  assert.ok(preview.includes("Service Worker actualizado a v228"));
+  assert.ok(app.includes('APP_BUILD="2.0.0-test.159"'));
+  assert.ok(index.includes("app.js?v=185") && index.includes("styles.css?v=73"));
+  assert.ok(sw.includes('"mi-dia-2-0-v229"') && sw.includes('"./app.js?v=185"') && sw.includes('"./styles.css?v=73"'));
+  assert.ok(preview.includes("Build: 2.0.0-test.159"));
+  assert.ok(preview.includes("Service Worker actualizado a v229"));
 });

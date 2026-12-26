@@ -4,13 +4,13 @@
 // Los recursos esenciales deben estar disponibles para activar la PWA.
 // OCR/PDF y otros recursos pesados son opcionales: un fallo en ellos no
 // debe impedir instalar ni actualizar la aplicación principal.
-const CACHE_NAME = "mi-dia-2-0-v228";
+const CACHE_NAME = "mi-dia-2-0-v229";
 
 const CORE_FILES = [
   "./",
   "./index.html",
-  "./styles.css?v=72",
-  "./app.js?v=184",
+  "./styles.css?v=73",
+  "./app.js?v=185",
   "./crypto.js?v=4",
   "./db.js?v=29",
   "./security.js?v=18",
@@ -56,7 +56,7 @@ const OPTIONAL_FILES = [
   "./diary96.js?v=3",
   "./finance96.js?v=5",
   "./whatsapp-share.js?v=3",
-  "./backup97.js?v=8",
+  "./backup97.js?v=9",
   "./weather7.js?v=2",
   "./currency.js?v=2",
   "./accent97.js?v=2",

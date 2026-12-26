@@ -67,13 +67,13 @@ test("155 contador, frase del día y álbum", () => {
 test("155 rutas, Inicio, voz, datos y pins", () => {
   assert.ok(app.includes('{id:"recuerdos",name:"Recuerdos y tiempo"'));
   assert.ok(app.includes('case"recuerdos":return recuerdosPage();'));
-  assert.ok(app.includes('"diary","recuerdos","files"'));
+  assert.ok(app.includes('"diary","recuerdos","conversaciones"'));
   assert.ok(app.includes("dayMemories:[],timeCapsules:[],countdowns:[]"));
   assert.ok(app.includes("loaded.dayMemories") && app.includes("loaded.timeCapsules"));
   assert.ok(app.includes("recuerdosHomeCards()") && app.includes("speakWeeklySummary"));
   assert.ok(app.includes("el sello es de la app, no un servidor"));
-  assert.ok(app.includes('APP_BUILD="2.0.0-test.158"'));
-  assert.ok(index.includes("app.js?v=184"));
-  assert.ok(sw.includes('"mi-dia-2-0-v228"'));
-  assert.ok(preview.includes("Build: 2.0.0-test.158"));
+  assert.ok(app.includes('APP_BUILD="2.0.0-test.159"'));
+  assert.ok(index.includes("app.js?v=185"));
+  assert.ok(sw.includes('"mi-dia-2-0-v229"'));
+  assert.ok(preview.includes("Build: 2.0.0-test.159"));
 });

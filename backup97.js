@@ -46,7 +46,9 @@ var DATA_COLLECTIONS = [
   /* test.106 (BQ-2): sin estas, una biblioteca de Audiolibro llena
      no contaba como "datos que proteger" y no saltaba ningún aviso
      de copia. */
-  "audiobooks", "music", "decideOptions", "gasFavorites", "notes"
+  "audiobooks", "music", "decideOptions", "gasFavorites", "notes",
+  /* test.159: memoria y vida también son datos que proteger. */
+  "conversationNotes", "favorsLoans", "dayMemories", "timeCapsules", "countdowns"
 ];
 
 function esc(s) {

@@ -180,14 +180,14 @@ test("actualización desde test.148: campos nuevos opcionales y datos intactos",
   assert.ok(app.includes('id:"oposiciones"') && app.includes("mi-dia-2-0"));
 });
 
-test("versión test.158, SW v228 y pins coherentes", () => {
-  assert.ok(app.includes('APP_BUILD="2.0.0-test.158"'));
-  assert.match(sw, /mi-dia-2-0-v228/);
-  assert.ok(index.includes("app.js?v=184"));
-  assert.ok(index.includes("styles.css?v=72"));
-  assert.ok(sw.includes('"./app.js?v=184"'));
-  assert.ok(sw.includes('"./styles.css?v=72"'));
-  assert.ok(release.startsWith("Mi Todo — preview-release\nFecha: 2026-12-26\nBuild: 2.0.0-test.158\nRama: mi-dia-2-0"));
-  assert.ok(release.includes("Service Worker actualizado a v228"));
+test("versión test.158, SW v229 y pins coherentes", () => {
+  assert.ok(app.includes('APP_BUILD="2.0.0-test.159"'));
+  assert.match(sw, /mi-dia-2-0-v229/);
+  assert.ok(index.includes("app.js?v=185"));
+  assert.ok(index.includes("styles.css?v=73"));
+  assert.ok(sw.includes('"./app.js?v=185"'));
+  assert.ok(sw.includes('"./styles.css?v=73"'));
+  assert.ok(release.startsWith("Mi Todo — preview-release\nFecha: 2026-12-26\nBuild: 2.0.0-test.159\nRama: mi-dia-2-0"));
+  assert.ok(release.includes("Service Worker actualizado a v229"));
   assert.ok(release.includes("Medicinas") && release.includes("Salud"));
 });

@@ -279,7 +279,7 @@ test("setActive captura filtro/scroll tras las guardas y restaura al volver a M�
   const applyFn = app.slice(app.indexOf("function applyModulesDirFilter(){"), app.indexOf("function restoreModulesDirFilter(){"));
   assert.ok(applyFn.includes("normalizeText(input.value)"), "Mismo filtrado sin acentos de siempre");
   assert.ok(applyFn.includes('document.querySelectorAll("[data-module-group]")'));
-  assert.ok(app.includes('document.addEventListener("input",e=>{if(e.target?.id==="moduleFilter")applyModulesDirFilter()});'),
+  assert.ok(app.includes('if(e.target?.id==="moduleFilter")applyModulesDirFilter();') && app.includes('[data-mem159-search]'),
     "El campo de búsqueda reutiliza el filtrado y guarda el texto en sesión");
 });
 

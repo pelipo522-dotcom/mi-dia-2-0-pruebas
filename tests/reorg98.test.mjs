@@ -16,7 +16,7 @@ const EXPECTED_GROUPS = [
   { id: "casa", name: "Casa", emoji: "🏠", className: "group-casa", modules: ["house", "plants", "shopping", "stored", "warranties", "storePrices"] },
   { id: "dinero", name: "Dinero", emoji: "💶", className: "group-dinero", modules: ["finance", "classes", "shifts", "attendance", "shiftSwaps", "lottery", "reports"] },
   { id: "ocio", name: "Ocio", emoji: "🎉", className: "group-ocio", modules: ["sports", "media", "tv", "tickets", "tarot", "projects", "gallery", "music", "audiolibro", "games", "places", "saints", "gas"] },
-  { id: "things", name: "Mis cosas", emoji: "🎒", className: "group-things", modules: ["calendar", "birthdays", "diary", "recuerdos", "files", "idDocuments", "ideas", "wishlist", "courses", "packing", "advisor", "space", "year"] }
+  { id: "things", name: "Mis cosas", emoji: "🎒", className: "group-things", modules: ["calendar", "birthdays", "diary", "recuerdos", "conversaciones", "cajaFuturo", "favores", "mapaVida", "hoyHace", "files", "idDocuments", "ideas", "wishlist", "courses", "packing", "advisor", "space", "year"] }
 ];
 
 function parseGroups(source) {
@@ -40,16 +40,16 @@ test("los 6 grupos del directorio existen con nombre, emoji y clase exactos", ()
   }
 });
 
-test("cada uno de los 44 módulos del directorio está en exactamente un grupo", () => {
+test("cada uno de los 49 módulos del directorio está en exactamente un grupo", () => {
   const moduleIds = [...app.matchAll(/\{id:"(\w+)",name:"[^"]+",icon:"[^"]+",desc:"[^"]+"\}/g)].map(m => m[1]);
   assert.ok(moduleIds.includes("home"), "Debe existir el módulo Inicio");
-  assert.equal(moduleIds.length, 45, "Deben existir 45 módulos en total");
+  assert.equal(moduleIds.length, 50, "Deben existir 50 módulos en total");
   const directory = moduleIds.filter(id => id !== "home");
-  assert.equal(directory.length, 44, "El directorio debe tener 44 módulos (todos menos Inicio)");
+  assert.equal(directory.length, 49, "El directorio debe tener 49 módulos (todos menos Inicio)");
   const groups = parseGroups(app);
   const assigned = groups.flatMap(g => g.modules);
-  assert.equal(assigned.length, 44, "Los grupos deben asignar 44 módulos");
-  assert.equal(new Set(assigned).size, 44, "Ningún módulo puede estar en dos grupos");
+  assert.equal(assigned.length, 49, "Los grupos deben asignar 49 módulos");
+  assert.equal(new Set(assigned).size, 49, "Ningún módulo puede estar en dos grupos");
   for (const id of directory) {
     assert.ok(assigned.includes(id), "El módulo " + id + " no está en ningún grupo");
   }
@@ -132,9 +132,9 @@ test("Ajustes incluye el selector de accesos y el tamaño de texto", () => {
 
 test("index.html carga quotes.js antes de app.js y app.js lleva ?v=133", () => {
   assert.ok(html.includes('<script src="./quotes.js?v=2" defer></script>'), "Falta quotes.js?v=2 en index.html");
-  assert.ok(html.includes('<script src="./app.js?v=184" defer></script>'), "app.js debe llevar ?v=133");
-  assert.ok(html.indexOf("quotes.js?v=2") < html.indexOf("app.js?v=184"), "quotes.js debe cargarse antes de app.js");
-  assert.ok(html.includes("styles.css?v=72"), "styles.css debe llevar ?v=57");
+  assert.ok(html.includes('<script src="./app.js?v=185" defer></script>'), "app.js debe llevar ?v=133");
+  assert.ok(html.indexOf("quotes.js?v=2") < html.indexOf("app.js?v=185"), "quotes.js debe cargarse antes de app.js");
+  assert.ok(html.includes("styles.css?v=73"), "styles.css debe llevar ?v=57");
   assert.ok(sw.includes('"./quotes.js?v=2"'), "sw.js debe incluir quotes.js en la caché opcional");
 });
 
@@ -162,10 +162,10 @@ test("compartir «Cuéntame mi día» y tono del encabezado según la hora", () 
   assert.ok(app.includes('class="welcome-strip"') || html.includes('class="welcome-strip"'), "Falta el elemento .welcome-strip");
 });
 
-test("APP_BUILD es test.158, la caché es v228 y las notas son coherentes", () => {
-  assert.match(app, /const APP_BUILD="2\.0\.0-test\.158"/);
-  assert.match(sw, /mi-dia-2-0-v228/);
-  assert.ok(release.includes("Build: 2.0.0-test.158"), "preview-release.txt debe decir test.131");
+test("APP_BUILD es test.158, la caché es v229 y las notas son coherentes", () => {
+  assert.match(app, /const APP_BUILD="2\.0\.0-test\.159"/);
+  assert.match(sw, /mi-dia-2-0-v229/);
+  assert.ok(release.includes("Build: 2.0.0-test.159"), "preview-release.txt debe decir test.131");
   assert.ok(release.includes("48 preguntas"), "La nota del Quiz debe decir 48 preguntas");
   assert.ok(!release.includes("49 preguntas"), "No debe quedar «49 preguntas» en las notas");
   assert.ok(release.includes("Reorganización del directorio"), "Las notas de test.99 deben seguir mencionando la reorganización");

@@ -1642,3 +1642,15 @@ html[data-animations="off"] #view.view-enter{animation:none}
 .home-access-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 16px}
 .home-access-bar .btn{min-height:48px;font-size:14px}
 .style-settings-card .field select,.style-settings-card .field input{min-height:48px}
+
+/* test.159 · Memoria y vida: conversaciones, caja futuro, favores,
+   mapa de tu vida y Hoy hace X. Targets >=44px, inputs >=16px
+   (regla global), texto >=11px. */
+[data-mem159-action]{min-height:44px;min-width:44px}
+[data-mem159-search]{font-size:16px;min-height:48px;width:100%}
+#conversationForm159 .btn,#favorForm159 .btn,#futureBoxForm159 .btn,#lifeMapForm159 .btn{min-height:48px}
+#conversationForm159 input,#conversationForm159 select,#conversationForm159 textarea,
+#favorForm159 input,#favorForm159 select,#favorForm159 textarea,
+#futureBoxForm159 input,#futureBoxForm159 textarea,
+#lifeMapForm159 input,#lifeMapForm159 textarea{font-size:16px;min-height:48px}
+.on-this-day-card .item-title-link{cursor:pointer}

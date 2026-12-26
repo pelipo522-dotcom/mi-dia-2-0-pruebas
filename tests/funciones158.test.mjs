@@ -159,13 +159,13 @@ test("158 resumen del mes solo con datos locales reales", () => {
   assert.ok(app.includes("monthSummaryCard158") && app.includes("resumenMesPage158"));
 });
 
-test("158 versión, SW v228, pins y rutas exactas", () => {
-  assert.ok(app.includes('APP_BUILD="2.0.0-test.158"'));
-  assert.ok(sw.includes('"mi-dia-2-0-v228"'));
-  assert.ok(index.includes("app.js?v=184") && index.includes("styles.css?v=72"));
-  assert.ok(sw.includes("./app.js?v=184") && sw.includes("./styles.css?v=72"));
-  assert.ok(preview.startsWith("Mi Todo — preview-release\nFecha: 2026-12-26\nBuild: 2.0.0-test.158\nRama: mi-dia-2-0"));
-  assert.ok(preview.includes("Service Worker actualizado a v228"));
+test("158 versión, SW v229, pins y rutas exactas", () => {
+  assert.ok(app.includes('APP_BUILD="2.0.0-test.159"'));
+  assert.ok(sw.includes('"mi-dia-2-0-v229"'));
+  assert.ok(index.includes("app.js?v=185") && index.includes("styles.css?v=73"));
+  assert.ok(sw.includes("./app.js?v=185") && sw.includes("./styles.css?v=73"));
+  assert.ok(preview.startsWith("Mi Todo — preview-release\nFecha: 2026-12-26\nBuild: 2.0.0-test.159\nRama: mi-dia-2-0"));
+  assert.ok(preview.includes("Service Worker actualizado a v229"));
   for (const route of ['data-action="focus-study"', 'data-action="voice-shortcuts"', 'data-go="viaje158"', 'data-go="resumen158"', "🧰 Funciones nuevas"])
     assert.ok(app.includes(route), route);
   assert.ok(!app.slice(start, end).includes("confirm("), "sin confirm nativo en el bloque nuevo");

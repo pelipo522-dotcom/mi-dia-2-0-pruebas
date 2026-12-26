@@ -1,9 +1,18 @@
 Mi Todo — preview-release
 Fecha: 2026-12-26
-Build: 2.0.0-test.158
+Build: 2.0.0-test.159
 Rama: mi-dia-2-0
 
-Cambios de esta versión (Mejoras generales C: funciones):
+Cambios de esta versión (Memoria y vida):
+- 💬 Memoria de conversaciones (Módulos → 🎒 Mis cosas → Memoria de conversaciones): apunta quién te dijo qué y cuándo, con contexto y etiquetas; buscable por persona, texto, fecha, contexto o etiqueta, también desde el buscador global. Todo local cifrado.
+- 📦 Caja para mi yo futuro (Mis cosas): notas selladas en la interfaz hasta la fecha elegida, con aviso en Inicio al poder abrirse. Es la misma lista que la cápsula del tiempo de Recuerdos, sin duplicar. Honestidad: cifrado local existente; el sello es de la app, no un servidor, y no es una imposibilidad absoluta de acceso con tu propia contraseña y acceso total al dispositivo o a tus copias.
+- 🤝 Favores y préstamos (Mis cosas): quién te debe qué y a quién debes, cantidades u objetos/favores, fechas, devolución prevista, estado pendiente/devuelto, totales y balance, buscable y sin malos rollos.
+- 🗺️ Mapa de tu vida (Mis cosas): lugares visitados con foto cifrada y fecha como diario geográfico, con el mapa local esquemático existente. Es la misma lista que Lugares visitados (sin duplicar ni perder datos); este mapa no envía tu ubicación a ningún servidor y las coordenadas solo se guardan si tú las escribes.
+- 🕰️ «Hoy hace X» automático en Inicio y en Mis cosas: aniversarios de recuerdos, diario, lugares, conversaciones, favores y fechas señaladas, coordinado con los avisos de Recuerdos (semana/mes/6 meses/año) para no duplicar el mismo aviso.
+- 🔒 Todo local y cifrado (conversationNotes y favorsLoans nuevos; caja y mapa reutilizan timeCapsules y places existentes); papelera de 30 días y «Borrar todos los datos» coherentes; datos e identificadores existentes intactos.
+- Service Worker actualizado a v229.
+
+Cambios de la versión anterior (Mejoras generales C: funciones):
 - 💾 Recordatorio semanal de copia cifrada: aviso en Inicio y Ajustes si pasan más de 7 días desde la última copia confirmada (o si nunca se confirmó teniendo datos); la fecha se registra al confirmar la copia y nada se sube a ningún sitio. «No mostrar recordatorio» se respeta.
 - 📄 Exportar en PDF por apartados (Ajustes → 🧰 Funciones nuevas): generado en el dispositivo con aviso claro de exportación en claro, guardado en Archivos con tu confirmación (límite de iOS declarado) y errores visibles. La Bóveda, las contraseñas y los documentos importantes nunca se exportan.
 - 🎯 Modo sin distracciones para estudiar (Inicio → 🎯 Estudiar): pantalla limpia con temporizador, tema y preguntas/notas cifradas, sin avisos ni bloques de Inicio hasta salir; salida clara y sesión registrada.
