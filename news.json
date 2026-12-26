@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generatedAt": "2026-12-26T22:52:42.315Z",
+ "generatedAt": "2026-12-26T23:50:09.916Z",
  "home": {
   "sections": [
    {
@@ -8,75 +8,87 @@
     "title": "Málaga y provincia",
     "items": [
      {
-      "title": "Un fallecido en un accidente en la entrada del túnel de Cerrado de Calderón de Málaga",
-      "url": "https://www.diariosur.es/sucesos/fallecido-grave-accidente-trafico-entrada-tunel-cerrado-20261226220347-nt.html",
-      "date": "Sat, 26 Dec 2026 23:41:10 +0100",
-      "source": "Regina Sotorrío",
-      "image": "https://s3.ppllstatics.com/diariosur/www/multimedia/sucesos/2026/12/26/accidenterecortada--758x531.jpg",
-      "description": "El suceso ha ocurrido poco antes de las 21.00 horas y se han tenido que cortar dos carriles. La víctima había salido de su vehículo y fue atropellada"
+      "title": "«Israel vive hoy una guerra civil entre judíos seculares y religiosos»",
+      "url": "https://www.diariosur.es/internacional/oriente-proximo/israel-vive-hoy-guerra-civil-judios-seculares-20261226002032-ntrc.html",
+      "date": "Sun, 27 Dec 2026 00:20:32 +0100",
+      "source": "Marta Martínez",
+      "image": "https://s1.ppllstatics.com/rc/www/multimedia/internacional/2026/12/26/Ilan%20Pappe-RdbMmVHRNiRlYLJyzk3hd7J-1200x840@RC.jpg",
+      "description": "El académico afincado en el Reino Unido cree que la llegada de Eisenkot no traerá grandes cambios y alerta sobre un nuevo conflicto con Irán"
      },
      {
-      "title": "No es Pedro Sánchez. Son tus impuestos",
-      "url": "https://www.diariosur.es/andalucia/teodoro-leon-gross-pedro-sanchez-tus-impuestos-20261227225821-nt.html",
-      "date": "Sat, 26 Dec 2026 23:09:55 +0100",
-      "source": "Teodoro León Gross",
-      "image": "https://s3.ppllstatics.com/diariosur/www/multimedia/2026/12/26/228507559--758x531.jpg",
-      "description": "En cualquier democracia occidental, quien carece de sustento parlamentario para aprobar cuentas del Estado, va a la cuestión de confianza, y si fracasa, a las urnas. Sánchez ha logrado atravesar una legislatura completa sin presupuestos"
+      "title": "Feijóo busca la «afección» de Vox metiéndolo en el Gobierno pero Abascal sigue tentado por el sorpaso",
+      "url": "https://www.diariosur.es/nacional/feijoo-busca-afeccion-vox-metiendolo-gobierno-abascal-20261227000230-ntrc.html",
+      "date": "Sun, 27 Dec 2026 00:12:21 +0100",
+      "source": "Lourdes Pérez, Pedro Marín",
+      "image": "https://s2.ppllstatics.com/rc/www/multimedia/nacional/2026/12/27/1-1522009510-kOPI-U401066242013CcF-1200x840@RC.jpg",
+      "description": "El PP sitúa la premisa en que Vox despeje si entrao se queda fuera y cree que su electorado no entendería «torpedear» un Ejecutivo de la derecha"
      },
      {
-      "title": "Neutralidad institucional",
-      "url": "https://www.diariosur.es/opinion/neutralidad-institucional-20261227230744-nt.html",
-      "date": "Sat, 26 Dec 2026 23:07:44 +0100",
-      "source": "Pedro Moreno Brenes",
-      "image": "",
-      "description": ""
+      "title": "Arturo Valls: «Para 2027 tengo tres programas de entretenimiento en la nevera»",
+      "url": "https://www.diariosur.es/culturas/tv/arturo-valls-2027-tres-programas-entretenimiento-nevera-20261227000209-ntrc.html",
+      "date": "Sun, 27 Dec 2026 00:11:07 +0100",
+      "source": "Pedro Pérez Bozal",
+      "image": "https://s3.ppllstatics.com/rc/www/multimedia/culturas/2026/12/26/Primedos--758x531.jpg",
+      "description": "El showman valenciano debuta como concursante de 'LOL: Si te ríes, pierdes', reivindica su versatilidad profesional y reclama más humor en la política"
      }
     ],
-    "sourcesOk": 2,
+    "sourcesOk": 3,
     "sourcesTotal": 3,
-    "sourceErrors": [
-     "Google Noticias"
-    ]
+    "sourceErrors": []
    },
    {
     "key": "andalucia",
     "title": "Andalucía",
     "items": [
      {
-      "title": "La Guardia Civil detiene a dos personas por su presunta implicación en 16 robos y hurtos en cinco provincias",
-      "url": "https://www.europapress.es/nacional/noticia-guardia-civil-detiene-dos-personas-presunta-implicacion-16-robos-hurtos-cinco-provincias-20261226124756.html",
-      "date": "Sat, 26 Dec 2026 11:47:56 GMT",
-      "source": "Europa Press",
-      "image": "https://img.europapress.es/fotoweb/fotonoticia_20261226124756_120.jpg",
-      "description": "La Guardia Civil ha detenido a dos personas, ambas de nacionalidad chilena y de 37 años, por su presunta implicación en 16 robos y hurtos cometidos en las provincias de Albacete, Alicante, Córdoba, Murcia y Málaga, y por delitos de robo con fuerza en las cosas"
-     },
-     {
-      "title": "El Supremo critica recursos \"de mala fe\" que buscan \"negocio\" y no el interés del consumidor frente a cláusulas abusivas",
-      "url": "https://www.europapress.es/nacional/noticia-supremo-critica-recursos-mala-fe-buscan-negocio-no-interes-consumidor-frente-clausulas-abusivas-20261226104851.html",
-      "date": "Sat, 26 Dec 2026 09:48:51 GMT",
-      "source": "Europa Press",
-      "image": "https://img.europapress.es/fotoweb/fotonoticia_20261226104851_120.jpg",
-      "description": "El Tribunal Supremo ha recriminado que se presenten recursos \"en masa\" en nombre de afectados por cláusulas bancarias abusivas para generar honorarios, desde una \"mala fe\" con la que no se defienden los intereses del consumidor para que por la vía judicial rec"
-     },
-     {
-      "title": "Maíllo critica el discurso del Rey \"vacío y lleno de tópicos\": \"Hemos echado de menos empatía hacia quienes sufren\"",
-      "url": "https://www.europapress.es/andalucia/noticia-maillo-critica-discurso-rey-vacio-lleno-topicos-hemos-echado-menos-empatia-quienes-sufren-20261225124007.html",
-      "date": "Fri, 25 Dec 2026 11:40:07 GMT",
-      "source": "Europa Press",
+      "title": "Andalucía en la 4ª posición entre las CCAA con empresas de productos y servicios que ostentan la Etiqueta Ecológica de la Unión Europea - Junta de Andalucía",
+      "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxPbEJLSWlvU1BUS1NVaXhwcExpTWtad2RURVFzaHVyYXBqdGVueFc2LXZJUGNyd3NvaTRDQkk4Q243dE9GMV83R3dWdjZkNFo5OTc1aFlscGN1ZEdwZnJkNk1abFVvMERSd1RjWlU3c0hOd1FDRDdPaldWUUs0ZXUtdmJCX0FvN0VhR2ZtZkx2NldIV2JwR2puYVIxckFQNS1RMjdnTWhkT2JhR25UalNIcF9QOGEzR1dZUXN0Ug?oc=5",
+      "date": "Sat, 26 Dec 2026 22:45:39 GMT",
+      "source": "Junta de Andalucía",
       "image": "",
-      "description": "El coordinador federal de IU, Antonio Maíllo, ha criticado este viernes 25 el discurso de Navidad del Rey Felipe VI, el cual ha considerado \"vacío y lleno de tópicos\", al tiempo de afirmar que \"hemos echado de menos empatía hacia quienes sufren\"."
+      "description": "<a href=\"https://news.google.com/rss/articles/CBMivAFBVV95cUxPbEJLSWlvU1BUS1NVaXhwcExpTWtad2RURVFzaHVyYXBqdGVueFc2LXZJUGNyd3NvaTRDQkk4Q243dE9GMV83R3dWdjZkNFo5OTc1aFlscGN1ZEdwZnJkNk1abFVvMERSd1RjWlU3c0hOd1FDRDdPaldWUUs0ZXUtdmJCX0FvN0VhR2ZtZkx2NldIV2JwR2puYVIxck"
+     },
+     {
+      "title": "Publicado el inventario de emisiones GEI de andalucía 2026, correspondiente a la serie 1990-2024. El sector del transporte, el mayor emisor por delante del régimen de comercio - Junta de Andalucía",
+      "url": "https://news.google.com/rss/articles/CBMipANBVV95cUxQUi1KQ2llTEJVeEVUbFExSkk5MUZkOURBbnJnMjNnTXhxSWRYLVBhdndlOEppeVJtU1g3SmRhLXh2N3kzNTQ1cml3SDVYbDdxanZ2czJVOWhOWHVMbWE0MjU4dGRfSVpwc2dZMXJmV0ZSd0FXaTA5aG0xQ2pWS2l2aFB5bUloSU1mN1pXcnFWUDgxTlhQRGJYWTN3VDhyTGtOSVBTU2pKYkM4cTdrZ3NLZElTbXp6WlA5VWMtZFVGakNjUmlvd09JZlV3MHVJTzRHTExKdkZBYWJ0WUlja3l1RHpSd0UyVWQydFhVemM2VDlFN1I5OGttWWR4RERVa2kzQkZVR0ptUExrbE9aU0wxa214QWJsMy1UY3RteWhXQ3dUb1JNRDJJUVQ3SS1hbmtfZVpXRWVIaE5DLVYtR0pMZ194cWQ0d2hMcFhWZ2VBWjFaNURhbk9MV010OGNGZW9Xbnk0QS1UdEFHNEZWeFJpaHJ2NGE4OWViRnF1NjV2OW92Q2JyTUpRNGd2Z0plbUFuQTJjeHBjV2IteFQ3OEkzZnBzOHc?oc=5",
+      "date": "Sat, 26 Dec 2026 22:45:39 GMT",
+      "source": "Junta de Andalucía",
+      "image": "",
+      "description": "<a href=\"https://news.google.com/rss/articles/CBMipANBVV95cUxQUi1KQ2llTEJVeEVUbFExSkk5MUZkOURBbnJnMjNnTXhxSWRYLVBhdndlOEppeVJtU1g3SmRhLXh2N3kzNTQ1cml3SDVYbDdxanZ2czJVOWhOWHVMbWE0MjU4dGRfSVpwc2dZMXJmV0ZSd0FXaTA5aG0xQ2pWS2l2aFB5bUloSU1mN1pXcnFWUDgxTlhQRGJYWTN3VD"
+     },
+     {
+      "title": "Arrogante Andalucía - Diario Sur",
+      "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxNVl9jUExfTTl2UGRHOVUzRmhGempFSWFtZWJsQWwzaU1qMnR1LVkzLUNUZXFwWV84QmIwRGltVWpMMHNmY1NGcTQ1R3hZZUdkU19zZ1VNdUJVM0VibkZRdFU2akNjcTd1TFktZkpfZUM1S2c3WHVpbHc3b3A2MFhGZtIBhgFBVV95cUxQeTUxem1BWXVwM2JUYmJ3Q3ZRTVBsRHZjZGJTeDM4UHFjV292ODNpTE9oSzNNcnZRYUhDaWtkeVoxSkN1S0ZXRFRPSFlTMTg0Yy1GQ0VsY1h2RG02eENUOFhYOEpZRUxvRGdNVjlhRlgycW9FZFZSc1dleDJFNWVYdVA5YXNLQQ?oc=5",
+      "date": "Sat, 26 Dec 2026 22:13:54 GMT",
+      "source": "Diario Sur",
+      "image": "",
+      "description": "<a href=\"https://news.google.com/rss/articles/CBMigAFBVV95cUxNVl9jUExfTTl2UGRHOVUzRmhGempFSWFtZWJsQWwzaU1qMnR1LVkzLUNUZXFwWV84QmIwRGltVWpMMHNmY1NGcTQ1R3hZZUdkU19zZ1VNdUJVM0VibkZRdFU2akNjcTd1TFktZkpfZUM1S2c3WHVpbHc3b3A2MFhGZtIBhgFBVV95cUxQeTUxem1BWXVwM2JUYmJ3Q3"
      }
     ],
-    "sourcesOk": 1,
+    "sourcesOk": 2,
     "sourcesTotal": 2,
-    "sourceErrors": [
-     "Google Noticias"
-    ]
+    "sourceErrors": []
    },
    {
     "key": "espana",
     "title": "España",
     "items": [
+     {
+      "title": "Nani Roma y Ford afrontan el Dakar con sed de victoria: «Ahora nos toca ganar»",
+      "url": "https://www.eldiario.es/motor/competicion-y-estilo/nani-roma-ford-afrontan-dakar-sed-victoria-ahora-toca-ganar_1_13754715.html",
+      "date": "Sat, 26 Dec 2026 23:06:49 +0000",
+      "source": "Toni Fuentes",
+      "image": "https://static.eldiario.es/clip/670fc07f-6898-4f9d-8834-d7459caa85f9_16-9-discover-aspect-ratio_default_1158540.jpg",
+      "description": "El piloto catalán confía en las mejoras introducidas en el Ford Raptor T1 gracias a las confidencias con el CEO del grupo Jim Farley, y a la 'armada invencible' junto a Carlos Sainz y Nasser Al-Attiyah Así es el Aston Martin de Fernando Alonso para el Dakar: u"
+     },
+     {
+      "title": "Israel mata al jefe militar de Hezbolá en un bombardeo cerca de Beirut",
+      "url": "https://www.europapress.es/internacional/noticia-israel-mata-jefe-militar-hezbola-bombardeo-cerca-beirut-20261226235256.html",
+      "date": "Sat, 26 Dec 2026 22:52:56 GMT",
+      "source": "Europa Press",
+      "image": "https://img.europapress.es/fotoweb/fotonoticia_20261226235256_120.jpg",
+      "description": "Las Fuerzas Armadas israelíes han informado este sábado de la muerte del que definen como jefe militar del partido-milicia chí libanés Hezbolá, Bilal Abú Issa, en un bombardeo en el monte Líbano, cerca de Beirut."
+     },
      {
       "title": "Díaz-Canel insiste en el diálogo para una \"solución\" a las \"diferencias\" con EEUU",
       "url": "https://www.europapress.es/internacional/noticia-diaz-canel-insiste-dialogo-solucion-diferencias-eeuu-20261226225020.html",
@@ -84,22 +96,6 @@
       "source": "Europa Press",
       "image": "https://img.europapress.es/fotoweb/fotonoticia_20261226225020_120.jpg",
       "description": "El presidente cubano, Miguel Díaz-Canel Bermúdez, ha abogado este sábado de nuevo por la negociación para lograr una \"solución\" a las \"diferencias\" que tiene el Gobierno cubano con la Administración del presidente estadounidense, Donald Trump, quien ha amenaza"
-     },
-     {
-      "title": "El presidente cubano responde a las amenazas militares de EEUU: \"No va a haber rendición, ni sorpresas\"",
-      "url": "https://www.eldiario.es/internacional/presidente-cubano-responde-amenazas-militares-eeuu-no-haber-rendicion-sorpresas_1_13760220.html",
-      "date": "Sat, 26 Dec 2026 20:57:41 +0000",
-      "source": "EFE, elDiario.es",
-      "image": "https://static.eldiario.es/clip/e9e94657-1841-4e94-9203-53d1cf988e09_16-9-discover-aspect-ratio_default_0_x927y263.jpg",
-      "description": "Mientras el embajador de EEUU ante la ONU asegura que Cuba está \"más aislada\" que nunca, varios congresistas, tanto demócratas como republicanos, se han pronunciado en contra de una intervención militar en la isla caribeña EEUU redobla la amenaza de un ataque "
-     },
-     {
-      "title": "Unamuno y sus viajes: los lugares que marcaron su vida y que todavía podemos visitar",
-      "url": "https://www.eldiario.es/viajes/unamuno-viajes-lugares-marcaron-vida-todavia-visitar_1_13752495.html",
-      "date": "Sat, 26 Dec 2026 20:29:42 +0000",
-      "source": "Roberto Ruiz",
-      "image": "https://static.eldiario.es/clip/2eead21a-80d1-44f6-a88a-706c493f245d_16-9-discover-aspect-ratio_default_0.jpg",
-      "description": "Viajó por curiosidad, por trabajo y también obligado por motivos políticos. A los 90 años de su muerte, seguimos las huellas de Miguel de Unamuno por algunos de los destinos que conoció y describió en sus libros Cómo organizar tu primer viaje a Japón en 2027: "
      }
     ],
     "sourcesOk": 3,
@@ -108,11 +104,71 @@
    }
   ],
   "partial": false,
-  "savedAt": 1798325562315
+  "savedAt": 1798329009916
  },
  "sports": {
-  "fetchedAt": "2026-12-26T22:52:42.315Z",
+  "fetchedAt": "2026-12-26T23:50:09.916Z",
   "items": [
+   {
+    "id": "MARCA-https://www.marca.com/futbol/premier-league/2026/12/27/maresca-senala-duramente-donnarumma-probablemente-tengamos-pensar-darle-descanso.html",
+    "publisher": "MARCA",
+    "sport": "Otros",
+    "title": "Otra cantada de Donnarumma y Maresca no se corta: \"Probablemente...\"",
+    "summary": "Palazo del técnico del City a su guardameta",
+    "date": "Sun, 27 Dec 2026 00:26:08 +0100",
+    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/27/6b304986417ae.jpeg",
+    "url": "https://www.marca.com/futbol/premier-league/2026/12/27/maresca-senala-duramente-donnarumma-probablemente-tengamos-pensar-darle-descanso.html"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/premier-league/20261227/1004267080/maresca.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Otros",
+    "title": "Maresca pierde la paciencia con Donnarumma",
+    "summary": "El entrenador del <b>Manchester City, Enzo Maresca</b>, podría estar planteándose dejar a<b> Gianluigi Donnarumma </b>en el banquillo después de que el portero italiano cometiera hoy un nuevo error que derivó en un gol durante la victoria por 1-2 ante el Newca",
+    "date": "27 Dec 2026 00:24:47 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/27/6b304ba7a4d0c.jpeg",
+    "url": "https://www.mundodeportivo.com/futbol/premier-league/20261227/1004267080/maresca.html"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/tressesenta/20261226/1004267064/1870-litografo-burgales-abrio-vitoria-pequeno-taller-naipes-encargo-figuras-dos-pintores-156-anos-diseno-sigue-baraja-espanola-smd.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Otros",
+    "title": "En 1870, un litógrafo burgalés abrió en Vitoria un pequeño taller de naipes y encargó las figuras a dos pintores",
+    "summary": "Actualmente todavía no se sabe quién fue el inventor de los <b>naipes</b>. Mucha gente cree que fueron los chinos en el siglo XIV a través de la Ruta de la Seda y con la finalidad de predecir el futuro. La sociedad china identificaba los <b>cuatro palos de la ",
+    "date": "27 Dec 2026 00:08:47 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/27/6b304755a5630.jpeg",
+    "url": "https://www.mundodeportivo.com/tressesenta/20261226/1004267064/1870-litografo-burgales-abrio-vitoria-pequeno-taller-naipes-encargo-figuras-dos-pintores-156-anos-diseno-sigue-baraja-espanola-smd.html"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/elotromundo/television/20261226/1004267072/critica-visto-licantropo-nueva-pelicula-robert-eggers-mas-oscura-producida-gran-estudio-anos-dct.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Otros",
+    "title": "La crítica ya ha visto 'Licántropo', la nueva e inquietante película de Robert Eggers: \"Es la más oscura producida por un gran estudio\"",
+    "summary": "Faltan pocos días para <b>el regreso de uno de los grandes directores de cine de terror de los últimos años</b>. Sí, hablamos de <b>Robert Eggers</b>, que regresa a la gran pantalla después de '<b>Nosferatu</b>' (2024), que obtuvo cuatro nominaciones a los Pre",
+    "date": "26 Dec 2026 23:58:50 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/26/6b303c1b09d58.jpeg",
+    "url": "https://www.mundodeportivo.com/elotromundo/television/20261226/1004267072/critica-visto-licantropo-nueva-pelicula-robert-eggers-mas-oscura-producida-gran-estudio-anos-dct.html"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/20261226/1004267077/gol-insolito-ano-dando-vuelta-mundo-imposible-creer.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Fútbol",
+    "title": "El gol más insólito del año que está dando la vuelta al mundo: imposible de creer",
+    "summary": "El 'Boxing Day' en Inglaterra está dejando varias cantadas que no son habituales en el mundo del fútbol. Tras el grave error de Gruev, guardameta del Leeds, este sábado el portero del Cambridge United, <b>Jake Eastwood</b>, encajó el gol más cómico y surrealis",
+    "date": "26 Dec 2026 23:58:02 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/26/6b304668a38c5.jpeg",
+    "url": "https://www.mundodeportivo.com/futbol/20261226/1004267077/gol-insolito-ano-dando-vuelta-mundo-imposible-creer.html"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/internacional/20261226/1004267075/simone-inzaghi-operado-urgencia.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Otros",
+    "title": "Simone Inzaghi, operado de urgencia",
+    "summary": "El <b>Al Hilal,</b> líder de la Saudi Pro League, informó hoy que su entrenador,<b> Simone Inzaghi, </b>fue sometido a una cirugía de urgencia a seis días del derbi de Riad contra el <b>Al Nassr de Cristiano Ronaldo, </b>segundo clasificado. Según informa La G",
+    "date": "26 Dec 2026 23:38:23 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/09/08/6a9fbf5558aa9.jpeg",
+    "url": "https://www.mundodeportivo.com/futbol/internacional/20261226/1004267075/simone-inzaghi-operado-urgencia.html"
+   },
    {
     "id": "AS · Fútbol-https://as.com/futbol/videos/resumen-y-goles-del-newcastle-vs-manchester-city-jornada-17-de-premier-league-f202612-v/",
     "publisher": "AS · Fútbol",
@@ -132,6 +188,16 @@
     "date": "Sat, 26 Dec 2026 23:30:34 +0100",
     "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/25/6b2eb5df60123.jpeg",
     "url": "https://www.marca.com/futbol/real-madrid/2026/12/26/cucurella-acaba-baile.html"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/fichajes/20261226/1004267068/united.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Fútbol",
+    "title": "Posible reencuentro de Pochettino con el jugador más polémico del Mundial",
+    "summary": "La prioridad del <b>Manchester United</b>, colista de la Premier League pro primera vez en Navidad desde 1936, en el mercado de fichajes de enero es un defensa, pero también busca un delantero. En los últimos días han salido a la palestra los nombres de <b>Oll",
+    "date": "26 Dec 2026 23:22:59 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/07/07/6a4c603d38eea.jpeg",
+    "url": "https://www.mundodeportivo.com/futbol/fichajes/20261226/1004267068/united.html"
    },
    {
     "id": "AS · Fútbol-https://as.com/futbol/internacional/doku-redime-a-donnarumma-f202612-n/",
@@ -252,16 +318,6 @@
     "date": "26 Dec 2026 21:56:41 +0100",
     "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/21/6b29254538b0b.jpeg",
     "url": "https://www.mundodeportivo.com/vaya-mundo/20261226/1004267058/ines-garcia-confiesa-penso-familia-supo-salia-lamine-yamal-sea-complicado-entender-vieron-natural-dct.html"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/premier-league/20261226/1004267060/donnarumma-enemigo-numero-1-manchester-liada.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Otros",
-    "title": "Donnarumma, enemigo número 1 en Manchester: ¡Otra liada más!",
-    "summary": "<b>Gianluigi Donnarumma</b> va a tener que aguantar un buen chaparrón en <b>Manchester City</b>. O más bien, que siga el que había, porque se hace pocos días fue fuertemente criticado por su error ante el Hull City, en el partido ante el <b>Newcastle </b>regal",
-    "date": "26 Dec 2026 21:52:10 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/26/6b30287b94f84.jpeg",
-    "url": "https://www.mundodeportivo.com/futbol/premier-league/20261226/1004267060/donnarumma-enemigo-numero-1-manchester-liada.html"
    },
    {
     "id": "Mundo Deportivo-https://www.mundodeportivo.com/actualidad/20261226/1004266990/sigue-teniendo-navidad-dulce-tarta-aldi-deliciosa-cremosa-economica-e-ideal-compartir-smd.html",
@@ -757,7 +813,7 @@
     "id": "MARCA-https://www.marca.com/futbol/real-madrid/2026/12/26/lula-veremos-vinicius-crack-verdad.html",
     "publisher": "MARCA",
     "sport": "Otros",
-    "title": "Lula: \"Veremos si Vinicius es un crack de verdad\"",
+    "title": "\"Veremos si Vinicius es un crack de verdad\"",
     "summary": "El presidente brasileño asegura que Neymar fue el último que alcanzó ese estatus",
     "date": "Sat, 26 Dec 2026 18:57:22 +0100",
     "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/26/6b2ffff4b8a15.jpeg",
@@ -1052,66 +1108,6 @@
     "date": "26 Dec 2026 17:19:01 +0100",
     "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/05/01/69f45b595e552.jpeg",
     "url": "https://www.mundodeportivo.com/actualidad/20261226/1004266975/tribunal-supremo-cambia-normas-empresa-esta-obligada-compensar-festivos-caen-semana-jst-dct.html"
-   },
-   {
-    "id": "MARCA-https://www.marca.com/tiramillas/sucesos/2026/12/26/apunalados-tres-ancianos-81-86-91-anos-parque-etxebarria-bilbao-hay-detenido.html",
-    "publisher": "MARCA",
-    "sport": "Otros",
-    "title": "Apuñalan a tres ancianos de 81, 86 y 91 años en el Parque Etxebarria de Bilbao",
-    "summary": "La Ertzaintza ha arrestado a un hombre de 38 años acusado de intento de homicidio",
-    "date": "Sat, 26 Dec 2026 17:09:11 +0100",
-    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/26/6b2fe3b9d416c.jpeg",
-    "url": "https://www.marca.com/tiramillas/sucesos/2026/12/26/apunalados-tres-ancianos-81-86-91-anos-parque-etxebarria-bilbao-hay-detenido.html"
-   },
-   {
-    "id": "AS · Fútbol-https://as.com/futbol/primera/braulio-estrecha-el-cerco-del-extremo-f202612-n/",
-    "publisher": "AS · Fútbol",
-    "sport": "Fútbol",
-    "title": "Braulio estrecha el cerco del extremo",
-    "summary": "El director deportivo sondea los nombres de Ilias Akhomach y Dodi Lukébakio para reforzar el extremo.",
-    "date": "Sat, 26 Dec 2026 16:08:42 GMT",
-    "image": "https://img.asmedia.epimg.net/resizer/v2/BKMOC7ZTEJJJHA57H45KLKQG6U.jpg?auth=61f4d0f174f5b482b2c3ff0467c66adb9a194adaa9383d265cf01c8954479c1a",
-    "url": "https://as.com/futbol/primera/braulio-estrecha-el-cerco-del-extremo-f202612-n/"
-   },
-   {
-    "id": "MARCA-https://www.marca.com/deportes-aventura/2026/12/26/urubko-busca-nuevo-cima-invernal-broad-peak.html",
-    "publisher": "MARCA",
-    "sport": "Otros",
-    "title": "Urubko busca de nuevo la cima invernal del Broad Peak",
-    "summary": "Uno de los grandes nombres en las primeras invernales de un 'ochomil' regresa a una montaña que no pudo coronar en 2020 al verse arrastrado por una avalancha<span class=\"xai-icon\"></span>",
-    "date": "Sat, 26 Dec 2026 17:00:43 +0100",
-    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/26/6b2fe3d87d2d2.jpeg",
-    "url": "https://www.marca.com/deportes-aventura/2026/12/26/urubko-busca-nuevo-cima-invernal-broad-peak.html"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/padel/rcc/20261226/1004266970/mundo-deportivo-vive-master-final-rcc-padel-league.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Otros",
-    "title": "Así vivió Mundo Deportivo desde dentro el Master Final de la RCC Padel League",
-    "summary": "<b>Mundo Deportivo fue testigo</b> de primera mano del espectacular desenlace de la <b>RCC Padel League</b>, que cerró su primera temporada completa con un Master Final de auténtico lujo en Ekaterimburgo (Rusia). El torneo reunió a algunas de las principales f",
-    "date": "26 Dec 2026 16:49:32 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/07/6b15ffdcbdc5d.webp",
-    "url": "https://www.mundodeportivo.com/padel/rcc/20261226/1004266970/mundo-deportivo-vive-master-final-rcc-padel-league.html"
-   },
-   {
-    "id": "AS · Fútbol-https://as.com/futbol/primera/borja-iglesias-operacion-derbi-f202612-n/",
-    "publisher": "AS · Fútbol",
-    "sport": "Fútbol",
-    "title": "Borja Iglesias, operación derbi",
-    "summary": "El santiagués continúa tratándose de las molestias que padece en el sóleo izquierdo con la firme intención de jugar el próximo domingo contra el Deportivo",
-    "date": "Sat, 26 Dec 2026 15:39:54 GMT",
-    "image": "https://img.asmedia.epimg.net/resizer/v2/6ISTHU2QXBP27BBVPUJM6GDXTE.jpg?auth=05558dd0b0e9dacd8300ba0224b03ce25f9d55d66f97b021406ac4edd2e1f19c",
-    "url": "https://as.com/futbol/primera/borja-iglesias-operacion-derbi-f202612-n/"
-   },
-   {
-    "id": "MARCA-https://www.marca.com/ciclismo/2026/12/26/der-poel-sangra-gavere-mantener-dominio-sobre-barro.html",
-    "publisher": "MARCA",
-    "sport": "Otros",
-    "title": "Van der Poel sangra en Gavere para mantener su dominio sobre el barro",
-    "summary": "El neerlandés, tras caerse a dos vueltas del final, sufrió ante un gran Thibau Nys y solo lo doblegó por pundonor en el último giro para ganar con once segundos de margen",
-    "date": "Sat, 26 Dec 2026 16:30:23 +0100",
-    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/26/6b2fdc6f5eb93.jpeg",
-    "url": "https://www.marca.com/ciclismo/2026/12/26/der-poel-sangra-gavere-mantener-dominio-sobre-barro.html"
    }
   ],
   "errors": [],
