@@ -1269,6 +1269,15 @@ input[type="month"]{min-height:44px;font-size:16px}
  .trip-pdf-thumb img{max-height:190px}
 }
 
+/* test.158 · funciones: estudio sin distracciones y accesos de Inicio */
+.focus158-overlay{position:fixed;inset:0;z-index:120;background:var(--bg);color:var(--text);overflow:auto;padding:20px 16px calc(20px + env(safe-area-inset-bottom))}
+.focus158-card{max-width:640px;margin:0 auto;display:grid;gap:14px}
+.focus158-card h2{font-family:Georgia,serif;font-weight:500;font-size:28px;margin:0}
+.focus158-timer{font-size:64px;font-weight:800;text-align:center;letter-spacing:2px;font-variant-numeric:tabular-nums}
+.focus158-tools{justify-content:center}
+.focus158-card .field input,.focus158-card .field textarea{font-size:16px;min-height:48px;width:100%}
+.focus158-card .btn{min-height:48px}
+.home-access-bar--158 .btn{min-height:48px}
 /* Botón «← Volver» (polish107): barra en la cabecera de secciones y
    módulos, en el flujo normal (no tapa contenido), objetivo táctil
    de al menos 44x44 px y mismo aspecto que el resto de botones. */

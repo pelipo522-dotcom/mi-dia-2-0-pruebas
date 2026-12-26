@@ -1,4 +1,4 @@
-/* test.157: Cumpleaños + Plantas. Datos ficticios. */
+/* test.158: Cumpleaños + Plantas. Datos ficticios. */
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -46,11 +46,11 @@ test("módulos, rutas, Inicio, buscador y actualización", () => {
   assert.ok(app.includes("birthdays:[],plants:[]"));
   assert.ok(app.includes("Array.isArray(loaded.birthdays)"));
 });
-test("versión test.157, SW v227 y pins", () => {
-  assert.ok(app.includes('APP_BUILD="2.0.0-test.157"'));
-  assert.match(sw, /mi-dia-2-0-v227/);
-  assert.ok(index.includes("app.js?v=183"));
-  assert.ok(sw.includes('"./app.js?v=183"'));
-  assert.ok(release.includes("Build: 2.0.0-test.157"));
-  assert.ok(release.includes("Service Worker actualizado a v227"));
+test("versión test.158, SW v228 y pins", () => {
+  assert.ok(app.includes('APP_BUILD="2.0.0-test.158"'));
+  assert.match(sw, /mi-dia-2-0-v228/);
+  assert.ok(index.includes("app.js?v=184"));
+  assert.ok(sw.includes('"./app.js?v=184"'));
+  assert.ok(release.includes("Build: 2.0.0-test.158"));
+  assert.ok(release.includes("Service Worker actualizado a v228"));
 });

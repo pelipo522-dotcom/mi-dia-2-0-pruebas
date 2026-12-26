@@ -1,9 +1,22 @@
 Mi Todo — preview-release
 Fecha: 2026-12-26
-Build: 2.0.0-test.157
+Build: 2.0.0-test.158
 Rama: mi-dia-2-0
 
-Cambios de esta versión (Mejoras generales B: estilo y accesibilidad):
+Cambios de esta versión (Mejoras generales C: funciones):
+- 💾 Recordatorio semanal de copia cifrada: aviso en Inicio y Ajustes si pasan más de 7 días desde la última copia confirmada (o si nunca se confirmó teniendo datos); la fecha se registra al confirmar la copia y nada se sube a ningún sitio. «No mostrar recordatorio» se respeta.
+- 📄 Exportar en PDF por apartados (Ajustes → 🧰 Funciones nuevas): generado en el dispositivo con aviso claro de exportación en claro, guardado en Archivos con tu confirmación (límite de iOS declarado) y errores visibles. La Bóveda, las contraseñas y los documentos importantes nunca se exportan.
+- 🎯 Modo sin distracciones para estudiar (Inicio → 🎯 Estudiar): pantalla limpia con temporizador, tema y preguntas/notas cifradas, sin avisos ni bloques de Inicio hasta salir; salida clara y sesión registrada.
+- 🎤 Atajos de voz dentro de la app (Inicio → 🎤 Voz): «añade tarea…», «abre medicinas», «busca…», «modo viaje», «resumen del mes», «estudiar», «copia de seguridad» y «papelera», con aviso de privacidad previo (el audio podría procesarse fuera de la app) y alternativa escrita; si Safari no ofrece reconocimiento, se declara sin fingir.
+- 🕘 Historial de búsqueda y recientes mejorado en el buscador: historial local cifrado, borrable con diálogo propio, y apartados recientes.
+- 🗑️ Papelera con recuperación durante 30 días: días restantes visibles, caducidad automática al abrir la app con aviso, restauración y borrado definitivo con diálogo propio. «Borrar todos los datos» sigue borrando TODO, papelera incluida.
+- 😀 Face ID (WebAuthn) en Ajustes → 🧰 Funciones nuevas para desbloquear la sesión tras el bloqueo por inactividad si iOS lo permite en la PWA; declarado honestamente si no, y la contraseña maestra siempre funciona como alternativa (al abrir desde cero sigue siendo necesaria).
+- ✈️ Modo viaje (Inicio → ✈️ Viaje): agenda, maleta, documentos (solo nombres y caducidades) y gastos del viaje en una sola vista.
+- 📅 Resumen del mes en tarjeta en Inicio y en 📅 Mi mes: gastos, hábitos, estudio y recuerdos solo con datos locales reales; sin datos, se declara.
+- 🔒 Todo local y cifrado (searchHistory, focusLog158, focusNote158, faceIdCredentialId en ajustes cifrados); datos e identificadores existentes intactos.
+- Service Worker actualizado a v228.
+
+Cambios de la versión anterior (Mejoras generales B: estilo y accesibilidad):
 - 🎨 Temas de colores nuevos en Ajustes → 🎨 Estilo y accesibilidad: oscuro total (siempre oscuro), papel, bosque y atardecer, además del clásico cálido; combinan con claro/oscuro y con el color principal, con contraste correcto y referencias en color de oposiciones legibles en todos.
 - 🌙 Modo noche automático según la hora, configurable (por defecto 22:00–07:00), con claro/oscuro manual siempre posible desde Ajustes o Mi espacio.
 - 🔠 Tamaño de letra fino (100, 110, 120, 130 y 140 %; 120 % es el Grande de siempre) y botón «Letra grande» de un toque en Inicio; ningún texto baja de 11 px y los campos se mantienen a 16 px o más.

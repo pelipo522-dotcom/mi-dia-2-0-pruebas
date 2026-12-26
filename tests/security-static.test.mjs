@@ -87,9 +87,9 @@ test("los datos y adjuntos cifrados siguen usando IndexedDB", () => {
 });
 
 test("la caché del service worker corresponde a la versión enlazada", () => {
-  assert.match(sw, /mi-dia-2-0-v227/);
-  assert.ok(html.includes("styles.css?v=71"));
-  assert.ok(html.includes("app.js?v=183"));
+  assert.match(sw, /mi-dia-2-0-v228/);
+  assert.ok(html.includes("styles.css?v=72"));
+  assert.ok(html.includes("app.js?v=184"));
 });
 
 
@@ -166,8 +166,8 @@ test("bienestar resume sueño y actividad y documenta el límite de Apple Salud 
 });
 
 test("la versión de prueba y la caché se incrementan al ampliar hábitos", () => {
-  assert.match(sw, /mi-dia-2-0-v227/);
-  assert.ok(html.includes("app.js?v=183"));
+  assert.match(sw, /mi-dia-2-0-v228/);
+  assert.ok(html.includes("app.js?v=184"));
 });
 
 
@@ -183,7 +183,7 @@ test("el módulo Deportes integra fuentes públicas y caché en la configuració
   assert.match(html, /sports\.js\?v=33/);
   assert.match(app, /MiDiaSports\.mount\(sportsRoot/);
   assert.match(app, /function sportsPage\(\)\{return '<div id="sportsHubRoot"><\/div>'\}/);
-  assert.match(sw, /mi-dia-2-0-v227/);
+  assert.match(sw, /mi-dia-2-0-v228/);
   assert.match(sw, /"\.\/sports\.js"/);
   assert.match(sports, /NEWS_FEEDS/);
   assert.match(sports, /proxy\.cors\.dev/);
@@ -273,7 +273,7 @@ test("el cálculo de turnos contempla jornadas nocturnas y valida las horas",()=
 test("las copias cifradas validan contraseña, integridad, tamaños e identificadores antes de restaurar",()=>{assert.match(security,/attachments\.length > 5000/);assert.match(security,/const decodedSize = item\.data\.length \/ 4 \* 3 - padding/);assert.match(security,/contenido Base64 de un archivo adjunto no es válido/);assert.doesNotMatch(security.slice(security.indexOf("async function decryptEncryptedBackup")),/MiDiaCrypto\.fromBase64\(item\.data\)/);assert.match(security,/seen\.has\(item\.id\)/);assert.ok(security.includes("totalBytes > 40 * 1024 * 1024"))});
 test("la restauración valida los datos y todos los adjuntos antes de iniciar la transacción IndexedDB",()=>{assert.match(db,/Array\.isArray\(value\)/);assert.match(db,/let totalBytes = 0/);assert.match(db,/store\.clear\(\)/);assert.match(db,/tx\.onabort/)});
 test("la restauración genera una copia cifrada previa y pide comprobar que se guardó",()=>{assert.match(app,/currentSnapshot=JSON\.parse\(JSON\.stringify\(data\)\)/);assert.match(app,/mi-todo-respaldo-previo-/);assert.match(app,/¿Has comprobado que la copia está guardada/);assert.match(app,/const snapshot=JSON\.parse\(JSON\.stringify\(data\)\)/)});
-test("el service worker almacena en caché las rutas versionadas de seguridad para uso sin conexión",()=>{assert.match(html,/db\.js\?v=29/);assert.match(html,/security\.js\?v=18/);assert.match(sw,/\.\/crypto\.js\?v=4/);assert.match(sw,/\.\/db\.js\?v=29/);assert.match(sw,/\.\/security\.js\?v=18/);assert.match(sw,/app.js\?v=183/)});
+test("el service worker almacena en caché las rutas versionadas de seguridad para uso sin conexión",()=>{assert.match(html,/db\.js\?v=29/);assert.match(html,/security\.js\?v=18/);assert.match(sw,/\.\/crypto\.js\?v=4/);assert.match(sw,/\.\/db\.js\?v=29/);assert.match(sw,/\.\/security\.js\?v=18/);assert.match(sw,/app.js\?v=184/)});
 
 
 test("los metadatos de adjuntos (documento, fecha, nombre y tipo) se cifran y migran al desbloquear",()=>{assert.match(db,/documentId: normalizedDocumentId, createdAt, name, type, size/);assert.match(db,/async function migrateEncryptedAttachmentMetadata\(dataKey, options\)/);assert.match(db,/MiDiaCrypto\.encryptJson\(dataKey, \{ \.\.\.meta, documentId, createdAt \}/);assert.match(app,/await MiDiaStorage\.migrateEncryptedAttachmentMetadata\(dataKey,\{onProgress:/);assert.match(app,/MiDiaSecurity\.lock\(\);dataKey=null;data=defaults\(\);appLocked=true/)});
@@ -284,7 +284,7 @@ test("las nuevas restauraciones almacenan los metadatos de adjuntos dentro del s
 test("la aplicación no continúa si no puede eliminar copias antiguas sin cifrar",()=>{assert.match(security,/no se pudo borrar una copia antigua sin cifrar/i);assert.match(security,/throw new Error\("No se pudo borrar una copia antigua sin cifrar/);assert.match(app,/MiDiaSecurity\.lock\(\);dataKey=null;data=defaults\(\);appLocked=true/)});
 
 
-test("las copias manuales tienen un recordatorio configurable y solo se marcan tras confirmar el archivo",()=>{assert.match(app,/backupReminderDays:30/);assert.match(app,/lastBackupAt:""/);assert.match(app,/data-action="save-backup-reminder"/);assert.match(app,/No mostrar recordatorio/);assert.match(app,/¿Has comprobado que está guardado\?/);assert.match(app,/data\.settings\.lastBackupAt=new Date\(\)\.toISOString\(\)/)});
+test("las copias manuales tienen un recordatorio configurable y solo se marcan tras confirmar el archivo",()=>{assert.match(app,/backupReminderDays:7/);assert.match(app,/lastBackupAt:""/);assert.match(app,/data-action="save-backup-reminder"/);assert.match(app,/No mostrar recordatorio/);assert.match(app,/¿Has comprobado que está guardado\?/);assert.match(app,/data\.settings\.lastBackupAt=new Date\(\)\.toISOString\(\)/)});
 
 test("el inicio avisa cuando toca crear una copia manual y ofrece el acceso directo",()=>{assert.match(backup97,/Es hora de guardar una copia/);assert.match(backup97,/data-action="backup"/);assert.match(backup97,/instantáneas automáticas internas viven dentro de la app y no sustituyen a esta copia en Archivos/);assert.ok(app.includes("MiDiaBackup97.backupWarningCardHtml"));assert.ok(app.includes("MiDiaBackup97.backupWarningStatus"));});
 
@@ -803,7 +803,7 @@ test("el límite de cada adjunto no supera el límite total de una copia cifrada
 });
 
 test("los formularios y proyectos respetan el límite de 40 MB y las copias grandes validan Base64 sin regex masivas", () => {
-  assert.equal((app.match(/file\.size>40\*1024\*1024/g) || []).length, 4); /* + motor genérico y foto de recuerdo del día (test.157) */
+  assert.equal((app.match(/file\.size>40\*1024\*1024/g) || []).length, 4); /* + motor genérico y foto de recuerdo del día (test.158) */
   assert.equal(app.includes("file.size>50*1024*1024"), false);
   assert.match(app, /function isValidBase64\(value\)/);
   assert.match(app, /const padding=value\.endsWith\("=="\)\?2:value\.endsWith\("="\)\?1:0/);
@@ -1387,13 +1387,13 @@ test("Inicio muestra conexión y último guardado, y el resumen semanal", () => 
   assert.match(css, /\.status-dot\.offline/);
 });
 
-test("la versión 2.0.0-test.157 y la caché v227 son coherentes", () => {
-  assert.match(app, /const APP_BUILD="2\.0\.0-test\.157"/);
-  assert.match(sw, /mi-dia-2-0-v227/);
-  assert.ok(html.includes("app.js?v=183"));
-  assert.ok(html.includes("styles.css?v=71"));
-  assert.match(sw, /"\.\/app.js\?v=183"/);
-  assert.match(sw, /"\.\/styles\.css\?v=71"/);
+test("la versión 2.0.0-test.158 y la caché v228 son coherentes", () => {
+  assert.match(app, /const APP_BUILD="2\.0\.0-test\.158"/);
+  assert.match(sw, /mi-dia-2-0-v228/);
+  assert.ok(html.includes("app.js?v=184"));
+  assert.ok(html.includes("styles.css?v=72"));
+  assert.match(sw, /"\.\/app.js\?v=184"/);
+  assert.match(sw, /"\.\/styles\.css\?v=72"/);
 });
 
 test("test.95: pasos de tareas (añadir, marcar, quitar) y progreso", () => {
@@ -1611,10 +1611,10 @@ test("test.96: asistencia, intercambios y precios por tienda montan y guardan", 
 });
 
 test("test.102: se conservan el aviso de copia, el tiempo a 7 días, el conversor, el acento, la música, los juegos y «A suertes»", () => {
-  assert.match(app, /2\.0\.0-test\.157/);
-  assert.match(sw, /mi-dia-2-0-v227/);
-  assert.ok(html.includes("app.js?v=183"));
-  assert.ok(html.includes("styles.css?v=71"));
+  assert.match(app, /2\.0\.0-test\.158/);
+  assert.match(sw, /mi-dia-2-0-v228/);
+  assert.ok(html.includes("app.js?v=184"));
+  assert.ok(html.includes("styles.css?v=72"));
   /* 53 · Aviso de copia de seguridad */
   assert.ok(app.includes("MiDiaBackup97.backupWarningStatus"));
   assert.ok(app.includes("MiDiaBackup97.hasUserData"));

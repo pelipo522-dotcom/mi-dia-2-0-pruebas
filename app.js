@@ -1,6 +1,6 @@
 "use strict";
 (() => {
-const APP_BUILD="2.0.0-test.157";
+const APP_BUILD="2.0.0-test.158";
 let updateAvailableBuild=null,updateDismissed=false;
 /* Festivos calculados por año (test.106): year.js reproduce la lista oficial 2027 y calcula otros años declarándolo. */
 const officialHolidays2027=globalThis.MiDiaYear?globalThis.MiDiaYear.holidaysForYear(2027):[];
@@ -120,7 +120,7 @@ places:[["title","Nombre del lugar","text",1],["date","Fecha de visita","date",1
 shifts:[["title","Nombre del turno","text",1],["date","Fecha","date",1],["kind","Tipo","select",1,["Mañana","Tarde","Noche","Turno partido","Trabajo","Descanso","Vacaciones","Festivo","Otro"]],["startTime","Hora de entrada","time"],["endTime","Hora de salida","time"],["place","Centro / lugar","text"],["notes","Notas","textarea"],["sticker","Pegatina","sticker",0,["🌙 Noche", "☀️ Día", "😴 Descanso", "💪 Esfuerzo", "🎉 Fiesta"]]]
 };
 const collections={tasks:"tasks",events:"events",habits:"habits",transactions:"transactions",budgets:"budgets",entries:"diary",memories:"memories",shopping:"shopping",meals:"meals",recipes:"recipes",students:"students",lessons:"lessons",projects:"projects",documents:"documents",sports:"sports",shifts:"shifts",wellbeing:"wellbeing",routines:"routines",pantry:"pantry",evaluations:"evaluations",places:"places",dietPlans:"dietPlans",goals:"goals",bills:"bills",vacationRequests:"vacationRequests"};
-const defaults=()=>({tasks:[],events:[],habits:[],transactions:[],budgets:[],diary:[],memories:[],shopping:[],meals:[],recipes:[],students:[],lessons:[],projects:[],documents:[],sports:[],shifts:[],lotteryChecks:[],tarotReadings:[],wellbeing:[],routines:[],pantry:[],evaluations:[],places:[],dietPlans:[],healthMetrics:[],voiceNotes:[],goals:[],bills:[],vacationRequests:[],savedNews:[],mediaItems:[],cinemaVisits:[],homeItems:[],homeMaintenance:[],workouts:[],wishlist:[],courses:[],tickets:[],storedItems:[],packingLists:[],attendance:[],shiftSwaps:[],storePrices:[],music:[],audiobooks:[],sudokuGame:null,gamesRecords:null,currencyRates:null,decideOptions:[],gasFavorites:[],medicines:[],medicineChecks:{},healthEntries:[],birthdays:[],plants:[],warranties:[],idDocuments:[],ideas:[],dayMemories:[],timeCapsules:[],countdowns:[],settings:{name:"",location:"",weatherMode:"auto",weatherPlace:"",theme:"auto",accentColor:"terracotta",homeWidgets:{quote:true,photo:true,weather:true,saint:true,news:true},lockTimeoutMinutes:5,backupReminderDays:30,vacationDaysPerYear:30,lastBackupAt:"",lastSnapshotSharedAt:"",lastFilesCopyAt:"",snapshotShareHintSeenAt:"",snapshotShareWarningDismissedUntil:"",hideNotificationContent:true,plainExportWarningDismissed:false,shiftCycle:{pattern:"T,T,D,D",days:28,startTime:"22:00",endTime:"08:00"},advisorVoice:true,advisorRate:1,screenVoiceURI:"",bottomNav:["home","calendar","advisor","finance"],textSize:"normal",textScale:null,colorTheme:"clasico",nightStart:"22:00",nightEnd:"07:00",moduleIcons:{},animationsEnabled:true,soundsEnabled:false,vibrationEnabled:true,gesturesEnabled:true,recentModules:[],favoriteModules:null,homeBlockOrder:null,homeBlocksHidden:[],quoteState:null,calendarSync:{tasks:true,events:true,shifts:true,lessons:true,sports:true,alarmMinutes:60,days:30,notified:{}},medicineNotified:{}},habitChecks:{},habitReminders:{},routineChecks:{},trash:[],favoriteQuotes:[]});
+const defaults=()=>({tasks:[],events:[],habits:[],transactions:[],budgets:[],diary:[],memories:[],shopping:[],meals:[],recipes:[],students:[],lessons:[],projects:[],documents:[],sports:[],shifts:[],lotteryChecks:[],tarotReadings:[],wellbeing:[],routines:[],pantry:[],evaluations:[],places:[],dietPlans:[],healthMetrics:[],voiceNotes:[],goals:[],bills:[],vacationRequests:[],savedNews:[],mediaItems:[],cinemaVisits:[],homeItems:[],homeMaintenance:[],workouts:[],wishlist:[],courses:[],tickets:[],storedItems:[],packingLists:[],attendance:[],shiftSwaps:[],storePrices:[],music:[],audiobooks:[],sudokuGame:null,gamesRecords:null,currencyRates:null,decideOptions:[],gasFavorites:[],medicines:[],medicineChecks:{},healthEntries:[],birthdays:[],plants:[],warranties:[],idDocuments:[],ideas:[],dayMemories:[],timeCapsules:[],countdowns:[],settings:{name:"",location:"",weatherMode:"auto",weatherPlace:"",theme:"auto",accentColor:"terracotta",homeWidgets:{quote:true,photo:true,weather:true,saint:true,news:true},lockTimeoutMinutes:5,backupReminderDays:7,vacationDaysPerYear:30,lastBackupAt:"",lastSnapshotSharedAt:"",lastFilesCopyAt:"",snapshotShareHintSeenAt:"",snapshotShareWarningDismissedUntil:"",hideNotificationContent:true,plainExportWarningDismissed:false,shiftCycle:{pattern:"T,T,D,D",days:28,startTime:"22:00",endTime:"08:00"},advisorVoice:true,advisorRate:1,screenVoiceURI:"",bottomNav:["home","calendar","advisor","finance"],textSize:"normal",textScale:null,colorTheme:"clasico",nightStart:"22:00",nightEnd:"07:00",moduleIcons:{},animationsEnabled:true,soundsEnabled:false,vibrationEnabled:true,gesturesEnabled:true,recentModules:[],favoriteModules:null,homeBlockOrder:null,homeBlocksHidden:[],quoteState:null,calendarSync:{tasks:true,events:true,shifts:true,lessons:true,sports:true,alarmMinutes:60,days:30,notified:{}},medicineNotified:{},searchHistory:[],focusLog158:[],focusNote158:"",faceIdCredentialId:"",faceIdUserHandle:""},habitChecks:{},habitReminders:{},routineChecks:{},trash:[],favoriteQuotes:[]});
 let lastSaveFailedAt=0;let data=defaults(),active="home",navHistory=[],navFromBack=false,listVisibleCounts={},calendarDate=new Date(),calendarMode="month",searchTerm="",saintDate=today(),saintQuery="",saintView="date",dataKey=null,saveQueue=Promise.resolve(),knownDataVersion=0,lastSaveErrorCode=null,appLocked=false,lastActivity=Date.now(),hiddenAt=0,needsReauth=false,appLifecycle=0,vaultKey=null,vaultEntries=[],vaultConfigured=false,vaultEditId=null,vaultRevealed=new Set(),vaultFailedAttempts=0,vaultBlockedUntil=0,vaultLockoutLevel=0,pendingVaultImport=null,voiceRecorder=null,voiceAudio=null,voiceAudioUrl=null,highlightedEventId=null;
 /* B-02 (test.103): la versión de los datos que conoce esta pestaña
    (contador "meta" de db.js). save() la pasa como versión esperada y solo
@@ -177,6 +177,463 @@ function vibrationSupported(nav){return !!(nav&&typeof nav.vibrate==="function")
 function swipeBackDecision(g){if(!g||g.enabled===false||g.modalOpen||g.active==="home"||g.active==="vault")return false;return g.startX<=28&&(g.endX-g.startX)>=70&&Math.abs(g.endY-g.startY)<=60&&g.durationMs<=700}
 function doubleTapDecision(g){if(!g||g.enabled===false||g.modalOpen||g.interactive)return false;return g.gapMs>=0&&g.gapMs<=350&&g.distance<=40}
 /* ESTILO157-END */
+/* MEJORAS158-START · Mejoras generales C: funciones (test.158).
+   Copia semanal, PDF por apartados, estudio sin distracciones, atajos
+   de voz, historial de búsqueda, papelera 30 días, Face ID (WebAuthn),
+   modo viaje y resumen del mes. Todo local y cifrado (LOPD): ningún
+   dato sale del dispositivo salvo el PDF que la persona comparta y el
+   audio de voz si usa el reconocimiento del sistema (avisado antes).
+   La Bóveda y las contraseñas nunca entran en PDF ni en resúmenes. */
+const BACKUP_WEEKLY_DAYS=7;
+function effectiveBackupReminderDays(saved){
+ const n=Number(saved);
+ if(saved===0||n===0)return 0; /* «No mostrar recordatorio» se respeta */
+ if(!Number.isFinite(n)||n<1)return BACKUP_WEEKLY_DAYS;
+ return Math.min(Math.floor(n),BACKUP_WEEKLY_DAYS); /* semanal como máximo */
+}
+function daysBetweenKeys158(fromKey,toKey){
+ const a=String(fromKey||"").slice(0,10),b=String(toKey||"").slice(0,10);
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(a)||!/^\d{4}-\d{2}-\d{2}$/.test(b))return null;
+ const pa=a.split("-").map(Number),pb=b.split("-").map(Number);
+ const ms=Date.UTC(pb[0],pb[1]-1,pb[2])-Date.UTC(pa[0],pa[1]-1,pa[2]);
+ if(!Number.isFinite(ms))return null;
+ return Math.max(0,Math.round(ms/86400000));
+}
+function weeklyBackupDue(lastBackupAt,todayKey,hasData,savedReminderDays){
+ if(effectiveBackupReminderDays(savedReminderDays)===0)return{show:false,reason:"off",days:null};
+ if(!hasData)return{show:false,reason:"no-data",days:null};
+ const days=daysBetweenKeys158(lastBackupAt,todayKey);
+ if(days===null)return{show:true,reason:"never",days:null};
+ return{show:days>BACKUP_WEEKLY_DAYS,reason:days>BACKUP_WEEKLY_DAYS?"overdue":"ok",days:days};
+}
+const PDF_SECTIONS158=[
+ ["tasks","Tareas","tasks"],["events","Agenda y eventos","events"],
+ ["habits","Hábitos","habits"],["transactions","Gastos e ingresos","transactions"],
+ ["diary","Diario","diary"],["memories","Recuerdos","memories"],
+ ["shopping","Compras","shopping"],["students","Alumnos de clases","students"],
+ ["lessons","Clases particulares","lessons"],["projects","Viajes y proyectos","projects"],
+ ["documents","Documentos (sin adjuntos)","documents"],["shifts","Turnos","shifts"],
+ ["medicines","Medicinas","medicines"],["birthdays","Cumpleaños","birthdays"],
+ ["plants","Plantas","plants"],["warranties","Garantías","warranties"],
+ ["ideas","Ideas y proyectos","ideas"],["dayMemories","Recuerdos del día","dayMemories"],
+ ["packingLists","Checklist de maleta","packingLists"],["homeItems","Inventario de casa","homeItems"]
+];
+const PDF_FORBIDDEN_KEY158=/pass|clave|secret|token|pin|credential|photo|foto|image|adjunt|attach|dataurl|base64|lastdigits|documentnumber|numero/i;
+function pdfSectionLines158(items){
+ const list=Array.isArray(items)?items:[];
+ const lines=[];
+ list.slice(0,500).forEach(item=>{
+  if(!item||typeof item!=="object")return;
+  const parts=[];
+  Object.keys(item).forEach(k=>{
+   if(k==="id"||k==="createdAt"||PDF_FORBIDDEN_KEY158.test(k))return;
+   const v=item[k];
+   if(typeof v==="string"&&v.trim())parts.push(v.trim().slice(0,300));
+   else if(typeof v==="number"&&Number.isFinite(v))parts.push(String(v));
+   else if(typeof v==="boolean")parts.push(v?"Sí":"No");
+  });
+  if(parts.length)lines.push(parts.join(" · "));
+ });
+ return lines;
+}
+function normalizeVoice158(text){
+ return String(text||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+  .replace(/[¿?¡!.,;:]/g," ").replace(/\s+/g," ").trim();
+}
+function parseVoiceCommand158(text,moduleList){
+ const raw=String(text||"").trim();
+ const t=normalizeVoice158(raw);
+ if(!t)return{type:"unknown",text:raw};
+ let m=t.match(/^(?:anade|agrega|apunta|crea|nueva|nuevo)\s+(?:una\s+|un\s+)?tarea\s*:?\s*(.*)$/);
+ if(m)return m[1]?{type:"add-task",title:m[1]}:{type:"open-form",form:"tasks"};
+ m=t.match(/^(?:busca|buscar)\s+(.+)$/);
+ if(m)return{type:"search",term:m[1]};
+ if(/^(modo\s+)?viaje$/.test(t)||t==="abre modo viaje")return{type:"open",id:"viaje158"};
+ if(t==="resumen del mes"||t==="abre resumen del mes")return{type:"open",id:"resumen158"};
+ if(t==="estudiar"||t==="modo estudio"||t==="sin distracciones")return{type:"action",action:"focus-study"};
+ if(t==="copia de seguridad"||t==="haz una copia")return{type:"open",id:"settings"};
+ if(t==="papelera"||t==="abre la papelera")return{type:"open",id:"trash"};
+ m=t.match(/^(?:abre|abrir|ir a|ve a|muestra)\s+(?:el\s+|la\s+|los\s+|las\s+)?(.+)$/);
+ const wanted=m?m[1]:t;
+ const mods=Array.isArray(moduleList)?moduleList:[];
+ const hit=mods.find(mod=>{
+  const name=normalizeVoice158(mod.name);
+  return wanted===name||wanted===normalizeVoice158(mod.id)||name.startsWith(wanted)&&wanted.length>=4;
+ });
+ if(hit)return{type:"open",id:hit.id};
+ if(m)return{type:"unknown",text:raw};
+ return{type:"unknown",text:raw};
+}
+function searchHistoryNormalize158(list){
+ if(!Array.isArray(list))return[];
+ const seen=new Set(),out=[];
+ list.forEach(x=>{
+  const term=String(x||"").trim().slice(0,80);
+  const key=term.toLowerCase();
+  if(term.length>=2&&!seen.has(key)){seen.add(key);out.push(term)}
+ });
+ return out.slice(0,20);
+}
+function searchHistoryAdd158(list,term){
+ const clean=String(term||"").trim().slice(0,80);
+ if(clean.length<2)return searchHistoryNormalize158(list);
+ return searchHistoryNormalize158([clean,...searchHistoryNormalize158(list)]);
+}
+const TRASH_RETENTION_DAYS=30;
+function trashDaysLeft158(deletedAt,todayKey){
+ const days=daysBetweenKeys158(deletedAt,todayKey);
+ if(days===null)return null;
+ return TRASH_RETENTION_DAYS-days;
+}
+function trashExpiredIndexes158(trash,todayKey){
+ const list=Array.isArray(trash)?trash:[],out=[];
+ list.forEach((entry,i)=>{
+  const left=trashDaysLeft158(entry&&entry.deletedAt,todayKey);
+  if(left!==null&&left<0)out.push(i);
+ });
+ return out;
+}
+function monthSummary158(data,monthKey){
+ const d=data&&typeof data==="object"?data:{};
+ const month=/^\d{4}-\d{2}$/.test(String(monthKey||""))?monthKey:"";
+ const inMonth=v=>month&&String(v||"").slice(0,7)===month;
+ const tx=(Array.isArray(d.transactions)?d.transactions:[]).filter(x=>inMonth(x.date));
+ const expense=tx.filter(x=>x.type==="Gasto").reduce((s,x)=>s+Number(x.amount||0),0);
+ const income=tx.filter(x=>x.type==="Ingreso").reduce((s,x)=>s+Number(x.amount||0),0);
+ let habitChecks=0;
+ const checks=d.habitChecks&&typeof d.habitChecks==="object"?d.habitChecks:{};
+ Object.values(checks).forEach(map=>{
+  if(map&&typeof map==="object")Object.keys(map).forEach(day=>{if(map[day]&&inMonth(day))habitChecks++});
+ });
+ const focus=(d.settings&&Array.isArray(d.settings.focusLog158)?d.settings.focusLog158:[])
+  .filter(x=>inMonth(x.date));
+ const focusMinutes=focus.reduce((s,x)=>s+Math.max(0,Number(x.minutes||0)),0);
+ const memories=(Array.isArray(d.dayMemories)?d.dayMemories:[]).filter(x=>inMonth(x.date)).length
+  +(Array.isArray(d.memories)?d.memories:[]).filter(x=>inMonth(x.date)).length;
+ const hasData=tx.length>0||habitChecks>0||focus.length>0||memories>0;
+ return{month:month,expense:expense,income:income,transactions:tx.length,
+  habitChecks:habitChecks,habitsTotal:Array.isArray(d.habits)?d.habits.length:0,
+  focusMinutes:focusMinutes,focusSessions:focus.length,memories:memories,hasData:hasData};
+}
+function tripViewData158(data,todayKey){
+ const d=data&&typeof data==="object"?data:{};
+ const projects=(Array.isArray(d.projects)?d.projects:[])
+  .filter(p=>/viaje/i.test(String(p.kind||""))||p.start||p.end)
+  .slice().sort((a,b)=>String(a.start||"9999").localeCompare(String(b.start||"9999")));
+ const trip=projects.find(p=>(!p.end||p.end>=todayKey)&&(!p.start||p.start<=todayKey))
+  ||projects.find(p=>p.start&&p.start>=todayKey)||projects[projects.length-1]||null;
+ if(!trip)return{trip:null,agenda:[],packing:[],documents:[],expenses:[],expenseTotal:0};
+ const from=trip.start||"",to=trip.end||trip.start||"";
+ const inRange=day=>{const k=String(day||"").slice(0,10);return k&&(!from||k>=from)&&(!to||k<=to)};
+ const agenda=[...(Array.isArray(d.events)?d.events:[]).filter(x=>inRange(x.date)).map(x=>({kind:"Evento",title:x.title||"Evento",date:x.date,place:x.place||""})),
+  ...(Array.isArray(d.tasks)?d.tasks:[]).filter(x=>inRange(x.date)).map(x=>({kind:"Tarea",title:x.title||"Tarea",date:x.date,place:""}))]
+  .sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+ const packing=(Array.isArray(d.packingLists)?d.packingLists:[]).map(list=>{
+  const items=Array.isArray(list.items)?list.items:[];
+  return{title:list.title||"Maleta",done:items.filter(x=>x&&x.checked).length,total:items.length};
+ });
+ const documents=[...(Array.isArray(d.documents)?d.documents:[]).map(x=>({title:x.title||"Documento",expiry:x.expiryDate||""})),
+  ...(Array.isArray(d.idDocuments)?d.idDocuments:[]).map(x=>({title:x.title||x.kind||"Documento importante",expiry:x.expiryDate||x.expiry||""}))];
+ const expenses=(Array.isArray(d.transactions)?d.transactions:[])
+  .filter(x=>x.type==="Gasto"&&(inRange(x.date)||/viaje/i.test(String(x.category||""))));
+ return{trip:trip,agenda:agenda,packing:packing,documents:documents,expenses:expenses,
+  expenseTotal:expenses.reduce((s,x)=>s+Number(x.amount||0),0)};
+}
+function focusTimerLabel158(totalSeconds){
+ const s=Math.max(0,Math.floor(Number(totalSeconds)||0));
+ const mm=String(Math.floor(s/60)).padStart(2,"0"),ss=String(s%60).padStart(2,"0");
+ return mm+":"+ss;
+}
+function faceIdSupport158(env){
+ const e=env&&typeof env==="object"?env:{};
+ if(!e.isSecureContext)return{ok:false,reason:"contexto no seguro"};
+ if(!e.hasPublicKeyCredential||!e.hasCredentials)return{ok:false,reason:"WebAuthn no disponible en este navegador"};
+ return{ok:true,reason:""};
+}
+/* MEJORAS158-END */
+
+function weeklyBackupCard158(){
+ const hasData=globalThis.MiDiaBackup97?globalThis.MiDiaBackup97.hasUserData(data):true;
+ const st=weeklyBackupDue(data.settings.lastBackupAt,today(),hasData,data.settings.backupReminderDays);
+ if(!st.show)return"";
+ const text=st.reason==="never"
+  ?"Todavía no has confirmado ninguna copia cifrada. Haz una y guárdala en Archivos: no se sube a ningún sitio."
+  :"Han pasado "+st.days+" días desde tu última copia cifrada confirmada (recordatorio semanal). Haz una nueva y guárdala en Archivos: no se sube a ningún sitio.";
+ return '<section class="card expiry-alert"><div class="section-head"><div><h3>💾 Copia de seguridad semanal</h3><p>'+esc(text)+'</p></div></div><div class="toolbar"><button type="button" class="btn primary" data-go="settings">Crear copia cifrada</button></div></section>';
+}
+function monthSummaryCard158(){
+ const s=monthSummary158(data,today().slice(0,7));
+ const body=s.hasData
+  ?'<div class="stats-grid">'+stat("Gastos del mes",money(s.expense),"💶")+stat("Hábitos marcados",String(s.habitChecks),"✅")+stat("Estudio sin distracciones",s.focusMinutes+" min","🎯")+stat("Recuerdos",String(s.memories),"📸")+'</div>'
+  :'<p class="muted">Sin datos este mes todavía: cuando registres gastos, hábitos, estudio o recuerdos, aquí verás tu resumen. No se inventa ningún cero.</p>';
+ return '<section class="card"><div class="section-head"><div><h3>📅 Resumen del mes</h3><p>Solo tus datos locales reales de este mes</p></div><button type="button" class="btn secondary" data-go="resumen158">Ver resumen</button></div>'+body+'</section>';
+}
+function resumenMesPage158(){
+ const s=monthSummary158(data,today().slice(0,7));
+ const rows=s.hasData
+  ?'<div class="stats-grid">'+stat("Gastos",money(s.expense),"💶")+stat("Ingresos",money(s.income),"💰")+stat("Movimientos",String(s.transactions),"🧾")+stat("Hábitos marcados",s.habitChecks+" ("+s.habitsTotal+" hábitos)","✅")+stat("Estudio concentrado",s.focusMinutes+" min en "+s.focusSessions+" sesiones","🎯")+stat("Recuerdos del mes",String(s.memories),"📸")+'</div><p class="muted">El estudio cuenta las sesiones del modo sin distracciones registradas en este dispositivo. Todo se calcula en tu iPhone con tus datos locales cifrados.</p>'
+  :empty("Sin datos este mes todavía. Registra gastos, hábitos, una sesión de estudio sin distracciones o un recuerdo y vuelve aquí.");
+ return heading("Resumen del mes","Gastos, hábitos, estudio y recuerdos de este mes, solo con tus datos locales")+ '<section class="card">'+rows+'</section>';
+}
+function viajePage158(){
+ const v=tripViewData158(data,today());
+ if(!v.trip)return heading("Modo viaje","Tu viaje en una sola vista: agenda, maleta, documentos y gastos")
+  +'<section class="card">'+empty("Todavía no tienes ningún viaje creado. Crea uno en Viajes y proyectos y aquí lo verás todo junto.")
+  +'<div class="toolbar"><button type="button" class="btn primary" data-go="projects">Crear un viaje</button></div></section>';
+ const t=v.trip;
+ const agenda=v.agenda.length?v.agenda.map(x=>'<article class="item"><div class="item-main"><b>'+esc(x.title)+'</b><small>'+esc(x.kind)+" · "+esc(dateText(x.date))+(x.place?" · "+esc(x.place):"")+'</small></div></article>').join(""):empty("Sin eventos ni tareas en las fechas del viaje.");
+ const packing=v.packing.length?v.packing.map(p=>'<article class="item"><div class="item-main"><b>🧳 '+esc(p.title)+'</b><small>'+p.done+" de "+p.total+" en la maleta"+'</small></div><div class="item-controls"><button type="button" class="item-action" data-go="packing">Abrir</button></div></article>').join(""):empty("Sin checklist de maleta todavía.");
+ const docs=v.documents.length?v.documents.map(x=>'<article class="item"><div class="item-main"><b>🪪 '+esc(x.title)+'</b><small>'+(x.expiry?"Caduca: "+esc(dateText(x.expiry)):"Sin caducidad registrada")+'</small></div></article>').join(""):empty("Sin documentos registrados. Los números completos nunca se guardan ni se enseñan aquí.");
+ const gastos=v.expenses.length?'<p class="pin-status"><b>Total gastos del viaje: '+esc(money(v.expenseTotal))+'</b></p>'+v.expenses.slice(0,30).map(x=>'<article class="item"><div class="item-main"><b>'+esc(x.title||"Gasto")+'</b><small>'+esc(dateText(x.date))+" · "+esc(money(Number(x.amount||0)))+'</small></div></article>').join(""):empty("Sin gastos del viaje registrados todavía.");
+ return heading("✈️ Modo viaje",esc(t.title||"Tu viaje")+" · "+esc(dateText(t.start))+" — "+esc(dateText(t.end)))
+  +'<section class="card"><h3>📅 Agenda del viaje</h3><div class="list">'+agenda+'</div></section>'
+  +'<section class="card" style="margin-top:16px"><h3>🧳 Maleta</h3><div class="list">'+packing+'</div></section>'
+  +'<section class="card" style="margin-top:16px"><h3>🪪 Documentos</h3><div class="list">'+docs+'</div><p class="muted">Solo nombres y caducidades; nunca números completos.</p></section>'
+  +'<section class="card" style="margin-top:16px"><h3>💶 Gastos del viaje</h3>'+gastos+'</section>';
+}
+async function exportSectionPdf158(key){
+ const def=PDF_SECTIONS158.find(x=>x[0]===key);
+ if(!def){toast("Ese apartado no se puede exportar en PDF. La Bóveda y las contraseñas nunca se exportan.");return}
+ const items=records(def[2]);
+ if(!items.length){toast("«"+def[1]+"» no tiene registros: no se genera un PDF vacío.");return}
+ const lines=pdfSectionLines158(items);
+ if(!lines.length){toast("No hay datos exportables en «"+def[1]+"».");return}
+ try{
+  const ok=await downloadTextPdf("Mi Todo · "+def[1],
+   [{heading:def[1]+" ("+lines.length+" registros)",lines:lines},
+    {heading:"Aviso",lines:["PDF generado en tu dispositivo, sin cifrar. Guárdalo en Archivos y compártelo solo con quien tú decidas. En iPhone, Mi Todo no puede guardar archivos en Archivos sin que tú lo confirmes en la hoja de compartir. La Bóveda y las contraseñas nunca se incluyen."]}],
+   "mi-todo-"+def[0]+".pdf","el PDF de "+def[1]);
+  if(ok)toast("PDF de «"+def[1]+"» generado en tu dispositivo.");
+ }catch(error){toast("No se pudo generar el PDF: "+(error&&error.message||"error desconocido")+".")}
+}
+let focus158=null;
+function closeFocusStudy158(logSession){
+ if(!focus158)return;
+ const elapsed=Math.floor((Date.now()-focus158.startedAt)/1000);
+ const note=document.getElementById("focusNote158");
+ const tema=document.getElementById("focusTema158");
+ if(note)data.settings.focusNote158=note.value.slice(0,4000);
+ if(logSession&&elapsed>=60){
+  const log=Array.isArray(data.settings.focusLog158)?data.settings.focusLog158:[];
+  log.push({date:today(),minutes:Math.round(elapsed/60),tema:tema?tema.value.slice(0,80):""});
+  data.settings.focusLog158=log.slice(-365);
+ }
+ clearInterval(focus158.timer);
+ focus158.overlay.remove();
+ focus158=null;
+ save().then(ok=>{if(!ok)toast("La sesión terminó, pero no se pudo guardar la nota de estudio.")});
+ render();
+ toast(logSession&&elapsed>=60?"Sesión registrada. Buen trabajo.":"Modo sin distracciones cerrado.");
+}
+function openFocusStudy158(){
+ if(focus158)return;
+ const overlay=document.createElement("div");
+ overlay.className="focus158-overlay";
+ overlay.setAttribute("role","dialog");overlay.setAttribute("aria-modal","true");
+ overlay.setAttribute("aria-label","Modo sin distracciones para estudiar");
+ overlay.innerHTML='<div class="focus158-card"><p class="eyebrow">🎯 SIN DISTRACCIONES</p>'
+  +'<h2>Estudiar en calma</h2><p class="muted">Pantalla limpia: sin avisos ni bloques de Inicio hasta que salgas. La nota se guarda cifrada en este dispositivo.</p>'
+  +'<div class="focus158-timer" id="focusTimer158" aria-live="off">25:00</div>'
+  +'<div class="toolbar focus158-tools"><button type="button" class="btn secondary" data-focus-min="25">25 min</button><button type="button" class="btn secondary" data-focus-min="50">50 min</button><button type="button" class="btn primary" id="focusToggle158">Empezar</button></div>'
+  +'<label class="field"><span>Tema que estudias</span><input id="focusTema158" type="text" maxlength="80" placeholder="Ej.: Tema 12" autocomplete="off"></label>'
+  +'<label class="field"><span>Preguntas y notas de la sesión</span><textarea id="focusNote158" rows="6" maxlength="4000" placeholder="Escribe tus preguntas de repaso…">'+esc(data.settings.focusNote158||"")+'</textarea></label>'
+  +'<div class="toolbar"><button type="button" class="btn secondary" id="focusQuiz158">Ir a preguntas de Oposiciones</button><button type="button" class="btn primary" id="focusExit158">Salir del modo sin distracciones</button></div></div>';
+ document.body.appendChild(overlay);
+ let remaining=25*60,running=false;
+ const label=overlay.querySelector("#focusTimer158");
+ const toggle=overlay.querySelector("#focusToggle158");
+ const tick=()=>{label.textContent=focusTimerLabel158(remaining)};
+ focus158={overlay:overlay,startedAt:Date.now(),timer:setInterval(()=>{
+  if(!running)return;
+  remaining=Math.max(0,remaining-1);tick();
+  if(remaining===0){running=false;toggle.textContent="Empezar de nuevo";toast("⏰ Tiempo cumplido. Descansa un poco.");if(data.settings.vibrationEnabled&&navigator.vibrate)navigator.vibrate(200)}
+ },1000)};
+ overlay.querySelectorAll("[data-focus-min]").forEach(btn=>btn.addEventListener("click",()=>{
+  remaining=Number(btn.dataset.focusMin)*60;running=false;toggle.textContent="Empezar";tick();
+ }));
+ toggle.addEventListener("click",()=>{
+  if(remaining===0)remaining=25*60;
+  running=!running;toggle.textContent=running?"Pausar":"Seguir";tick();
+ });
+ overlay.querySelector("#focusExit158").addEventListener("click",()=>closeFocusStudy158(true));
+ overlay.querySelector("#focusQuiz158").addEventListener("click",async()=>{
+  closeFocusStudy158(true);await setActive("oposiciones");
+ });
+ tick();
+}
+async function runVoiceCommand158(text){
+ const cmd=parseVoiceCommand158(text,modules);
+ if(cmd.type==="add-task"){
+  const title=cmd.title.charAt(0).toUpperCase()+cmd.title.slice(1);
+  records("tasks").push({id:(crypto.randomUUID?crypto.randomUUID():String(Date.now())),createdAt:new Date().toISOString(),title:title,date:"",priority:"Normal",category:"Personal",done:false});
+  if(!await save()){toast("No se pudo guardar la tarea.");return}
+  render();toast("Tarea añadida: "+title);return;
+ }
+ if(cmd.type==="open-form"){openForm(cmd.form);return}
+ if(cmd.type==="search"){searchTerm=cmd.term;await setActive("search");recordSearchTerm158(cmd.term);return}
+ if(cmd.type==="action"&&cmd.action==="focus-study"){openFocusStudy158();return}
+ if(cmd.type==="open"){await setActive(cmd.id);return}
+ toast("No he entendido «"+String(text||"").slice(0,60)+"». Prueba: «añade tarea comprar pan», «abre medicinas» o «busca cumpleaños».");
+}
+function openVoiceShortcuts158(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ const overlay=document.createElement("div");
+ overlay.className="confirm-dialog";
+ overlay.innerHTML='<section class="confirm-dialog-card" role="dialog" aria-modal="true" aria-labelledby="voice158Title">'
+  +'<h2 id="voice158Title">🎤 Atajos de voz</h2>'
+  +'<p>Comandos: «añade tarea …», «abre medicinas», «busca …», «modo viaje», «resumen del mes», «estudiar», «copia de seguridad», «papelera».</p>'
+  +'<p class="muted">⚠️ Privacidad: si usas el micrófono, el reconocimiento de voz lo hace el sistema/navegador y el audio podría procesarse fuera de la app. Mi Todo no guarda el audio. Sin voz, escribe el comando aquí abajo: hace lo mismo.</p>'
+  +(SR?'':'<p class="muted">En este navegador (Safari de iPhone) el reconocimiento de voz no está disponible y no se finge: usa el cuadro de texto.</p>')
+  +'<label class="field"><span>Comando escrito (alternativa sin voz)</span><input id="voiceText158" type="text" maxlength="120" placeholder="Ej.: abre medicinas" autocomplete="off"></label>'
+  +'<div class="confirm-dialog-actions">'
+  +(SR?'<button type="button" class="btn secondary" id="voiceMic158">🎤 Hablar</button>':"")
+  +'<button type="button" class="btn secondary" id="voiceCancel158">Cancelar</button>'
+  +'<button type="button" class="btn primary" id="voiceRun158">Ejecutar</button></div></section>';
+ document.body.appendChild(overlay);
+ const close=()=>overlay.remove();
+ overlay.querySelector("#voiceCancel158").addEventListener("click",close);
+ overlay.querySelector("#voiceRun158").addEventListener("click",async()=>{
+  const value=overlay.querySelector("#voiceText158").value;close();await runVoiceCommand158(value);
+ });
+ const mic=overlay.querySelector("#voiceMic158");
+ if(mic)mic.addEventListener("click",()=>{
+  try{
+   const rec=new SR();rec.lang="es-ES";rec.interimResults=false;rec.maxAlternatives=1;
+   mic.textContent="● Escuchando…";mic.disabled=true;
+   rec.onresult=async event=>{
+    const said=event.results&&event.results[0]&&event.results[0][0]?event.results[0][0].transcript:"";
+    close();await runVoiceCommand158(said);
+   };
+   rec.onerror=()=>{mic.disabled=false;mic.textContent="🎤 Hablar";toast("No se pudo escuchar. Comprueba el permiso de micrófono o escribe el comando.")};
+   rec.onend=()=>{if(mic.isConnected){mic.disabled=false;mic.textContent="🎤 Hablar"}};
+   rec.start();
+  }catch(error){toast("No se pudo iniciar el reconocimiento de voz. Escribe el comando.")}
+ });
+ overlay.querySelector("#voiceText158").focus();
+}
+let searchHistoryTimer158=null;
+function recordSearchTerm158(term){
+ const clean=String(term||"").trim();
+ if(clean.length<2)return;
+ clearTimeout(searchHistoryTimer158);
+ searchHistoryTimer158=setTimeout(async()=>{
+  const before=searchHistoryNormalize158(data.settings.searchHistory);
+  const after=searchHistoryAdd158(before,clean);
+  if(JSON.stringify(before)===JSON.stringify(after))return;
+  data.settings.searchHistory=after;
+  if(!await save())toast("No se pudo guardar el historial de búsqueda.");
+ },900);
+}
+function searchHistoryHtml158(){
+ const history=searchHistoryNormalize158(data.settings.searchHistory);
+ const recent=(Array.isArray(data.settings.recentModules)?data.settings.recentModules:[])
+  .map(id=>modules.find(m=>m.id===id)).filter(Boolean).slice(0,6);
+ if(!history.length&&!recent.length)return"";
+ return '<section class="card"><div class="section-head"><div><h3>🕘 Historial y recientes</h3><p>Guardado cifrado en este dispositivo; bórralo cuando quieras</p></div>'
+  +(history.length?'<button type="button" class="btn secondary" data-action="clear-search-history">Borrar historial</button>':"")
+  +'</div>'
+  +(history.length?'<div class="recent-row">'+history.map(term=>'<button type="button" class="recent-chip" data-search-term="'+esc(term)+'">🔎 '+esc(term)+'</button>').join("")+'</div>':"")
+  +(recent.length?'<p class="muted" style="margin-top:10px">Apartados recientes:</p><div class="recent-row">'+recent.map(m=>'<button type="button" class="recent-chip" data-go="'+m.id+'"><span aria-hidden="true">'+moduleIcon(m)+'</span>'+esc(BOTTOM_NAV_LABELS[m.id]||m.name)+'</button>').join("")+'</div>':"")
+  +'</section>';
+}
+async function purgeExpiredTrash158(){
+ const indexes=trashExpiredIndexes158(data.trash,today());
+ if(!indexes.length)return 0;
+ let removed=0,failed=0;
+ for(const index of indexes.slice().sort((a,b)=>b-a)){
+  try{await purgeTrashEntry(index);removed++}catch(error){failed++;console.warn("Papelera caducada:",error)}
+ }
+ if(removed)toast("🗑️ Papelera: "+removed+" "+plural(removed,"elemento caducado eliminado","elementos caducados eliminados")+" definitivamente (más de 30 días).");
+ if(failed)toast("No se pudieron eliminar "+failed+" elementos caducados de la papelera; siguen ahí para que lo veas.");
+ return removed;
+}
+function b64u158(buffer){
+ const bytes=new Uint8Array(buffer);let s="";
+ bytes.forEach(b=>{s+=String.fromCharCode(b)});
+ return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+function unb64u158(text){
+ const s=String(text||"").replace(/-/g,"+").replace(/_/g,"/");
+ const bin=atob(s+"=".repeat((4-s.length%4)%4));
+ return Uint8Array.from(bin,c=>c.charCodeAt(0));
+}
+function faceIdEnv158(){
+ return{isSecureContext:!!window.isSecureContext,
+  hasPublicKeyCredential:typeof window.PublicKeyCredential!=="undefined",
+  hasCredentials:!!(navigator.credentials&&navigator.credentials.create&&navigator.credentials.get)};
+}
+async function registerFaceId158(){
+ const support=faceIdSupport158(faceIdEnv158());
+ if(!support.ok){toast("Face ID no está disponible aquí: "+support.reason+". Tu contraseña maestra sigue funcionando como siempre.");return}
+ try{
+  if(window.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable){
+   const available=await window.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+   if(!available){toast("Este dispositivo no ofrece autenticador biométrico para la web (Face ID/Touch ID). No se finge: usa PIN o contraseña maestra.");return}
+  }
+  const userId=crypto.getRandomValues(new Uint8Array(16));
+  const credential=await navigator.credentials.create({publicKey:{
+   challenge:crypto.getRandomValues(new Uint8Array(32)),
+   rp:{name:"Mi Todo",id:location.hostname},
+   user:{id:userId,name:"mi-todo",displayName:"Mi Todo"},
+   pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],
+   authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required",residentKey:"preferred"},
+   timeout:60000,attestation:"none"
+  }});
+  if(!credential||!credential.rawId)throw new Error("el sistema no devolvió ninguna credencial");
+  const prevId=data.settings.faceIdCredentialId,prevUser=data.settings.faceIdUserHandle;
+  data.settings.faceIdCredentialId=b64u158(credential.rawId);
+  data.settings.faceIdUserHandle=b64u158(userId.buffer);
+  if(!await save()){
+   data.settings.faceIdCredentialId=prevId;data.settings.faceIdUserHandle=prevUser;
+   toast("Face ID se creó en el sistema pero no se pudo guardar en la app; no queda activado.");return;
+  }
+  render();toast("Face ID activado para desbloquear la sesión. La contraseña maestra sigue siendo tu llave principal.");
+ }catch(error){
+  toast("No se pudo activar Face ID: "+(error&&error.name==="NotAllowedError"?"cancelado o no permitido en este contexto (la PWA de iOS puede limitarlo)":(error&&error.message||"error desconocido"))+". No pasa nada: PIN y contraseña maestra siguen disponibles.");
+ }
+}
+async function unlockWithFaceId158(){
+ const support=faceIdSupport158(faceIdEnv158());
+ if(!support.ok||!data.settings.faceIdCredentialId)throw new Error("Face ID no está disponible en este contexto.");
+ const assertion=await navigator.credentials.get({publicKey:{
+  challenge:crypto.getRandomValues(new Uint8Array(32)),
+  rpId:location.hostname,
+  allowCredentials:[{type:"public-key",id:unb64u158(data.settings.faceIdCredentialId)}],
+  userVerification:"required",timeout:60000
+ }});
+ if(!assertion)throw new Error("el sistema no confirmó tu identidad");
+ return true;
+}
+function funciones158Panel(){
+ const support=faceIdSupport158(faceIdEnv158());
+ const faceOn=!!data.settings.faceIdCredentialId;
+ const trashCount=records("trash").length;
+ const hasData=globalThis.MiDiaBackup97?globalThis.MiDiaBackup97.hasUserData(data):true;
+ const backup=weeklyBackupDue(data.settings.lastBackupAt,today(),hasData,data.settings.backupReminderDays);
+ return '<section class="card"><h3>🧰 Funciones nuevas</h3>'
+  +'<p class="muted">💾 Copia semanal: '+(backup.show?"toca hacer una copia cifrada (más de 7 días o ninguna confirmada).":"al día; te avisaré en Inicio si pasan más de 7 días sin copia confirmada.")+' La fecha se registra al confirmar la copia y nada se sube a ningún sitio.</p>'
+  +'<div class="field"><label for="pdfSection158">📄 Exportar un apartado en PDF (en claro, generado en tu dispositivo)</label>'
+  +'<select id="pdfSection158">'+PDF_SECTIONS158.map(x=>'<option value="'+x[0]+'">'+esc(x[1])+"</option>").join("")+'</select></div>'
+  +'<p class="muted">El PDF sale sin cifrar: guárdalo en Archivos desde la hoja de compartir (iOS pide tu confirmación; la app no puede guardarlo sola). La Bóveda, las contraseñas y los documentos importantes nunca se exportan.</p>'
+  +'<div class="toolbar"><button type="button" class="btn primary" data-action="export-section-pdf">Generar PDF del apartado</button></div>'
+  +'<div class="toolbar" style="margin-top:12px">'
+  +'<button type="button" class="btn secondary" data-action="focus-study">🎯 Estudiar sin distracciones</button>'
+  +'<button type="button" class="btn secondary" data-action="voice-shortcuts">🎤 Atajos de voz</button>'
+  +'<button type="button" class="btn secondary" data-go="viaje158">✈️ Modo viaje</button>'
+  +'<button type="button" class="btn secondary" data-go="resumen158">📅 Resumen del mes</button>'
+  +'<button type="button" class="btn secondary" data-action="trash">🗑️ Papelera ('+trashCount+') · 30 días</button></div>'
+  +'<h3 style="margin-top:18px">😀 Face ID</h3>'
+  +'<p class="muted">'+(faceOn
+    ?"Activado para desbloquear la sesión tras el bloqueo por inactividad. Al abrir la app desde cero sigue haciendo falta tu contraseña maestra: Face ID en la web no puede descifrar tus datos sin servidor, y no se finge lo contrario. Nunca te quedarás fuera: la contraseña maestra siempre funciona."
+    :support.ok
+     ?"Puedes activar Face ID (WebAuthn del sistema) para desbloquear la sesión tras el bloqueo por inactividad. Al abrir la app desde cero seguirá haciendo falta tu contraseña maestra, que siempre funcionará como alternativa."
+     :"En este contexto no está disponible ("+esc(support.reason)+"), así que no se finge: usa PIN rápido o tu contraseña maestra, que siempre funciona.")
+  +'</p><div class="toolbar">'
+  +(faceOn?'<button type="button" class="btn secondary" data-action="faceid-remove">Desactivar Face ID</button>'
+          :'<button type="button" class="btn primary" data-action="faceid-register">Activar Face ID</button>')
+  +'</div></section>';
+}
+
 function moduleIcon(m){return iconForModule(m,moduleIconsNormalize(data.settings.moduleIcons,null))}
 function themeIsDark(){if(normalizeColorTheme(data.settings.colorTheme)==="oscuro-total")return true;const t=data.settings.theme||"auto";if(t==="dark")return true;if(t==="light")return false;if(t==="noche-auto"){const now=new Date();return isNightAt(now.getHours()*60+now.getMinutes(),data.settings.nightStart,data.settings.nightEnd)}return !!(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)}
 function applyTheme(){const theme=normalizeColorTheme(data.settings.colorTheme);document.body.dataset.colorTheme=theme;document.documentElement.dataset.colorTheme=theme;document.body.classList.toggle("dark",themeIsDark());const meta=document.querySelector('meta[name="theme-color"]');if(meta&&window.getComputedStyle){const bg=getComputedStyle(document.body).getPropertyValue("--bg").trim();if(bg)meta.setAttribute("content",bg)}}
@@ -625,7 +1082,7 @@ function favoriteModulesPickerHtml(){
 function home(){
  setWelcomeTone();
  const pending=records("tasks").filter(x=>!x.done).length,upcoming=records("events").filter(x=>{for(let i=0;i<30;i++)if(eventCoversDate(x,addDaysKey(today(),i)))return true;return false}).length,habits=count("habits"),inc=records("transactions").filter(x=>x.type==="Ingreso").reduce((s,x)=>s+Number(x.amount||0),0),out=records("transactions").filter(x=>x.type==="Gasto").reduce((s,x)=>s+Number(x.amount||0),0);
- const backupStatus=globalThis.MiDiaBackup97?globalThis.MiDiaBackup97.backupWarningStatus({lastBackupAt:data.settings.lastBackupAt,hasData:globalThis.MiDiaBackup97.hasUserData(data),todayIso:today(),reminderDays:Number(data.settings.backupReminderDays??30)}):{show:false,reason:"no-data",daysSinceLastBackup:null};
+ const backupStatus=globalThis.MiDiaBackup97?globalThis.MiDiaBackup97.backupWarningStatus({lastBackupAt:data.settings.lastBackupAt,hasData:globalThis.MiDiaBackup97.hasUserData(data),todayIso:today(),reminderDays:effectiveBackupReminderDays(data.settings.backupReminderDays)}):{show:false,reason:"no-data",daysSinceLastBackup:null};
  /* Punto 4 (test.105): aviso de instantánea compartida a Archivos
     (>7 días), integrado con el de copia de 30 días: si este último ya
     se muestra, el de 7 días se calla para no duplicar. */
@@ -639,9 +1096,9 @@ function home(){
  const saintWidget=widgets.saint===false?"":'<section class="card"><h3>✦ Santoral</h3><div class="feature-card"><b>'+esc(saint())+'</b><p class="muted">Celebraciones destacadas; consulta por fecha o nombre en el módulo Santoral. No sustituye al calendario litúrgico oficial ni al Martirologio Romano.</p></div></section>';
  const infoWidgets=weatherWidget||saintWidget?heading("Información del día","Consulta el tiempo y la festividad de hoy")+'<div class="content-grid">'+weatherWidget+saintWidget+'</div>':"";
  const newsWidget=widgets.news===false?"":'<section class="card news-card"><h3>Noticias de hoy</h3><p class="muted">Tres noticias de Málaga y provincia, Andalucía y España. La consulta requiere conexión y conserva la última descarga.</p><div id="dailyNews"><p class="muted">Cargando titulares…</p></div></section>';
- const homeBlocks={favorites:favoriteModulesCard(),quote:quoteWidget,alerts:'<div id="storageQuotaAlert"></div>'+(globalThis.MiDiaBackup97&&quarantineEntries.length?globalThis.MiDiaBackup97.quarantineCardHtml(quarantineEntries):"")+(globalThis.MiDiaBackup97?globalThis.MiDiaBackup97.backupWarningCardHtml(backupStatus,{lastBackupAt:data.settings.lastBackupAt,formatDate:function(iso){return dateText(iso)}}):"")+(globalThis.MiDiaBackup97&&globalThis.MiDiaBackup97.snapshotShareWarningCardHtml?globalThis.MiDiaBackup97.snapshotShareWarningCardHtml(snapshotShareStatus,{formatDate:function(iso){return dateText(iso)}}):"")+advisorAlertsCard("home")+advisorTipCard()+releaseNotesCard()+lotteryWinCard()+lotteryDrawReminderCard()+quickActionsCard()+weeklySummaryCard()+favoriteTeamsCard()+tripCountdownCard()+recuerdosHomeCards()+onThisDayCard()+savedNewsCard()+remindersHomeCard()+habitRemindersHomeCard()+medicinesHomeCard()+birthdaysHomeCard()+docsHomeCard()+(dueTasks.length?'<section class="card due-alert-card"><div class="section-head"><div><h3 class="home-link" data-go="calendar" title="Toca para verlo en la Agenda">Para atender hoy</h3><p>Vencidas y con fecha de hoy</p></div><span class="pill">'+dueTasks.length+' pendientes</span></div>'+dueTasks.slice(0,5).map(x=>itemRow(x,"tasks")).join("")+(dueTasks.length>5?'<small class="muted home-link" data-go="calendar" title="Toca para verlas en la Agenda">Y '+(dueTasks.length-5)+' más en tu agenda ›</small>':"")+'</section>':""),stats:'<div class="stats-grid">'+stat("Tareas pendientes",pending,"✓","calendar")+stat("Próximos eventos",upcoming,"▦","calendar")+stat("Hábitos activos",habits,"◉","habits")+stat("Balance",money(inc-out),"€","finance")+'</div>',agenda:heading("Tu agenda","Un vistazo a lo que tienes por delante",addBtn("tasks","Nueva tarea"))+'<div class="content-grid"><section class="card"><h3 class="home-link" data-go="calendar" title="Toca para verlas en la Agenda">Próximas tareas</h3>'+list("tasks",5,dueTasks.map(x=>x.id))+'</section><section class="card"><h3 class="home-link" data-go="calendar" title="Toca para verlos en la Agenda">Próximos eventos</h3>'+list("events",5)+'</section></div>',tools:heading("Tus herramientas","Entra en cualquiera de tus espacios")+moduleGrid(),photo:photoWidget,info:infoWidgets,news:newsWidget};
+ const homeBlocks={favorites:favoriteModulesCard(),quote:quoteWidget,alerts:'<div id="storageQuotaAlert"></div>'+(globalThis.MiDiaBackup97&&quarantineEntries.length?globalThis.MiDiaBackup97.quarantineCardHtml(quarantineEntries):"")+(globalThis.MiDiaBackup97?globalThis.MiDiaBackup97.backupWarningCardHtml(backupStatus,{lastBackupAt:data.settings.lastBackupAt,formatDate:function(iso){return dateText(iso)}}):"")+(globalThis.MiDiaBackup97&&globalThis.MiDiaBackup97.snapshotShareWarningCardHtml?globalThis.MiDiaBackup97.snapshotShareWarningCardHtml(snapshotShareStatus,{formatDate:function(iso){return dateText(iso)}}):"")+weeklyBackupCard158()+monthSummaryCard158()+advisorAlertsCard("home")+advisorTipCard()+releaseNotesCard()+lotteryWinCard()+lotteryDrawReminderCard()+quickActionsCard()+weeklySummaryCard()+favoriteTeamsCard()+tripCountdownCard()+recuerdosHomeCards()+onThisDayCard()+savedNewsCard()+remindersHomeCard()+habitRemindersHomeCard()+medicinesHomeCard()+birthdaysHomeCard()+docsHomeCard()+(dueTasks.length?'<section class="card due-alert-card"><div class="section-head"><div><h3 class="home-link" data-go="calendar" title="Toca para verlo en la Agenda">Para atender hoy</h3><p>Vencidas y con fecha de hoy</p></div><span class="pill">'+dueTasks.length+' pendientes</span></div>'+dueTasks.slice(0,5).map(x=>itemRow(x,"tasks")).join("")+(dueTasks.length>5?'<small class="muted home-link" data-go="calendar" title="Toca para verlas en la Agenda">Y '+(dueTasks.length-5)+' más en tu agenda ›</small>':"")+'</section>':""),stats:'<div class="stats-grid">'+stat("Tareas pendientes",pending,"✓","calendar")+stat("Próximos eventos",upcoming,"▦","calendar")+stat("Hábitos activos",habits,"◉","habits")+stat("Balance",money(inc-out),"€","finance")+'</div>',agenda:heading("Tu agenda","Un vistazo a lo que tienes por delante",addBtn("tasks","Nueva tarea"))+'<div class="content-grid"><section class="card"><h3 class="home-link" data-go="calendar" title="Toca para verlas en la Agenda">Próximas tareas</h3>'+list("tasks",5,dueTasks.map(x=>x.id))+'</section><section class="card"><h3 class="home-link" data-go="calendar" title="Toca para verlos en la Agenda">Próximos eventos</h3>'+list("events",5)+'</section></div>',tools:heading("Tus herramientas","Entra en cualquiera de tus espacios")+moduleGrid(),photo:photoWidget,info:infoWidgets,news:newsWidget};
  const hiddenBlocks=new Set(getHomeBlocksHidden());
- const largeOn=textScaleNormalize(data.settings.textScale,data.settings.textSize)>=120;return '<div class="home-access-bar"><button type="button" class="btn secondary" data-action="toggle-large-text" aria-pressed="'+largeOn+'">🔠 Letra grande: '+(largeOn?"activada":"desactivada")+'</button><span class="muted">Un toque para agrandar la letra de toda la app; el ajuste fino está en Ajustes → 🎨 Estilo y accesibilidad.</span></div>'+getHomeBlockOrder().filter(key=>!hiddenBlocks.has(key)).map(key=>homeBlocks[key]||"").join("");
+ const largeOn=textScaleNormalize(data.settings.textScale,data.settings.textSize)>=120;return '<div class="home-access-bar home-access-bar--158"><button type="button" class="btn secondary" data-action="focus-study">🎯 Estudiar</button><button type="button" class="btn secondary" data-action="voice-shortcuts">🎤 Voz</button><button type="button" class="btn secondary" data-go="viaje158">✈️ Viaje</button><button type="button" class="btn secondary" data-go="resumen158">📅 Mi mes</button><button type="button" class="btn secondary" data-action="toggle-large-text" aria-pressed="'+largeOn+'">🔠 Letra grande: '+(largeOn?"activada":"desactivada")+'</button><span class="muted">Un toque para agrandar la letra de toda la app; el ajuste fino está en Ajustes → 🎨 Estilo y accesibilidad.</span></div>'+getHomeBlockOrder().filter(key=>!hiddenBlocks.has(key)).map(key=>homeBlocks[key]||"").join("");
 }
 function getHomeWidgetOrder(){const allowed=["quote","photo","info","news"],saved=data.settings.homeWidgetOrder;return Array.isArray(saved)?[...new Set(saved.filter(x=>allowed.includes(x))),...allowed.filter(x=>!saved.includes(x))]:allowed}
 function homeWidgetOrderSettings(){
@@ -3018,7 +3475,7 @@ function modulesPage(){
  const totalCards=MODULE_GROUPS.reduce((n,g)=>n+g.modules.length,0)+2;/* 44 módulos de los grupos + Bóveda y Ajustes = 46 tarjetas dibujadas */
  return heading("Todos los módulos","Accede a cada espacio de Mi Todo desde un único lugar")+'<section class="module-directory" aria-label="Todos los módulos"><div class="module-directory-tools"><input id="moduleFilter" class="search-input module-filter" type="search" value="'+esc(modulesDirFilter)+'" placeholder="Buscar módulo…" aria-label="Buscar módulo" autocomplete="off"><span class="pill">'+totalCards+' módulos disponibles</span><span class="muted">Selecciona uno para abrirlo</span></div>'+recentModulesHtml()+'<div id="moduleGroups">'+MODULE_GROUPS.map(moduleGroupHtml).join("")+'</div></section>';
 }
-function modulePage(id){switch(id){case"calendar":return calendarPage();case"habits":return habitsPage();case"medicines":return medicinesPage();case"health":return healthPage();case"birthdays":return birthdaysPage();case"plants":return plantsPage();case"warranties":return warrantiesPage();case"ideas":return ideasPage();case"idDocuments":return idDocumentsPage();case"finance":return financePage();case"diary":return diaryPage();case"recuerdos":return recuerdosPage();case"shopping":return shoppingPage();case"classes":return classesPage();case"projects":return projectsPage();case"space":return spacePage();case"files":return filesPage();case"gallery":return galleryPage();case"sports":return sportsPage();case"lottery":return lotteryPage();case"shifts":return shiftsPage();case"places":return placesPage();case"saints":return saintsPage();case"advisor":return advisorPage();case"reports":return reportsPage();case"tarot":return tarotPage();case"media":return mediaPage();case"house":return housePage();case"workouts":return workoutsPage();case"wishlist":return wishlistPage();case"courses":return coursesPage();case"tickets":return ticketsPage();case"year":return yearPage();case"stored":return storedPage();case"packing":return packingPage();case"attendance":return attendancePage();case"shiftSwaps":return shiftSwapsPage();case"storePrices":return storePricesPage();case"music":return musicPage();case"audiolibro":return audiolibroPage();case"games":return gamesPage();case"oposiciones":return oposicionesPage();case"gas":return gasPage();case"tv":return tvPage();default:return home()}}
+function modulePage(id){switch(id){case"calendar":return calendarPage();case"habits":return habitsPage();case"medicines":return medicinesPage();case"health":return healthPage();case"birthdays":return birthdaysPage();case"plants":return plantsPage();case"warranties":return warrantiesPage();case"ideas":return ideasPage();case"idDocuments":return idDocumentsPage();case"finance":return financePage();case"diary":return diaryPage();case"recuerdos":return recuerdosPage();case"shopping":return shoppingPage();case"classes":return classesPage();case"projects":return projectsPage();case"space":return spacePage();case"files":return filesPage();case"gallery":return galleryPage();case"sports":return sportsPage();case"lottery":return lotteryPage();case"shifts":return shiftsPage();case"places":return placesPage();case"saints":return saintsPage();case"advisor":return advisorPage();case"reports":return reportsPage();case"tarot":return tarotPage();case"media":return mediaPage();case"house":return housePage();case"workouts":return workoutsPage();case"wishlist":return wishlistPage();case"courses":return coursesPage();case"tickets":return ticketsPage();case"year":return yearPage();case"stored":return storedPage();case"packing":return packingPage();case"attendance":return attendancePage();case"shiftSwaps":return shiftSwapsPage();case"storePrices":return storePricesPage();case"music":return musicPage();case"audiolibro":return audiolibroPage();case"games":return gamesPage();case"oposiciones":return oposicionesPage();case"gas":return gasPage();case"tv":return tvPage();case"viaje158":return viajePage158();case"resumen158":return resumenMesPage158();default:return home()}}
 function searchResults(){
  const q=searchTerm.trim().toLowerCase();
  if(!q)return "<div class='empty'><b>Busca en toda tu información</b>Escribe un nombre, palabra, fecha, categoría o nota para encontrar coincidencias.</div>";
@@ -3065,8 +3522,8 @@ function searchResults(){
  const healthHtml=healthHits.map(item=>"<article class='card search-result'><div><span class='pill'>Salud</span><b>"+esc(healthEntryTitle(item))+"</b><small>"+esc([item.date?dateText(item.date):"",item.place||""].filter(Boolean).join(" · "))+"</small></div><button class='btn secondary' data-go='health'>Abrir</button></article>").join("");
  return moduleHtml||extraHtml||found.length||attachmentHits.length||lotteryHits.length||tarotHits.length||medHits.length||healthHits.length||birthdayHtml||plantHtml||idDocumentsHtml||warrantiesHtml||ideasHtml||inventoryHtml||recHtml?"<div class='search-results'>"+moduleHtml+recordHtml+extraHtml+medHtml+healthHtml+birthdayHtml+plantHtml+idDocumentsHtml+warrantiesHtml+ideasHtml+inventoryHtml+recHtml+attachmentHtml+lotteryHtml+tarotHtml+"</div>":empty("No hay coincidencias. Prueba con otra palabra.");
 }
-function searchPage(){return heading("Buscar en Mi Todo","Busca en cualquier apartado y en tus registros: todo se busca en este iPhone, nada sale del dispositivo. La bóveda y el interior de las cápsulas selladas no se buscan.") +"<section class='card'><label class='field'><span>Buscar en todos tus módulos</span><input class='search-input global-search' id='globalSearch' type='search' value='"+esc(searchTerm)+"' placeholder='¿Qué necesitas encontrar?' autocomplete='off'></label><div id='searchResults'>"+searchResults()+"</div></section>"}
-function trashPage(){const names={tasks:"Tarea",events:"Evento",habits:"Hábito",transactions:"Movimiento",budgets:"Presupuesto",diary:"Entrada del diario",memories:"Recuerdo",shopping:"Producto",meals:"Comida",recipes:"Receta",students:"Alumno",lessons:"Clase",projects:"Proyecto",documents:"Documento",sports:"Evento deportivo",shifts:"Turno",wellbeing:"Registro de bienestar",routines:"Rutina",pantry:"Producto de despensa",evaluations:"Evaluación",dietPlans:"Dieta o pauta"};const rows=records("trash");return heading("Papelera","Elementos eliminados de este dispositivo") +"<section class='card'><p class='muted'>Los elementos permanecen aquí hasta que los recuperes o los elimines definitivamente.</p>"+(rows.length?"<div class='list'>"+rows.map((r,i)=>"<article class='item'><div class='item-main'><b>"+esc(r.item?.title||"Elemento sin título")+"</b><small>"+esc(names[r.collection]||r.collection)+" · Eliminado "+esc(new Date(r.deletedAt).toLocaleDateString("es-ES"))+"</small></div><div class='item-controls'><button class='item-action' data-restore-trash='"+i+"'>Recuperar</button><button class='item-action' data-purge-trash='"+i+"'>Eliminar</button></div></article>").join("")+"</div><button class='btn secondary' data-action='empty-trash' style='margin-top:14px'>Vaciar papelera</button>":empty("La papelera está vacía."))+"</section>"}
+function searchPage(){return heading("Buscar en Mi Todo","Busca en cualquier apartado y en tus registros: todo se busca en este iPhone, nada sale del dispositivo. La bóveda y el interior de las cápsulas selladas no se buscan.") +searchHistoryHtml158()+"<section class='card'><label class='field'><span>Buscar en todos tus módulos</span><input class='search-input global-search' id='globalSearch' type='search' value='"+esc(searchTerm)+"' placeholder='¿Qué necesitas encontrar?' autocomplete='off'></label><div id='searchResults'>"+searchResults()+"</div></section>"}
+function trashPage(){const names={tasks:"Tarea",events:"Evento",habits:"Hábito",transactions:"Movimiento",budgets:"Presupuesto",diary:"Entrada del diario",memories:"Recuerdo",shopping:"Producto",meals:"Comida",recipes:"Receta",students:"Alumno",lessons:"Clase",projects:"Proyecto",documents:"Documento",sports:"Evento deportivo",shifts:"Turno",wellbeing:"Registro de bienestar",routines:"Rutina",pantry:"Producto de despensa",evaluations:"Evaluación",dietPlans:"Dieta o pauta"};const rows=records("trash");return heading("Papelera","Elementos eliminados de este dispositivo") +"<section class='card'><p class='muted'>Los elementos se guardan 30 días: recupéralos antes de que caduquen. Pasados 30 días se eliminan definitivamente de forma automática al abrir la app (con sus adjuntos), y el aviso se ve en pantalla. «Borrar todos los datos» también borra la papelera entera.</p>"+(rows.length?"<div class='list'>"+rows.map((r,i)=>"<article class='item'><div class='item-main'><b>"+esc(r.item?.title||"Elemento sin título")+"</b><small>"+esc(names[r.collection]||r.collection)+" · Eliminado "+esc(new Date(r.deletedAt).toLocaleDateString("es-ES"))+(trashDaysLeft158(r.deletedAt,today())===null?"":" · quedan "+Math.max(0,trashDaysLeft158(r.deletedAt,today()))+" días")+"</small></div><div class='item-controls'><button class='item-action' data-restore-trash='"+i+"'>Recuperar</button><button class='item-action' data-purge-trash='"+i+"'>Eliminar</button></div></article>").join("")+"</div><button class='btn secondary' data-action='empty-trash' style='margin-top:14px'>Vaciar papelera</button>":empty("La papelera está vacía."))+"</section>"}
 
 function lockPrivateVault(){vaultKey=null;vaultEntries=[];vaultEditId=null;vaultRevealed.clear();pendingVaultImport=null;vaultGenPassword="";vaultQrId=null}
 async function openPrivateVault(){try{const config=await MiDiaStorage.getPrivateVaultConfig();vaultConfigured=!!config?.keyEnvelope;lockPrivateVault();if(active==="modules")captureModulesDir();if(active!=="vault")vaultReturnTo=active;active="vault";nav();render()}catch(error){toast(error?.message||"No se pudo abrir la bóveda privada.")}}
@@ -3158,8 +3615,8 @@ function settingsPage(){
  const checkedNav=storedNav.length?storedNav:DEFAULT_BOTTOM_NAV;
  const bottomNavPanel='<section class="card bottom-nav-picker"><h3>Accesos de la barra inferior</h3><p class="muted">Elige hasta 4 accesos para la barra inferior. «Módulos» siempre está fijo y no se puede elegir.</p><p class="pin-status"><b id="bottomNavCount">'+checkedNav.length+' de 4 elegidos</b></p><div class="bottom-nav-options">'+modules.map(m=>'<label class="bottom-nav-option"><input type="checkbox" data-bottom-nav="'+m.id+'" '+(checkedNav.includes(m.id)?"checked":"")+'><span aria-hidden="true">'+moduleIcon(m)+'</span><span>'+esc(m.name)+'</span></label>').join("")+'</div><div class="toolbar"><button class="btn secondary" data-action="reset-bottom-nav">Restablecer accesos</button></div></section>';
  const textSizePanel=styleSettingsPanel();
- const pinReady=MiDiaSecurity.hasQuickPin(),timeout=Number(data.settings.lockTimeoutMinutes??5),backupDays=Number(data.settings.backupReminderDays??30),lastBackup=data.settings.lastBackupAt?new Date(data.settings.lastBackupAt):null,elapsed=lastBackup&&!Number.isNaN(lastBackup.getTime())?Math.max(0,Math.floor((Date.now()-lastBackup.getTime())/86400000)):null,backupDue=backupDays>0&&(elapsed===null||elapsed>=backupDays),backupStatus=elapsed===null?"Todavía no has confirmado ninguna copia.":("Última copia confirmada: "+dateText(data.settings.lastBackupAt.slice(0,10))+" · hace "+elapsed+" "+plural(elapsed,"día","días")+".");
- return heading("Ajustes y copias","Protege y recupera la información de esta instalación")+moduleOrderPanel+bottomNavPanel+textSizePanel+'<section class="card"><h3>Versión de la app</h3><p class="muted">Versión instalada en este dispositivo: '+esc(APP_BUILD)+'. Si hay una más reciente, la app te avisará al abrirla.</p><div class="toolbar"><button class="btn secondary" data-action="check-update">Comprobar actualización</button><button class="btn secondary" data-action="show-release-notes">Ver novedades de esta versión</button></div></section>'+
+ const pinReady=MiDiaSecurity.hasQuickPin(),timeout=Number(data.settings.lockTimeoutMinutes??5),backupDays=effectiveBackupReminderDays(data.settings.backupReminderDays),lastBackup=data.settings.lastBackupAt?new Date(data.settings.lastBackupAt):null,elapsed=lastBackup&&!Number.isNaN(lastBackup.getTime())?Math.max(0,Math.floor((Date.now()-lastBackup.getTime())/86400000)):null,backupDue=backupDays>0&&(elapsed===null||elapsed>=backupDays),backupStatus=elapsed===null?"Todavía no has confirmado ninguna copia.":("Última copia confirmada: "+dateText(data.settings.lastBackupAt.slice(0,10))+" · hace "+elapsed+" "+plural(elapsed,"día","días")+".");
+ return heading("Ajustes y copias","Protege y recupera la información de esta instalación")+moduleOrderPanel+bottomNavPanel+textSizePanel+funciones158Panel()+'<section class="card"><h3>Versión de la app</h3><p class="muted">Versión instalada en este dispositivo: '+esc(APP_BUILD)+'. Si hay una más reciente, la app te avisará al abrirla.</p><div class="toolbar"><button class="btn secondary" data-action="check-update">Comprobar actualización</button><button class="btn secondary" data-action="show-release-notes">Ver novedades de esta versión</button></div></section>'+
  '<div class="content-grid">'+
  '<section class="card"><h3>Copias de seguridad cifradas</h3><p class="muted">La copia incluye tus datos y archivos adjuntos. Se cifra con una contraseña que tendrás que recordar para restaurarla. No se envía a ningún servidor.</p><div class="toolbar"><button class="btn primary" data-action="backup">Crear copia cifrada</button><button class="btn secondary" data-action="restore">Restaurar copia</button><button class="btn secondary" data-action="print-report">Imprimir / Guardar PDF</button></div><small class="muted">Cada copia admite hasta 40 MB de archivos adjuntos para proteger la memoria del iPhone. Si tu biblioteca de Audiolibro supera ese tamaño, la copia se crea igualmente con todos tus datos y los adjuntos que quepan, declarando dentro del archivo qué PDF quedan fuera; nunca muere por la biblioteca. La restauración comprueba el espacio disponible antes de sustituir datos.</small></section>'+
  iphoneChecklistCard()+'<div id="autoSnapshotsRoot"></div><section class="card"><h3>Recordatorio de copias manuales</h3><p class="muted">Mi Todo guarda instantáneas cifradas automáticas dentro de la propia app (abajo puedes verlas y compartirlas a Archivos con un toque). La copia cifrada manual sigue siendo la que te protege si pierdes el móvil: te avisará dentro de la aplicación cuando toque crearla y guardarla.</p><p class="pin-status"><b>'+(backupDue?'Conviene crear una copia ahora':backupStatus)+'</b></p><div class="field"><label for="backupReminderDays">Recordarme cada</label><select id="backupReminderDays"><option value="0" '+(backupDays===0?'selected':'')+'>No mostrar recordatorio</option><option value="7" '+(backupDays===7?'selected':'')+'>7 días</option><option value="14" '+(backupDays===14?'selected':'')+'>14 días</option><option value="30" '+(backupDays===30?'selected':'')+'>30 días</option><option value="60" '+(backupDays===60?'selected':'')+'>60 días</option><option value="90" '+(backupDays===90?'selected':'')+'>90 días</option></select></div><div class="toolbar"><button class="btn secondary" data-action="save-backup-reminder">Guardar recordatorio</button></div><small class="muted">La fecha solo se actualiza cuando confirmas que has comprobado que el archivo descargado está guardado en Archivos.</small><p class="muted">Aparte, Inicio avisa si pasan más de 7 días sin compartir una instantánea a Archivos (aviso descartable, distinto de este recordatorio de copia manual). '+(data.settings.lastSnapshotSharedAt?'Última instantánea compartida: '+esc(dateText(String(data.settings.lastSnapshotSharedAt).slice(0,10)))+'.':'Todavía no consta ninguna instantánea compartida a Archivos.')+' iOS no permite saber si en la hoja de compartir elegiste Archivos: se registra la compartición completada.</p></section>'+
@@ -3800,17 +4257,17 @@ function clearPrivateViews(){try{if(typeof window!=="undefined"&&window.MiDiaSec
 function requireMasterUnlock(){if(appLocked&&document.getElementById("securityGate")?.hidden===false)return;appLocked=true;if(autoSnapshotScheduler)autoSnapshotScheduler.cancel();clearPrivateViews();MiDiaSecurity.lock();dataKey=null;data=defaults();const view=document.getElementById("view");if(view)view.replaceChildren();appLocked=false;startApp()}
 function showSessionLock(){
  if(appLocked||!dataKey)return;
- if(!MiDiaSecurity.hasQuickPin()){requireMasterUnlock();return}
+ if(!MiDiaSecurity.hasQuickPin()&&!data.settings.faceIdCredentialId){requireMasterUnlock();return}
  appLocked=true;if(autoSnapshotScheduler)autoSnapshotScheduler.cancel();clearPrivateViews();
  const node=document.getElementById("sessionLockGate");node.hidden=false;
- node.innerHTML='<section class="security-panel" role="dialog" aria-modal="true" aria-labelledby="sessionLockTitle"><div class="security-mark">m</div><p class="eyebrow">MI TODO · SESIÓN BLOQUEADA</p><h1 id="sessionLockTitle">Vuelve a tu espacio</h1><p class="security-copy">Introduce tu PIN para continuar. La contraseña maestra volverá a ser necesaria si se pierde esta sesión.</p><form id="quickPinForm" autocomplete="off" novalidate><label class="security-field"><span>PIN rápido</span><input id="quickPinEntry" type="password" inputmode="numeric" maxlength="6" required autocomplete="off"></label><p id="quickPinError" class="security-error" hidden></p><button class="btn primary security-submit" type="submit">Desbloquear</button></form><button class="btn secondary" type="button" data-action="master-unlock" style="width:100%;margin-top:10px">Volver a la portada · clave maestra</button></section>';
+ node.innerHTML='<section class="security-panel" role="dialog" aria-modal="true" aria-labelledby="sessionLockTitle"><div class="security-mark">m</div><p class="eyebrow">MI TODO · SESIÓN BLOQUEADA</p><h1 id="sessionLockTitle">Vuelve a tu espacio</h1><p class="security-copy">Desbloquea con Face ID o tu PIN. La contraseña maestra siempre funciona como alternativa y será necesaria si se pierde esta sesión.</p><form id="quickPinForm" autocomplete="off" novalidate><label class="security-field"><span>PIN rápido</span><input id="quickPinEntry" type="password" inputmode="numeric" maxlength="6" required autocomplete="off"></label><p id="quickPinError" class="security-error" hidden></p><button class="btn primary security-submit" type="submit">Desbloquear</button></form>'+(data.settings.faceIdCredentialId?'<button class="btn primary" type="button" id="faceIdUnlock158" style="width:100%;margin-top:10px">😀 Desbloquear con Face ID</button><p id="faceIdError158" class="security-error" hidden></p>':"")+'<button class="btn secondary" type="button" data-action="master-unlock" style="width:100%;margin-top:10px">Volver a la portada · clave maestra</button></section>';
  document.getElementById("quickPinForm").addEventListener("submit",async event=>{
   event.preventDefault();const input=document.getElementById("quickPinEntry"),error=document.getElementById("quickPinError"),button=event.currentTarget.querySelector("button[type=submit]");button.disabled=true;
   try{const result=await MiDiaSecurity.verifyQuickPin(input.value);if(result.ok){node.hidden=true;node.replaceChildren();appLocked=false;lastActivity=Date.now();render();return}error.hidden=false;error.textContent=result.retryAfter?"Demasiados intentos. Espera "+result.retryAfter+" segundos.":"PIN incorrecto. Comprueba las cifras e inténtalo de nuevo.";input.value="";input.focus()}
   catch(err){error.hidden=false;error.textContent=err.message||"No se pudo comprobar el PIN."}
   finally{button.disabled=false}
  });
- document.getElementById("quickPinEntry")?.focus();
+ const faceBtn=document.getElementById("faceIdUnlock158");if(faceBtn)faceBtn.addEventListener("click",async()=>{faceBtn.disabled=true;const err=document.getElementById("faceIdError158");try{await unlockWithFaceId158();node.hidden=true;node.replaceChildren();appLocked=false;lastActivity=Date.now();render()}catch(error){if(err){err.hidden=false;err.textContent="Face ID no ha desbloqueado: "+(error&&error.name==="NotAllowedError"?"cancelado o no permitido en este contexto":(error&&error.message||"error desconocido"))+". Usa tu PIN o la contraseña maestra."}faceBtn.disabled=false}});document.getElementById("quickPinEntry")?.focus();
 }
 
 async function enableReminders(){
@@ -3936,7 +4393,7 @@ async function addMatchToAgenda(matchId){const m=findMatch(matchId);if(!m){toast
 function showEventInAgenda(ev){if(!ev){toast("No se encontró el evento.");return}closeDetailDialog();calendarDate=new Date(ev.date+"T12:00:00");calendarMode="day";setActive("calendar").then(moved=>{if(!moved||active!=="calendar")return;highlightedEventId=ev.id;render();const el=document.querySelector("[data-event-highlight]");if(el)el.scrollIntoView({block:"center",behavior:"smooth"})})}
 function openEventDetail(eventId){const x=records("events").find(e=>e.id===eventId);if(!x){toast("No se encontró el evento.");return}const linked=x.matchId?findMatch(x.matchId):null;const rows=[["Fecha",esc(x.date?dateText(x.date):"Fecha por confirmar")],["Hora",esc([formatTime24(x.time),formatTime24(x.endTime)].filter(Boolean).join(" – ")||"Sin hora")],["Categoría",esc(x.category||"")],["Lugar",esc(x.place||"")],["Notas",esc(x.notes||"")],["Partido vinculado",linked?esc(matchTitle(linked)):(x.matchId?"Partido guardado en Deportes":"")]];detailDialogContext={kind:"event",id:x.id};const actions='<button type="button" class="btn primary" data-event-view-agenda="'+esc(x.id)+'">Ver en Agenda</button>'+(linked?'<button type="button" class="btn secondary" data-event-view-match="'+esc(x.matchId)+'">Ver partido</button>':"")+'<button type="button" class="btn secondary" data-event-edit="'+esc(x.id)+'">Editar</button><button type="button" class="btn secondary" data-detail-close>Cerrar</button>';openDetailDialog(x.title,detailRows(rows),actions)}
 
-async function removeItem(k,id){const col=collections[k]||k;const a=records(col),x=a.find(z=>z.id===id);if(!x){toast("No se encontró el elemento. Es posible que ya se hubiera eliminado.");return false}const ok=await confirmDialog("¿Mover este elemento a la papelera? Podrás recuperarlo desde la papelera o eliminarlo definitivamente allí.","Eliminar elemento");if(!ok)return false;const previousTrash=data.trash.slice();data.trash.push({collection:col,item:x,deletedAt:new Date().toISOString()});data[col]=a.filter(z=>z.id!==id);if(!await save()){data[col]=a;data.trash=previousTrash;toast("No se pudo guardar el cambio. El elemento y sus adjuntos siguen conservados.");return false}render();toast("Elemento eliminado.");return true}
+async function removeItem(k,id){const col=collections[k]||k;const a=records(col),x=a.find(z=>z.id===id);if(!x){toast("No se encontró el elemento. Es posible que ya se hubiera eliminado.");return false}const ok=await confirmDialog("¿Mover este elemento a la papelera? Podrás recuperarlo durante 30 días; después se eliminará definitivamente de forma automática.","Eliminar elemento");if(!ok)return false;const previousTrash=data.trash.slice();data.trash.push({collection:col,item:x,deletedAt:new Date().toISOString()});data[col]=a.filter(z=>z.id!==id);if(!await save()){data[col]=a;data.trash=previousTrash;toast("No se pudo guardar el cambio. El elemento y sus adjuntos siguen conservados.");return false}render();toast("Elemento eliminado.");return true}
 /* Claves propias en localStorage (test.101, A-12): la copia antigua sin
    cifrar (midia20_data), los tipos de cambio (mi-dia-currency-rates-v1)
    y las mejores puntuaciones de los juegos (mi-dia-memory-best,
@@ -4858,6 +5315,15 @@ function advisorNextTip(){
    reales de la versión nueva. Se guarda la última versión vista en local. */
 let releaseNotesOpen=false;
 const RELEASE_NOTES=[
+ "💾 Recordatorio semanal de copia cifrada: si pasan más de 7 días sin copia confirmada, Inicio y Ajustes te avisan; la fecha se registra al hacerla y nada se sube a ningún sitio.",
+ "📄 Exportar en PDF por apartados desde Ajustes → 🧰 Funciones nuevas: generado en tu dispositivo, con aviso de exportación en claro y guardado en Archivos con tu confirmación (límite de iOS). La Bóveda y las contraseñas nunca se exportan.",
+ "🎯 Modo sin distracciones para estudiar (Inicio → 🎯 Estudiar): pantalla limpia con temporizador, tema y preguntas, sin avisos hasta salir; la sesión queda registrada para tu resumen del mes.",
+ "🎤 Atajos de voz (Inicio → 🎤 Voz): «añade tarea…», «abre medicinas», «busca…», con aviso de privacidad previo y alternativa escrita; si Safari no ofrece reconocimiento, se declara sin fingir.",
+ "🕘 Historial de búsqueda y recientes en el buscador, guardados cifrados en tu iPhone y borrables con un toque.",
+ "🗑️ Papelera con recuperación durante 30 días: cada elemento enseña los días que le quedan y al caducar se elimina definitivamente al abrir la app, con aviso visible. «Borrar todos los datos» sigue borrando todo, papelera incluida.",
+ "😀 Face ID en Ajustes → 🧰 Funciones nuevas: desbloquea la sesión tras el bloqueo por inactividad si iOS lo permite en la PWA; al abrir desde cero sigue la contraseña maestra, que siempre funciona. Si no está disponible, se declara.",
+ "✈️ Modo viaje (Inicio → ✈️ Viaje): agenda, maleta, documentos y gastos de tu viaje en una sola vista.",
+ "📅 Resumen del mes en Inicio y en 📅 Mi mes: gastos, hábitos, estudio y recuerdos solo con tus datos locales reales; sin datos, se dice.",
  "🎨 Nuevos temas de colores en Ajustes → 🎨 Estilo y accesibilidad: oscuro total, papel, bosque y atardecer, además del clásico cálido; combinan con claro/oscuro y con tu color principal, con referencias de oposiciones legibles en todos.",
  "🌙 Modo noche automático según la hora (configurable, por defecto 22:00–07:00), con claro/oscuro manual siempre disponible.",
  "🔠 Letra fina a elegir (100–140 %) y botón «Letra grande» de un toque en Inicio; ningún texto baja de 11 px y los campos se quedan a 16 px o más.",
@@ -5290,7 +5756,7 @@ function advisorTipCard(){
 }
 function advisorSelfChecks(r){
  const issues=[];
- if(globalThis.MiDiaBackup97){var _bs=globalThis.MiDiaBackup97.backupWarningStatus({lastBackupAt:data.settings.lastBackupAt,hasData:globalThis.MiDiaBackup97.hasUserData(data),todayIso:today(),reminderDays:Number(data.settings.backupReminderDays??30)});var _bi=globalThis.MiDiaBackup97.advisorBackupWarning(_bs);if(_bi)issues.push(_bi);}else if(r.backupDue)issues.push({key:"backup",title:"La copia de seguridad está desactualizada",text:r.backupElapsed===null?"Aún no has confirmado ninguna copia cifrada de tus datos. Si pierdes el móvil o se borra la app, no podrías recuperarlos.":"Han pasado "+r.backupElapsed+" días desde tu última copia cifrada. Haz una copia nueva para no perder tus datos.",action:"backup",actionLabel:"Crear copia cifrada"});
+ if(globalThis.MiDiaBackup97){var _bs=globalThis.MiDiaBackup97.backupWarningStatus({lastBackupAt:data.settings.lastBackupAt,hasData:globalThis.MiDiaBackup97.hasUserData(data),todayIso:today(),reminderDays:effectiveBackupReminderDays(data.settings.backupReminderDays)});var _bi=globalThis.MiDiaBackup97.advisorBackupWarning(_bs);if(_bi)issues.push(_bi);}else if(r.backupDue)issues.push({key:"backup",title:"La copia de seguridad está desactualizada",text:r.backupElapsed===null?"Aún no has confirmado ninguna copia cifrada de tus datos. Si pierdes el móvil o se borra la app, no podrías recuperarlos.":"Han pasado "+r.backupElapsed+" días desde tu última copia cifrada. Haz una copia nueva para no perder tus datos.",action:"backup",actionLabel:"Crear copia cifrada"});
  if(r.duplicates.length){const n=r.duplicates.reduce((s,g)=>s+g.length-1,0);issues.push({key:"duplicates",title:"Hay tareas repetidas",text:"Tienes "+n+" "+plural(n,"tarea repetida","tareas repetidas")+" con el mismo nombre y la misma fecha. Puede que se hayan creado dos veces sin querer.",fix:"duplicates",fixLabel:"Mover duplicados a la papelera",go:"calendar",goLabel:"Revisar en Calendario"})}
  const orphans=r.orphanHabits.length+r.orphanRoutines.length;
  if(orphans)issues.push({key:"orphans",title:"Hay marcas de hábitos que ya no existen",text:orphans+" "+plural(orphans,"marca guardada","marcas guardadas")+" pertenecen a hábitos o rutinas que se borraron. No afectan a tus datos actuales, pero conviene limpiarlas.",fix:"orphans",fixLabel:"Limpiar marcas"});
@@ -5599,7 +6065,7 @@ const ts=e.target.closest("[data-task-step]");if(ts){const parts=ts.dataset.task
 const tsd=e.target.closest("[data-task-step-del]");if(tsd){const parts=tsd.dataset.taskStepDel.split(":");const t=records("tasks").find(z=>z.id===parts[0]);if(t&&await confirmDialog("¿Quitar este paso de la tarea?","Quitar paso")){t.steps=removeTaskStep(t,Number(parts[1]));await save();render()}return}
 const rs=e.target.closest("[data-recipe-shop]");if(rs){await addRecipeToShopping(rs.dataset.recipeShop);return}const ds=e.target.closest("[data-diet-shop]");if(ds){await addDietToShopping(ds.dataset.dietShop);return}
 const sn=e.target.closest("[data-save-news]");if(sn){const parts=sn.dataset.saveNews.split(":").map(Number);const cache=data.settings.newsCache;const item=cache&&cache.sections&&cache.sections[parts[0]]&&cache.sections[parts[0]].items&&cache.sections[parts[0]].items[parts[1]];if(!item){toast("No se encontró la noticia.");return}const before=(data.savedNews||[]).length;data.savedNews=savedNewsAdd(data.savedNews||[],item);if(data.savedNews.length===before){toast("Esta noticia ya está guardada.");return}if(!await save()){data.savedNews=(data.savedNews||[]).slice(0,before);toast("No se pudo guardar la noticia.");return}render();toast("Noticia guardada para después.");return}
-const usn=e.target.closest("[data-unsave-news]");if(usn){if(!(await confirmDialog("¿Quitar esta noticia de las guardadas?","Quitar noticia guardada")))return;data.savedNews=savedNewsRemove(data.savedNews||[],usn.dataset.unsaveNews);if(!await save()){toast("No se pudo quitar la noticia.");return}render();toast("Noticia quitada de las guardadas.");return}const rt=e.target.closest("[data-routine]");if(rt){const id=rt.dataset.routine;data.routineChecks=data.routineChecks||{};data.routineChecks[id]=data.routineChecks[id]||{};data.routineChecks[id][today()]=!data.routineChecks[id][today()];await save();render();return}const recBtn=e.target.closest("[data-rec-action]");if(recBtn){await handleRecAction(recBtn.dataset.recAction,recBtn.dataset.id,recBtn);return}const simpleBtn=e.target.closest("[data-simple-action]");if(simpleBtn){const cfg=SIMPLE_CFGS[simpleBtn.dataset.module];if(cfg)await handleSimpleAction(cfg,simpleBtn.dataset.simpleAction,simpleBtn.dataset.id,simpleBtn);return}const medBtn=e.target.closest("[data-med-action]");if(medBtn){await handleMedicineAction(medBtn.dataset.medAction,medBtn.dataset.id,medBtn.dataset.time);return}const healthBtn=e.target.closest("[data-health-action]");if(healthBtn){await handleHealthAction(healthBtn.dataset.healthAction,healthBtn.dataset.id);return}const hb=e.target.closest("[data-habit]");if(hb){const id=hb.dataset.habit;data.habitChecks[id]=data.habitChecks[id]||{};data.habitChecks[id][today()]=!data.habitChecks[id][today()];await save();if(data.habitChecks[id][today()])playCompleteSound();render();return}const mode=e.target.closest("[data-calendar-mode]");if(mode){highlightedEventId=null;calendarMode=mode.dataset.calendarMode;render();return}const shiftDate=e.target.closest("[data-date-shift]");if(shiftDate){openForm("shifts");const field=document.querySelector('#itemForm [name="date"]');if(field)field.value=shiftDate.dataset.date;return}const dateEvent=e.target.closest("[data-date-event]");if(dateEvent){openForm("events");const dateField=document.querySelector('#itemForm [name="date"]');if(dateField)dateField.value=dateEvent.dataset.date;return}const dt=e.target.closest("[data-date]");if(dt){highlightedEventId=null;calendarDate=new Date(dt.dataset.date+"T12:00:00");calendarMode="day";render();return}const md=e.target.closest("[data-match-detail]");if(md){if(e.target.closest("a,button,details,summary,input,select,textarea"))return;openMatchDetail(md.dataset.matchDetail);return}const ed2=e.target.closest("[data-event-detail]");if(ed2){if(e.target.closest("a,button,input,select,textarea"))return;openEventDetail(ed2.dataset.eventDetail);return}const dc=e.target.closest("[data-detail-close]");if(dc){closeDetailDialog();return}const maa=e.target.closest("[data-match-add-agenda]");if(maa){await addMatchToAgenda(maa.dataset.matchAddAgenda);return}const mvs=e.target.closest("[data-match-view-sports]");if(mvs){closeDetailDialog();setActive("sports");toast("Partido en Deportes.");return}const mva=e.target.closest("[data-match-view-agenda]");if(mva){const ev=linkedEventForMatch(records("events"),mva.dataset.matchViewAgenda);if(ev)showEventInAgenda(ev);else toast("No se encontró el evento vinculado en la Agenda.");return}const eva=e.target.closest("[data-event-view-agenda]");if(eva){const ev=records("events").find(x=>x.id===eva.dataset.eventViewAgenda);if(ev)showEventInAgenda(ev);else toast("No se encontró el evento.");return}const eed=e.target.closest("[data-event-edit]");if(eed){closeDetailDialog();openForm("events",eed.dataset.eventEdit);return}const evm=e.target.closest("[data-event-view-match]");if(evm){openMatchDetail(evm.dataset.eventViewMatch);return}const lm=e.target.closest("[data-list-more]");if(lm){listVisibleCounts[lm.dataset.listMore]=(listVisibleCounts[lm.dataset.listMore]||50)+50;render();return}const ago=e.target.closest("[data-advisor-go]");if(ago&&!e.target.closest("button,a,input,select,textarea")){const target=ago.dataset.advisorGo;await setActive("advisor");const node=document.getElementById(target==="alerts"?"advisorAlerts":"advisorSuggestions");if(node)node.scrollIntoView({behavior:"smooth",block:"start"});return}const a=e.target.closest("[data-action]");if(!a)return;if(active==="vault"){lockPrivateVault();active="space";nav();render()}if(active==="diary"&&a.dataset.action!=="toggle-voice-recording"&&voiceRecorder){if(!(await confirmDialog("Hay una grabación de voz en curso. Si continúas, la grabación se descartará. ¿Quieres descartarla?","Grabación de voz en curso","Sí, descartar")))return;discardVoiceRecording()}switch(a.dataset.action){case"toggle-voice-recording":await toggleVoiceRecording();break;case"add-gallery-media":document.getElementById("galleryMediaPicker")?.click();break;case"gallery-more":galleryVisibleCount+=60;renderMemoryGallery();break;case"attachment-library-more":attachmentLibraryVisibleCount+=60;renderAttachmentLibrary();break;case"global-add":{const panel=document.getElementById("globalQuickAdd");if(panel)panel.hidden=!panel.hidden;break}case"global-add-close":{const panel=document.getElementById("globalQuickAdd");if(panel)panel.hidden=true;break}case"home":setActive("home");break;case"go-back":await goBack();break;case"profile":setActive("space");break;case"reset-module-order":{const previous=data.settings.moduleOrder;delete data.settings.moduleOrder;if(!await save()){data.settings.moduleOrder=previous;toast("No se pudo restablecer el orden.");break}nav();render();toast("Orden original restablecido.");break}case"toggle-large-text":{const prevScale=data.settings.textScale,prevSize=data.settings.textSize,largeOn=textScaleNormalize(prevScale,prevSize)>=120;data.settings.textScale=largeOn?100:130;data.settings.textSize=largeOn?"normal":"large";applyTextSize();if(!await save()){data.settings.textScale=prevScale;data.settings.textSize=prevSize;applyTextSize();toast("No se pudo cambiar el tamaño de letra.");break}render();toast(largeOn?"Letra normal (100 %).":"🔠 Letra grande activada (130 %). Ajuste fino en Ajustes.");break}case"reset-module-icon":{const prev={...(data.settings.moduleIcons||{})};const next={...moduleIconsNormalize(prev,modules.map(m=>m.id))};delete next[iconPickerModuleId];data.settings.moduleIcons=next;if(!await save()){data.settings.moduleIcons=prev;toast("No se pudo restablecer el icono.");break}nav();render();toast("Icono restablecido al de siempre.");break}case"reset-all-module-icons":{const prev={...(data.settings.moduleIcons||{})};data.settings.moduleIcons={};if(!await save()){data.settings.moduleIcons=prev;toast("No se pudieron restablecer los iconos.");break}nav();render();toast("Todos los iconos restablecidos.");break}case"reset-home-blocks":{const prevOrder=data.settings.homeBlockOrder,prevHidden=data.settings.homeBlocksHidden;data.settings.homeBlockOrder=null;data.settings.homeBlocksHidden=[];if(!await save()){data.settings.homeBlockOrder=prevOrder;data.settings.homeBlocksHidden=prevHidden;toast("No se pudo restablecer Inicio.");break}render();toast("Inicio restablecido.");break}case"reset-bottom-nav":{const previous=data.settings.bottomNav;data.settings.bottomNav=DEFAULT_BOTTOM_NAV.slice();if(!await save()){data.settings.bottomNav=previous;toast("No se pudieron restablecer los accesos.");break}nav();render();toast("Accesos restablecidos.");break}case"share-tell-day":{if(!(await confirmPlainExport("el resumen de tu día"))){toast("Compartir cancelado. No se ha enviado nada.");break}const text=advisorTellMyDay();let shared=false;if(navigator.share){try{await navigator.share({title:"Mi día",text:text});shared=true;toast("Compartido.")}catch(error){if(error&&error.name==="AbortError")break}}if(!shared){try{if(!navigator.clipboard||!navigator.clipboard.writeText)throw new Error("el portapapeles no está disponible en este navegador");await navigator.clipboard.writeText(text);toast("Copiado al portapapeles.")}catch(error){toast("No se pudo compartir ni copiar: "+(error&&error.message||"error desconocido")+".")}}break}case"all-modules":setActive("modules");break;case"settings":await setActive("settings");break;case"open-private-vault":await openPrivateVault();break;case"search":await setActive("search");if(active==="search")document.getElementById("globalSearch")?.focus();break;case"trash":await setActive("trash");break;case"empty-trash":if(await confirmDialog("¿Eliminar definitivamente todos los elementos y sus archivos adjuntos de la papelera?","Vaciar la papelera")){try{const result=await purgeAllTrash();render();toast(result.failed?"Papelera vaciada; "+result.failed+" "+plural(result.failed,"elemento","elementos")+" conservan adjuntos que no se pudieron limpiar.":"Papelera vaciada y archivos adjuntos eliminados.")}catch(error){toast(error?.message||"No se pudo vaciar la papelera.")}}break;case"theme":if(normalizeColorTheme(data.settings.colorTheme)==="oscuro-total"){toast("Estás en «Oscuro total»: cambia el tema de colores en Ajustes → 🎨 Estilo y accesibilidad.");break}data.settings.theme=themeIsDark()?"light":"dark";applyTheme();await save();toast(data.settings.theme==="dark"?"Tema oscuro activado. Para seguir al sistema, elígelo en Mi espacio.":"Tema claro activado. Para seguir al sistema, elígelo en Mi espacio.");break;case"close-modal":closeModal();break;case"save-pin":{const pin=document.getElementById("quickPinNew")?.value||"",confirmPin=document.getElementById("quickPinConfirm")?.value||"";if(pin!==confirmPin){toast("Los dos PIN no coinciden.");break}try{await MiDiaSecurity.configureQuickPin(pin);document.getElementById("quickPinNew").value="";document.getElementById("quickPinConfirm").value="";toast("PIN configurado para esta sesión.");render()}catch(error){toast(error.message||"No se pudo configurar el PIN.")}break}case"clear-pin":MiDiaSecurity.clearQuickPin();render();toast("PIN eliminado de esta sesión.");break;case"save-lock-timeout":{const value=Number(document.getElementById("lockTimeout")?.value);if(![0,1,5,10,15].includes(value)){toast("Selecciona un tiempo válido.");break}data.settings.lockTimeoutMinutes=value;await save();lastActivity=Date.now();render();toast(value?"Bloqueo automático actualizado.":"Bloqueo automático desactivado.");break}case"lock-now":showSessionLock();break;case"master-unlock":requireMasterUnlock();break;case"quarantine":await showQuarantine();break;
+const usn=e.target.closest("[data-unsave-news]");if(usn){if(!(await confirmDialog("¿Quitar esta noticia de las guardadas?","Quitar noticia guardada")))return;data.savedNews=savedNewsRemove(data.savedNews||[],usn.dataset.unsaveNews);if(!await save()){toast("No se pudo quitar la noticia.");return}render();toast("Noticia quitada de las guardadas.");return}const rt=e.target.closest("[data-routine]");if(rt){const id=rt.dataset.routine;data.routineChecks=data.routineChecks||{};data.routineChecks[id]=data.routineChecks[id]||{};data.routineChecks[id][today()]=!data.routineChecks[id][today()];await save();render();return}const recBtn=e.target.closest("[data-rec-action]");if(recBtn){await handleRecAction(recBtn.dataset.recAction,recBtn.dataset.id,recBtn);return}const simpleBtn=e.target.closest("[data-simple-action]");if(simpleBtn){const cfg=SIMPLE_CFGS[simpleBtn.dataset.module];if(cfg)await handleSimpleAction(cfg,simpleBtn.dataset.simpleAction,simpleBtn.dataset.id,simpleBtn);return}const medBtn=e.target.closest("[data-med-action]");if(medBtn){await handleMedicineAction(medBtn.dataset.medAction,medBtn.dataset.id,medBtn.dataset.time);return}const healthBtn=e.target.closest("[data-health-action]");if(healthBtn){await handleHealthAction(healthBtn.dataset.healthAction,healthBtn.dataset.id);return}const hb=e.target.closest("[data-habit]");if(hb){const id=hb.dataset.habit;data.habitChecks[id]=data.habitChecks[id]||{};data.habitChecks[id][today()]=!data.habitChecks[id][today()];await save();if(data.habitChecks[id][today()])playCompleteSound();render();return}const mode=e.target.closest("[data-calendar-mode]");if(mode){highlightedEventId=null;calendarMode=mode.dataset.calendarMode;render();return}const shiftDate=e.target.closest("[data-date-shift]");if(shiftDate){openForm("shifts");const field=document.querySelector('#itemForm [name="date"]');if(field)field.value=shiftDate.dataset.date;return}const dateEvent=e.target.closest("[data-date-event]");if(dateEvent){openForm("events");const dateField=document.querySelector('#itemForm [name="date"]');if(dateField)dateField.value=dateEvent.dataset.date;return}const dt=e.target.closest("[data-date]");if(dt){highlightedEventId=null;calendarDate=new Date(dt.dataset.date+"T12:00:00");calendarMode="day";render();return}const md=e.target.closest("[data-match-detail]");if(md){if(e.target.closest("a,button,details,summary,input,select,textarea"))return;openMatchDetail(md.dataset.matchDetail);return}const ed2=e.target.closest("[data-event-detail]");if(ed2){if(e.target.closest("a,button,input,select,textarea"))return;openEventDetail(ed2.dataset.eventDetail);return}const dc=e.target.closest("[data-detail-close]");if(dc){closeDetailDialog();return}const maa=e.target.closest("[data-match-add-agenda]");if(maa){await addMatchToAgenda(maa.dataset.matchAddAgenda);return}const mvs=e.target.closest("[data-match-view-sports]");if(mvs){closeDetailDialog();setActive("sports");toast("Partido en Deportes.");return}const mva=e.target.closest("[data-match-view-agenda]");if(mva){const ev=linkedEventForMatch(records("events"),mva.dataset.matchViewAgenda);if(ev)showEventInAgenda(ev);else toast("No se encontró el evento vinculado en la Agenda.");return}const eva=e.target.closest("[data-event-view-agenda]");if(eva){const ev=records("events").find(x=>x.id===eva.dataset.eventViewAgenda);if(ev)showEventInAgenda(ev);else toast("No se encontró el evento.");return}const eed=e.target.closest("[data-event-edit]");if(eed){closeDetailDialog();openForm("events",eed.dataset.eventEdit);return}const evm=e.target.closest("[data-event-view-match]");if(evm){openMatchDetail(evm.dataset.eventViewMatch);return}const lm=e.target.closest("[data-list-more]");if(lm){listVisibleCounts[lm.dataset.listMore]=(listVisibleCounts[lm.dataset.listMore]||50)+50;render();return}const ago=e.target.closest("[data-advisor-go]");if(ago&&!e.target.closest("button,a,input,select,textarea")){const target=ago.dataset.advisorGo;await setActive("advisor");const node=document.getElementById(target==="alerts"?"advisorAlerts":"advisorSuggestions");if(node)node.scrollIntoView({behavior:"smooth",block:"start"});return}const a=e.target.closest("[data-action]");if(!a)return;if(active==="vault"){lockPrivateVault();active="space";nav();render()}if(active==="diary"&&a.dataset.action!=="toggle-voice-recording"&&voiceRecorder){if(!(await confirmDialog("Hay una grabación de voz en curso. Si continúas, la grabación se descartará. ¿Quieres descartarla?","Grabación de voz en curso","Sí, descartar")))return;discardVoiceRecording()}switch(a.dataset.action){case"toggle-voice-recording":await toggleVoiceRecording();break;case"add-gallery-media":document.getElementById("galleryMediaPicker")?.click();break;case"gallery-more":galleryVisibleCount+=60;renderMemoryGallery();break;case"attachment-library-more":attachmentLibraryVisibleCount+=60;renderAttachmentLibrary();break;case"global-add":{const panel=document.getElementById("globalQuickAdd");if(panel)panel.hidden=!panel.hidden;break}case"global-add-close":{const panel=document.getElementById("globalQuickAdd");if(panel)panel.hidden=true;break}case"home":setActive("home");break;case"go-back":await goBack();break;case"profile":setActive("space");break;case"reset-module-order":{const previous=data.settings.moduleOrder;delete data.settings.moduleOrder;if(!await save()){data.settings.moduleOrder=previous;toast("No se pudo restablecer el orden.");break}nav();render();toast("Orden original restablecido.");break}case"toggle-large-text":{const prevScale=data.settings.textScale,prevSize=data.settings.textSize,largeOn=textScaleNormalize(prevScale,prevSize)>=120;data.settings.textScale=largeOn?100:130;data.settings.textSize=largeOn?"normal":"large";applyTextSize();if(!await save()){data.settings.textScale=prevScale;data.settings.textSize=prevSize;applyTextSize();toast("No se pudo cambiar el tamaño de letra.");break}render();toast(largeOn?"Letra normal (100 %).":"🔠 Letra grande activada (130 %). Ajuste fino en Ajustes.");break}case"reset-module-icon":{const prev={...(data.settings.moduleIcons||{})};const next={...moduleIconsNormalize(prev,modules.map(m=>m.id))};delete next[iconPickerModuleId];data.settings.moduleIcons=next;if(!await save()){data.settings.moduleIcons=prev;toast("No se pudo restablecer el icono.");break}nav();render();toast("Icono restablecido al de siempre.");break}case"reset-all-module-icons":{const prev={...(data.settings.moduleIcons||{})};data.settings.moduleIcons={};if(!await save()){data.settings.moduleIcons=prev;toast("No se pudieron restablecer los iconos.");break}nav();render();toast("Todos los iconos restablecidos.");break}case"reset-home-blocks":{const prevOrder=data.settings.homeBlockOrder,prevHidden=data.settings.homeBlocksHidden;data.settings.homeBlockOrder=null;data.settings.homeBlocksHidden=[];if(!await save()){data.settings.homeBlockOrder=prevOrder;data.settings.homeBlocksHidden=prevHidden;toast("No se pudo restablecer Inicio.");break}render();toast("Inicio restablecido.");break}case"reset-bottom-nav":{const previous=data.settings.bottomNav;data.settings.bottomNav=DEFAULT_BOTTOM_NAV.slice();if(!await save()){data.settings.bottomNav=previous;toast("No se pudieron restablecer los accesos.");break}nav();render();toast("Accesos restablecidos.");break}case"share-tell-day":{if(!(await confirmPlainExport("el resumen de tu día"))){toast("Compartir cancelado. No se ha enviado nada.");break}const text=advisorTellMyDay();let shared=false;if(navigator.share){try{await navigator.share({title:"Mi día",text:text});shared=true;toast("Compartido.")}catch(error){if(error&&error.name==="AbortError")break}}if(!shared){try{if(!navigator.clipboard||!navigator.clipboard.writeText)throw new Error("el portapapeles no está disponible en este navegador");await navigator.clipboard.writeText(text);toast("Copiado al portapapeles.")}catch(error){toast("No se pudo compartir ni copiar: "+(error&&error.message||"error desconocido")+".")}}break}case"all-modules":setActive("modules");break;case"settings":await setActive("settings");break;case"open-private-vault":await openPrivateVault();break;case"search":await setActive("search");if(active==="search")document.getElementById("globalSearch")?.focus();break;case"trash":await setActive("trash");break;case"empty-trash":if(await confirmDialog("¿Eliminar definitivamente todos los elementos y sus archivos adjuntos de la papelera?","Vaciar la papelera")){try{const result=await purgeAllTrash();render();toast(result.failed?"Papelera vaciada; "+result.failed+" "+plural(result.failed,"elemento","elementos")+" conservan adjuntos que no se pudieron limpiar.":"Papelera vaciada y archivos adjuntos eliminados.")}catch(error){toast(error?.message||"No se pudo vaciar la papelera.")}}break;case"focus-study":openFocusStudy158();break;case"voice-shortcuts":openVoiceShortcuts158();break;case"export-section-pdf":await exportSectionPdf158(document.getElementById("pdfSection158")?.value);break;case"faceid-register":await registerFaceId158();break;case"faceid-remove":{if(await confirmDialog("Se desactivará Face ID para desbloquear la sesión. Tu contraseña maestra y el PIN no se tocan.","Desactivar Face ID")){const prev=data.settings.faceIdCredentialId;data.settings.faceIdCredentialId="";data.settings.faceIdUserHandle="";if(!await save()){data.settings.faceIdCredentialId=prev;toast("No se pudo desactivar Face ID.");break}render();toast("Face ID desactivado.")}break}case"clear-search-history":{if(await confirmDialog("Se borrará el historial de búsqueda guardado en este dispositivo. Tus registros no se tocan.","Borrar historial de búsqueda")){const prev=data.settings.searchHistory;data.settings.searchHistory=[];if(!await save()){data.settings.searchHistory=prev;toast("No se pudo borrar el historial.");break}render();toast("Historial de búsqueda borrado.")}break}case"theme":if(normalizeColorTheme(data.settings.colorTheme)==="oscuro-total"){toast("Estás en «Oscuro total»: cambia el tema de colores en Ajustes → 🎨 Estilo y accesibilidad.");break}data.settings.theme=themeIsDark()?"light":"dark";applyTheme();await save();toast(data.settings.theme==="dark"?"Tema oscuro activado. Para seguir al sistema, elígelo en Mi espacio.":"Tema claro activado. Para seguir al sistema, elígelo en Mi espacio.");break;case"close-modal":closeModal();break;case"save-pin":{const pin=document.getElementById("quickPinNew")?.value||"",confirmPin=document.getElementById("quickPinConfirm")?.value||"";if(pin!==confirmPin){toast("Los dos PIN no coinciden.");break}try{await MiDiaSecurity.configureQuickPin(pin);document.getElementById("quickPinNew").value="";document.getElementById("quickPinConfirm").value="";toast("PIN configurado para esta sesión.");render()}catch(error){toast(error.message||"No se pudo configurar el PIN.")}break}case"clear-pin":MiDiaSecurity.clearQuickPin();render();toast("PIN eliminado de esta sesión.");break;case"save-lock-timeout":{const value=Number(document.getElementById("lockTimeout")?.value);if(![0,1,5,10,15].includes(value)){toast("Selecciona un tiempo válido.");break}data.settings.lockTimeoutMinutes=value;await save();lastActivity=Date.now();render();toast(value?"Bloqueo automático actualizado.":"Bloqueo automático desactivado.");break}case"lock-now":showSessionLock();break;case"master-unlock":requireMasterUnlock();break;case"quarantine":await showQuarantine();break;
 case"dismiss-snapshot-share-warning":{const prevDismissed=data.settings.snapshotShareWarningDismissedUntil||"",prevHint=data.settings.snapshotShareHintSeenAt||"";const until=new Date();until.setDate(until.getDate()+7);data.settings.snapshotShareWarningDismissedUntil=keyDate(until);if(!data.settings.lastSnapshotSharedAt&&!data.settings.lastBackupAt&&!data.settings.lastFilesCopyAt)data.settings.snapshotShareHintSeenAt=new Date().toISOString();if(!await save()){data.settings.snapshotShareWarningDismissedUntil=prevDismissed;data.settings.snapshotShareHintSeenAt=prevHint;toast("No se pudo posponer el aviso.");break}render();toast("Aviso pospuesto una semana.");break}case"snapshot-now":{try{const result=await MiDiaStorage.createAutoSnapshot(dataKey,"manual",{force:true});toast(result.created?"Instantánea creada.":"No hacía falta: nada ha cambiado desde la última instantánea.");render()}catch(error){console.error("Instantánea:",error);toast(error?.message||"No se ha podido crear la instantánea.")}break}
 case"snapshot-share":{try{await shareAutoSnapshot(a.dataset.snapshotId)}catch(error){console.error("Compartir instantánea:",error);toast(error?.message||"No se ha podido preparar el archivo de la instantánea.")}break}
 case"snapshot-restore":{try{await restoreAutoSnapshotById(a.dataset.snapshotId)}catch(error){console.error("Restaurar instantánea:",error);toast(error?.message||"No se ha podido restaurar la instantánea. Tus datos actuales se mantienen.")}break}
@@ -5615,7 +6081,7 @@ case"class-receipt":{const sid=document.getElementById("receiptStudent")?.value;
 case"generate-shopping-list":{try{const items=generateShoppingList();if(!items.length){toast("No hay ingredientes nuevos. Vincula las comidas con recetas guardadas.");break}shoppingPreview=items;render();toast(items.length+" productos listos para añadir. Revísalos y confirma.")}catch(error){console.warn("Generar compra:",error);toast("No se pudo generar la lista: "+(error?.message||"error desconocido")+".")}break}case"shopping-preview-add":{if(!shoppingPreview||!shoppingPreview.length){toast("No hay vista previa pendiente.");break}const items=shoppingPreview;shoppingPreview=null;for(const it of items){records("shopping").push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()),createdAt:new Date().toISOString(),title:it.title,category:it.category||"Receta",notes:(it.qtyText?"Cantidad: "+it.qtyText:"")+(it.notes?" · "+it.notes:"")})}if(!await save()){toast("No se pudo guardar la lista.");break}render();toast(items.length+" productos añadidos a la lista de la compra.");break}case"shopping-preview-cancel":{shoppingPreview=null;render();toast("Vista previa descartada.");break}case"diet-shop-notice-dismiss":{dietShopNotice="";render();break}case"save-profile":data.settings.name=document.getElementById("profileName")?.value||"";data.settings.weatherPlace=document.getElementById("profileLocation")?.value.trim()||"";data.settings.weatherMode=data.settings.weatherPlace?"manual":"auto";data.settings.location=data.settings.weatherPlace;data.settings.accentColor=document.getElementById("profileAccent")?.value||"terracotta";const themeChoice=document.getElementById("profileTheme")?.value;if(["auto","light","dark","noche-auto"].includes(themeChoice))data.settings.theme=themeChoice;applyAccent();applyTheme();await save();render();toast("Perfil guardado en este dispositivo.");break;case"prev-month":if(calendarMode==="month"){calendarDate.setDate(1);calendarDate.setMonth(calendarDate.getMonth()-1)}else calendarDate.setDate(calendarDate.getDate()-(calendarMode==="day"?1:7));render();break;case"next-month":if(calendarMode==="month"){calendarDate.setDate(1);calendarDate.setMonth(calendarDate.getMonth()+1)}else calendarDate.setDate(calendarDate.getDate()+(calendarMode==="day"?1:7));render();break;case"today-month":calendarDate=new Date();render();break;case"import-file":openForm("documents");break;case"pdf":break;/* Informes (reports.js) gestiona "pdf" en su propio listener; aquí solo se evita el toast de acción no disponible */default:toast("Acción no disponible: "+a.dataset.action);break}});
 document.addEventListener("input",e=>{if(e.target?.id==="moduleFilter")applyModulesDirFilter()});
 document.addEventListener("change",async e=>{if(e.target?.id==="screenVoiceSelect"){const previousVoice=data.settings.screenVoiceURI||"";data.settings.screenVoiceURI=e.target.value||"";if(!await save()){data.settings.screenVoiceURI=previousVoice;e.target.value=previousVoice;toast("No se pudo guardar la voz elegida.");return}toast("Voz de lectura de pantalla actualizada.");if(screenSpeech.playing)speakScreen();return}const box=e.target.closest?e.target.closest("[data-bottom-nav]"):null;if(box){const checked=[...document.querySelectorAll("[data-bottom-nav]:checked")].map(x=>x.dataset.bottomNav);const countEl=document.getElementById("bottomNavCount");if(checked.length>4){box.checked=false;toast("Elige solo 4 accesos.");return}if(!checked.length){box.checked=true;toast("Elige al menos un acceso.");return}const previous=Array.isArray(data.settings.bottomNav)?data.settings.bottomNav.slice():[];data.settings.bottomNav=checked;if(!await save()){data.settings.bottomNav=previous;box.checked=!box.checked;toast("No se pudieron guardar los accesos.");return}if(countEl)countEl.textContent=checked.length+" de 4 elegidos";nav();return}if(e.target?.id==="textSizeSelect"){const scale=textScaleNormalize(Number(e.target.value),e.target.value),prevScale=data.settings.textScale,prevSize=data.settings.textSize;data.settings.textScale=scale;data.settings.textSize=scale>=120?"large":"normal";applyTextSize();if(!await save()){data.settings.textScale=prevScale;data.settings.textSize=prevSize;applyTextSize();e.target.value=String(textScaleNormalize(prevScale,prevSize));toast("No se pudo guardar el tamaño de texto.");return}toast("Tamaño de texto actualizado. Ahora: "+scale+" %.")}});
-document.addEventListener("input",e=>{if(e.target?.dataset?.simpleSearch){const cfg=SIMPLE_CFGS[e.target.dataset.simpleSearch];if(cfg){simpleSt(cfg.id).query=e.target.value;const box=document.getElementById("simpleList-"+cfg.id);if(box)box.innerHTML=simpleListHtml(cfg)}}if(e.target?.id==="medicineSearch"){medicineQuery=e.target.value;const box=document.getElementById("medicinesList");if(box)box.innerHTML=medicinesListHtml()}if(e.target?.id==="healthSearch"){healthQuery=e.target.value;const box=document.getElementById("healthList");if(box)box.innerHTML=healthListHtml()}if(e.target?.id==="saintSearch"){saintQuery=e.target.value;const box=document.getElementById("saintResults");if(box)box.innerHTML=saintResults()}if(e.target?.id==="globalSearch"){searchTerm=e.target.value;const box=document.getElementById("searchResults");if(box)box.innerHTML=searchResults()}});document.addEventListener("input",e=>{if(e.target?.id==="documentSearch"){const q=normalizeText(e.target.value);document.querySelectorAll("[data-doc-row]").forEach(row=>{row.hidden=!!q&&!row.dataset.docSearch.includes(q)})}});
+document.addEventListener("input",e=>{if(e.target?.dataset?.simpleSearch){const cfg=SIMPLE_CFGS[e.target.dataset.simpleSearch];if(cfg){simpleSt(cfg.id).query=e.target.value;const box=document.getElementById("simpleList-"+cfg.id);if(box)box.innerHTML=simpleListHtml(cfg)}}if(e.target?.id==="medicineSearch"){medicineQuery=e.target.value;const box=document.getElementById("medicinesList");if(box)box.innerHTML=medicinesListHtml()}if(e.target?.id==="healthSearch"){healthQuery=e.target.value;const box=document.getElementById("healthList");if(box)box.innerHTML=healthListHtml()}if(e.target?.id==="saintSearch"){saintQuery=e.target.value;const box=document.getElementById("saintResults");if(box)box.innerHTML=saintResults()}if(e.target?.id==="globalSearch"){searchTerm=e.target.value;const box=document.getElementById("searchResults");if(box)box.innerHTML=searchResults();recordSearchTerm158(searchTerm)}});document.addEventListener("input",e=>{if(e.target?.id==="documentSearch"){const q=normalizeText(e.target.value);document.querySelectorAll("[data-doc-row]").forEach(row=>{row.hidden=!!q&&!row.dataset.docSearch.includes(q)})}});
 document.addEventListener("click",e=>{const panel=document.getElementById("globalQuickAdd");if(!panel||panel.hidden)return;if(e.target.closest("#globalQuickAdd")||e.target.closest('[data-action="global-add"]'))return;panel.hidden=true;});
 document.addEventListener("pointerdown",registerActivity,{passive:true});
 document.addEventListener("keydown",registerActivity);
@@ -5628,7 +6094,7 @@ window.addEventListener("pageshow",()=>{const curtain=document.getElementById("p
 window.addEventListener("pagehide",()=>{appLifecycle++;needsReauth=true;MiDiaSecurity.lock();dataKey=null;data=defaults();clearPrivateViews();document.getElementById("view")?.replaceChildren()});
 window.addEventListener("pageshow",()=>{if(needsReauth){needsReauth=false;startApp()}});
 setInterval(checkInactivity,10000);setInterval(()=>{checkReminders();checkMedicineReminders()},30000);
-document.addEventListener("click",async e=>{const restore=e.target.closest("[data-restore-trash]");if(restore){const i=Number(restore.dataset.restoreTrash),entry=data.trash[i];if(entry?.item&&Array.isArray(data[entry.collection])){if(!data[entry.collection].some(x=>x.id===entry.item.id))data[entry.collection].push(entry.item);data.trash.splice(i,1);await save();render();toast("Elemento recuperado.")}return}const purge=e.target.closest("[data-purge-trash]");if(purge){const i=Number(purge.dataset.purgeTrash);if(await confirmDialog("¿Eliminar este elemento y sus archivos adjuntos definitivamente?","Eliminar definitivamente")){try{await purgeTrashEntry(i);render();toast("Elemento y archivos adjuntos eliminados definitivamente.")}catch(error){toast(error?.message||"No se pudo completar la eliminación definitiva.")}}return}});
+document.addEventListener("click",async e=>{const sterm=e.target.closest("[data-search-term]");if(sterm){searchTerm=sterm.dataset.searchTerm;await setActive("search");recordSearchTerm158(searchTerm);return}const restore=e.target.closest("[data-restore-trash]");if(restore){const i=Number(restore.dataset.restoreTrash),entry=data.trash[i];if(entry?.item&&Array.isArray(data[entry.collection])){if(!data[entry.collection].some(x=>x.id===entry.item.id))data[entry.collection].push(entry.item);data.trash.splice(i,1);await save();render();toast("Elemento recuperado.")}return}const purge=e.target.closest("[data-purge-trash]");if(purge){const i=Number(purge.dataset.purgeTrash);if(await confirmDialog("¿Eliminar este elemento y sus archivos adjuntos definitivamente?","Eliminar definitivamente")){try{await purgeTrashEntry(i);render();toast("Elemento y archivos adjuntos eliminados definitivamente.")}catch(error){toast(error?.message||"No se pudo completar la eliminación definitiva.")}}return}});
 document.addEventListener("change",async e=>{const chk=e.target.closest("[data-iphone-check]");if(chk){data.settings.iphoneChecklist={...(data.settings.iphoneChecklist||{}),[chk.dataset.iphoneCheck]:chk.checked};if(!await save()){toast("No se pudo guardar la lista.");}render();return}const sel=e.target.closest("[data-combo]");if(!sel||sel.value!=="__otro__")return;const input=document.createElement("input");input.name=sel.dataset.combo;input.type=sel.dataset.comboType||"text";if(input.type==="number"){input.min="0";input.step="0.01"}input.placeholder="Escribe el valor…";input.setAttribute("aria-label",sel.name);sel.replaceWith(input);input.focus()});
 document.addEventListener("submit",async e=>{const simpleForm=e.target.closest("[data-simple-form]");if(simpleForm){e.preventDefault();const cfg=SIMPLE_CFGS[simpleForm.dataset.simpleForm];if(cfg)await submitSimpleForm(cfg,simpleForm);return}const recForm=e.target.closest("#dayMemoryForm,#capsuleForm,#countdownForm");if(recForm){e.preventDefault();await submitRecForm(recForm);return}const medForm=e.target.closest("#medicineForm");if(medForm){e.preventDefault();await submitMedicineForm(medForm);return}const healthForm=e.target.closest("#healthForm");if(healthForm){e.preventDefault();await submitHealthForm(healthForm);return}const vaultForm=e.target.closest("[data-vault-form]");if(vaultForm){e.preventDefault();try{if(vaultForm.dataset.vaultForm==="access")await submitVaultAccess(vaultForm);else if(vaultForm.dataset.vaultForm==="entry")await submitVaultEntry(vaultForm);else if(vaultForm.dataset.vaultForm==="import")await submitVaultImport(vaultForm);else if(vaultForm.dataset.vaultForm==="generator-save")await submitVaultGeneratorSave(vaultForm);else if(vaultForm.dataset.vaultForm==="wifi")await submitVaultWifi(vaultForm)}catch(error){toast(error?.message||"No se pudo guardar la entrada privada.")}return}const form=e.target.closest("[data-project-entry-form]");if(!form)return;e.preventDefault();const project=records("projects").find(x=>x.id===form.elements.projectId.value);if(!project){toast("No se encuentra el viaje o proyecto.");return}const fd=new FormData(form),type=form.dataset.projectEntryForm,title=String(fd.get("title")||"").trim();if(!title){toast("Escribe un nombre para el elemento.");return}const entry={id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),type,title,date:String(fd.get("date")||""),notes:String(fd.get("notes")||"")};if(type==="stop"){entry.time=String(fd.get("time")||"");entry.place=String(fd.get("place")||"")}else{entry.amount=Number(fd.get("amount")||0);entry.category=String(fd.get("category")||"");entry.status=String(fd.get("status")||"Pendiente");if(!Number.isFinite(entry.amount)||entry.amount<=0){toast("Introduce un importe válido.");return}}project.planItems=Array.isArray(project.planItems)?project.planItems:[];project.planItems.push(entry);if(!await save()){project.planItems.pop();toast("No se pudo guardar el elemento.");return}const files=Array.from(form.querySelectorAll('[name="attachments"]')).flatMap(input=>Array.from(input.files||[])).concat(Array.isArray(form._pendingScanFiles)?form._pendingScanFiles:[]);let attached=0,failedAttachments=0;for(const file of files){if((!file.type.startsWith("image/")&&!file.type.startsWith("video/")&&!file.type.startsWith("audio/")&&!/pdf|officedocument|msword|ms-excel|spreadsheet|text\//i.test(file.type))||file.size>40*1024*1024){failedAttachments++;continue}try{await MiDiaStorage.saveEncryptedAttachment(dataKey,entry.id,file);attached++}catch(error){console.error("Adjunto de etapa/gasto:",error);failedAttachments++}}render();const label=type==="stop"?"Etapa añadida al itinerario.":"Gasto añadido al presupuesto.";toast(label+(attached?" "+attached+" "+plural(attached,"archivo","archivos")+""+" "+plural(attached,"cifrado","cifrados")+".":"")+(failedAttachments?" "+failedAttachments+" "+plural(failedAttachments,"archivo","archivos")+" no se pudieron adjuntar.":""))});document.addEventListener("keydown",async e=>{const modal=document.getElementById("modal");if(e.key!=="Escape"||!modal||modal.hidden)return;if(hasUnsavedFormChanges()&&!(await confirmDialog("Tienes un formulario abierto con cambios sin guardar. Si sales ahora, perderás ese borrador. ¿Salir y descartarlo?","Cambios sin guardar","Sí, descartar")))return;closeModal()});
 document.getElementById("itemForm").addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget;const missingCombo=f.querySelector("[data-combo][data-required]");if(missingCombo&&!missingCombo.value){toast("Elige un valor de la lista o pulsa «Otro…» para escribirlo.");missingCombo.focus();return}const key=f.dataset.key,col=collections[key],id=f.dataset.id,fd=new FormData(f),existing=id?records(col).find(x=>x.id===id):null,item={id:id||(crypto.randomUUID?crypto.randomUUID():String(Date.now())),createdAt:existing?.createdAt||new Date().toISOString(),...(key==="projects"&&existing?.planItems?{planItems:existing.planItems}:{})};for(const [k,v] of fd.entries())if(k!=="attachments"&&k!=="scanCapture")item[k]=v;if(!col)return;if(item.date&&item.endDate&&item.endDate<item.date){toast("La fecha de finalización es anterior a la de inicio. Corrígela o déjala vacía.");return}const previousList=records(col).slice();if(id)data[col]=records(col).map(x=>x.id===id?item:x);else records(col).push(item);if(!await save()){data[col]=previousList;toast(lastSaveErrorCode==="DATA_VERSION_CONFLICT"?"Otra pestaña ha guardado cambios más recientes; recarga antes de seguir.":"No se pudieron guardar los datos. El cambio no se ha aplicado; revisa el formulario y vuelve a guardar.");return}const files=Array.from(f.querySelectorAll('[name="attachments"]')).flatMap(input=>Array.from(input.files||[])).concat(Array.isArray(f._pendingScanFiles)?f._pendingScanFiles:[]);let saved=0,failed=0;for(const file of files){if(!file.type.startsWith("image/")&&!file.type.startsWith("video/")&&!file.type.startsWith("audio/")&&!/pdf|officedocument|msword|ms-excel|spreadsheet|text\//i.test(file.type)){failed++;continue}if(file.size>40*1024*1024){failed++;continue}try{await MiDiaStorage.saveEncryptedAttachment(dataKey,item.id,file);saved++}catch(error){console.error("Adjunto:",error);failed++}}closeModal();render();if(saved&&failed)toast(saved+" "+plural(saved,"archivo","archivos")+""+" "+plural(saved,"guardado","guardados")+"; "+failed+" no se pudieron adjuntar.");else if(failed)toast("El registro se guardó, pero no se pudieron adjuntar algunos archivos.");else if(saved)toast(saved+" "+plural(saved,"archivo","archivos")+""+" "+plural(saved,"guardado","guardados")+" cifrados en este dispositivo.");else toast(id?"Cambios guardados.":"Guardado en este dispositivo.")});
@@ -5780,7 +6246,7 @@ async function showQuarantine(){
 }
 let autoSnapshotScheduler=null;
 function initAutoSnapshots(){try{if(autoSnapshotScheduler)autoSnapshotScheduler.cancel();autoSnapshotScheduler=globalThis.MiDiaBackup97&&globalThis.MiDiaBackup97.createAutoSnapshotScheduler?globalThis.MiDiaBackup97.createAutoSnapshotScheduler({create:reason=>MiDiaStorage.createAutoSnapshot(dataKey,reason),onError:error=>toast(error?.message||"No se ha podido crear la instantánea automática interna.")}):null;if(autoSnapshotScheduler)autoSnapshotScheduler.notify("apertura")}catch(error){console.warn("Instantáneas automáticas:",error)}}
-async function startApp(){const lifecycle=++appLifecycle;const startCurtain=document.getElementById("privacyCurtain");if(startCurtain)startCurtain.hidden=true;try{const session=await MiDiaSecurity.initialize();if(lifecycle!==appLifecycle){return}dataKey=session.dataKey;{let indexNote=null;try{await MiDiaStorage.migrateEncryptedAttachmentMetadata(dataKey,{onProgress:(done,total)=>{if(total>0&&done<total){if(!indexNote){indexNote=document.createElement("div");indexNote.className="toast show";indexNote.setAttribute("role","status");document.body.appendChild(indexNote)}indexNote.textContent="Preparando tu biblioteca de archivos… "+done+" de "+total}}})}catch(error){console.warn("Indexación de adjuntos:",error)}finally{if(indexNote)indexNote.remove()}}if(globalThis.MiDiaQuiz&&globalThis.MiDiaQuiz.migrateReviewEncryption){globalThis.MiDiaQuiz.migrateReviewEncryption().then(result=>{if(result&&result.warning)toast(result.warning)}).catch(()=>toast("No se pudo cifrar el repaso de oposiciones guardado. Ábrelo en el Quiz para reintentarlo."))}if(lifecycle!==appLifecycle){return}initAutoSnapshots();refreshQuarantine();appLocked=false;lastActivity=Date.now();hiddenAt=0;const loaded=session.data||{};data=mergeLoadedData(loaded);try{const meta=await MiDiaStorage.getDataMeta();if(meta){knownDataVersion=meta.version;const fresh=await MiDiaStorage.getEncryptedData(dataKey);if(fresh&&JSON.stringify(fresh)!==JSON.stringify(loaded))data=mergeLoadedData(fresh)}}catch(error){console.warn("Versión de datos:",error)};if(!data.settings.seenBuild&&!isExistingInstall()){data.settings.seenBuild=APP_BUILD;save()}applyStyleSettings();applyAccent();setupStyle157();pickSessionQuote();nav();render();setWelcomeTone();updateLocalStatus();checkAppUpdate();maybeAutoRefreshNews();if(globalThis.MiDiaScheduling){try{const gen=globalThis.MiDiaScheduling.generateRecurringTasks(records("tasks"),today());if(gen.created.length){data.tasks=gen.tasks;await save();render();toast("Se han creado "+gen.created.length+" "+plural(gen.created.length,"tarea repetida","tareas repetidas")+".")}}catch(error){console.warn("Tareas repetidas:",error)}}checkReminders();checkMedicineReminders();const privacyCurtain=document.getElementById("privacyCurtain");if(privacyCurtain)privacyCurtain.hidden=true;if(session.migrated)toast("Datos protegidos y migración verificada.");if(session.envelopeMigrationError&&globalThis.MiDiaReminders&&globalThis.MiDiaReminders.envelopeMigrationNotice)toast(globalThis.MiDiaReminders.envelopeMigrationNotice(session.envelopeMigrationError).toast)}catch(error){if(lifecycle!==appLifecycle)return;MiDiaSecurity.lock();dataKey=null;data=defaults();appLocked=true;if(autoSnapshotScheduler)autoSnapshotScheduler.cancel();clearPrivateViews();console.error("Inicio seguro:",error);const view=document.getElementById("view");const privacyCurtain=document.getElementById("privacyCurtain");if(privacyCurtain)privacyCurtain.hidden=true;if(view)view.innerHTML="<section class=\"card\"><h2>No se pudo iniciar Mi Todo</h2><p>"+esc(error?.message||"Comprueba el almacenamiento del navegador y vuelve a intentarlo.")+"</p></section>"}}startApp();
+async function startApp(){const lifecycle=++appLifecycle;const startCurtain=document.getElementById("privacyCurtain");if(startCurtain)startCurtain.hidden=true;try{const session=await MiDiaSecurity.initialize();if(lifecycle!==appLifecycle){return}dataKey=session.dataKey;{let indexNote=null;try{await MiDiaStorage.migrateEncryptedAttachmentMetadata(dataKey,{onProgress:(done,total)=>{if(total>0&&done<total){if(!indexNote){indexNote=document.createElement("div");indexNote.className="toast show";indexNote.setAttribute("role","status");document.body.appendChild(indexNote)}indexNote.textContent="Preparando tu biblioteca de archivos… "+done+" de "+total}}})}catch(error){console.warn("Indexación de adjuntos:",error)}finally{if(indexNote)indexNote.remove()}}if(globalThis.MiDiaQuiz&&globalThis.MiDiaQuiz.migrateReviewEncryption){globalThis.MiDiaQuiz.migrateReviewEncryption().then(result=>{if(result&&result.warning)toast(result.warning)}).catch(()=>toast("No se pudo cifrar el repaso de oposiciones guardado. Ábrelo en el Quiz para reintentarlo."))}if(lifecycle!==appLifecycle){return}initAutoSnapshots();refreshQuarantine();appLocked=false;lastActivity=Date.now();hiddenAt=0;const loaded=session.data||{};data=mergeLoadedData(loaded);try{const meta=await MiDiaStorage.getDataMeta();if(meta){knownDataVersion=meta.version;const fresh=await MiDiaStorage.getEncryptedData(dataKey);if(fresh&&JSON.stringify(fresh)!==JSON.stringify(loaded))data=mergeLoadedData(fresh)}}catch(error){console.warn("Versión de datos:",error)};if(!data.settings.seenBuild&&!isExistingInstall()){data.settings.seenBuild=APP_BUILD;save()}applyStyleSettings();applyAccent();setupStyle157();pickSessionQuote();nav();render();purgeExpiredTrash158().then(n=>{if(n&&active==="trash")render()}).catch(error=>toast("No se pudo revisar la papelera caducada: "+(error&&error.message||"error desconocido")+"."));setWelcomeTone();updateLocalStatus();checkAppUpdate();maybeAutoRefreshNews();if(globalThis.MiDiaScheduling){try{const gen=globalThis.MiDiaScheduling.generateRecurringTasks(records("tasks"),today());if(gen.created.length){data.tasks=gen.tasks;await save();render();toast("Se han creado "+gen.created.length+" "+plural(gen.created.length,"tarea repetida","tareas repetidas")+".")}}catch(error){console.warn("Tareas repetidas:",error)}}checkReminders();checkMedicineReminders();const privacyCurtain=document.getElementById("privacyCurtain");if(privacyCurtain)privacyCurtain.hidden=true;if(session.migrated)toast("Datos protegidos y migración verificada.");if(session.envelopeMigrationError&&globalThis.MiDiaReminders&&globalThis.MiDiaReminders.envelopeMigrationNotice)toast(globalThis.MiDiaReminders.envelopeMigrationNotice(session.envelopeMigrationError).toast)}catch(error){if(lifecycle!==appLifecycle)return;MiDiaSecurity.lock();dataKey=null;data=defaults();appLocked=true;if(autoSnapshotScheduler)autoSnapshotScheduler.cancel();clearPrivateViews();console.error("Inicio seguro:",error);const view=document.getElementById("view");const privacyCurtain=document.getElementById("privacyCurtain");if(privacyCurtain)privacyCurtain.hidden=true;if(view)view.innerHTML="<section class=\"card\"><h2>No se pudo iniciar Mi Todo</h2><p>"+esc(error?.message||"Comprueba el almacenamiento del navegador y vuelve a intentarlo.")+"</p></section>"}}startApp();
 /* --- Actualización de la app · 2026-12-09 ---
    La PWA instalada puede quedarse en una versión vieja si iOS reanuda el
    proceso suspendido sin navegar: el service worker no se revisa y los
