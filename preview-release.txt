@@ -1,9 +1,18 @@
 Mi Todo — preview-release
 Fecha: 2026-12-26
-Build: 2.0.0-test.155
+Build: 2.0.0-test.156
 Rama: mi-dia-2-0
 
-Cambios de esta versión (Recuerdos y tiempo):
+Cambios de esta versión (Mejoras generales A: reorganización e Inicio):
+- 🧭 Módulos reorganizados en 6 grupos: 🎓 Oposiciones primero y bien visible; 🩺 Salud (Medicinas, Salud, Hábitos, Entrenamientos); 🏠 Casa (Hogar e inventario, Plantas, Compras, Dónde guardé, Garantías, Precios por tienda); 💶 Dinero (Gastos, Clases, Turnos, Asistencia, Intercambio de turnos, Lotería, Informes); 🎉 Ocio; 🎒 Mis cosas (Agenda, Cumpleaños, Diario, Recuerdos, Documentos, Ideas, Bóveda y Ajustes). Ningún módulo se oculta; rutas, progreso y datos intactos.
+- ⭐ Favoritos en Inicio arriba (por defecto tus recientes), elegibles hasta 8 en Mi espacio → Favoritos de Inicio.
+- 🔎 Buscador global (⌕): apartados por nombre y grupo y registros de cualquier módulo, buscado solo en el iPhone; bóveda y cápsulas selladas fuera.
+- 🏠 Inicio personalizable por bloques en Mi espacio → Personalizar Inicio: mostrar/ocultar y reordenar (↑ ↓) favoritos, frase, avisos, cifras, agenda, herramientas, foto, tiempo/santoral y noticias, con restablecer. Ocultar bloques sí, módulos no.
+- 🌅 Saludo según la hora y frase del día grande arriba en Inicio. Barra inferior a elegir en Ajustes, «Módulos» siempre fijo.
+- 🔒 Todo local y cifrado (favoriteModules, homeBlockOrder, homeBlocksHidden en ajustes cifrados); datos existentes intactos.
+- Service Worker actualizado a v226.
+
+Cambios de la versión anterior (Recuerdos y tiempo):
 - 📸 Nuevo apartado «Recuerdos y tiempo» en Módulos → Cada día: recuerdo del día con foto cifrada y nota diaria (editar/borrar con diálogo propio, fotos incluidas), aviso en Inicio y en el apartado cuando un recuerdo cumple una semana, un mes, 6 meses y un año, y «Tal día como hoy» en Inicio incluye también estos recuerdos cada aniversario.
 - ✨ Frase y foto del día en Inicio desde tus recuerdos: una nota tuya distinta cada día y tus fotos de recuerdos en el widget «Un recuerdo en imágenes».
 - ⏳ Cápsula del tiempo: escribe hoy, se abre en la fecha elegida; hasta entonces la app no muestra ni lee el mensaje, con declaración honesta en pantalla de que el sello es local (vive cifrada en el iPhone, sin servidor). Aviso en Inicio el día que se puede abrir.

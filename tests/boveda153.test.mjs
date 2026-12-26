@@ -59,8 +59,8 @@ test("153 Bóveda: subapartados, guardado cifrado y pins", () => {
   assert.ok(app.includes("savePrivateVaultEntry"), "Reutiliza el almacén cifrado de la bóveda");
   assert.ok(app.includes("quien escanea el QR puede ver la clave"));
   assert.ok(app.includes('vaultGenPassword="";vaultQrId=null'), "Bloquear limpia generada y QR");
-  assert.ok(app.includes('APP_BUILD="2.0.0-test.155"'));
-  assert.ok(index.includes("app.js?v=181"));
-  assert.ok(sw.includes('"mi-dia-2-0-v225"'));
-  assert.ok(preview.includes("Build: 2.0.0-test.155"));
+  assert.ok(app.includes('APP_BUILD="2.0.0-test.156"'));
+  assert.ok(index.includes("app.js?v=182"));
+  assert.ok(sw.includes('"mi-dia-2-0-v226"'));
+  assert.ok(preview.includes("Build: 2.0.0-test.156"));
 });

@@ -87,9 +87,9 @@ test("los datos y adjuntos cifrados siguen usando IndexedDB", () => {
 });
 
 test("la caché del service worker corresponde a la versión enlazada", () => {
-  assert.match(sw, /mi-dia-2-0-v225/);
-  assert.ok(html.includes("styles.css?v=69"));
-  assert.ok(html.includes("app.js?v=181"));
+  assert.match(sw, /mi-dia-2-0-v226/);
+  assert.ok(html.includes("styles.css?v=70"));
+  assert.ok(html.includes("app.js?v=182"));
 });
 
 
@@ -166,8 +166,8 @@ test("bienestar resume sueño y actividad y documenta el límite de Apple Salud 
 });
 
 test("la versión de prueba y la caché se incrementan al ampliar hábitos", () => {
-  assert.match(sw, /mi-dia-2-0-v225/);
-  assert.ok(html.includes("app.js?v=181"));
+  assert.match(sw, /mi-dia-2-0-v226/);
+  assert.ok(html.includes("app.js?v=182"));
 });
 
 
@@ -183,7 +183,7 @@ test("el módulo Deportes integra fuentes públicas y caché en la configuració
   assert.match(html, /sports\.js\?v=33/);
   assert.match(app, /MiDiaSports\.mount\(sportsRoot/);
   assert.match(app, /function sportsPage\(\)\{return '<div id="sportsHubRoot"><\/div>'\}/);
-  assert.match(sw, /mi-dia-2-0-v225/);
+  assert.match(sw, /mi-dia-2-0-v226/);
   assert.match(sw, /"\.\/sports\.js"/);
   assert.match(sports, /NEWS_FEEDS/);
   assert.match(sports, /proxy\.cors\.dev/);
@@ -273,7 +273,7 @@ test("el cálculo de turnos contempla jornadas nocturnas y valida las horas",()=
 test("las copias cifradas validan contraseña, integridad, tamaños e identificadores antes de restaurar",()=>{assert.match(security,/attachments\.length > 5000/);assert.match(security,/const decodedSize = item\.data\.length \/ 4 \* 3 - padding/);assert.match(security,/contenido Base64 de un archivo adjunto no es válido/);assert.doesNotMatch(security.slice(security.indexOf("async function decryptEncryptedBackup")),/MiDiaCrypto\.fromBase64\(item\.data\)/);assert.match(security,/seen\.has\(item\.id\)/);assert.ok(security.includes("totalBytes > 40 * 1024 * 1024"))});
 test("la restauración valida los datos y todos los adjuntos antes de iniciar la transacción IndexedDB",()=>{assert.match(db,/Array\.isArray\(value\)/);assert.match(db,/let totalBytes = 0/);assert.match(db,/store\.clear\(\)/);assert.match(db,/tx\.onabort/)});
 test("la restauración genera una copia cifrada previa y pide comprobar que se guardó",()=>{assert.match(app,/currentSnapshot=JSON\.parse\(JSON\.stringify\(data\)\)/);assert.match(app,/mi-todo-respaldo-previo-/);assert.match(app,/¿Has comprobado que la copia está guardada/);assert.match(app,/const snapshot=JSON\.parse\(JSON\.stringify\(data\)\)/)});
-test("el service worker almacena en caché las rutas versionadas de seguridad para uso sin conexión",()=>{assert.match(html,/db\.js\?v=29/);assert.match(html,/security\.js\?v=18/);assert.match(sw,/\.\/crypto\.js\?v=4/);assert.match(sw,/\.\/db\.js\?v=29/);assert.match(sw,/\.\/security\.js\?v=18/);assert.match(sw,/app.js\?v=181/)});
+test("el service worker almacena en caché las rutas versionadas de seguridad para uso sin conexión",()=>{assert.match(html,/db\.js\?v=29/);assert.match(html,/security\.js\?v=18/);assert.match(sw,/\.\/crypto\.js\?v=4/);assert.match(sw,/\.\/db\.js\?v=29/);assert.match(sw,/\.\/security\.js\?v=18/);assert.match(sw,/app.js\?v=182/)});
 
 
 test("los metadatos de adjuntos (documento, fecha, nombre y tipo) se cifran y migran al desbloquear",()=>{assert.match(db,/documentId: normalizedDocumentId, createdAt, name, type, size/);assert.match(db,/async function migrateEncryptedAttachmentMetadata\(dataKey, options\)/);assert.match(db,/MiDiaCrypto\.encryptJson\(dataKey, \{ \.\.\.meta, documentId, createdAt \}/);assert.match(app,/await MiDiaStorage\.migrateEncryptedAttachmentMetadata\(dataKey,\{onProgress:/);assert.match(app,/MiDiaSecurity\.lock\(\);dataKey=null;data=defaults\(\);appLocked=true/)});
@@ -331,11 +331,11 @@ test("el santoral filtra al cambiar fecha o escribir un nombre sin enviar consul
 
 test("el santoral del panel Inicio utiliza el calendario local y mantiene visible su alcance limitado",()=>{assert.match(app,/function saint\(\)/);assert.match(app,/saintsCalendar\.find\(x=>x\.date===key\)/);assert.match(app,/entry\.names\.split/);assert.match(app,/Celebraciones destacadas; consulta por fecha o nombre en el módulo Santoral/);assert.match(app,/[Nn]o sustituye al calendario litúrgico oficial ni al Martirologio Romano/)});
 
-test("los widgets del Inicio admiten orden configurable y conservan un orden válido",()=>{assert.match(app,/function getHomeWidgetOrder\(\)/);assert.match(app,/function renderHomeWidgets\(quote,photo,info,news\)/);assert.match(app,/getHomeWidgetOrder\(\)\.map\(key=>content\[key\]\|\|""\)/);assert.match(app,/data\.settings\.homeWidgetOrder/)});
-test("Mi espacio muestra controles accesibles para subir y bajar cada bloque del Inicio",()=>{assert.match(app,/function homeWidgetOrderSettings\(\)/);assert.match(app,/data-home-widget-move=/);assert.match(app,/aria-label="Mover /);assert.match(app,/homeWidgetOrderSettings\(\)/);assert.match(css,/home-widget-order-row/)});
-test("el cambio de orden se guarda localmente y vuelve a renderizar el panel",()=>{assert.match(app,/const move=e\.target\.closest\("\[data-home-widget-move\]"\)/);assert.match(app,/data\.settings\.homeWidgetOrder=order/);assert.match(app,/await save\(\)/);assert.match(app,/render\(\);toast\("Orden del Inicio actualizado\."/)});
+test("los widgets del Inicio admiten orden configurable y conservan un orden válido",()=>{assert.match(app,/function getHomeBlockOrder\(\)/);assert.match(app,/homeBlockOrderNormalize/);assert.match(app,/getHomeBlockOrder\(\)\.filter\(key=>!hiddenBlocks\.has\(key\)\)/);assert.match(app,/data\.settings\.homeWidgetOrder/)});
+test("Mi espacio muestra controles accesibles para subir y bajar cada bloque del Inicio",()=>{assert.match(app,/function homeWidgetOrderSettings\(\)/);assert.match(app,/data-home-block-move=/);assert.match(app,/aria-label="Mover /);assert.match(app,/homeWidgetOrderSettings\(\)/);assert.match(css,/home-widget-order-row/)});
+test("el cambio de orden se guarda localmente y vuelve a renderizar el panel",()=>{assert.match(app,/const move=e\.target\.closest\("\[data-home-block-move\]"\)/);assert.match(app,/data\.settings\.homeBlockOrder=order/);assert.match(app,/await save\(\)/);assert.match(app,/render\(\);toast\("Orden del Inicio actualizado\."/)});
 
-test("el orden de los bloques del Inicio se puede reorganizar y se conserva localmente",()=>{assert.match(app,/function getHomeWidgetOrder\(\)/);assert.match(app,/function renderHomeWidgets\(quote,photo,info,news\)/);assert.match(app,/function homeWidgetOrderSettings\(\)/);assert.match(app,/data-home-widget-move/);assert.match(app,/data\.settings\.homeWidgetOrder=order/);assert.match(app,/Orden de los bloques del Inicio/);assert.match(app,/renderHomeWidgets\(quoteWidget,photoWidget,infoWidgets,newsWidget\)/)});
+test("el orden de los bloques del Inicio se puede reorganizar y se conserva localmente",()=>{assert.match(app,/function getHomeBlockOrder\(\)/);assert.match(app,/homeBlockOrderNormalize/);assert.match(app,/function homeWidgetOrderSettings\(\)/);assert.match(app,/data-home-block-move/);assert.match(app,/data\.settings\.homeBlockOrder=order/);assert.match(app,/Bloques de Inicio: mostrar, ocultar y ordenar/);assert.match(app,/getHomeBlockOrder\(\)\.filter/)});
 
 test("los lugares visitados registran fecha y hora y muestran resumen",()=>{assert.match(app,/places:\[\["title","Nombre del lugar","text",1\],\["date","Fecha de visita","date",1\],\["time","Hora de visita","time"\]/);assert.match(app,/Visitas este mes/);assert.match(app,/Categorías/)});
 test("los lugares visitados permiten abrir mapa e indicaciones sin seguimiento en segundo plano",()=>{assert.match(app,/maps\.apple\.com\/\?ll=/);assert.match(app,/maps\.apple\.com\/\?daddr=/);assert.match(app,/getCurrentPosition\(/);assert.match(app,/No hay seguimiento en segundo plano/)});
@@ -803,7 +803,7 @@ test("el límite de cada adjunto no supera el límite total de una copia cifrada
 });
 
 test("los formularios y proyectos respetan el límite de 40 MB y las copias grandes validan Base64 sin regex masivas", () => {
-  assert.equal((app.match(/file\.size>40\*1024\*1024/g) || []).length, 4); /* + motor genérico y foto de recuerdo del día (test.155) */
+  assert.equal((app.match(/file\.size>40\*1024\*1024/g) || []).length, 4); /* + motor genérico y foto de recuerdo del día (test.156) */
   assert.equal(app.includes("file.size>50*1024*1024"), false);
   assert.match(app, /function isValidBase64\(value\)/);
   assert.match(app, /const padding=value\.endsWith\("=="\)\?2:value\.endsWith\("="\)\?1:0/);
@@ -1387,13 +1387,13 @@ test("Inicio muestra conexión y último guardado, y el resumen semanal", () => 
   assert.match(css, /\.status-dot\.offline/);
 });
 
-test("la versión 2.0.0-test.155 y la caché v225 son coherentes", () => {
-  assert.match(app, /const APP_BUILD="2\.0\.0-test\.155"/);
-  assert.match(sw, /mi-dia-2-0-v225/);
-  assert.ok(html.includes("app.js?v=181"));
-  assert.ok(html.includes("styles.css?v=69"));
-  assert.match(sw, /"\.\/app.js\?v=181"/);
-  assert.match(sw, /"\.\/styles\.css\?v=69"/);
+test("la versión 2.0.0-test.156 y la caché v226 son coherentes", () => {
+  assert.match(app, /const APP_BUILD="2\.0\.0-test\.156"/);
+  assert.match(sw, /mi-dia-2-0-v226/);
+  assert.ok(html.includes("app.js?v=182"));
+  assert.ok(html.includes("styles.css?v=70"));
+  assert.match(sw, /"\.\/app.js\?v=182"/);
+  assert.match(sw, /"\.\/styles\.css\?v=70"/);
 });
 
 test("test.95: pasos de tareas (añadir, marcar, quitar) y progreso", () => {
@@ -1611,10 +1611,10 @@ test("test.96: asistencia, intercambios y precios por tienda montan y guardan", 
 });
 
 test("test.102: se conservan el aviso de copia, el tiempo a 7 días, el conversor, el acento, la música, los juegos y «A suertes»", () => {
-  assert.match(app, /2\.0\.0-test\.155/);
-  assert.match(sw, /mi-dia-2-0-v225/);
-  assert.ok(html.includes("app.js?v=181"));
-  assert.ok(html.includes("styles.css?v=69"));
+  assert.match(app, /2\.0\.0-test\.156/);
+  assert.match(sw, /mi-dia-2-0-v226/);
+  assert.ok(html.includes("app.js?v=182"));
+  assert.ok(html.includes("styles.css?v=70"));
   /* 53 · Aviso de copia de seguridad */
   assert.ok(app.includes("MiDiaBackup97.backupWarningStatus"));
   assert.ok(app.includes("MiDiaBackup97.hasUserData"));

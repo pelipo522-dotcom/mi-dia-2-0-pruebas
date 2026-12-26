@@ -1558,3 +1558,25 @@ body.dark .oposiciones-bloques{border-color:#f2a56b}
 .quiz-error{color:#b3261e;font-weight:650}
 body.dark .quiz-error{color:#f2b8b5}
 .mas-sum{display:grid;place-items:center;font-weight:800;background:var(--surface2);border-radius:8px;min-height:52px}
+
+/* test.156 · Mejoras generales A: grupos Salud/Casa/Dinero, favoritos
+   en Inicio, frase grande y bloques de Inicio. */
+.group-salud{--group-color:#2e6b4f;--group-tint:#e2f1e8}
+.group-casa{--group-color:#8a5a10;--group-tint:#fdf0d0}
+.group-dinero{--group-color:#526d55;--group-tint:#e8eee5}
+.group-ocio{--group-color:#66527f;--group-tint:#efeaf6}
+.dark .group-salud{--group-color:#9fd8b8;--group-tint:#1f3a2c}
+.dark .group-casa{--group-color:#f2c56d;--group-tint:#453a1e}
+.dark .group-dinero{--group-color:#b5c9b0;--group-tint:#263f30}
+.dark .group-ocio{--group-color:#d1c2eb;--group-tint:#3a2d4b}
+.motivation-quote--big{font-size:clamp(21px,3.4vw,28px);line-height:1.4}
+@media(max-width:650px){.motivation-quote--big{font-size:21px}}
+.favorite-modules-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.favorite-module{display:grid;gap:3px;justify-items:center;text-align:center;padding:14px 8px;min-height:84px;border:1px solid var(--line);border-radius:15px;background:var(--surface2);color:var(--text);font-size:12px}
+.favorite-module span{font-size:24px}
+.favorite-module b{font-size:12px;line-height:1.3}
+.favorite-module small{font-size:11px;color:var(--muted)}
+@media(max-width:650px){.favorite-modules-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.home-block-toggle{display:flex;align-items:center;gap:10px;min-height:44px;font-size:13px;color:var(--text);flex:1;min-width:0}
+.home-block-toggle input{accent-color:var(--accent);width:20px;height:20px;flex:0 0 auto}
+.home-widget-order-row button{min-width:44px;min-height:44px}

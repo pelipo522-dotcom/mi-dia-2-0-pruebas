@@ -1,4 +1,4 @@
-/* test.155: Recuerdos y tiempo. Solo datos ficticios. */
+/* test.156: Recuerdos y tiempo. Solo datos ficticios. */
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -67,13 +67,13 @@ test("155 contador, frase del día y álbum", () => {
 test("155 rutas, Inicio, voz, datos y pins", () => {
   assert.ok(app.includes('{id:"recuerdos",name:"Recuerdos y tiempo"'));
   assert.ok(app.includes('case"recuerdos":return recuerdosPage();'));
-  assert.ok(app.includes('"diary","recuerdos","saints"'));
+  assert.ok(app.includes('"diary","recuerdos","files"'));
   assert.ok(app.includes("dayMemories:[],timeCapsules:[],countdowns:[]"));
   assert.ok(app.includes("loaded.dayMemories") && app.includes("loaded.timeCapsules"));
   assert.ok(app.includes("recuerdosHomeCards()") && app.includes("speakWeeklySummary"));
   assert.ok(app.includes("el sello es de la app, no un servidor"));
-  assert.ok(app.includes('APP_BUILD="2.0.0-test.155"'));
-  assert.ok(index.includes("app.js?v=181"));
-  assert.ok(sw.includes('"mi-dia-2-0-v225"'));
-  assert.ok(preview.includes("Build: 2.0.0-test.155"));
+  assert.ok(app.includes('APP_BUILD="2.0.0-test.156"'));
+  assert.ok(index.includes("app.js?v=182"));
+  assert.ok(sw.includes('"mi-dia-2-0-v226"'));
+  assert.ok(preview.includes("Build: 2.0.0-test.156"));
 });

@@ -12,11 +12,11 @@ const [app, html, sw, release] = await Promise.all([
 
 const EXPECTED_GROUPS = [
   { id: "oposiciones", name: "Oposiciones", emoji: "🎓", className: "group-oposiciones", modules: ["oposiciones"] },
-  { id: "daily", name: "Cada día", emoji: "🌅", className: "group-daily", modules: ["calendar", "habits", "medicines", "health", "birthdays", "plants", "finance", "shopping", "diary", "recuerdos", "saints", "storePrices"] },
-  { id: "money", name: "Dinero y trabajo", emoji: "💼", className: "group-money", modules: ["classes", "shifts", "lottery", "reports", "attendance", "shiftSwaps", "courses"] },
-  { id: "leisure", name: "Ocio", emoji: "🎉", className: "group-leisure", modules: ["sports", "media", "tv", "tickets", "tarot", "projects", "gallery", "music", "audiolibro", "games", "gas", "workouts", "places", "packing"] },
-  { id: "things", name: "Mis cosas", emoji: "🏠", className: "group-things", modules: ["files", "house", "wishlist", "stored", "idDocuments", "warranties", "ideas"] },
-  { id: "tools", name: "Herramientas", emoji: "🧰", className: "group-tools", modules: ["advisor", "space", "year"] }
+  { id: "salud", name: "Salud", emoji: "🩺", className: "group-salud", modules: ["medicines", "health", "habits", "workouts"] },
+  { id: "casa", name: "Casa", emoji: "🏠", className: "group-casa", modules: ["house", "plants", "shopping", "stored", "warranties", "storePrices"] },
+  { id: "dinero", name: "Dinero", emoji: "💶", className: "group-dinero", modules: ["finance", "classes", "shifts", "attendance", "shiftSwaps", "lottery", "reports"] },
+  { id: "ocio", name: "Ocio", emoji: "🎉", className: "group-ocio", modules: ["sports", "media", "tv", "tickets", "tarot", "projects", "gallery", "music", "audiolibro", "games", "places", "saints", "gas"] },
+  { id: "things", name: "Mis cosas", emoji: "🎒", className: "group-things", modules: ["calendar", "birthdays", "diary", "recuerdos", "files", "idDocuments", "ideas", "wishlist", "courses", "packing", "advisor", "space", "year"] }
 ];
 
 function parseGroups(source) {
@@ -132,9 +132,9 @@ test("Ajustes incluye el selector de accesos y el tamaño de texto", () => {
 
 test("index.html carga quotes.js antes de app.js y app.js lleva ?v=133", () => {
   assert.ok(html.includes('<script src="./quotes.js?v=2" defer></script>'), "Falta quotes.js?v=2 en index.html");
-  assert.ok(html.includes('<script src="./app.js?v=181" defer></script>'), "app.js debe llevar ?v=133");
-  assert.ok(html.indexOf("quotes.js?v=2") < html.indexOf("app.js?v=181"), "quotes.js debe cargarse antes de app.js");
-  assert.ok(html.includes("styles.css?v=69"), "styles.css debe llevar ?v=57");
+  assert.ok(html.includes('<script src="./app.js?v=182" defer></script>'), "app.js debe llevar ?v=133");
+  assert.ok(html.indexOf("quotes.js?v=2") < html.indexOf("app.js?v=182"), "quotes.js debe cargarse antes de app.js");
+  assert.ok(html.includes("styles.css?v=70"), "styles.css debe llevar ?v=57");
   assert.ok(sw.includes('"./quotes.js?v=2"'), "sw.js debe incluir quotes.js en la caché opcional");
 });
 
@@ -162,10 +162,10 @@ test("compartir «Cuéntame mi día» y tono del encabezado según la hora", () 
   assert.ok(app.includes('class="welcome-strip"') || html.includes('class="welcome-strip"'), "Falta el elemento .welcome-strip");
 });
 
-test("APP_BUILD es test.155, la caché es v225 y las notas son coherentes", () => {
-  assert.match(app, /const APP_BUILD="2\.0\.0-test\.155"/);
-  assert.match(sw, /mi-dia-2-0-v225/);
-  assert.ok(release.includes("Build: 2.0.0-test.155"), "preview-release.txt debe decir test.131");
+test("APP_BUILD es test.156, la caché es v226 y las notas son coherentes", () => {
+  assert.match(app, /const APP_BUILD="2\.0\.0-test\.156"/);
+  assert.match(sw, /mi-dia-2-0-v226/);
+  assert.ok(release.includes("Build: 2.0.0-test.156"), "preview-release.txt debe decir test.131");
   assert.ok(release.includes("48 preguntas"), "La nota del Quiz debe decir 48 preguntas");
   assert.ok(!release.includes("49 preguntas"), "No debe quedar «49 preguntas» en las notas");
   assert.ok(release.includes("Reorganización del directorio"), "Las notas de test.99 deben seguir mencionando la reorganización");

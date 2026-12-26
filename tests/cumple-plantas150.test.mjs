@@ -1,4 +1,4 @@
-/* test.155: Cumpleaños + Plantas. Datos ficticios. */
+/* test.156: Cumpleaños + Plantas. Datos ficticios. */
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -40,17 +40,17 @@ test("ICS cumpleaños anual con antelación y riego con intervalo, UID estables"
 test("módulos, rutas, Inicio, buscador y actualización", () => {
   assert.ok(app.includes('{id:"birthdays",name:"Cumpleaños",icon:"🎂"'));
   assert.ok(app.includes('{id:"plants",name:"Plantas",icon:"🪴"'));
-  assert.ok(app.includes('"medicines","health","birthdays","plants"'));
+  assert.ok(app.includes('"house","plants","shopping"'));
   assert.ok(app.includes('case"birthdays":return birthdaysPage()'));
   assert.ok(app.includes("birthdaysHomeCard()"));
   assert.ok(app.includes("birthdays:[],plants:[]"));
   assert.ok(app.includes("Array.isArray(loaded.birthdays)"));
 });
-test("versión test.155, SW v225 y pins", () => {
-  assert.ok(app.includes('APP_BUILD="2.0.0-test.155"'));
-  assert.match(sw, /mi-dia-2-0-v225/);
-  assert.ok(index.includes("app.js?v=181"));
-  assert.ok(sw.includes('"./app.js?v=181"'));
-  assert.ok(release.includes("Build: 2.0.0-test.155"));
-  assert.ok(release.includes("Service Worker actualizado a v225"));
+test("versión test.156, SW v226 y pins", () => {
+  assert.ok(app.includes('APP_BUILD="2.0.0-test.156"'));
+  assert.match(sw, /mi-dia-2-0-v226/);
+  assert.ok(index.includes("app.js?v=182"));
+  assert.ok(sw.includes('"./app.js?v=182"'));
+  assert.ok(release.includes("Build: 2.0.0-test.156"));
+  assert.ok(release.includes("Service Worker actualizado a v226"));
 });

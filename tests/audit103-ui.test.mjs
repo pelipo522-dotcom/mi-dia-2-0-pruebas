@@ -48,7 +48,7 @@ test("B-26 el directorio dice 38: 44 módulos de los grupos + Bóveda y Ajustes"
   assert.match(app, /<span class="pill">'\+totalCards\+' módulos disponibles<\/span>/);
   assert.doesNotMatch(app, /\(modules\.length-1\)\+' módulos disponibles/);
   /* La píldora del grupo Herramientas sigue contando sus 2 tarjetas extra. */
-  assert.match(app, /if\(g\.id==="tools"\)\{/);
+  assert.match(app, /if\(g\.id==="things"\)\{/);
   assert.match(app, /total\+=2;/);
 });
 

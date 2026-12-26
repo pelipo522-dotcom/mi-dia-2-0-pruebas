@@ -1,4 +1,4 @@
-/* test.155: Medicinas + Salud completa. Solo datos ficticios.
+/* test.156: Medicinas + Salud completa. Solo datos ficticios.
    Lógica pura extraída de app.js (bloques MEDICINAS149 y SALUD149),
    ICS/RRULE para Apple Calendar sin descargar archivo, tomas,
    historial, avisos y actualización desde test.148. */
@@ -152,10 +152,10 @@ test("Salud: validación peso/tensión/cita/analítica y próxima cita", () => {
   assert.ok(ics.includes("UID:cita-c1@mi-dia"));
 });
 
-test("módulos visibles en Cada día, rutas, buscadores y diálogos propios", () => {
+test("módulos visibles en Salud, rutas, buscadores y diálogos propios", () => {
   assert.ok(app.includes('{id:"medicines",name:"Medicinas",icon:"💊"'));
   assert.ok(app.includes('{id:"health",name:"Salud",icon:"🩺"'));
-  assert.ok(app.includes('modules:["calendar","habits","medicines","health"'));
+  assert.ok(app.includes('modules:["medicines","health","habits","workouts"]'));
   assert.ok(app.includes('case"medicines":return medicinesPage()'));
   assert.ok(app.includes('case"health":return healthPage()'));
   assert.ok(app.includes('id="medicineSearch"') && app.includes('id="healthSearch"'));
@@ -180,14 +180,14 @@ test("actualización desde test.148: campos nuevos opcionales y datos intactos",
   assert.ok(app.includes('id:"oposiciones"') && app.includes("mi-dia-2-0"));
 });
 
-test("versión test.155, SW v225 y pins coherentes", () => {
-  assert.ok(app.includes('APP_BUILD="2.0.0-test.155"'));
-  assert.match(sw, /mi-dia-2-0-v225/);
-  assert.ok(index.includes("app.js?v=181"));
-  assert.ok(index.includes("styles.css?v=69"));
-  assert.ok(sw.includes('"./app.js?v=181"'));
-  assert.ok(sw.includes('"./styles.css?v=69"'));
-  assert.ok(release.startsWith("Mi Todo — preview-release\nFecha: 2026-12-26\nBuild: 2.0.0-test.155\nRama: mi-dia-2-0"));
-  assert.ok(release.includes("Service Worker actualizado a v225"));
+test("versión test.156, SW v226 y pins coherentes", () => {
+  assert.ok(app.includes('APP_BUILD="2.0.0-test.156"'));
+  assert.match(sw, /mi-dia-2-0-v226/);
+  assert.ok(index.includes("app.js?v=182"));
+  assert.ok(index.includes("styles.css?v=70"));
+  assert.ok(sw.includes('"./app.js?v=182"'));
+  assert.ok(sw.includes('"./styles.css?v=70"'));
+  assert.ok(release.startsWith("Mi Todo — preview-release\nFecha: 2026-12-26\nBuild: 2.0.0-test.156\nRama: mi-dia-2-0"));
+  assert.ok(release.includes("Service Worker actualizado a v226"));
   assert.ok(release.includes("Medicinas") && release.includes("Salud"));
 });
