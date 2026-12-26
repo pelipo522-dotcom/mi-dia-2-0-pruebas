@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generatedAt": "2026-12-26T08:59:11.714Z",
+ "generatedAt": "2026-12-26T09:55:48.476Z",
  "home": {
   "sections": [
    {
@@ -8,94 +8,90 @@
     "title": "Málaga y provincia",
     "items": [
      {
-      "title": "El desconocido órgano de nuestro cuerpo que tiene más importancia de lo que se creia",
-      "url": "https://www.diariosur.es/vivir/habitos/desconocido-organo-educa-defensas-20261226001055-ntrc.html",
-      "date": "Sat, 26 Dec 2026 08:46:23 +0100",
-      "source": "Silvia Osorio, Isabel Toledo (gráficos)",
-      "image": "https://s3.ppllstatics.com/rc/www/multimedia/vivir/2026/12/26/timo1-kmDH-U401009353014JAC-1200x672@RC.jpg",
-      "description": "Dos estudios han determinado que el timo, una glándula del sistema inmunitario, tiene más importancia para la salud de la que los médicos creían"
+      "title": "Cierre del tráfico aéreo en Miami, un buque de guerra a 12 kilómetros de la costa... Aumenta el temor a un ataque de EE UU a Cuba",
+      "url": "https://www.diariosur.es/internacional/america-latina/cierre-trafico-aereo-miami-buque-guerra-kilometros-20261226102228-ntrc.html",
+      "date": "Sat, 26 Dec 2026 10:34:03 +0100",
+      "source": "Marta Martínez",
+      "image": "https://s2.ppllstatics.com/rc/www/multimedia/internacional/2026/12/26/volendam-RIgD13wRNMuslj5ARjk2bgJ-1200x840@RC.jpg",
+      "description": "«No lo sabemos, pero en las próximas dos semanas lo decidiremos», asegura Donald Trump"
      },
      {
-      "title": "Los 200 metros de Cártama que ganarán en seguridad para medio millar de escolares",
-      "url": "https://www.diariosur.es/interior/200-metros-cartama-ganaran-seguridad-medio-millar-20261225082604-nt.html",
-      "date": "Sat, 26 Dec 2026 08:26:05 +0100",
-      "source": "Julio J. Portabales",
-      "image": "https://s1.ppllstatics.com/diariosur/www/multimedia/local/2026/12/23/Visita%20obras%20calle%20Granada%20Estaci%c3%b3n%20de%20C%c3%a1rtama%20151226%20(1)-R8wuzJgE68Mp4l1FomxuOGP-1200x840@Diario%20Sur.jpeg",
-      "description": "El Ayuntamiento invierte cerca de medio millón de euros en la reforma integral de la calle Granada, que da acceso al colegio La Campiña"
+      "title": "La Audiencia Nacional da validez a las cartas de arrepentimiento de los etarras para acreditar su reinserción",
+      "url": "https://www.diariosur.es/nacional/audiencia-nacional-validez-cartas-arrepentimiento-etarras-acreditar-20261226102143-ntrc.html",
+      "date": "Sat, 26 Dec 2026 10:30:45 +0100",
+      "source": "Melchor Sáiz-Pardo",
+      "image": "https://s1.ppllstatics.com/rc/www/multimedia/nacional/2026/12/26/eguesfoto-RbnjCja1K2i9QTD3hYEO0xK-1200x840@RC.jpg",
+      "description": "El tribunal confirma la libertad condicional de Ana Belén Egues y descarta que sea imprescindible acreditar una colaboración policial para esclarecer los crímenes pendientes de ETA"
      },
      {
-      "title": "¿Comprar una furgoneta de segunda mano? Siete aspectos a valorar",
-      "url": "https://www.diariosur.es/motor/reportajes/comprar-furgoneta-segunda-mano-siete-aspectos-valorar-20261226080000-nt.html",
-      "date": "Sat, 26 Dec 2026 08:00:13 +0100",
-      "source": "Noelia Soage",
-      "image": "https://s3.ppllstatics.com/abc/www/multimedia/motor/2026/12/26/furgoneta-R4dOM3ksYqOgrh7URRKMYsK-1200x840@diario_abc.jpg",
-      "description": "Una furgoneta demasiado pequeña puede limitar tu actividad, mientras que una excesivamente grande puede aumentar los costes de utilización, por ejemplo"
+      "title": "Pablo Alborán: «Anhelo mucho tener una familia, construirla por mi propio lado»",
+      "url": "https://www.diariosur.es/xlsemanal/pablo-alboran-cantante-musica-20261228101848-ntrc.html",
+      "date": "Sat, 26 Dec 2026 10:28:12 +0100",
+      "source": "Por Virginia Drake | Fotografía y vídeo: Óscar Chamarro",
+      "image": "https://static.vocento.com/xlsemanal/2026/12/28/xlsemanal-pablo-alboranj.pg-kTW-U401062136212MND-1200x840@RC.jpg",
+      "description": "Málaga, 1989. Cantante y compositor, estudio interpretación. Me estrené en la serie 'Respira' hace dos años. Mi nuevo disco, 'Sinfónico', grabado en los estudios Abbey Road de Londres, recopila 17 años de música."
      }
     ],
-    "sourcesOk": 3,
+    "sourcesOk": 2,
     "sourcesTotal": 3,
-    "sourceErrors": []
+    "sourceErrors": [
+     "Google Noticias"
+    ]
    },
    {
     "key": "andalucia",
     "title": "Andalucía",
     "items": [
      {
-      "title": "La ciudad de Andalucía donde empieza un Camino de Santiago de 1.162 kilómetros: su kilómetro cero está a unos metros de la catedral - El Confidencial",
-      "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxQY3pIUU1NNmIwZzJEb2h5Z0tTeUxzdGtFcnRjUnJrVFZvdjRMRlVsS0FNbFo3NlFZMEEzNlVrVU14TlA3MnYwQ1dubmJYS09VRXBKeWQzRGxzRWpBakIwN3ZEeWRSVmE4aUJCaElhTU4tN05kaUlzOWxZZ01BX3dRU0dqRERZQzN0WENqSTg4blJfb2dCTERkdzVEUVBVVEpiemhQLXp3NGdfVWY4QzlLd0R3MGxWQQ?oc=5",
-      "date": "Sat, 26 Dec 2026 08:51:00 GMT",
-      "source": "El Confidencial",
-      "image": "",
-      "description": "<a href=\"https://news.google.com/rss/articles/CBMitgFBVV95cUxQY3pIUU1NNmIwZzJEb2h5Z0tTeUxzdGtFcnRjUnJrVFZvdjRMRlVsS0FNbFo3NlFZMEEzNlVrVU14TlA3MnYwQ1dubmJYS09VRXBKeWQzRGxzRWpBakIwN3ZEeWRSVmE4aUJCaElhTU4tN05kaUlzOWxZZ01BX3dRU0dqRERZQzN0WENqSTg4blJfb2dCTERkdzVEUV"
+      "title": "El Supremo critica recursos \"de mala fe\" que buscan \"negocio\" y no el interés del consumidor frente a cláusulas abusivas",
+      "url": "https://www.europapress.es/nacional/noticia-supremo-critica-recursos-mala-fe-buscan-negocio-no-interes-consumidor-frente-clausulas-abusivas-20261226104851.html",
+      "date": "Sat, 26 Dec 2026 09:48:51 GMT",
+      "source": "Europa Press",
+      "image": "https://img.europapress.es/fotoweb/fotonoticia_20261226104851_120.jpg",
+      "description": "El Tribunal Supremo ha recriminado que se presenten recursos \"en masa\" en nombre de afectados por cláusulas bancarias abusivas para generar honorarios, desde una \"mala fe\" con la que no se defienden los intereses del consumidor para que por la vía judicial rec"
      },
      {
-      "title": "Sol y temperaturas en ascenso en el último fin de semana del año - Canal Sur",
-      "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxQU1c0b0JobmlxLXJzNzk5OXR6amdNaGJfUVI4blFjUUpXaU1Wb3Yxa1poS196S2VvQ25YeFd1TnB5ZzV4d2J4VEVvY2RYbjJPUFNWRkwxM3d1M2VIbGt2OE9ZNnY1cXROSmlEeFFORjNCRHJFT3lBbDFhbElhektaZ1Y3a0dSc1RkOGRnM25UdXZiLU1PVXdCSVJFOFM?oc=5",
-      "date": "Sat, 26 Dec 2026 08:48:00 GMT",
-      "source": "Canal Sur",
-      "image": "",
-      "description": "<a href=\"https://news.google.com/rss/articles/CBMinAFBVV95cUxQU1c0b0JobmlxLXJzNzk5OXR6amdNaGJfUVI4blFjUUpXaU1Wb3Yxa1poS196S2VvQ25YeFd1TnB5ZzV4d2J4VEVvY2RYbjJPUFNWRkwxM3d1M2VIbGt2OE9ZNnY1cXROSmlEeFFORjNCRHJFT3lBbDFhbElhektaZ1Y3a0dSc1RkOGRnM25UdXZiLU1PVXdCSVJFOF"
+      "title": "Maíllo critica el discurso del Rey \"vacío y lleno de tópicos\": \"Hemos echado de menos empatía hacia quienes sufren\"",
+      "url": "https://www.europapress.es/andalucia/noticia-maillo-critica-discurso-rey-vacio-lleno-topicos-hemos-echado-menos-empatia-quienes-sufren-20261225124007.html",
+      "date": "Fri, 25 Dec 2026 11:40:07 GMT",
+      "source": "Europa Press",
+      "image": "https://img.europapress.es/fotoweb/fotonoticia_20261225124007_120.jpg",
+      "description": "El coordinador federal de IU, Antonio Maíllo, ha criticado este viernes 25 el discurso de Navidad del Rey Felipe VI, el cual ha considerado \"vacío y lleno de tópicos\", al tiempo de afirmar que \"hemos echado de menos empatía hacia quienes sufren\"."
      },
      {
-      "title": "Una aplicación andaluza contra bulos y vídeos hechos con IA - Canal Sur",
-      "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxQclAzVDY4TTY2aVpvQXJyMGswdEtoNDhyUldTZHRpMU8zWmk2LXNqMXJPLXFYeHBIV0FRSXEzMFpvWENjcHktMVhaMFZoV3VsUnhtOUVxTERhZUxNRVNMdmFIRk43dVlsNUdJUFFINTlGSXBFb2ljbDVwRXltVW5CVF9xOHAzVTFydElYWmF4NV9pYnoyc1IzbTBRckRNRGdjWmQ4VnI0WQ?oc=5",
-      "date": "Sat, 26 Dec 2026 08:39:00 GMT",
-      "source": "Canal Sur",
-      "image": "",
-      "description": "<a href=\"https://news.google.com/rss/articles/CBMipwFBVV95cUxQclAzVDY4TTY2aVpvQXJyMGswdEtoNDhyUldTZHRpMU8zWmk2LXNqMXJPLXFYeHBIV0FRSXEzMFpvWENjcHktMVhaMFZoV3VsUnhtOUVxTERhZUxNRVNMdmFIRk43dVlsNUdJUFFINTlGSXBFb2ljbDVwRXltVW5CVF9xOHAzVTFydElYWmF4NV9pYnoyc1IzbTBRck"
+      "title": "El PSOE valora positivamente el discurso del Rey y se suma a su deseo de \"avanzar en democracia\"",
+      "url": "https://www.europapress.es/nacional/noticia-psoe-valora-positivamente-discurso-rey-suma-deseo-avanzar-democracia-20261225123816.html",
+      "date": "Fri, 25 Dec 2026 11:38:16 GMT",
+      "source": "Europa Press",
+      "image": "https://img.europapress.es/fotoweb/fotonoticia_20261225123816_120.jpg",
+      "description": "El portavoz del PSOE en el Senado, Juan Espadas, ha valorado \"positivamente\" las reflexiones \"siempre bien intencionadas\" del Rey Felipe VI en su discurso de Navidad, del que ha destacado el especial foco puesto en los valores del \"respeto\" y la \"tolerancia\"."
      }
     ],
-    "sourcesOk": 2,
+    "sourcesOk": 1,
     "sourcesTotal": 2,
-    "sourceErrors": []
+    "sourceErrors": [
+     "Google Noticias"
+    ]
    },
    {
     "key": "espana",
     "title": "España",
     "items": [
      {
-      "title": "PP y Vox alargan los plazos para su pacto programático mientras Abascal mantiene la incógnita de si gobernará con Feijóo",
-      "url": "https://www.europapress.es/nacional/noticia-pp-vox-alargan-plazos-pacto-programatico-mientras-abascal-mantiene-incognita-si-gobernara-feijoo-20261226092951.html",
-      "date": "Sat, 26 Dec 2026 08:29:51 GMT",
+      "title": "Las nucleares notificaron al menos 26 sucesos al CSN en 2026, dos de nivel 1 de seguridad y otro de nivel 2",
+      "url": "https://www.europapress.es/sociedad/noticia-nucleares-notificaron-menos-26-sucesos-csn-2026-dos-nivel-seguridad-otro-nivel-20261226104448.html",
+      "date": "Sat, 26 Dec 2026 09:44:48 GMT",
       "source": "Europa Press",
-      "image": "https://img.europapress.es/fotoweb/fotonoticia_20261226092951_120.jpg",
-      "description": "Reconocen fricciones y altibajos en algunas cuestiones porque son partidos \"distintos\" pero se ven con capacidad de superarlos"
+      "image": "https://img.europapress.es/fotoweb/fotonoticia_20261226104448_120.jpg",
+      "description": "Los titulares de las centrales nucleares notificaron al menos 26 sucesos al Consejo de Seguridad Nuclear (CSN) durante 2026, según recoge el regulador en su web. De ellos, un total de doce tuvieron una duración de cuatro horas y 14, de 24 horas. De entre los q"
      },
      {
-      "title": "Buscar el origen del jazz, jugarse el pellejo o cómo salvar Madrid: Javier Gallego Crudo en Kelugares",
-      "url": "https://www.eldiario.es/viajes/crudo-carnecruda-kelugares_1_13749288.html",
-      "date": "Sat, 26 Dec 2026 08:10:29 +0000",
-      "source": "Kelu Robles",
-      "image": "https://static.eldiario.es/clip/d98aea15-2a0b-46a7-82d7-26baf82b9290_16-9-discover-aspect-ratio_default_0_x545y355.jpg",
-      "description": "Mira este episodio especial de Kelugares podcast Kelu Robles entrevista a Javier Gallego Nos ponemos navide&ntilde;os, reflexivos y viajeros en este episodio especial de Kelugares con Javier Gallego , donde confiesa a Kelu Robles sus mejores y peores viajes po"
-     },
-     {
-      "title": "Las buenas noticias a nivel internacional en un 2026 marcado por los conflictos y la caída de la ayuda humanitaria",
-      "url": "https://www.europapress.es/internacional/noticia-buenas-noticias-nivel-internacional-2026-marcado-conflictos-caida-ayuda-humanitaria-20261226090250.html",
-      "date": "Sat, 26 Dec 2026 08:02:50 GMT",
-      "source": "Europa Press",
-      "image": "https://img.europapress.es/fotoweb/fotonoticia_20261226090250_120.jpg",
-      "description": "El año 2026 se acerca a su final tras doce meses marcados por el aumento de los conflictos, alcanzando un año más su máximo desde la Segunda Guerra Mundial, y la continuada bajada de los niveles de ayuda internacional al desarrollo, en un contexto de creciente"
+      "title": "¿Cuánto costaría derrotar a los cárteles de la droga en México? Un grupo de matemáticos ha hecho las cuentas",
+      "url": "https://www.eldiario.es/spin/costaria-derrotar-carteles-droga-mexico-grupo-matematicos-hecho-cuentas-pm_1_13754813.html",
+      "date": "Sat, 26 Dec 2026 09:30:18 +0000",
+      "source": "Héctor Farrés",
+      "image": "https://static.eldiario.es/clip/99397c2b-be13-439e-b87f-a8471502fcd7_16-9-discover-aspect-ratio_default_0_x264y159.jpg",
+      "description": "Narcotráfico - Las simulaciones publicadas en Nature Communications indican que México necesitaría aumentar considerablemente el gasto en seguridad y prevención para reducir la violencia y los perjuicios económicos del narcotráfico Las detenciones de grandes j"
      }
     ],
     "sourcesOk": 3,
@@ -103,12 +99,112 @@
     "sourceErrors": []
    }
   ],
-  "partial": false,
-  "savedAt": 1798275551714
+  "partial": true,
+  "savedAt": 1798278948476
  },
  "sports": {
-  "fetchedAt": "2026-12-26T08:59:11.714Z",
+  "fetchedAt": "2026-12-26T09:55:48.476Z",
   "items": [
+   {
+    "id": "MARCA-https://www.marca.com/atletismo/san-silvestre-vallecana/2026/12/26/integrantes-armada-apuntan-vallecana-gonzalez-quijada-mateo-blanco-paniagua.html",
+    "publisher": "MARCA",
+    "sport": "Otros",
+    "title": "Más integrantes de la 'Armada' se apuntan a la Vallecana: González, Quijada, Mateo, Blanco y Paniagua",
+    "summary": "El neerlandés Filmon Tesfu, noveno en el Maratón de Valencia 2025, desafiará a las estrellas del atletismo nacional",
+    "date": "Sat, 26 Dec 2026 10:46:01 +0100",
+    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/24/6b2d059dd4ec3.jpeg",
+    "url": "https://www.marca.com/atletismo/san-silvestre-vallecana/2026/12/26/integrantes-armada-apuntan-vallecana-gonzalez-quijada-mateo-blanco-paniagua.html"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/futbol/premier-league/2026/12/26/precipicio-economico-manchester-united-colista-premier-cuanto-le-costaria-descender.html",
+    "publisher": "MARCA",
+    "sport": "Otros",
+    "title": "El precipicio económico del Manchester United, colista de la Premier: ¿cuánto le costaría descender?",
+    "summary": "El gigante inglés, que facturó 677,6 millones de libras en su último ejercicio, se expone a un desplome de sus ingresos televisivos y a perder su multimillonario contrato con Adidas si cae a la división de plata",
+    "date": "Sat, 26 Dec 2026 10:41:35 +0100",
+    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/22/6b2ae5ef1da1c.jpeg",
+    "url": "https://www.marca.com/futbol/premier-league/2026/12/26/precipicio-economico-manchester-united-colista-premier-cuanto-le-costaria-descender.html"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/golf/2026/12/26/eugenio-chacarra-he-demostrado-mi-sueno-mejor-jugador-mundo.html",
+    "publisher": "MARCA",
+    "sport": "Otros",
+    "title": "Eugenio Chacarra: \"No he demostrado mucho porque mi sueño es ser el mejor jugador del mundo\"",
+    "summary": "",
+    "date": "Sat, 26 Dec 2026 10:39:13 +0100",
+    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/25/6b2eaf2f5113d.jpeg",
+    "url": "https://www.marca.com/golf/2026/12/26/eugenio-chacarra-he-demostrado-mi-sueno-mejor-jugador-mundo.html"
+   },
+   {
+    "id": "AS · Baloncesto-https://as.com/baloncesto/mas_baloncesto/valdemoro-iba-al-psicologo-a-escondidas-y-llegaron-a-dudar-en-renovarme-f202612-n/",
+    "publisher": "AS · Baloncesto",
+    "sport": "Baloncesto",
+    "title": "Valdemoro: “Iba al psicólogo a escondidas y llegaron a dudar en renovarme”",
+    "summary": "Amaya Valdemoro habla, tras el estreno de su ‘Informe Plus’, sobre el lado menos amable del deporte, las inseguridades y los miedos: “Cuanto más arriba estás, más sola te sientes”.",
+    "date": "Sat, 26 Dec 2026 09:24:00 GMT",
+    "image": "https://img.asmedia.epimg.net/resizer/v2/IXC42OMOQ5B2VBQS27HUL5ACG4.jpg?auth=8999b612ba858ee27e0f38ad9442ddac5febe1bd2e2a6c5408ce19dfc2150bd9",
+    "url": "https://as.com/baloncesto/mas_baloncesto/valdemoro-iba-al-psicologo-a-escondidas-y-llegaron-a-dudar-en-renovarme-f202612-n/"
+   },
+   {
+    "id": "AS · Motor-https://as.com/motor/motociclismo/rossi-ensalza-la-vuelta-de-bulega-f202612-n/",
+    "publisher": "AS · Motor",
+    "sport": "Motor",
+    "title": "Rossi ensalza la vuelta de Bulega",
+    "summary": "El italiano regresa a la que fue su casa después de triunfar en el Mundial de Superbike. “Le conocemos muy bien”, dice Valentino, su mentor y nuevo jefe.",
+    "date": "Sat, 26 Dec 2026 09:11:05 GMT",
+    "image": "https://img.asmedia.epimg.net/resizer/v2/C3EMDNGGTRATPHDG7JTL5UZMBQ.jpg?auth=b786f23aefdef59b02b51e971e4b1de3ba0a27c81360824e0f6cd218c7df0a09",
+    "url": "https://as.com/motor/motociclismo/rossi-ensalza-la-vuelta-de-bulega-f202612-n/"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/tenis/2026/12/26/contundente-mensaje-navideno-paula-badosa-odio-redes-sociales.html",
+    "publisher": "MARCA",
+    "sport": "Tenis",
+    "title": "El contundente mensaje navideño de Paula Badosa contra el odio en las redes sociales",
+    "summary": "La tenista española aprovecha las fiestas para reivindicar una mayor empatía y denunciar la hostilidad que sufren las deportistas en Internet",
+    "date": "Sat, 26 Dec 2026 10:08:38 +0100",
+    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/26/6b2f840797c8c.jpeg",
+    "url": "https://www.marca.com/tenis/2026/12/26/contundente-mensaje-navideno-paula-badosa-odio-redes-sociales.html"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/bienestar/fitness/2026/12/26/maria-lamela-preparacion-presentar-supervivientes-he-intentado-cogerme-tiempos-muertos-deporte-impacto-me-enfrento-condiciones-extremas.html",
+    "publisher": "MARCA",
+    "sport": "Otros",
+    "title": "María Lamela y su preparación para presentar 'Supervivientes': \"Me enfrento a condiciones extremas\"",
+    "summary": "La presentadora comentó el esfuerzo que hizo para realizar las conexiones",
+    "date": "Sat, 26 Dec 2026 10:03:29 +0100",
+    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/26/6b2f829d5e377.jpeg",
+    "url": "https://www.marca.com/bienestar/fitness/2026/12/26/maria-lamela-preparacion-presentar-supervivientes-he-intentado-cogerme-tiempos-muertos-deporte-impacto-me-enfrento-condiciones-extremas.html"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/mallorca/20261226/1004266894/dos-partidos-sancion-entrenador-auxiliar-preparador-fisico-mallorca.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Otros",
+    "title": "Dos partidos de sanción para el entrenador auxiliar y preparador físico del Mallorca",
+    "summary": "El empate a uno del Mallorca el pasado fin de semana en Albacete ha dejado importantes consecuencias disciplinarias para el equipo bermellón como consecuencia del acta del colegiado Alejandro Ojeas. A las cuatro amonestaciones de jugadores hay que sumar las do",
+    "date": "26 Dec 2026 09:56:10 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/20/6b2804980f12e.png",
+    "url": "https://www.mundodeportivo.com/futbol/mallorca/20261226/1004266894/dos-partidos-sancion-entrenador-auxiliar-preparador-fisico-mallorca.html"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/futbol/real-madrid/2026/12/26/vinicius-descansa-navidad-asi-machaca-volver-mejor-nivel-video.html",
+    "publisher": "MARCA",
+    "sport": "Otros",
+    "title": "Vinicius no descansa ni en Navidad: así se machaca para volver a su mejor nivel",
+    "summary": "",
+    "date": "Sat, 26 Dec 2026 09:56:09 +0100",
+    "image": "https://www.dailymotion.com/crawler/video/xc8er4m",
+    "url": "https://www.marca.com/futbol/real-madrid/2026/12/26/vinicius-descansa-navidad-asi-machaca-volver-mejor-nivel-video.html"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/baloncesto/acb/20261226/1004266893/lista-barca-clasico-incognita.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Otros",
+    "title": "La lista del Barça para el Clásico, con una incógnita",
+    "summary": "Las lesiones mermaron el rendimiento de un <b>Barça </b>que llegó a encadenar su peor dinámica de resultados en Europa. Poco a poco, la enfermería va vaciándose, aunque el equipo de Aleksander <b>Sekulic </b>todavía contará con las bajas de Josh <b>Nebo</b>, Y",
+    "date": "26 Dec 2026 09:55:00 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/11/14/6af896ce7b7ea.jpeg",
+    "url": "https://www.mundodeportivo.com/baloncesto/acb/20261226/1004266893/lista-barca-clasico-incognita.html"
+   },
    {
     "id": "MARCA-https://www.marca.com/baloncesto/nba/2026/12/26/jokic-supera-curry-nuevo-triple-doble-navideno.html",
     "publisher": "MARCA",
@@ -116,8 +212,18 @@
     "title": "Jokic supera a Curry con un nuevo triple-doble navideño",
     "summary": "Es el segundo jugador de la historia que logra dos TD seguidos en estas fechas",
     "date": "Sat, 26 Dec 2026 09:36:47 +0100",
-    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/26/6b2f7bd690304.jpeg",
+    "image": "https://www.dailymotion.com/crawler/video/k4MgekeHyeTfPJO3Num",
     "url": "https://www.marca.com/baloncesto/nba/2026/12/26/jokic-supera-curry-nuevo-triple-doble-navideno.html"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/elotromundo/television/20261226/1004266889/audiencias-tv-ayer-25-diciembre-rey-leon-20-6-enamora-audiencia-1-frente-padre-no-hay-3-10-8-antena-3-dct.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Otros",
+    "title": "'El Rey León' (20,6 %) enamora a la audiencia en La 1 frente a 'Padre no hay más que uno 3' (10,8 %) en Antena 3",
+    "summary": "<b>La 1</b> también lidera el día de <b>Navidad </b>gracias a su gran promación de cine con <b>un gran 14 % </b>de cuota de pantalla.. Este día tan especial del año estuvo protagonizado por la pelícual de <b>'El Rey León</b>' en 'live action', que lideró sin p",
+    "date": "26 Dec 2026 09:36:29 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/26/6b2f7bd29790c.jpeg",
+    "url": "https://www.mundodeportivo.com/elotromundo/television/20261226/1004266889/audiencias-tv-ayer-25-diciembre-rey-leon-20-6-enamora-audiencia-1-frente-padre-no-hay-3-10-8-antena-3-dct.html"
    },
    {
     "id": "MARCA-https://www.marca.com/futbol/mercado-fichajes/2026/12/26/6b2f783a06320bee02571134-directo.html",
@@ -128,6 +234,26 @@
     "date": "Sat, 26 Dec 2026 09:36:15 +0100",
     "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/26/17982734781985.jpeg",
     "url": "https://www.marca.com/futbol/mercado-fichajes/2026/12/26/6b2f783a06320bee02571134-directo.html"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/femenino/20261226/1004266888/real-madrid-felicita-navidad-mira-2027-ambicioso-nuestro-escudo-obliga-luchar-final.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Otros",
+    "title": "El Real Madrid felicita la Navidad y mira hacia un 2027 ambicioso: \"Nuestro escudo nos obliga a luchar hasta el final\"",
+    "summary": "El equipo femenino del Real Madrid ha querido compartir sus mejores deseos para estas fiestas con la afición, a la que ha agradecido su apoyo y cercanía durante el año. El entrenador,<b> Pau Quesada, y las jugadoras Athenea del Castillo y Sandie Toletti han si",
+    "date": "26 Dec 2026 09:33:24 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/26/6b2f7ad1b4c90.jpeg",
+    "url": "https://www.mundodeportivo.com/futbol/femenino/20261226/1004266888/real-madrid-felicita-navidad-mira-2027-ambicioso-nuestro-escudo-obliga-luchar-final.html"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/tenis/20261226/1004266885/carlos-alcaraz-gran-reclamo-six-kings-slam-comienza-domingo.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Tenis",
+    "title": "Carlos Alcaraz, el gran reclamo del Six Kings Slam que comienza este domingo",
+    "summary": "A medio camino entre el final del presente curso y el arranque de la próxima temporada, empleado como retorno a las pistas, irrumpe la tercera edición de la exhibición<b> Six Kings Slam</b>, incentivado por sus grandes premios, seis millones de dólares para el",
+    "date": "26 Dec 2026 09:31:26 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/files/fp/uploads/2026/12/26/6b2f7a6eb70fc.r_d.732-468-0.jpeg",
+    "url": "https://www.mundodeportivo.com/tenis/20261226/1004266885/carlos-alcaraz-gran-reclamo-six-kings-slam-comienza-domingo.html"
    },
    {
     "id": "Relevo-https://www.relevo.com/baloncesto/barca-real-madrid-palau-clasico-liga-endesa-jornada-14-27-diciembre-2026.html",
@@ -286,7 +412,7 @@
     "title": "Aday Mara se luce en el 'show' de Shai en Minnesota",
     "summary": "El pívot registra un doble-doble en su primer partido de Navidad en la NBA",
     "date": "Sat, 26 Dec 2026 08:26:32 +0100",
-    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/26/6b2f6b24358c7.jpeg",
+    "image": "https://www.dailymotion.com/crawler/video/kO2rMrqWBdPF0aO3NlM",
     "url": "https://www.marca.com/baloncesto/nba/2026/12/26/aday-mara-luce-show-shai-minnesota.html"
    },
    {
@@ -303,7 +429,7 @@
     "id": "Mundo Deportivo-https://www.mundodeportivo.com/elotromundo/television/20261226/1004266877/audiencias-tv-24-diciembre-telepasion-24-arrasa-ano-tve-no-rival-nochebuena-dct.html",
     "publisher": "Mundo Deportivo",
     "sport": "Otros",
-    "title": "Audiencias TV, 24 de diciembre | 'Telepasión' (24 %) arrasa un año más en TVE y no tiene rival en Nochebuena",
+    "title": "'Telepasión' (24 %) arrasa un año más en TVE y no tiene rival en Nochebuena",
     "summary": "'<b>Telepasión</b>' volvió a ser el mejor escaparate musical y de humor para los rostros y voces más conocidas de RTVE que mostraron su talento en un clásico de la televisión. <b>Paula Vázquez, Javi Hoyos y Aitor Albizua</b> protagonizaron una parodia de ambic",
     "date": "26 Dec 2026 08:19:39 +0100",
     "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/25/6b2e1adfd28cc.jpeg",
@@ -320,23 +446,13 @@
     "url": "https://www.mundodeportivo.com/nfl/20261226/1004266878/20-24-bills-josh-allen-no-bajan-nube.html"
    },
    {
-    "id": "MARCA-https://www.marca.com/bienestar/alimentacion/2026/12/26/clara-aguado-nutricionista-saltarse-desayuno-navidades-objetivo-compensar-excesos-llevar-efecto-contrario-busca.html",
-    "publisher": "MARCA",
-    "sport": "Otros",
-    "title": "Clara Aguado, nutricionista: \"Saltarse el desayuno en Navidades para compensar los excesos puede llevar a...\"",
-    "summary": "Durantes estas fiestas no debemos romper con nuestros hábitos alimenticios",
-    "date": "Sat, 26 Dec 2026 08:13:54 +0100",
-    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/25/6b2ea08718cbd.jpeg",
-    "url": "https://www.marca.com/bienestar/alimentacion/2026/12/26/clara-aguado-nutricionista-saltarse-desayuno-navidades-objetivo-compensar-excesos-llevar-efecto-contrario-busca.html"
-   },
-   {
     "id": "AS · Motor-https://as.com/motor/formula_1/boya-en-aston-martin-se-quedaron-muy-sorprendidos-conmigo-f202612-n/",
     "publisher": "AS · Motor",
     "sport": "Motor",
     "title": "Boya: “En Aston Martin se quedaron muy sorprendidos conmigo”",
     "summary": "El español comenta con AS “un día inolvidable” al volante del AMR26, “el mejor” de su vida y en el que dejó una buena impresión: “El rendimiento fue mucho mejor del esperado”.",
     "date": "Sat, 26 Dec 2026 07:08:28 GMT",
-    "image": "https://img.asmedia.epimg.net/resizer/v2/5T5NPLJHYVBHBG3HMC5RHZCSCM.jpg?auth=38fe9949b445d8322abdab3a02b10cfa19c500d9387532a57a873edd901d2285",
+    "image": "https://img.asmedia.epimg.net/resizer/v2/PRJMRC2AFFCAZMCWHHC256DO6Y.jpg?auth=dbb14723f573cfd18c8dab7241be03bf4f96eb267364cdfa071fb988a061b4ec",
     "url": "https://as.com/motor/formula_1/boya-en-aston-martin-se-quedaron-muy-sorprendidos-conmigo-f202612-n/"
    },
    {
@@ -356,7 +472,7 @@
     "title": "La historia se rinde a LeBron tras ser defendido por su hijo en Navidad",
     "summary": "Es la primera vez que padre e hijo se encuentran en la pista en un 'Christmas Day'",
     "date": "Sat, 26 Dec 2026 08:00:31 +0100",
-    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/files/fp/uploads/2026/12/26/6b2f655505e14.r_d.1551-532-0.jpeg",
+    "image": "https://www.dailymotion.com/crawler/video/krcXFatK2xVsykO3N46",
     "url": "https://www.marca.com/baloncesto/nba/2026/12/26/historia-rinde-lebron-defendido-hijo-navidad.html"
    },
    {
@@ -630,16 +746,6 @@
     "url": "https://www.mundodeportivo.com/actualidad/20261225/1004266855/que-supermercados-abiertos-26-diciembre-barcelona-resto-catalunya-horario-mercadona-lidl-carrefour-dia-consum-bonpreu-dia-sant-esteve-smd.html"
    },
    {
-    "id": "MARCA-https://www.marca.com/futbol/album/2026/12/25/portadas-dia.html",
-    "publisher": "MARCA",
-    "sport": "Otros",
-    "title": "Un tipo de palabra",
-    "summary": "Así vienen los periódicos deportivos de este sábado 26 de diciembre de 2026.",
-    "date": "Fri, 25 Dec 2026 23:52:25 +0100",
-    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/25/6b2ef35d78f1d.jpeg",
-    "url": "https://www.marca.com/futbol/album/2026/12/25/portadas-dia.html"
-   },
-   {
     "id": "AS · Baloncesto-https://as.com/baloncesto/nba/una-paliza-nunca-vista-en-66-anos-f202612-n/",
     "publisher": "AS · Baloncesto",
     "sport": "Baloncesto",
@@ -678,6 +784,16 @@
     "date": "25 Dec 2026 23:08:17 +0100",
     "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/25/6b2edd936889a.jpeg",
     "url": "https://www.mundodeportivo.com/baloncesto/nba/20261225/1004266853/heat-celtics.html"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/baloncesto/nba/2026/12/25/celtics-aniquilan-heat-mandan-mensaje-nba.html",
+    "publisher": "MARCA",
+    "sport": "Baloncesto",
+    "title": "Los Celtics aniquilan a los Heat y mandan un mensaje a la NBA",
+    "summary": "Tatum lidera una máquina muy bien engrasada que logra la segunda mayor paliza en Navidad",
+    "date": "Fri, 25 Dec 2026 23:03:33 +0100",
+    "image": "https://www.dailymotion.com/crawler/video/k73SYvIZrYnWJTO304y",
+    "url": "https://www.marca.com/baloncesto/nba/2026/12/25/celtics-aniquilan-heat-mandan-mensaje-nba.html"
    },
    {
     "id": "AS · Fútbol-https://as.com/futbol/mas_futbol/el-laberinto-de-rachad-f202612-n/",
@@ -950,16 +1066,6 @@
     "url": "https://www.marca.com/futbol/atletico/2026/12/25/asignatura-pendiente.html"
    },
    {
-    "id": "MARCA-https://www.marca.com/futbol/futbol-sala/primera-division/2026/12/25/antonio-perez-nunca-pense-me-elegirian-mejor-jugador-mundo.html",
-    "publisher": "MARCA",
-    "sport": "Otros",
-    "title": "\"Nunca pensé que me elegirían mejor jugador del mundo\"",
-    "summary": "El cierre del F. C. Barcelona culmina un 2026 de ensueño: ganó la Eurocopa con España, siendo MVP; la Liga con su club y recibió el galardón de Mundo do Futsal",
-    "date": "Fri, 25 Dec 2026 19:01:27 +0100",
-    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/22/6b2adfda3e256.jpeg",
-    "url": "https://www.marca.com/futbol/futbol-sala/primera-division/2026/12/25/antonio-perez-nunca-pense-me-elegirian-mejor-jugador-mundo.html"
-   },
-   {
     "id": "MARCA-https://www.marca.com/futbol/barcelona/2026/12/25/gerard-martin-progresion-freno.html",
     "publisher": "MARCA",
     "sport": "Fútbol",
@@ -998,116 +1104,6 @@
     "date": "25 Dec 2026 18:55:03 +0100",
     "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/25/6b2ead36ed05e.jpeg",
     "url": "https://www.mundodeportivo.com/futbol/malaga/20261225/1004266822/rakan-thani-hijo-maximo-accionista-malaga-seguira-prision.html"
-   },
-   {
-    "id": "AS · Fútbol-https://as.com/futbol/fotorrelato/las-imagenes-de-lamine-yamal-en-el-combate-de-dubai-f202612-f/",
-    "publisher": "AS · Fútbol",
-    "sport": "Fútbol",
-    "title": "Las imágenes de Lamine Yamal en el combate de Dubái",
-    "summary": "El delantero del FC Barcelona disfrutó con su pareja Inés García del combate de boxeo entre Jake Paul y Cédric Doumbé en el Coca-Cola Arena de Dubái, Emiratos Árabes Unidos.",
-    "date": "Fri, 25 Dec 2026 17:54:01 GMT",
-    "image": "https://img.asmedia.epimg.net/resizer/v2/SEOC4E6YZVGPDEZX5GJGHY7I4E.jpg?auth=4dac554680abdfd2a46eae5dafded2ce00a62e0d25a377d2579f52ee945c9a29",
-    "url": "https://as.com/futbol/fotorrelato/las-imagenes-de-lamine-yamal-en-el-combate-de-dubai-f202612-f/"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/premier-league/20261225/1004266820/emiliano-buendia-villano-2029.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Otros",
-    "title": "Emiliano Buendía, 'villano' hasta 2029",
-    "summary": "El atacante argentino del Aston Villa <b>Emiliano Buendía</b> renovó este viernes su contrato con el club inglés hasta <b>2029 </b>desde su llegada en 2021, según informó el equipo en un comunicado.",
-    "date": "25 Dec 2026 18:48:53 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/25/6b2eac5c3ba45.jpeg",
-    "url": "https://www.mundodeportivo.com/futbol/premier-league/20261225/1004266820/emiliano-buendia-villano-2029.html"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/20261225/1004266810/superordenador-da-campeones-grandes-ligas-europeas-dice-united-salvara-no.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Fútbol",
-    "title": "El Superordenador da estos campeones en las ligas europeas y ve un final de infarto para el United",
-    "summary": "El<b> Superordenador de Opta</b> ha dado una predicción de cómo acabarán las grandes ligas europeas. <a href=\"https://www.mundodeportivo.com/futbol/fc-barcelona/20261225/1004266779/morbo-maximo-superordenador-opta-augura-clasico-final-champions.html\">Al Barça ",
-    "date": "25 Dec 2026 18:36:55 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/08/30/6a94385c5a1f7.jpeg",
-    "url": "https://www.mundodeportivo.com/futbol/20261225/1004266810/superordenador-da-campeones-grandes-ligas-europeas-dice-united-salvara-no.html"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/fc-barcelona/20261225/1004266815/lamine-yamal-estrella-combate-boxeo-jake-paul.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Otros",
-    "title": "Lamine Yamal, estrella en el combate de boxeo de Jake Paul",
-    "summary": "<b>Lamine Yamal</b> está disfrutando de sus vacaciones en Dubai y aprovechó para acudir con su pareja <b>Inés García </b>al&nbsp;Coca-Cola Arena, donde vio en directo la <b>pelea de boxeo entre Jake Paul y Cedric Doumbé</b>. El '10' del <b>Barça </b>fue uno de",
-    "date": "25 Dec 2026 18:33:42 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/25/6b2ea18248f94.jpeg",
-    "url": "https://www.mundodeportivo.com/futbol/fc-barcelona/20261225/1004266815/lamine-yamal-estrella-combate-boxeo-jake-paul.html"
-   },
-   {
-    "id": "MARCA-https://www.marca.com/futbol/liga-arabia-saudi/2026/12/25/inigo-martinez-aire.html",
-    "publisher": "MARCA",
-    "sport": "Otros",
-    "title": "Iñigo Martínez, en el aire",
-    "summary": "El central se encuentra lesionado y en Arabia Saudí especulan con una finalización del contrato de forma anticipada",
-    "date": "Fri, 25 Dec 2026 18:31:53 +0100",
-    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/25/6b2ea5439ed59.jpeg",
-    "url": "https://www.marca.com/futbol/liga-arabia-saudi/2026/12/25/inigo-martinez-aire.html"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/boxeo/20261225/1004266814/tremendo-ko-cedric-doumbe-le-explota-mandibula-jake-paul-dubai.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Otros",
-    "title": "Tremendo KO: Cedric Doumbé le explota la mandíbula a Jake Paul en Dubái",
-    "summary": "El youtuber e influencer metido a labores pugilísticas, el estadounidense <b>Jake Paul </b>no levanta cabeza y volvía a besar la lona de forma violenta.&nbsp;",
-    "date": "25 Dec 2026 18:30:32 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/25/6b2ea7b457ad7.jpeg",
-    "url": "https://www.mundodeportivo.com/boxeo/20261225/1004266814/tremendo-ko-cedric-doumbe-le-explota-mandibula-jake-paul-dubai.html"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/actualidad/20261225/1004266799/oficial-gobierno-aprueba-nuevo-mapa-autobuses-espana-rebaja-20-precio-billetes-dct.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Otros",
-    "title": "El Gobierno aprueba el nuevo mapa de autobuses de España con una rebaja de casi el 20% en el precio de los billetes",
-    "summary": "El Consejo de Ministros ha autorizado al Ministerio de Transportes y Movilidad Sostenible a licitar, a través de Adif Alta Velocidad,<b> las obras que permitirán completar la nueva estación de La Sagrera, en Barcelona, por un valor estimado 287,2 millones de e",
-    "date": "25 Dec 2026 18:16:20 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/16/6b22aa4da535f.jpeg",
-    "url": "https://www.mundodeportivo.com/actualidad/20261225/1004266799/oficial-gobierno-aprueba-nuevo-mapa-autobuses-espana-rebaja-20-precio-billetes-dct.html"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/seleccion-espanola/20261225/1004266812/debemos-sentirnos-orgullosos-resultados-manera-hemos-conseguido.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Otros",
-    "title": "\"Debemos sentirnos orgullosos de los resultados y de la manera en que los hemos conseguido\"",
-    "summary": "También <b>Luis de la Fuente</b>, seleccionador español, se sumó a los <b>mensajes navideños</b>, y así lo publicó este viernes la RFEF. El técnico riojano aparece andando y le da a un mando de televisión. En ese momento se proyectan en una pantalla imágenes d",
-    "date": "25 Dec 2026 18:16:08 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/25/6b2ea41578ca0.jpeg",
-    "url": "https://www.mundodeportivo.com/seleccion-espanola/20261225/1004266812/debemos-sentirnos-orgullosos-resultados-manera-hemos-conseguido.html"
-   },
-   {
-    "id": "MARCA-https://www.marca.com/otros-deportes/2026/12/25/medallista-mundial-judo-salva-dos-esquiadores-morir-avalancha.html",
-    "publisher": "MARCA",
-    "sport": "Fútbol",
-    "title": "Un medallista mundial salva a dos esquiadores de morir en una avalancha",
-    "summary": "Dayyan Boulemtafes, bronce europeo y mundial este año, y su hermano Shain rescataron a dos esquiadores de travesía a los que sorprendió un alud en una estación de esquí de Saboya",
-    "date": "Fri, 25 Dec 2026 18:13:55 +0100",
-    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/25/6b2ea11bcd204.jpeg",
-    "url": "https://www.marca.com/otros-deportes/2026/12/25/medallista-mundial-judo-salva-dos-esquiadores-morir-avalancha.html"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/baloncesto/euroliga/20261225/1004266808/sergio-scariolo-consciente-fuera-perfecto-no-estaria.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Otros",
-    "title": "Sergio Scariolo: \"Soy consciente de que si todo fuera perfecto, no estaría aquí\"",
-    "summary": "<b>Sergio Scariolo</b> se convirtió en el nuevo entrenador del <b>Hapoel de Tel Aviv</b> el pasado domingo, consiguió su primera victoria como local ante el <b>Partizan de Belgrado</b> este martes y en su presentación dijo que es \"consciente de que si todo fue",
-    "date": "25 Dec 2026 18:09:05 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/22/6b2af872e351b.jpeg",
-    "url": "https://www.mundodeportivo.com/baloncesto/euroliga/20261225/1004266808/sergio-scariolo-consciente-fuera-perfecto-no-estaria.html"
-   },
-   {
-    "id": "MARCA-https://www.marca.com/futbol/real-madrid/2026/12/25/bernardo-silva-problema-bateria.html",
-    "publisher": "MARCA",
-    "sport": "Fútbol",
-    "title": "Bernardo engaña",
-    "summary": "El luso es el jugador del Madrid que más corre por cada 90 minutos en esta Champions",
-    "date": "Fri, 25 Dec 2026 18:04:55 +0100",
-    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/23/6b2bf4eb5cbf2.jpeg",
-    "url": "https://www.marca.com/futbol/real-madrid/2026/12/25/bernardo-silva-problema-bateria.html"
    }
   ],
   "errors": [],
