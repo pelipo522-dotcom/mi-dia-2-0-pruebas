@@ -72,8 +72,8 @@ test("155 rutas, Inicio, voz, datos y pins", () => {
   assert.ok(app.includes("loaded.dayMemories") && app.includes("loaded.timeCapsules"));
   assert.ok(app.includes("recuerdosHomeCards()") && app.includes("speakWeeklySummary"));
   assert.ok(app.includes("el sello es de la app, no un servidor"));
-  assert.ok(app.includes('APP_BUILD="2.0.0-test.159"'));
-  assert.ok(index.includes("app.js?v=185"));
-  assert.ok(sw.includes('"mi-dia-2-0-v229"'));
-  assert.ok(preview.includes("Build: 2.0.0-test.159"));
+  assert.ok(app.includes('APP_BUILD="2.0.0-test.160"'));
+  assert.ok(index.includes("app.js?v=186"));
+  assert.ok(sw.includes('"mi-dia-2-0-v230"'));
+  assert.ok(preview.includes("Build: 2.0.0-test.160"));
 });

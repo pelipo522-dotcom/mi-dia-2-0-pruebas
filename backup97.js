@@ -48,7 +48,12 @@ var DATA_COLLECTIONS = [
      de copia. */
   "audiobooks", "music", "decideOptions", "gasFavorites", "notes",
   /* test.159: memoria y vida también son datos que proteger. */
-  "conversationNotes", "favorsLoans", "dayMemories", "timeCapsules", "countdowns"
+  "conversationNotes", "favorsLoans", "dayMemories", "timeCapsules", "countdowns",
+  /* Auditoría test.160: faltaban los módulos 149-152; con solo
+     medicinas/salud/cumpleaños/plantas/documentos/garantías/ideas
+     no saltaba ningún aviso de copia. */
+  "medicines", "healthEntries", "birthdays", "plants", "warranties",
+  "idDocuments", "ideas"
 ];
 
 function esc(s) {

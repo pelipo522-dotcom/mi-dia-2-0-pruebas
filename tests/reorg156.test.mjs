@@ -101,9 +101,9 @@ test("156 actualización desde test.155 con datos ficticios: ajustes intactos", 
 });
 
 test("156 versión, SW y pins coherentes", () => {
-  assert.ok(app.includes('APP_BUILD="2.0.0-test.159"'));
-  assert.ok(index.includes("app.js?v=185") && index.includes("styles.css?v=73"));
-  assert.ok(sw.includes('"mi-dia-2-0-v229"') && sw.includes('"./app.js?v=185"') && sw.includes('"./styles.css?v=73"'));
-  assert.ok(preview.includes("Build: 2.0.0-test.159"));
-  assert.ok(preview.includes("Service Worker actualizado a v229"));
+  assert.ok(app.includes('APP_BUILD="2.0.0-test.160"'));
+  assert.ok(index.includes("app.js?v=186") && index.includes("styles.css?v=74"));
+  assert.ok(sw.includes('"mi-dia-2-0-v230"') && sw.includes('"./app.js?v=186"') && sw.includes('"./styles.css?v=74"'));
+  assert.ok(preview.includes("Build: 2.0.0-test.160"));
+  assert.ok(preview.includes("Service Worker actualizado a v230"));
 });

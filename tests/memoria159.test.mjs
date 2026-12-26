@@ -187,14 +187,14 @@ test("159 actualización desde test.158: datos ficticios e identificadores intac
   assert.equal(J(merged.settings.favoriteModules), J(["recuerdos", "places"]));
 });
 
-test("159 versión, SW v229 y pins coherentes", () => {
-  assert.ok(app.includes('APP_BUILD="2.0.0-test.159"'));
-  assert.ok(sw.includes('"mi-dia-2-0-v229"'));
-  assert.ok(index.includes("app.js?v=185") && index.includes("styles.css?v=73") &&
-    index.includes("backup97.js?v=9"));
-  assert.ok(sw.includes("./app.js?v=185") && sw.includes("./styles.css?v=73") &&
-    sw.includes("./backup97.js?v=9"));
-  assert.ok(preview.startsWith("Mi Todo — preview-release\nFecha: 2026-12-26\nBuild: 2.0.0-test.159\nRama: mi-dia-2-0"));
-  assert.ok(preview.includes("Service Worker actualizado a v229"));
+test("159 versión, SW v230 y pins coherentes", () => {
+  assert.ok(app.includes('APP_BUILD="2.0.0-test.160"'));
+  assert.ok(sw.includes('"mi-dia-2-0-v230"'));
+  assert.ok(index.includes("app.js?v=186") && index.includes("styles.css?v=74") &&
+    index.includes("backup97.js?v=10"));
+  assert.ok(sw.includes("./app.js?v=186") && sw.includes("./styles.css?v=74") &&
+    sw.includes("./backup97.js?v=10"));
+  assert.ok(preview.startsWith("Mi Todo — preview-release\nFecha: 2026-12-26\nBuild: 2.0.0-test.160\nRama: mi-dia-2-0"));
+  assert.ok(preview.includes("Service Worker actualizado a v230"));
   assert.ok(preview.includes("Memoria y vida"));
 });

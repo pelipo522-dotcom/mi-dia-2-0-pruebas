@@ -1654,3 +1654,6 @@ html[data-animations="off"] #view.view-enter{animation:none}
 #futureBoxForm159 input,#futureBoxForm159 textarea,
 #lifeMapForm159 input,#lifeMapForm159 textarea{font-size:16px;min-height:48px}
 .on-this-day-card .item-title-link{cursor:pointer}
+
+/* Auditoría test.160: marca legible también en oscuro (antes 2,6:1). */
+body.dark .brand-mark{color:#14201a}

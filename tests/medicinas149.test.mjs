@@ -159,7 +159,7 @@ test("módulos visibles en Salud, rutas, buscadores y diálogos propios", () => 
   assert.ok(app.includes('case"medicines":return medicinesPage()'));
   assert.ok(app.includes('case"health":return healthPage()'));
   assert.ok(app.includes('id="medicineSearch"') && app.includes('id="healthSearch"'));
-  assert.ok(app.includes("confirmDialog(\"Se eliminará «\"+(med.title"));
+  assert.ok(app.includes("confirmDialog(\"«\"+(med.title"));
   assert.ok(!/data-med-action[^>]*confirm\(/.test(app));
   const block = app.slice(app.indexOf("/* MEDICINAS149-START"), app.indexOf("const MODULE_GROUPS"));
   assert.ok(!block.includes("confirm("), "sin confirm() nativo en Medicinas/Salud");
@@ -180,14 +180,14 @@ test("actualización desde test.148: campos nuevos opcionales y datos intactos",
   assert.ok(app.includes('id:"oposiciones"') && app.includes("mi-dia-2-0"));
 });
 
-test("versión test.158, SW v229 y pins coherentes", () => {
-  assert.ok(app.includes('APP_BUILD="2.0.0-test.159"'));
-  assert.match(sw, /mi-dia-2-0-v229/);
-  assert.ok(index.includes("app.js?v=185"));
-  assert.ok(index.includes("styles.css?v=73"));
-  assert.ok(sw.includes('"./app.js?v=185"'));
-  assert.ok(sw.includes('"./styles.css?v=73"'));
-  assert.ok(release.startsWith("Mi Todo — preview-release\nFecha: 2026-12-26\nBuild: 2.0.0-test.159\nRama: mi-dia-2-0"));
-  assert.ok(release.includes("Service Worker actualizado a v229"));
+test("versión test.158, SW v230 y pins coherentes", () => {
+  assert.ok(app.includes('APP_BUILD="2.0.0-test.160"'));
+  assert.match(sw, /mi-dia-2-0-v230/);
+  assert.ok(index.includes("app.js?v=186"));
+  assert.ok(index.includes("styles.css?v=74"));
+  assert.ok(sw.includes('"./app.js?v=186"'));
+  assert.ok(sw.includes('"./styles.css?v=74"'));
+  assert.ok(release.startsWith("Mi Todo — preview-release\nFecha: 2026-12-26\nBuild: 2.0.0-test.160\nRama: mi-dia-2-0"));
+  assert.ok(release.includes("Service Worker actualizado a v230"));
   assert.ok(release.includes("Medicinas") && release.includes("Salud"));
 });

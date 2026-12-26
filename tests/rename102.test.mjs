@@ -55,8 +55,8 @@ test("«Mi Día 2.0» solo queda en las 8 líneas de compatibilidad de lectura d
   assert.equal(linesWith(year, "Mi Día").length, 0, "year.js no debe mencionar Mi Día");
 });
 
-test("el service worker conserva el prefijo interno mi-dia-2-0 y sube a v229", () => {
-  assert.match(sw, /const CACHE_NAME = "mi-dia-2-0-v229"/);
+test("el service worker conserva el prefijo interno mi-dia-2-0 y sube a v230", () => {
+  assert.match(sw, /const CACHE_NAME = "mi-dia-2-0-v230"/);
   assert.ok(sw.includes('key.startsWith("mi-dia-2-0-")'), "la limpieza de cachés viejas usa el prefijo interno");
   assert.doesNotMatch(sw, /v171/);
 });
@@ -91,7 +91,7 @@ test("prepareBackup acepta copias nuevas (Mi Todo) y antiguas (Mi Día 2.0)", ()
 });
 
 test("preview-release.txt anuncia test.158 y conserva test.102 y test.101 intactas", () => {
-  assert.ok(release.startsWith("Mi Todo — preview-release\nFecha: 2026-12-26\nBuild: 2.0.0-test.159\nRama: mi-dia-2-0"), "la cabecera debe ser test.106");
+  assert.ok(release.startsWith("Mi Todo — preview-release\nFecha: 2026-12-26\nBuild: 2.0.0-test.160\nRama: mi-dia-2-0"), "la cabecera debe ser test.106");
   const current = release.slice(0, release.indexOf("Cambios de la versión anterior (test.101"));
   assert.match(current, /La app se llama ahora «Mi Todo»/);
   assert.match(current, /Icono nuevo \(v2\)/);

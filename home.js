@@ -647,20 +647,25 @@ function deleteItem(id) {
   if (!target) { toast("Esa cosa ya no está en el inventario."); return; }
   (async function () {
     try {
-      var ok = api.confirm ? await api.confirm("¿Eliminar «" + target.name + "» del inventario?", "Eliminar del inventario") : true;
+      var ok = api.confirm ? await api.confirm("«" + target.name + "» y su foto se moverán a la papelera: podrás recuperarlos durante 30 días. ¿Eliminar?", "Eliminar del inventario") : true;
       if (!ok) return;
-      var next = (state.items || []).filter(function (it) { return it.id !== id; });
-      var okSave = await saveItems(next);
-      if (!okSave) { toast("No se pudo eliminar «" + target.name + "»."); render(); return; }
+      /* Auditoría test.160: papelera de 30 días como el resto. */
+      if (api.moveToTrash) {
+        var moved = await api.moveToTrash("homeItems", id);
+        if (!moved) { toast("No se pudo eliminar «" + target.name + "». Sigue conservado."); render(); return; }
+        state.items = (state.items || []).filter(function (it) { return it.id !== id; });
+      } else {
+        var next = (state.items || []).filter(function (it) { return it.id !== id; });
+        var okSave = await saveItems(next);
+        if (!okSave) { toast("No se pudo eliminar «" + target.name + "»."); render(); return; }
+        if (api.deleteItemAttachments) {
+          try { await api.deleteItemAttachments(id); } catch (err) { /* queda cifrada */ }
+        }
+      }
       delete state.selected[id];
       if (state.editId === id) state.editId = null;
-      var photoNote = "";
-      if (api.deleteItemAttachments) {
-        try { await api.deleteItemAttachments(id); }
-        catch (err) { photoNote = " Alguna foto no se pudo limpiar y queda cifrada en el dispositivo."; }
-      }
       await loadAttachments();
-      toast("«" + target.name + "» eliminado del inventario." + photoNote);
+      toast("«" + target.name + "» movido a la papelera (30 días para recuperarlo).");
       render();
     } catch (err) {
       toast("No se pudo eliminar «" + target.name + "»: " + ((err && err.message) || "error al eliminar."));
@@ -673,11 +678,17 @@ function deleteMaintenance(id) {
   if (!target) { toast("Esa revisión ya no está en la lista."); return; }
   (async function () {
     try {
-      var ok = api.confirm ? await api.confirm("¿Eliminar la revisión «" + target.title + "»?", "Eliminar revisión") : true;
+      var ok = api.confirm ? await api.confirm("La revisión «" + target.title + "» se moverá a la papelera: podrás recuperarla durante 30 días. ¿Eliminar?", "Eliminar revisión") : true;
       if (!ok) return;
-      var next = (state.maintenance || []).filter(function (m) { return m.id !== id; });
-      await saveMaintenance(next);
-      toast("Revisión «" + target.title + "» eliminada.");
+      if (api.moveToTrash) {
+        var movedM = await api.moveToTrash("homeMaintenance", id);
+        if (!movedM) { toast("No se pudo eliminar la revisión. Sigue conservada."); render(); return; }
+        state.maintenance = (state.maintenance || []).filter(function (m) { return m.id !== id; });
+      } else {
+        var next = (state.maintenance || []).filter(function (m) { return m.id !== id; });
+        await saveMaintenance(next);
+      }
+      toast("Revisión «" + target.title + "» movida a la papelera (30 días).");
       render();
     } catch (err) {
       toast("No se pudo eliminar la revisión «" + target.title + "»: " + ((err && err.message) || "error al eliminar."));

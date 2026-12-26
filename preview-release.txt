@@ -1,9 +1,21 @@
 Mi Todo — preview-release
 Fecha: 2026-12-26
-Build: 2.0.0-test.159
+Build: 2.0.0-test.160
 Rama: mi-dia-2-0
 
-Cambios de esta versión (Memoria y vida):
+Cambios de esta versión (Auditoría completa):
+- 🔎 Auditoría completa desde test.147 (código, navegador con datos ficticios, seguridad/LOPD, escala, accesibilidad, textos y versiones) y arreglo de todo lo encontrado.
+- 🗑️ Papelera de 30 días coherente: borrar en Medicinas (con su historial de tomas), Salud, Cumpleaños, Plantas, Documentos importantes, Garantías, Ideas, Recuerdo del día, cápsula, cuentas atrás e inventario de casa/mantenimiento mueve ahora a la papelera como el resto (antes se borraba definitivo y los adjuntos se destruían al momento). Recuperar revierte si guardar falla.
+- 💾 Aviso de copia: cuenta también medicinas, salud, cumpleaños, plantas, documentos, garantías e ideas como datos que proteger (antes no saltaba si solo tenías eso) y ya no sale duplicado en Inicio.
+- 🔐 Bóveda: editar una entrada wifi o generada ya no le quita el tipo/SSID ni el botón de QR.
+- 📄 PDF por apartados: incluye Salud y cuentas atrás; nunca números de serie, IBAN o DNI aunque estuvieran en un campo; documentos importantes y cápsulas selladas siguen fuera.
+- 🎤 Atajos de voz: la tarea dictada conserva tildes y eñes. 🎯 Sin distracciones: la sesión registrada cuenta solo el tiempo con el temporizador en marcha.
+- 🎂 Cumpleaños del 29 de febrero en Apple Calendar: se celebra el 28 los años no bisiestos (antes ese año no salía). 🪪 Notas de documentos: el número completo con guiones/espacios también se rechaza; de la serie solo últimos dígitos.
+- 📰 Novedades de Inicio: entran por fin las de test.159 (memoria, caja futuro, favores, mapa de tu vida, hoy hace X). Contraste de la marca en oscuro corregido; buscador global con pequeña espera para no recalcular en cada tecla.
+- 🔒 Todo local y cifrado; datos e identificadores existentes intactos; sin confirm() nativo.
+- Service Worker actualizado a v230.
+
+Cambios de la versión anterior (Memoria y vida):
 - 💬 Memoria de conversaciones (Módulos → 🎒 Mis cosas → Memoria de conversaciones): apunta quién te dijo qué y cuándo, con contexto y etiquetas; buscable por persona, texto, fecha, contexto o etiqueta, también desde el buscador global. Todo local cifrado.
 - 📦 Caja para mi yo futuro (Mis cosas): notas selladas en la interfaz hasta la fecha elegida, con aviso en Inicio al poder abrirse. Es la misma lista que la cápsula del tiempo de Recuerdos, sin duplicar. Honestidad: cifrado local existente; el sello es de la app, no un servidor, y no es una imposibilidad absoluta de acceso con tu propia contraseña y acceso total al dispositivo o a tus copias.
 - 🤝 Favores y préstamos (Mis cosas): quién te debe qué y a quién debes, cantidades u objetos/favores, fechas, devolución prevista, estado pendiente/devuelto, totales y balance, buscable y sin malos rollos.

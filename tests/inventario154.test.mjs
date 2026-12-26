@@ -58,8 +58,8 @@ test("154 rutas, foto, PDF, buscador y pins", () => {
   assert.ok(!/(^|[^.\w])confirm\(/.test(home));
   assert.ok(app.includes("downloadPdf:downloadTextPdf"));
   assert.ok(app.includes('simpleSearchHits("homeItems","house","Inventario de casa"'));
-  assert.ok(app.includes('APP_BUILD="2.0.0-test.159"'));
-  assert.ok(index.includes("app.js?v=185") && index.includes("home.js?v=4"));
-  assert.ok(sw.includes('"mi-dia-2-0-v229"') && sw.includes('"./home.js?v=4"'));
-  assert.ok(preview.includes("Build: 2.0.0-test.159"));
+  assert.ok(app.includes('APP_BUILD="2.0.0-test.160"'));
+  assert.ok(index.includes("app.js?v=186") && index.includes("home.js?v=5"));
+  assert.ok(sw.includes('"mi-dia-2-0-v230"') && sw.includes('"./home.js?v=5"'));
+  assert.ok(preview.includes("Build: 2.0.0-test.160"));
 });

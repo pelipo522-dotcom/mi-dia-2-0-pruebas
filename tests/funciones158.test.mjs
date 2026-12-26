@@ -29,7 +29,8 @@ test("158 copia semanal: >7 días avisa, 7 no, sin datos no molesta, opt-out se 
   assert.equal(f.weeklyBackupDue("", "2026-12-26", true, 7).reason, "never");
   assert.equal(f.weeklyBackupDue("", "2026-12-26", false, 7).show, false, "sin datos no molesta");
   assert.equal(f.weeklyBackupDue("2026-12-01", "2026-12-26", true, 0).show, false, "opt-out");
-  assert.ok(app.includes("weeklyBackupCard158()+monthSummaryCard158()"), "aviso en Inicio");
+  assert.ok(!app.includes("weeklyBackupCard158()+monthSummaryCard158()"), "sin doble aviso de copia en Inicio (auditoría 160)");
+  assert.ok(app.includes("backupWarningCardHtml(backupStatus"), "aviso de copia en Inicio");
   assert.ok(app.includes("Copia de seguridad semanal"));
   assert.ok(app.includes("backupReminderDays:7"), "defecto semanal");
   assert.ok(app.includes("lastBackupAt=new Date().toISOString()"), "la fecha se registra al confirmar la copia");
@@ -159,13 +160,13 @@ test("158 resumen del mes solo con datos locales reales", () => {
   assert.ok(app.includes("monthSummaryCard158") && app.includes("resumenMesPage158"));
 });
 
-test("158 versión, SW v229, pins y rutas exactas", () => {
-  assert.ok(app.includes('APP_BUILD="2.0.0-test.159"'));
-  assert.ok(sw.includes('"mi-dia-2-0-v229"'));
-  assert.ok(index.includes("app.js?v=185") && index.includes("styles.css?v=73"));
-  assert.ok(sw.includes("./app.js?v=185") && sw.includes("./styles.css?v=73"));
-  assert.ok(preview.startsWith("Mi Todo — preview-release\nFecha: 2026-12-26\nBuild: 2.0.0-test.159\nRama: mi-dia-2-0"));
-  assert.ok(preview.includes("Service Worker actualizado a v229"));
+test("158 versión, SW v230, pins y rutas exactas", () => {
+  assert.ok(app.includes('APP_BUILD="2.0.0-test.160"'));
+  assert.ok(sw.includes('"mi-dia-2-0-v230"'));
+  assert.ok(index.includes("app.js?v=186") && index.includes("styles.css?v=74"));
+  assert.ok(sw.includes("./app.js?v=186") && sw.includes("./styles.css?v=74"));
+  assert.ok(preview.startsWith("Mi Todo — preview-release\nFecha: 2026-12-26\nBuild: 2.0.0-test.160\nRama: mi-dia-2-0"));
+  assert.ok(preview.includes("Service Worker actualizado a v230"));
   for (const route of ['data-action="focus-study"', 'data-action="voice-shortcuts"', 'data-go="viaje158"', 'data-go="resumen158"', "🧰 Funciones nuevas"])
     assert.ok(app.includes(route), route);
   assert.ok(!app.slice(start, end).includes("confirm("), "sin confirm nativo en el bloque nuevo");

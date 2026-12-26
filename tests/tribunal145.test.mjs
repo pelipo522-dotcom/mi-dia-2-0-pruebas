@@ -233,18 +233,18 @@ test("privacidad y avisos declarados en el código", () => {
     "sin diálogos nativos en quiz");
 });
 
-test("versión test.158, SW v229 y pins coherentes", () => {
-  assert.ok(app.includes('APP_BUILD="2.0.0-test.159"'));
+test("versión test.158, SW v230 y pins coherentes", () => {
+  assert.ok(app.includes('APP_BUILD="2.0.0-test.160"'));
   assert.ok(app.includes("Modo tribunal"));
-  assert.match(sw, /mi-dia-2-0-v229/);
+  assert.match(sw, /mi-dia-2-0-v230/);
   assert.ok(index.includes("quiz.js?v=43"));
-  assert.ok(index.includes("app.js?v=185"));
-  assert.ok(index.includes("styles.css?v=73"));
+  assert.ok(index.includes("app.js?v=186"));
+  assert.ok(index.includes("styles.css?v=74"));
   assert.ok(sw.includes('"./quiz.js?v=43"'));
-  assert.ok(sw.includes('"./app.js?v=185"'));
-  assert.ok(sw.includes('"./styles.css?v=73"'));
-  assert.ok(release.includes("Build: 2.0.0-test.159"));
+  assert.ok(sw.includes('"./app.js?v=186"'));
+  assert.ok(sw.includes('"./styles.css?v=74"'));
+  assert.ok(release.includes("Build: 2.0.0-test.160"));
   assert.ok(release.includes("Modo tribunal"));
-  assert.ok(release.includes("Service Worker actualizado a v229"));
+  assert.ok(release.includes("Service Worker actualizado a v230"));
   assert.ok(release.includes("actualización desde test.144"));
 });
