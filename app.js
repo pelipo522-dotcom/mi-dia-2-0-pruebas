@@ -1,6 +1,6 @@
 "use strict";
 (() => {
-const APP_BUILD="2.0.0-test.151";
+const APP_BUILD="2.0.0-test.152";
 let updateAvailableBuild=null,updateDismissed=false;
 /* Festivos calculados por año (test.106): year.js reproduce la lista oficial 2027 y calcula otros años declarándolo. */
 const officialHolidays2027=globalThis.MiDiaYear?globalThis.MiDiaYear.holidaysForYear(2027):[];
@@ -64,6 +64,7 @@ const modules=[
 {id:"birthdays",name:"Cumpleaños",icon:"🎂",desc:"Cumpleaños, aniversarios y fechas señaladas con aviso"},
 {id:"plants",name:"Plantas",icon:"🪴",desc:"Riegos y cuidados de tus plantas"},
 {id:"warranties",name:"Garantías",icon:"🧾",desc:"Garantías con foto del ticket y aviso de fin"},
+{id:"ideas",name:"Ideas y proyectos",icon:"💡",desc:"Notas rápidas con estado y siguiente paso"},
 {id:"idDocuments",name:"Documentos importantes",icon:"🪪",desc:"DNI, carnet, pasaporte y caducidades con aviso"},
 {id:"finance",name:"Gastos y presupuestos",icon:"💶",desc:"Ingresos, gastos y límites"},
 {id:"diary",name:"Diario y recuerdos",icon:"📓",desc:"Notas y momentos especiales"},
@@ -118,7 +119,7 @@ places:[["title","Nombre del lugar","text",1],["date","Fecha de visita","date",1
 shifts:[["title","Nombre del turno","text",1],["date","Fecha","date",1],["kind","Tipo","select",1,["Mañana","Tarde","Noche","Turno partido","Trabajo","Descanso","Vacaciones","Festivo","Otro"]],["startTime","Hora de entrada","time"],["endTime","Hora de salida","time"],["place","Centro / lugar","text"],["notes","Notas","textarea"],["sticker","Pegatina","sticker",0,["🌙 Noche", "☀️ Día", "😴 Descanso", "💪 Esfuerzo", "🎉 Fiesta"]]]
 };
 const collections={tasks:"tasks",events:"events",habits:"habits",transactions:"transactions",budgets:"budgets",entries:"diary",memories:"memories",shopping:"shopping",meals:"meals",recipes:"recipes",students:"students",lessons:"lessons",projects:"projects",documents:"documents",sports:"sports",shifts:"shifts",wellbeing:"wellbeing",routines:"routines",pantry:"pantry",evaluations:"evaluations",places:"places",dietPlans:"dietPlans",goals:"goals",bills:"bills",vacationRequests:"vacationRequests"};
-const defaults=()=>({tasks:[],events:[],habits:[],transactions:[],budgets:[],diary:[],memories:[],shopping:[],meals:[],recipes:[],students:[],lessons:[],projects:[],documents:[],sports:[],shifts:[],lotteryChecks:[],tarotReadings:[],wellbeing:[],routines:[],pantry:[],evaluations:[],places:[],dietPlans:[],healthMetrics:[],voiceNotes:[],goals:[],bills:[],vacationRequests:[],savedNews:[],mediaItems:[],cinemaVisits:[],homeItems:[],homeMaintenance:[],workouts:[],wishlist:[],courses:[],tickets:[],storedItems:[],packingLists:[],attendance:[],shiftSwaps:[],storePrices:[],music:[],audiobooks:[],sudokuGame:null,gamesRecords:null,currencyRates:null,decideOptions:[],gasFavorites:[],medicines:[],medicineChecks:{},healthEntries:[],birthdays:[],plants:[],warranties:[],idDocuments:[],settings:{name:"",location:"",weatherMode:"auto",weatherPlace:"",theme:"auto",accentColor:"terracotta",homeWidgets:{quote:true,photo:true,weather:true,saint:true,news:true},lockTimeoutMinutes:5,backupReminderDays:30,vacationDaysPerYear:30,lastBackupAt:"",lastSnapshotSharedAt:"",lastFilesCopyAt:"",snapshotShareHintSeenAt:"",snapshotShareWarningDismissedUntil:"",hideNotificationContent:true,plainExportWarningDismissed:false,shiftCycle:{pattern:"T,T,D,D",days:28,startTime:"22:00",endTime:"08:00"},advisorVoice:true,advisorRate:1,screenVoiceURI:"",bottomNav:["home","calendar","advisor","finance"],textSize:"normal",recentModules:[],quoteState:null,calendarSync:{tasks:true,events:true,shifts:true,lessons:true,sports:true,alarmMinutes:60,days:30,notified:{}},medicineNotified:{}},habitChecks:{},habitReminders:{},routineChecks:{},trash:[],favoriteQuotes:[]});
+const defaults=()=>({tasks:[],events:[],habits:[],transactions:[],budgets:[],diary:[],memories:[],shopping:[],meals:[],recipes:[],students:[],lessons:[],projects:[],documents:[],sports:[],shifts:[],lotteryChecks:[],tarotReadings:[],wellbeing:[],routines:[],pantry:[],evaluations:[],places:[],dietPlans:[],healthMetrics:[],voiceNotes:[],goals:[],bills:[],vacationRequests:[],savedNews:[],mediaItems:[],cinemaVisits:[],homeItems:[],homeMaintenance:[],workouts:[],wishlist:[],courses:[],tickets:[],storedItems:[],packingLists:[],attendance:[],shiftSwaps:[],storePrices:[],music:[],audiobooks:[],sudokuGame:null,gamesRecords:null,currencyRates:null,decideOptions:[],gasFavorites:[],medicines:[],medicineChecks:{},healthEntries:[],birthdays:[],plants:[],warranties:[],idDocuments:[],ideas:[],settings:{name:"",location:"",weatherMode:"auto",weatherPlace:"",theme:"auto",accentColor:"terracotta",homeWidgets:{quote:true,photo:true,weather:true,saint:true,news:true},lockTimeoutMinutes:5,backupReminderDays:30,vacationDaysPerYear:30,lastBackupAt:"",lastSnapshotSharedAt:"",lastFilesCopyAt:"",snapshotShareHintSeenAt:"",snapshotShareWarningDismissedUntil:"",hideNotificationContent:true,plainExportWarningDismissed:false,shiftCycle:{pattern:"T,T,D,D",days:28,startTime:"22:00",endTime:"08:00"},advisorVoice:true,advisorRate:1,screenVoiceURI:"",bottomNav:["home","calendar","advisor","finance"],textSize:"normal",recentModules:[],quoteState:null,calendarSync:{tasks:true,events:true,shifts:true,lessons:true,sports:true,alarmMinutes:60,days:30,notified:{}},medicineNotified:{}},habitChecks:{},habitReminders:{},routineChecks:{},trash:[],favoriteQuotes:[]});
 let lastSaveFailedAt=0;let data=defaults(),active="home",navHistory=[],navFromBack=false,listVisibleCounts={},calendarDate=new Date(),calendarMode="month",searchTerm="",saintDate=today(),saintQuery="",saintView="date",dataKey=null,saveQueue=Promise.resolve(),knownDataVersion=0,lastSaveErrorCode=null,appLocked=false,lastActivity=Date.now(),hiddenAt=0,needsReauth=false,appLifecycle=0,vaultKey=null,vaultEntries=[],vaultConfigured=false,vaultEditId=null,vaultRevealed=new Set(),vaultFailedAttempts=0,vaultBlockedUntil=0,vaultLockoutLevel=0,pendingVaultImport=null,voiceRecorder=null,voiceAudio=null,voiceAudioUrl=null,highlightedEventId=null;
 /* B-02 (test.103): la versión de los datos que conoce esta pestaña
    (contador "meta" de db.js). save() la pasa como versión esperada y solo
@@ -128,7 +129,7 @@ let lastSaveFailedAt=0;let data=defaults(),active="home",navHistory=[],navFromBa
 function save(){if(!dataKey)return Promise.resolve(false);const key=dataKey,snapshot=JSON.parse(JSON.stringify(data));saveQueue=saveQueue.then(()=>MiDiaStorage.saveEncryptedData(key,snapshot,knownDataVersion)).then(version=>{if(Number.isSafeInteger(version))knownDataVersion=version;lastSaveErrorCode=null;lastSavedAt=Date.now();updateLocalStatus();if(autoSnapshotScheduler)autoSnapshotScheduler.notify("guardado");return true}).catch(error=>{console.error("Guardado cifrado:",error);lastSaveErrorCode=error?.code||"SAVE_FAILED";lastSaveFailedAt=Date.now();if(error&&error.code==="DATA_VERSION_CONFLICT")toast("Otra pestaña ha guardado cambios más recientes; recarga antes de seguir.");else if(error&&error.code==="STORAGE_FULL")toast("No se ha guardado: el almacenamiento está lleno. Libera espacio y vuelve a guardar; no cierres la app.");else toast("No se pudieron guardar los cambios cifrados. No des por guardado el último cambio.");updateLocalStatus();return false});return saveQueue}
 /* Mezcla los datos cargados del almacenamiento con los valores por
    defecto. Se usa al iniciar y al recargar por cambios de otra pestaña. */
-function mergeLoadedData(loaded){return {...defaults(),...loaded,settings:{...defaults().settings,...(loaded.settings||{}),homeWidgets:{...defaults().settings.homeWidgets,...(loaded.settings?.homeWidgets||{})}},habitChecks:loaded.habitChecks||{},habitReminders:loaded.habitReminders||{},routineChecks:loaded.routineChecks||{},medicines:Array.isArray(loaded.medicines)?loaded.medicines:[],medicineChecks:loaded.medicineChecks&&typeof loaded.medicineChecks==="object"&&!Array.isArray(loaded.medicineChecks)?loaded.medicineChecks:{},healthEntries:Array.isArray(loaded.healthEntries)?loaded.healthEntries:[],birthdays:Array.isArray(loaded.birthdays)?loaded.birthdays:[],plants:Array.isArray(loaded.plants)?loaded.plants:[],warranties:Array.isArray(loaded.warranties)?loaded.warranties:[],idDocuments:Array.isArray(loaded.idDocuments)?loaded.idDocuments:[],trash:loaded.trash||[],favoriteQuotes:Array.isArray(loaded.favoriteQuotes)?loaded.favoriteQuotes:[]}}
+function mergeLoadedData(loaded){return {...defaults(),...loaded,settings:{...defaults().settings,...(loaded.settings||{}),homeWidgets:{...defaults().settings.homeWidgets,...(loaded.settings?.homeWidgets||{})}},habitChecks:loaded.habitChecks||{},habitReminders:loaded.habitReminders||{},routineChecks:loaded.routineChecks||{},medicines:Array.isArray(loaded.medicines)?loaded.medicines:[],medicineChecks:loaded.medicineChecks&&typeof loaded.medicineChecks==="object"&&!Array.isArray(loaded.medicineChecks)?loaded.medicineChecks:{},healthEntries:Array.isArray(loaded.healthEntries)?loaded.healthEntries:[],birthdays:Array.isArray(loaded.birthdays)?loaded.birthdays:[],plants:Array.isArray(loaded.plants)?loaded.plants:[],warranties:Array.isArray(loaded.warranties)?loaded.warranties:[],idDocuments:Array.isArray(loaded.idDocuments)?loaded.idDocuments:[],ideas:Array.isArray(loaded.ideas)?loaded.ideas:[],trash:loaded.trash||[],favoriteQuotes:Array.isArray(loaded.favoriteQuotes)?loaded.favoriteQuotes:[]}}
 /* B-02 (test.103): al volver a primer plano, si otra pestaña guardó
    mientras esta estaba oculta, se recargan los datos y se avisa. Si hay
    un diálogo o un formulario abierto, solo se avisa para no perder lo
@@ -252,7 +253,7 @@ function getModuleOrder(){const defaults=modules.slice(1).map(m=>m.id),saved=Arr
    directorio, recientes, contadores en vivo, tamaño de texto y tono del
    encabezado según la hora. No hay función para ocultar módulos. --- */
 const DEFAULT_BOTTOM_NAV=["home","calendar","advisor","finance"];
-const BOTTOM_NAV_LABELS={home:"Inicio",calendar:"Agenda",advisor:"Asesor",finance:"Gastos",habits:"Hábitos",medicines:"Medicinas",health:"Salud",birthdays:"Cumpleaños",plants:"Plantas",warranties:"Garantías",idDocuments:"Documentos",diary:"Diario",shopping:"Compras",classes:"Clases",projects:"Viajes",space:"Mi espacio",files:"Documentos",gallery:"Galería",sports:"Deportes",lottery:"Lotería",shifts:"Turnos",places:"Lugares",saints:"Santoral",reports:"Informes",tarot:"Tarot",media:"Cine",house:"Hogar",workouts:"Entrenar",wishlist:"Deseos",courses:"Cursos",tickets:"Entradas",year:"Mi año",stored:"Guardado",packing:"Maleta",attendance:"Asistencia",shiftSwaps:"Cambios",storePrices:"Precios",music:"Música",audiolibro:"Audiolibro",games:"Juegos",oposiciones:"Oposiciones",gas:"Gasolina",tv:"TV"};
+const BOTTOM_NAV_LABELS={home:"Inicio",calendar:"Agenda",advisor:"Asesor",finance:"Gastos",habits:"Hábitos",medicines:"Medicinas",health:"Salud",birthdays:"Cumpleaños",plants:"Plantas",warranties:"Garantías",idDocuments:"Documentos",ideas:"Ideas",diary:"Diario",shopping:"Compras",classes:"Clases",projects:"Viajes",space:"Mi espacio",files:"Documentos",gallery:"Galería",sports:"Deportes",lottery:"Lotería",shifts:"Turnos",places:"Lugares",saints:"Santoral",reports:"Informes",tarot:"Tarot",media:"Cine",house:"Hogar",workouts:"Entrenar",wishlist:"Deseos",courses:"Cursos",tickets:"Entradas",year:"Mi año",stored:"Guardado",packing:"Maleta",attendance:"Asistencia",shiftSwaps:"Cambios",storePrices:"Precios",music:"Música",audiolibro:"Audiolibro",games:"Juegos",oposiciones:"Oposiciones",gas:"Gasolina",tv:"TV"};
 function getBottomNav(){
  const saved=Array.isArray(data.settings.bottomNav)?data.settings.bottomNav:[];
  const valid=saved.filter((id,index)=>modules.some(m=>m.id===id)&&saved.indexOf(id)===index).slice(0,4);
@@ -391,6 +392,7 @@ function moduleCount(id){
    case"plants":{const list=data.plants||[];if(!list.length)return "";const due=list.filter(x=>plantNextWatering(x,tk)<=tk).length;return due?due+" por regar":list.length+" "+plural(list.length,"planta","plantas")}
    case"idDocuments":{const list=data.idDocuments||[];if(!list.length)return "";const soon=list.filter(d=>daysUntilKey(today(),d.expiryDate)<=90).length;return soon?soon+" por caducar":list.length+" documentos"}
    case"warranties":{const list=data.warranties||[];if(!list.length)return "";const vig=list.filter(w=>warrantyEnd(w)>=today()).length;return vig+" vigentes"}
+   case"ideas":{const list=data.ideas||[];if(!list.length)return "";const m=list.filter(i=>i.status==="En marcha").length;return m?m+" en marcha":list.length+" ideas"}
    case"finance":{const tx=records("transactions").filter(x=>x.type==="Gasto"&&(x.date||"").startsWith(month));if(!tx.length)return "";return tx.length+" "+plural(tx.length,"gasto","gastos")+" · "+money(tx.reduce((s,x)=>s+Number(x.amount||0),0))}
    case"diary":{const n=records("diary").filter(x=>(x.date||"").startsWith(month)).length;return n?n+" este mes":""}
    case"shopping":{const n=records("shopping").filter(x=>!x.done).length;return n?n+" "+plural(n,"pendiente","pendientes"):""}
@@ -1905,7 +1907,7 @@ function simplePage(cfg){
  return heading(cfg.icon+" "+cfg.heading,cfg.desc,
   '<div class="toolbar"><button class="btn primary" data-simple-action="new" data-module="'+cfg.id+'">＋ '+esc(cfg.newLabel)+'</button>'+
   (cfg.calendarEvents&&all.length?'<button class="btn secondary" data-simple-action="calendar-all" data-module="'+cfg.id+'">📅 Añadir todo a Apple Calendar</button>':"")+
-  (cfg.topButtons?cfg.topButtons():"")+'</div>')+
+  (cfg.topButtons?cfg.topButtons():"")+'</div>')+(cfg.intro||"")+
  (cfg.stats?'<div class="stats-grid">'+cfg.stats()+'</div>':"")+
  (cfg.topHtml?cfg.topHtml():"")+
  simpleFormHtml(cfg)+
@@ -2265,12 +2267,52 @@ function idDocumentsPage(){return simplePage(IDDOCS_CFG)}
 function warrantiesPage(){return simplePage(WARRANTIES_CFG)}
 SIMPLE_CFGS.idDocuments=IDDOCS_CFG;SIMPLE_CFGS.warranties=WARRANTIES_CFG;
 
+/* IDEAS152-START: lógica pura ideas y proyectos. */
+function ideaValidate(input){
+ var x=input||{},errors=[];
+ var title=String(x.title||"").trim().slice(0,140);
+ var status=["Idea","En marcha","En pausa","Hecho"].includes(x.status)?x.status:"Idea";
+ var priority=["Alta","Media","Baja"].includes(x.priority)?x.priority:"Media";
+ var target=String(x.targetDate||"").trim();
+ if(!title)errors.push("Escribe la idea o el proyecto.");
+ if(target&&!medIsDateKey(target))errors.push("La fecha objetivo no es válida.");
+ return {ok:!errors.length,errors:errors,item:{title:title,status:status,priority:priority,
+  nextStep:String(x.nextStep||"").trim().slice(0,200),targetDate:target,
+  notes:String(x.notes||"").trim().slice(0,3000)}};
+}
+/* IDEAS152-END */
+
+const IDEAS_CFG={
+ id:"ideas",dataKey:"ideas",icon:"💡",heading:"Ideas y proyectos",
+ desc:"Notas rápidas con estado, prioridad y siguiente paso",singular:"Idea",
+ newLabel:"Nueva idea",listTitle:"Mis ideas y proyectos",attachments:true,
+ filterField:"status",filterOptions:()=>["Idea","En marcha","En pausa","Hecho"],
+ intro:'<section class="card"><p>💡 Aquí van ideas y proyectos personales con su estado. Para viajes con etapas, reservas y presupuesto sigue usando <b>Viajes y proyectos</b>; esto es tu cuaderno rápido de ideas.</p></section>',
+ empty:"Apunta tu primera idea: título, estado y siguiente paso.",
+ fields:[["title","Idea o proyecto","text",{required:true,placeholder:"Ej. Montar un huerto en la terraza"}],
+  ["status","Estado","select",{options:["Idea","En marcha","En pausa","Hecho"],default:"Idea"}],
+  ["priority","Prioridad","select",{options:["Alta","Media","Baja"],default:"Media"}],
+  ["nextStep","Siguiente paso","text",{placeholder:"Ej. Medir la terraza y mirar maceteros"}],
+  ["targetDate","Fecha objetivo (opcional)","date",{}],
+  ["notes","Notas rápidas","textarea",{placeholder:"Todo lo que se te ocurra, sin orden."}]],
+ validate:ideaValidate,
+ title:x=>"💡 "+x.title,
+ meta:x=>x.status+" · Prioridad "+x.priority+(x.targetDate?" · Objetivo "+dateText(x.targetDate):"")+(x.nextStep?" · Siguiente: "+x.nextStep:""),
+ detail:x=>x.notes||"",
+ sort:(a,b)=>{const order={"En marcha":0,"Idea":1,"En pausa":2,"Hecho":3};
+  const p={"Alta":0,"Media":1,"Baja":2};
+  return (order[a.status]-order[b.status])||(p[a.priority]-p[b.priority])||String(a.title).localeCompare(String(b.title))},
+ stats:()=>{const list=data.ideas||[];return stat("Ideas",list.length,"💡")+stat("En marcha",list.filter(i=>i.status==="En marcha").length,"🚀")+stat("Ideas por empezar",list.filter(i=>i.status==="Idea").length,"🌱")+stat("Hechas",list.filter(i=>i.status==="Hecho").length,"✓")}
+};
+function ideasPage(){return simplePage(IDEAS_CFG)}
+SIMPLE_CFGS.ideas=IDEAS_CFG;
+
 const MODULE_GROUPS=[
  {id:"oposiciones",name:"Oposiciones",emoji:"🎓",className:"group-oposiciones",modules:["oposiciones"]},
  {id:"daily",name:"Cada día",emoji:"🌅",className:"group-daily",modules:["calendar","habits","medicines","health","birthdays","plants","finance","shopping","diary","saints","storePrices"]},
  {id:"money",name:"Dinero y trabajo",emoji:"💼",className:"group-money",modules:["classes","shifts","lottery","reports","attendance","shiftSwaps","courses"]},
  {id:"leisure",name:"Ocio",emoji:"🎉",className:"group-leisure",modules:["sports","media","tv","tickets","tarot","projects","gallery","music","audiolibro","games","gas","workouts","places","packing"]},
- {id:"things",name:"Mis cosas",emoji:"🏠",className:"group-things",modules:["files","house","wishlist","stored","idDocuments","warranties"]},
+ {id:"things",name:"Mis cosas",emoji:"🏠",className:"group-things",modules:["files","house","wishlist","stored","idDocuments","warranties","ideas"]},
  {id:"tools",name:"Herramientas",emoji:"🧰",className:"group-tools",modules:["advisor","space","year"]}
 ];
 function recentModulesHtml(){
@@ -2292,10 +2334,10 @@ function moduleGroupHtml(g){
  return '<section class="module-group '+g.className+'" data-module-group="'+g.id+'"><div class="module-group-head"><span class="module-group-emoji" aria-hidden="true">'+g.emoji+'</span><h3>'+esc(g.name)+'</h3><span class="pill">'+total+' módulos</span></div><div class="module-grid">'+cards.join("")+'</div></section>';
 }
 function modulesPage(){
- const totalCards=MODULE_GROUPS.reduce((n,g)=>n+g.modules.length,0)+2;/* 42 módulos de los grupos + Bóveda y Ajustes = 44 tarjetas dibujadas */
+ const totalCards=MODULE_GROUPS.reduce((n,g)=>n+g.modules.length,0)+2;/* 43 módulos de los grupos + Bóveda y Ajustes = 45 tarjetas dibujadas */
  return heading("Todos los módulos","Accede a cada espacio de Mi Todo desde un único lugar")+'<section class="module-directory" aria-label="Todos los módulos"><div class="module-directory-tools"><input id="moduleFilter" class="search-input module-filter" type="search" value="'+esc(modulesDirFilter)+'" placeholder="Buscar módulo…" aria-label="Buscar módulo" autocomplete="off"><span class="pill">'+totalCards+' módulos disponibles</span><span class="muted">Selecciona uno para abrirlo</span></div>'+recentModulesHtml()+'<div id="moduleGroups">'+MODULE_GROUPS.map(moduleGroupHtml).join("")+'</div></section>';
 }
-function modulePage(id){switch(id){case"calendar":return calendarPage();case"habits":return habitsPage();case"medicines":return medicinesPage();case"health":return healthPage();case"birthdays":return birthdaysPage();case"plants":return plantsPage();case"warranties":return warrantiesPage();case"idDocuments":return idDocumentsPage();case"finance":return financePage();case"diary":return diaryPage();case"shopping":return shoppingPage();case"classes":return classesPage();case"projects":return projectsPage();case"space":return spacePage();case"files":return filesPage();case"gallery":return galleryPage();case"sports":return sportsPage();case"lottery":return lotteryPage();case"shifts":return shiftsPage();case"places":return placesPage();case"saints":return saintsPage();case"advisor":return advisorPage();case"reports":return reportsPage();case"tarot":return tarotPage();case"media":return mediaPage();case"house":return housePage();case"workouts":return workoutsPage();case"wishlist":return wishlistPage();case"courses":return coursesPage();case"tickets":return ticketsPage();case"year":return yearPage();case"stored":return storedPage();case"packing":return packingPage();case"attendance":return attendancePage();case"shiftSwaps":return shiftSwapsPage();case"storePrices":return storePricesPage();case"music":return musicPage();case"audiolibro":return audiolibroPage();case"games":return gamesPage();case"oposiciones":return oposicionesPage();case"gas":return gasPage();case"tv":return tvPage();default:return home()}}
+function modulePage(id){switch(id){case"calendar":return calendarPage();case"habits":return habitsPage();case"medicines":return medicinesPage();case"health":return healthPage();case"birthdays":return birthdaysPage();case"plants":return plantsPage();case"warranties":return warrantiesPage();case"ideas":return ideasPage();case"idDocuments":return idDocumentsPage();case"finance":return financePage();case"diary":return diaryPage();case"shopping":return shoppingPage();case"classes":return classesPage();case"projects":return projectsPage();case"space":return spacePage();case"files":return filesPage();case"gallery":return galleryPage();case"sports":return sportsPage();case"lottery":return lotteryPage();case"shifts":return shiftsPage();case"places":return placesPage();case"saints":return saintsPage();case"advisor":return advisorPage();case"reports":return reportsPage();case"tarot":return tarotPage();case"media":return mediaPage();case"house":return housePage();case"workouts":return workoutsPage();case"wishlist":return wishlistPage();case"courses":return coursesPage();case"tickets":return ticketsPage();case"year":return yearPage();case"stored":return storedPage();case"packing":return packingPage();case"attendance":return attendancePage();case"shiftSwaps":return shiftSwapsPage();case"storePrices":return storePricesPage();case"music":return musicPage();case"audiolibro":return audiolibroPage();case"games":return gamesPage();case"oposiciones":return oposicionesPage();case"gas":return gasPage();case"tv":return tvPage();default:return home()}}
 function searchResults(){
  const q=searchTerm.trim().toLowerCase();
  if(!q)return "<div class='empty'><b>Busca en toda tu información</b>Escribe un nombre, palabra, fecha, categoría o nota para encontrar coincidencias.</div>";
@@ -2328,9 +2370,10 @@ function searchResults(){
  const plantHtml=simpleSearchHits("plants","plants","Plantas",x=>PLANTS_CFG.title(x),x=>PLANTS_CFG.meta(x),q);
  const idDocumentsHtml=simpleSearchHits("idDocuments","idDocuments","Documentos importantes",x=>IDDOCS_CFG.title(x),x=>IDDOCS_CFG.meta(x),q);
  const warrantiesHtml=simpleSearchHits("warranties","warranties","Garantías",x=>WARRANTIES_CFG.title(x),x=>WARRANTIES_CFG.meta(x),q);
+ const ideasHtml=simpleSearchHits("ideas","ideas","Ideas y proyectos",x=>IDEAS_CFG.title(x),x=>IDEAS_CFG.meta(x),q);
  const healthHits=(data.healthEntries||[]).filter(item=>normalizeText(JSON.stringify(item)).includes(normalizeText(q))).slice(0,20);
  const healthHtml=healthHits.map(item=>"<article class='card search-result'><div><span class='pill'>Salud</span><b>"+esc(healthEntryTitle(item))+"</b><small>"+esc([item.date?dateText(item.date):"",item.place||""].filter(Boolean).join(" · "))+"</small></div><button class='btn secondary' data-go='health'>Abrir</button></article>").join("");
- return found.length||attachmentHits.length||lotteryHits.length||tarotHits.length||medHits.length||healthHits.length||birthdayHtml||plantHtml||idDocumentsHtml||warrantiesHtml?"<div class='search-results'>"+recordHtml+medHtml+healthHtml+birthdayHtml+plantHtml+idDocumentsHtml+warrantiesHtml+attachmentHtml+lotteryHtml+tarotHtml+"</div>":empty("No hay coincidencias. Prueba con otra palabra.");
+ return found.length||attachmentHits.length||lotteryHits.length||tarotHits.length||medHits.length||healthHits.length||birthdayHtml||plantHtml||idDocumentsHtml||warrantiesHtml||ideasHtml?"<div class='search-results'>"+recordHtml+medHtml+healthHtml+birthdayHtml+plantHtml+idDocumentsHtml+warrantiesHtml+ideasHtml+attachmentHtml+lotteryHtml+tarotHtml+"</div>":empty("No hay coincidencias. Prueba con otra palabra.");
 }
 function searchPage(){return heading("Buscar en Mi Todo","Encuentra tareas, hábitos, gastos, productos, notas, documentos, alumnos y proyectos") +"<section class='card'><label class='field'><span>Buscar en todos tus módulos</span><input class='search-input global-search' id='globalSearch' type='search' value='"+esc(searchTerm)+"' placeholder='¿Qué necesitas encontrar?' autocomplete='off'></label><div id='searchResults'>"+searchResults()+"</div></section>"}
 function trashPage(){const names={tasks:"Tarea",events:"Evento",habits:"Hábito",transactions:"Movimiento",budgets:"Presupuesto",diary:"Entrada del diario",memories:"Recuerdo",shopping:"Producto",meals:"Comida",recipes:"Receta",students:"Alumno",lessons:"Clase",projects:"Proyecto",documents:"Documento",sports:"Evento deportivo",shifts:"Turno",wellbeing:"Registro de bienestar",routines:"Rutina",pantry:"Producto de despensa",evaluations:"Evaluación",dietPlans:"Dieta o pauta"};const rows=records("trash");return heading("Papelera","Elementos eliminados de este dispositivo") +"<section class='card'><p class='muted'>Los elementos permanecen aquí hasta que los recuperes o los elimines definitivamente.</p>"+(rows.length?"<div class='list'>"+rows.map((r,i)=>"<article class='item'><div class='item-main'><b>"+esc(r.item?.title||"Elemento sin título")+"</b><small>"+esc(names[r.collection]||r.collection)+" · Eliminado "+esc(new Date(r.deletedAt).toLocaleDateString("es-ES"))+"</small></div><div class='item-controls'><button class='item-action' data-restore-trash='"+i+"'>Recuperar</button><button class='item-action' data-purge-trash='"+i+"'>Eliminar</button></div></article>").join("")+"</div><button class='btn secondary' data-action='empty-trash' style='margin-top:14px'>Vaciar papelera</button>":empty("La papelera está vacía."))+"</section>"}
@@ -4126,6 +4169,7 @@ function advisorNextTip(){
    reales de la versión nueva. Se guarda la última versión vista en local. */
 let releaseNotesOpen=false;
 const RELEASE_NOTES=[
+"💡 Ideas y proyectos en Módulos → Mis cosas: notas rápidas con estado (Idea, En marcha, En pausa, Hecho), prioridad, siguiente paso, fecha objetivo y adjuntos cifrados. Para viajes con etapas sigue Viajes y proyectos.",
 "🪪 Documentos importantes en Módulos → Mis cosas: DNI, carnet, pasaporte y tarjeta sanitaria solo con caducidad y últimos dígitos si quieres (nunca el número completo), aviso en Inicio desde 90 días antes y botón para llevar la caducidad a Apple Calendar sin descargar archivos.",
 "🧾 Garantías en Módulos → Mis cosas: producto, tienda, compra, meses o fecha de fin, precio y foto del ticket cifrada en tu iPhone, con aviso de fin en Inicio y en Apple Calendar. Todo local y cifrado.",
 "🎂 Cumpleaños y fechas señaladas en Módulos → Cada día → Cumpleaños: cumpleaños, aniversarios y fechas señaladas con aviso en Inicio y botón para añadirlas a Apple Calendar como evento anual con la antelación que elijas, sin descargar archivos.",

@@ -45,14 +45,14 @@ test("ningún texto en línea baja de 11 px", () => {
   assert.ok(courses.includes("font-size:11px;line-height:1.5\\\">PDF o fotos"));
 });
 
-test("versión test.151, SW v221 y pins coherentes", () => {
-  assert.ok(app.includes('APP_BUILD="2.0.0-test.151"'));
-  assert.match(sw, /mi-dia-2-0-v221/);
-  for (const pin of ["app.js?v=177", "courses.js?v=6", "quiz.js?v=43"]) {
+test("versión test.152, SW v222 y pins coherentes", () => {
+  assert.ok(app.includes('APP_BUILD="2.0.0-test.152"'));
+  assert.match(sw, /mi-dia-2-0-v222/);
+  for (const pin of ["app.js?v=178", "courses.js?v=6", "quiz.js?v=43"]) {
     assert.ok(index.includes(pin), "index pin " + pin);
     assert.ok(sw.includes('"./' + pin + '"'), "sw pin " + pin);
   }
-  assert.ok(release.startsWith("Mi Todo — preview-release\nFecha: 2026-12-26\nBuild: 2.0.0-test.151\nRama: mi-dia-2-0"));
-  assert.ok(release.includes("Service Worker actualizado a v221"));
+  assert.ok(release.startsWith("Mi Todo — preview-release\nFecha: 2026-12-26\nBuild: 2.0.0-test.152\nRama: mi-dia-2-0"));
+  assert.ok(release.includes("Service Worker actualizado a v222"));
   assert.ok(release.includes("actualización desde test.146"));
 });

@@ -1,9 +1,14 @@
 Mi Todo — preview-release
 Fecha: 2026-12-26
-Build: 2.0.0-test.151
+Build: 2.0.0-test.152
 Rama: mi-dia-2-0
 
-Cambios de esta versión (Documentos importantes y Garantías):
+Cambios de esta versión (Ideas y proyectos):
+- 💡 Nuevo apartado «Ideas y proyectos» en Módulos → Mis cosas: notas rápidas con estado (Idea/En marcha/En pausa/Hecho), prioridad, siguiente paso, fecha objetivo opcional, filtro por estado, buscador, adjuntos cifrados y estadísticas; declarado que Viajes y proyectos sigue siendo para viajes con etapas, reservas y presupuesto.
+- 🔒 Todo local y cifrado (ideas): copia cifrada y borrado total incluidos; datos existentes intactos.
+- Service Worker actualizado a v222.
+
+Cambios de la versión anterior (Documentos importantes y Garantías):
 - 🪪 Nuevo apartado «Documentos importantes» en Módulos → Mis cosas: DNI, carnet de conducir, pasaporte, tarjeta sanitaria u otro, con caducidad, expedición opcional, últimos dígitos opcionales (se rechaza guardar números completos), dónde lo guardas, notas, antelación de aviso, tarjeta de caducidades próximas en Inicio, buscador y Apple Calendar sin descargar archivo (aviso los días antes elegidos, sin número de documento en el evento).
 - 🧾 Nuevo apartado «Garantías» en Módulos → Mis cosas: producto, tienda, fecha de compra, meses de garantía o fecha de fin, precio, últimos dígitos de serie, notas y foto del ticket como adjunto cifrado existente; fin calculado, vigentes/terminadas, valor cubierto, buscador y fin de garantía a Apple Calendar con aviso 30 días antes.
 - 🔒 Todo local y cifrado (idDocuments, warranties y adjuntos): copia cifrada y borrado total incluidos; datos existentes intactos.

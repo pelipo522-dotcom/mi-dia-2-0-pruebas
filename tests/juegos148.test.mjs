@@ -1,4 +1,4 @@
-/* test.151: apartado Oposiciones, PDF por apartado, resúmenes
+/* test.152: apartado Oposiciones, PDF por apartado, resúmenes
    visibles, mapas/esquemas conceptuales, Rosco, 30 juegos de
    oposiciones y 46 juegos generales. Solo datos ficticios. */
 import test from "node:test";
@@ -156,7 +156,7 @@ test("apartado Oposiciones propio y ruta antigua viva", () => {
   assert.ok(app.includes('id:"oposiciones",name:"Oposiciones"'));
   assert.ok(app.includes(
     '{id:"oposiciones",name:"Oposiciones",emoji:"🎓"'));
-  assert.ok(app.includes("42 módulos de los grupos"));
+  assert.ok(app.includes("43 módulos de los grupos"));
   assert.ok(app.includes('case"oposiciones":return oposicionesPage()'));
   assert.ok(app.includes("soloOposiciones:true"));
   assert.ok(quizSrc.includes("🎓 Oposiciones · Lengua y Literatura"));
@@ -250,15 +250,15 @@ test("actualización desde test.147: datos ficticios intactos", () => {
   assert.equal(conJuego.temas[1].seen, 2);
 });
 
-test("versión, pins y notas de test.151", () => {
-  assert.ok(app.includes('APP_BUILD="2.0.0-test.151"'));
-  assert.match(sw, /mi-dia-2-0-v221/);
-  for (const pin of ["app.js?v=177", "quiz.js?v=43",
+test("versión, pins y notas de test.152", () => {
+  assert.ok(app.includes('APP_BUILD="2.0.0-test.152"'));
+  assert.match(sw, /mi-dia-2-0-v222/);
+  for (const pin of ["app.js?v=178", "quiz.js?v=43",
       "styles.css?v=69", "games.js?v=6"]) {
     assert.ok(index.includes(pin), "index " + pin);
     assert.ok(sw.includes('"./' + pin + '"'), "sw " + pin);
   }
-  assert.ok(release.includes("Build: 2.0.0-test.151"));
+  assert.ok(release.includes("Build: 2.0.0-test.152"));
   assert.ok(release.includes("Apartado propio «Oposiciones»"));
   assert.ok(release.includes("Rosco de palabras"));
   assert.ok(release.includes("46 juegos generales"));

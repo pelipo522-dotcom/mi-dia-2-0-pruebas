@@ -48,8 +48,8 @@ test("151 rutas, datos cifrados, adjuntos y pins", () => {
   assert.ok(app.includes("loaded.idDocuments") && app.includes("loaded.warranties"));
   assert.ok(app.includes("docsHomeCard()"), "Caducidades en Inicio");
   assert.ok(app.includes("attachments:true"), "Foto del ticket como adjunto cifrado");
-  assert.ok(app.includes('APP_BUILD="2.0.0-test.151"'));
-  assert.ok(index.includes("app.js?v=177"));
-  assert.ok(sw.includes('"mi-dia-2-0-v221"'));
-  assert.ok(preview.includes("Build: 2.0.0-test.151"));
+  assert.ok(app.includes('APP_BUILD="2.0.0-test.152"'));
+  assert.ok(index.includes("app.js?v=178"));
+  assert.ok(sw.includes('"mi-dia-2-0-v222"'));
+  assert.ok(preview.includes("Build: 2.0.0-test.152"));
 });
