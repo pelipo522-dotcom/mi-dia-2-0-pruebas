@@ -137,18 +137,18 @@ test("buildMatchEvent prepara el evento de Agenda vinculado al partido", () => {
 });
 
 /* ---------- Versiones de test.99 ---------- */
-test("APP_BUILD es test.154, la caché es v224 y los pins son coherentes", () => {
-  assert.match(app, /const APP_BUILD="2\.0\.0-test\.154"/);
-  assert.match(sw, /mi-dia-2-0-v224/);
+test("APP_BUILD es test.155, la caché es v225 y los pins son coherentes", () => {
+  assert.match(app, /const APP_BUILD="2\.0\.0-test\.155"/);
+  assert.match(sw, /mi-dia-2-0-v225/);
   assert.ok(html.includes("styles.css?v=69"));
-  assert.ok(html.includes("app.js?v=180"));
+  assert.ok(html.includes("app.js?v=181"));
   assert.ok(html.includes("sports.js?v=33"));
   assert.ok(html.includes("reminders.js?v=10"));
-  assert.match(sw, /"\.\/app.js\?v=180"/);
+  assert.match(sw, /"\.\/app.js\?v=181"/);
   assert.match(sw, /"\.\/styles\.css\?v=69"/);
   assert.match(sw, /"\.\/sports\.js\?v=33"/);
   assert.match(sw, /"\.\/reminders\.js\?v=10"/);
-  assert.ok(release.includes("Build: 2.0.0-test.154"));
+  assert.ok(release.includes("Build: 2.0.0-test.155"));
   assert.match(release, /Partidos y eventos tocables en Inicio/);
 });
 

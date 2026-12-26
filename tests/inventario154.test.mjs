@@ -1,4 +1,4 @@
-/* test.154: Inventario de casa. Solo datos ficticios. */
+/* test.155: Inventario de casa. Solo datos ficticios. */
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -58,8 +58,8 @@ test("154 rutas, foto, PDF, buscador y pins", () => {
   assert.ok(!/(^|[^.\w])confirm\(/.test(home));
   assert.ok(app.includes("downloadPdf:downloadTextPdf"));
   assert.ok(app.includes('simpleSearchHits("homeItems","house","Inventario de casa"'));
-  assert.ok(app.includes('APP_BUILD="2.0.0-test.154"'));
-  assert.ok(index.includes("app.js?v=180") && index.includes("home.js?v=4"));
-  assert.ok(sw.includes('"mi-dia-2-0-v224"') && sw.includes('"./home.js?v=4"'));
-  assert.ok(preview.includes("Build: 2.0.0-test.154"));
+  assert.ok(app.includes('APP_BUILD="2.0.0-test.155"'));
+  assert.ok(index.includes("app.js?v=181") && index.includes("home.js?v=4"));
+  assert.ok(sw.includes('"mi-dia-2-0-v225"') && sw.includes('"./home.js?v=4"'));
+  assert.ok(preview.includes("Build: 2.0.0-test.155"));
 });
