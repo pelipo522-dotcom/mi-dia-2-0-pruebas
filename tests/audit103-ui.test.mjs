@@ -39,11 +39,11 @@ test("B-13 el Plan de comidas tiene su botón «Nueva comida» en la cabecera", 
 });
 
 /* ---------- B-26 · el directorio cuenta las 37 tarjetas ---------- */
-test("B-26 el directorio dice 38: 36 módulos de los grupos + Bóveda y Ajustes", () => {
+test("B-26 el directorio dice 38: 38 módulos de los grupos + Bóveda y Ajustes", () => {
   const groups = [...app.matchAll(/\{id:"\w+",name:"[^"]*",emoji:"[^"]*",className:"[^"]*",modules:\[([^\]]*)\]\}/g)];
   assert.equal(groups.length, 6, "Deben seguir existiendo 6 grupos");
   const assigned = groups.flatMap((g) => g[1].split(",").map((s) => s.trim()).filter(Boolean));
-  assert.equal(assigned.length, 36, "Los grupos asignan 36 módulos");
+  assert.equal(assigned.length, 38, "Los grupos asignan 38 módulos");
   assert.match(app, /const totalCards=MODULE_GROUPS\.reduce\(\(n,g\)=>n\+g\.modules\.length,0\)\+2;/);
   assert.match(app, /<span class="pill">'\+totalCards\+' módulos disponibles<\/span>/);
   assert.doesNotMatch(app, /\(modules\.length-1\)\+' módulos disponibles/);
