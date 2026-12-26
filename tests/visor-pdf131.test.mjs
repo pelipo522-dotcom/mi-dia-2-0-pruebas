@@ -155,15 +155,15 @@ test("actualización desde test.130 con datos ficticios: datos e identificadores
   assert.deepEqual(merged.settings.attachmentSections, { "adj-ficticio-1": "audiolibro" });
   // Identificadores internos sin tocar.
   assert.match(db, /mi-dia-2-0-local/);
-  assert.match(sw, /mi-dia-2-0-v222/);
+  assert.match(sw, /mi-dia-2-0-v223/);
 });
 
-test("versión test.152 y pins coherentes (app, estilos, audiolibro, SW)", () => {
-  assert.match(app, /APP_BUILD="2\.0\.0-test\.152"/);
-  assert.ok(index.includes("app.js?v=178"));
+test("versión test.153 y pins coherentes (app, estilos, audiolibro, SW)", () => {
+  assert.match(app, /APP_BUILD="2\.0\.0-test\.153"/);
+  assert.ok(index.includes("app.js?v=179"));
   assert.ok(index.includes("styles.css?v=69"));
   assert.ok(index.includes("audiolibro.js?v=7"));
-  assert.ok(sw.includes('"./app.js?v=178"'));
+  assert.ok(sw.includes('"./app.js?v=179"'));
   assert.ok(sw.includes('"./styles.css?v=69"'));
   assert.ok(sw.includes('"./audiolibro.js?v=7"'));
   assert.ok(sw.includes('"./quiz.js?v=43"')); // quiz.js sube a v32 en test.137 (esquema, comentario, ortografía y glosario)

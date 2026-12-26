@@ -30,8 +30,8 @@ test("152 rutas, diferencia con Viajes, datos y pins", () => {
   assert.ok(app.includes("ideas:[]") && app.includes("loaded.ideas"));
   assert.ok(app.includes("Viajes y proyectos</b>; esto es tu cuaderno rápido"));
   assert.ok(app.includes('filterField:"status"'));
-  assert.ok(app.includes('APP_BUILD="2.0.0-test.152"'));
-  assert.ok(index.includes("app.js?v=178"));
-  assert.ok(sw.includes('"mi-dia-2-0-v222"'));
-  assert.ok(preview.includes("Build: 2.0.0-test.152"));
+  assert.ok(app.includes('APP_BUILD="2.0.0-test.153"'));
+  assert.ok(index.includes("app.js?v=179"));
+  assert.ok(sw.includes('"mi-dia-2-0-v223"'));
+  assert.ok(preview.includes("Build: 2.0.0-test.153"));
 });
