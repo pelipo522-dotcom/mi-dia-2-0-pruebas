@@ -1580,3 +1580,56 @@ body.dark .quiz-error{color:#f2b8b5}
 .home-block-toggle{display:flex;align-items:center;gap:10px;min-height:44px;font-size:13px;color:var(--text);flex:1;min-width:0}
 .home-block-toggle input{accent-color:var(--accent);width:20px;height:20px;flex:0 0 auto}
 .home-widget-order-row button{min-width:44px;min-height:44px}
+
+/* test.157 · Mejoras generales B: estilo y accesibilidad.
+   Temas papel/bosque/atardecer/oscuro-total en claro y oscuro,
+   referencias de oposiciones (--ref) legibles en todos, letra
+   fina 100-140 % (nunca <11px), inputs >=16px, animaciones
+   desactivables + prefers-reduced-motion, iconos y gestos. */
+body[data-color-theme="papel"]{--bg:#f7f0e1;--surface:#fffaf0;--surface2:#efe3cb;--text:#3a2e1e;--muted:#66543c;--line:#e2d3b4;--warm:#e8d9c4;--ref:#9a3d16;--shadow:0 12px 35px rgba(90,64,30,.10)}
+body.dark[data-color-theme="papel"]{--bg:#2a2118;--surface:#382c20;--surface2:#463828;--text:#f5ead6;--muted:#cdb894;--line:#55432e;--warm:#6b4a2f;--ref:#f2b27d}
+body[data-color-theme="bosque"]{--bg:#eaf2e6;--surface:#fbfdf8;--surface2:#dcead4;--text:#22371f;--muted:#47603f;--line:#c9dcbf;--warm:#d9e6c8;--ref:#8a3b12;--shadow:0 12px 35px rgba(34,64,32,.10)}
+body.dark[data-color-theme="bosque"]{--bg:#16241a;--surface:#203126;--surface2:#2c4232;--text:#e8f2e2;--muted:#aec6a4;--line:#38503e;--warm:#3d5230;--ref:#f2b27d}
+body[data-color-theme="atardecer"]{--bg:#fdf0e4;--surface:#fffaf4;--surface2:#fbe3cf;--text:#47251c;--muted:#7a4a38;--line:#f2cdb2;--warm:#f6cf9f;--ref:#a83a12;--shadow:0 12px 35px rgba(140,70,35,.12)}
+body.dark[data-color-theme="atardecer"]{--bg:#2b1a20;--surface:#3a232c;--surface2:#4a2e38;--text:#fbeadd;--muted:#dfb49c;--line:#5c3a44;--warm:#7a4630;--ref:#ffb37d}
+body[data-color-theme="oscuro-total"],body.dark[data-color-theme="oscuro-total"]{--bg:#000000;--surface:#101010;--surface2:#1c1c1c;--text:#f5f2ec;--muted:#c9c2b4;--line:#333333;--warm:#3a2c1e;--ref:#ffb37d;--shadow:0 12px 35px rgba(0,0,0,.45);color-scheme:dark}
+body[data-color-theme="oscuro-total"] .welcome-strip,body[data-color-theme="oscuro-total"] .motivation-card,body[data-color-theme="oscuro-total"] .feature-card{background:linear-gradient(115deg,#171310,#241a12)}
+body[data-color-theme="papel"] .welcome-strip{background:linear-gradient(115deg,#f3e5c8,#eeddbe)}
+body[data-color-theme="bosque"] .welcome-strip{background:linear-gradient(115deg,#dcead4,#eef0d8)}
+body[data-color-theme="atardecer"] .welcome-strip{background:linear-gradient(115deg,#fbe3cf,#f8d3b8)}
+body.dark[data-color-theme="papel"] .welcome-strip{background:linear-gradient(115deg,#463828,#55402a)}
+body.dark[data-color-theme="bosque"] .welcome-strip{background:linear-gradient(115deg,#2c4232,#3d4a2c)}
+body.dark[data-color-theme="atardecer"] .welcome-strip{background:linear-gradient(115deg,#4a2e38,#5c3626)}
+/* Referencias en color de oposiciones legibles en cada tema */
+body[data-color-theme] .ref-cita,body[data-color-theme] .resumen-titulo,body[data-color-theme] .resumen-apartado{color:var(--ref,#b34724)}
+body[data-color-theme] .esquema-card,body[data-color-theme] .estudio-tema-card,body[data-color-theme] .resumenes-card,body[data-color-theme] .mapa-centro,body[data-color-theme] .oposiciones-bloques{border-color:var(--ref,#b34724)}
+body[data-color-theme] .esquema-arbol,body[data-color-theme] .linea-tiempo,body[data-color-theme] .seccion-cita{border-left-color:var(--ref,#b34724)}
+body[data-color-theme] .esquema-nodo,body[data-color-theme] .mapa-nodo{box-shadow:inset 4px 0 0 var(--ref,#b34724)}
+body[data-color-theme] .rosco-actual{outline-color:var(--ref,#b34724)}
+/* Letra fina: 110% sobre normal; 120% = Grande de siempre;
+   130/140% añaden zoom suave sobre Grande. Mínimo 100%. */
+html[data-text-scale="110"] body{zoom:1.1}
+html[data-text-scale="130"] body{zoom:1.08}
+html[data-text-scale="140"] body{zoom:1.17}
+/* Inputs siempre >=16px (sin zoom de Safari al enfocar) */
+input,select,textarea{font-size:16px!important}
+#sessionLockGate .security-field input{font-size:22px!important}
+/* Animación suave al cambiar de pantalla */
+@keyframes view-enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+html[data-animations="on"] #view.view-enter{animation:view-enter .22s ease-out}
+html[data-animations="off"] #view.view-enter{animation:none}
+@media (prefers-reduced-motion: reduce){
+  #view.view-enter{animation:none!important}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+/* Panel de estilo, iconos y barra de accesibilidad de Inicio */
+.style-settings-card h4{margin:18px 0 6px;font-size:15px}
+.style-toggles{display:grid;gap:6px;margin:14px 0}
+.style-toggle{min-height:52px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--surface2)}
+.style-toggle input{width:22px;height:22px;flex:0 0 auto;accent-color:var(--accent)}
+.icon-picker-grid{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.icon-picker-btn{width:48px;height:48px;min-width:48px;min-height:48px;display:grid;place-items:center;font-size:24px;border:1px solid var(--line);border-radius:13px;background:var(--surface2);color:var(--text)}
+.icon-picker-btn[aria-pressed="true"]{outline:3px solid var(--accent);outline-offset:1px;background:var(--surface)}
+.home-access-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 16px}
+.home-access-bar .btn{min-height:48px;font-size:14px}
+.style-settings-card .field select,.style-settings-card .field input{min-height:48px}

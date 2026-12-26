@@ -1,4 +1,4 @@
-/* test.156: Mejoras generales A — reorganización e Inicio.
+/* test.157: Mejoras generales A — reorganización e Inicio.
    Solo datos ficticios. */
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -101,9 +101,9 @@ test("156 actualización desde test.155 con datos ficticios: ajustes intactos", 
 });
 
 test("156 versión, SW y pins coherentes", () => {
-  assert.ok(app.includes('APP_BUILD="2.0.0-test.156"'));
-  assert.ok(index.includes("app.js?v=182") && index.includes("styles.css?v=70"));
-  assert.ok(sw.includes('"mi-dia-2-0-v226"') && sw.includes('"./app.js?v=182"') && sw.includes('"./styles.css?v=70"'));
-  assert.ok(preview.includes("Build: 2.0.0-test.156"));
-  assert.ok(preview.includes("Service Worker actualizado a v226"));
+  assert.ok(app.includes('APP_BUILD="2.0.0-test.157"'));
+  assert.ok(index.includes("app.js?v=183") && index.includes("styles.css?v=71"));
+  assert.ok(sw.includes('"mi-dia-2-0-v227"') && sw.includes('"./app.js?v=183"') && sw.includes('"./styles.css?v=71"'));
+  assert.ok(preview.includes("Build: 2.0.0-test.157"));
+  assert.ok(preview.includes("Service Worker actualizado a v227"));
 });

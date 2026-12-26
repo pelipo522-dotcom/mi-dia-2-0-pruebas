@@ -1,9 +1,21 @@
 Mi Todo — preview-release
 Fecha: 2026-12-26
-Build: 2.0.0-test.156
+Build: 2.0.0-test.157
 Rama: mi-dia-2-0
 
-Cambios de esta versión (Mejoras generales A: reorganización e Inicio):
+Cambios de esta versión (Mejoras generales B: estilo y accesibilidad):
+- 🎨 Temas de colores nuevos en Ajustes → 🎨 Estilo y accesibilidad: oscuro total (siempre oscuro), papel, bosque y atardecer, además del clásico cálido; combinan con claro/oscuro y con el color principal, con contraste correcto y referencias en color de oposiciones legibles en todos.
+- 🌙 Modo noche automático según la hora, configurable (por defecto 22:00–07:00), con claro/oscuro manual siempre posible desde Ajustes o Mi espacio.
+- 🔠 Tamaño de letra fino (100, 110, 120, 130 y 140 %; 120 % es el Grande de siempre) y botón «Letra grande» de un toque en Inicio; ningún texto baja de 11 px y los campos se mantienen a 16 px o más.
+- 🖼️ Iconos a elegir por apartado desde un set propio, guardados cifrados, con restablecer uno o todos; se ven en Módulos, Inicio, favoritos, recientes y barra inferior.
+- ✨ Animaciones suaves al cambiar de pantalla, desactivables y respetando «reducir movimiento» del iPhone.
+- 🔊 Sonidos suaves al completar tareas y hábitos, desactivables y apagados por defecto, generados en el dispositivo sin archivos externos.
+- 📳 Vibración al acertar en juegos y quiz si el dispositivo lo permite; en iPhone/Safari navigator.vibrate no existe y se declara en Ajustes sin fingir.
+- 👆 Gestos desactivables: deslizar desde el borde izquierdo para volver y tocar dos veces en zona libre para añadir, siempre con botón alternativo (← Volver y ＋).
+- 🔒 Todo local y cifrado (colorTheme, nightStart/nightEnd, textScale, moduleIcons, animationsEnabled, soundsEnabled, vibrationEnabled, gesturesEnabled en ajustes cifrados); datos e identificadores existentes intactos.
+- Service Worker actualizado a v227.
+
+Cambios de la versión anterior (Mejoras generales A: reorganización e Inicio):
 - 🧭 Módulos reorganizados en 6 grupos: 🎓 Oposiciones primero y bien visible; 🩺 Salud (Medicinas, Salud, Hábitos, Entrenamientos); 🏠 Casa (Hogar e inventario, Plantas, Compras, Dónde guardé, Garantías, Precios por tienda); 💶 Dinero (Gastos, Clases, Turnos, Asistencia, Intercambio de turnos, Lotería, Informes); 🎉 Ocio; 🎒 Mis cosas (Agenda, Cumpleaños, Diario, Recuerdos, Documentos, Ideas, Bóveda y Ajustes). Ningún módulo se oculta; rutas, progreso y datos intactos.
 - ⭐ Favoritos en Inicio arriba (por defecto tus recientes), elegibles hasta 8 en Mi espacio → Favoritos de Inicio.
 - 🔎 Buscador global (⌕): apartados por nombre y grupo y registros de cualquier módulo, buscado solo en el iPhone; bóveda y cápsulas selladas fuera.
