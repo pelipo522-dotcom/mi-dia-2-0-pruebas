@@ -30,7 +30,7 @@ const MAINTENANCE = [
 const TODAY = "2026-12-10";
 
 test("el módulo expone la interfaz del contrato", () => {
-  assert.equal(Home.VERSION, 1);
+  assert.equal(Home.VERSION, 2);
   assert.equal(typeof Home.mount, "function");
   assert.equal(typeof Home.homeStats, "function");
   assert.equal(typeof Home.overdueMaintenance, "function");

@@ -1,12 +1,17 @@
 Mi Todo — preview-release
 Fecha: 2026-12-26
-Build: 2.0.0-test.153
+Build: 2.0.0-test.154
 Rama: mi-dia-2-0
 
-Cambios de esta versión (Bóveda: generador de contraseñas y Wifi QR):
-- 🎲 Generador de contraseñas local en la Bóveda privada: crypto.getRandomValues con rechazo de sesgo, longitud 12–32, con o sin símbolos, sin caracteres ambiguos, copiar con aviso de portapapeles y subapartado para guardarla indicando de dónde es o para qué es, usuario opcional y notas; todo cifrado con la bóveda y nada sale del iPhone.
-- 📶 Contraseñas wifi cifradas en la Bóveda con QR WIFI: estándar generado en el dispositivo sin librería externa (codificador QR propio en app.js, nivel M, versiones 1–10, verificado decodificando con lector real); SSID/clave escapados según el estándar, seguridad WPA/WEP/abierta y red oculta; declarado que quien escanea puede ver la clave.
-- 🔒 La bóveda sigue separada y cifrada; al bloquearla se limpian la contraseña generada y el QR mostrado. Datos existentes intactos.
+Cambios de esta versión (Inventario de casa completo):
+- 📦 Inventario de casa en Módulos → Mis cosas → Hogar y mantenimiento, por habitación y subapartado (ropa, muebles, zapatillas y calzado, utensilios, electrodomésticos, electrónica, libros y documentos, deporte, herramientas, juguetes, decoración, otros y subapartados propios), agrupado en pantalla por habitación → subapartado con subtotal por subapartado y valor estimado total.
+- 📸 Cada cosa: foto cifrada (adjuntos existentes, ver foto), cantidad, ubicación exacta, valor estimado opcional por unidad, fecha de compra, tengo/falta, notas, editar y borrar con diálogo propio (borrar limpia sus fotos). Buscador propio y filtros por habitación, subapartado y estado; también aparece en el buscador global. Las cosas ya anotadas se conservan intactas (sin subapartado quedan en «Sin subapartado»).
+- 📄 PDF generado en el dispositivo de todo el inventario, de lo que se ve (habitación/subapartado/búsqueda) o de la selección por casillas, con aviso previo de exportación en claro; en iPhone se guarda en Archivos desde la hoja de compartir o Descargas, declarado en pantalla (una app web no puede guardar directamente en Archivos). Errores visibles, sin confirm() nativo.
+- 🔒 Todo local y cifrado (homeItems y adjuntos): copia cifrada y borrado total incluidos; datos existentes intactos.
+- Service Worker actualizado a v224.
+
+Cambios de la versión anterior (Bóveda: generador de contraseñas y Wifi QR):
+- 🎲 Generador de contraseñas local en la Bóveda privada con subapartado para guardarla etiquetada, y 📶 contraseñas wifi cifradas con QR WIFI generado en el dispositivo. La bóveda sigue separada y cifrada; datos existentes intactos.
 - Service Worker actualizado a v223.
 
 Cambios de la versión anterior (Ideas y proyectos):

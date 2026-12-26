@@ -1,8 +1,12 @@
 /* Mi Todo — Módulo Hogar y mantenimiento.
    Inventario de la casa y revisiones de mantenimiento, en un solo lugar.
-   - Inventario: qué se tiene y qué falta, por habitación, con la fecha de
-     compra de cada cosa. Sirve como lista de lo que hay en casa y como
-     recordatorio de lo que falta por comprar.
+   - Inventario de casa (test.154): por habitación y subapartado (ropa,
+     muebles, zapatillas, utensilios, electrodomésticos, electrónica…),
+     con foto cifrada, cantidad, ubicación exacta, valor estimado
+     opcional, buscador, selección y PDF de todo o de una parte
+     (habitación, subapartado, búsqueda o selección) generado en el
+     dispositivo. Los datos antiguos (nombre, habitación, compra,
+     tengo/falta, notas) se conservan intactos.
    - Mantenimiento y revisiones: revisiones con fecha de vencimiento
      (caldera, extintores, filtros, electrodomésticos…), con aviso visible
      cuando están vencidas o vencen en los próximos 30 días, y la opción
@@ -15,7 +19,7 @@
 (function () {
 "use strict";
 
-var VERSION = 1;
+var VERSION = 2;
 var SOON_DAYS = 30; /* Una revisión "próxima" es la que vence en 30 días o menos. */
 
 /* ---------- Utilidades de fecha (ISO local, sin librerías) ---------- */
@@ -91,6 +95,111 @@ function overdueMaintenance(list, today) {
   return out;
 }
 
+
+/* ---------- Inventario de casa (test.154): lógica pura ---------- */
+var INVENTORY_CATEGORIES = ["Ropa", "Muebles", "Zapatillas y calzado", "Utensilios",
+  "Electrodomésticos", "Electrónica", "Libros y documentos", "Deporte",
+  "Herramientas", "Juguetes", "Decoración", "Otros"];
+
+function inventoryCategory(it) { return normText(it && it.category) || "Sin subapartado"; }
+function inventoryRoom(it) { return normText(it && it.room) || "Sin habitación"; }
+function inventoryQuantity(it) {
+  var q = Math.floor(Number(it && it.quantity));
+  return Number.isFinite(q) && q >= 1 ? Math.min(q, 9999) : 1;
+}
+function inventoryValue(it) {
+  if (!it || it.value === "" || it.value == null) return null;
+  var v = Number(String(it.value).replace(",", "."));
+  return Number.isFinite(v) && v >= 0 ? Math.round(v * 100) / 100 : null;
+}
+/* Valor estimado total de lo que se tiene (cantidad × valor unitario). */
+function inventoryTotalValue(items) {
+  var total = 0, counted = 0;
+  (Array.isArray(items) ? items : []).forEach(function (it) {
+    if (!it || !it.has) return;
+    var v = inventoryValue(it);
+    if (v == null) return;
+    total += v * inventoryQuantity(it); counted++;
+  });
+  return { total: Math.round(total * 100) / 100, counted: counted };
+}
+function validateInventoryItem(input) {
+  var x = input || {}, errors = [];
+  var name = normText(x.name).slice(0, 120);
+  if (!name) errors.push("Escribe el nombre de la cosa.");
+  var purchaseDate = normText(x.purchaseDate);
+  if (purchaseDate && !Number.isFinite(parseIso(purchaseDate)))
+    errors.push("La fecha de compra no es válida. Revisa el día, el mes y el año.");
+  var quantity = x.quantity === "" || x.quantity == null ? 1 : Math.floor(Number(x.quantity));
+  if (!Number.isFinite(quantity) || quantity < 1 || quantity > 9999)
+    errors.push("La cantidad debe ser un número entero entre 1 y 9999.");
+  var value = null;
+  if (x.value !== "" && x.value != null && normText(x.value) !== "") {
+    value = inventoryValue({ value: x.value });
+    if (value == null) errors.push("El valor estimado debe ser un importe en euros (ej. 49,99) o dejarse vacío.");
+  }
+  return { ok: !errors.length, errors: errors, item: {
+    name: name, room: normText(x.room).slice(0, 60),
+    category: normText(x.category).slice(0, 60),
+    quantity: Number.isFinite(quantity) ? quantity : 1,
+    location: normText(x.location).slice(0, 120),
+    value: value, purchaseDate: purchaseDate,
+    has: x.has !== false && x.has !== "missing",
+    notes: normText(x.notes).slice(0, 500) } };
+}
+/* Agrupa por habitación y, dentro, por subapartado; orden alfabético es. */
+function inventorySections(items) {
+  var byRoom = {};
+  (Array.isArray(items) ? items : []).forEach(function (it) {
+    if (!it || typeof it !== "object") return;
+    var room = inventoryRoom(it), cat = inventoryCategory(it);
+    if (!byRoom[room]) byRoom[room] = {};
+    if (!byRoom[room][cat]) byRoom[room][cat] = [];
+    byRoom[room][cat].push(it);
+  });
+  return Object.keys(byRoom).sort(function (a, b) { return a.localeCompare(b, "es-ES"); })
+    .map(function (room) {
+      return { room: room, categories: Object.keys(byRoom[room])
+        .sort(function (a, b) { return a.localeCompare(b, "es-ES"); })
+        .map(function (cat) {
+          var list = byRoom[room][cat].slice().sort(function (a, b) {
+            return String(a.name || "").localeCompare(String(b.name || ""), "es-ES"); });
+          return { category: cat, items: list,
+            value: inventoryTotalValue(list).total };
+        }) };
+    });
+}
+function moneyText(v) {
+  return Number(v).toLocaleString("es-ES", { style: "currency", currency: "EUR" });
+}
+function inventoryLine(it) {
+  var parts = [String(it.name || "Sin nombre")];
+  var q = inventoryQuantity(it);
+  if (q > 1) parts[0] += " ×" + q;
+  if (normText(it.location)) parts.push("📍 " + normText(it.location));
+  var v = inventoryValue(it);
+  if (v != null) parts.push(moneyText(v) + (q > 1 ? " c/u · " + moneyText(v * q) : ""));
+  if (it.purchaseDate) parts.push("Comprada: " + it.purchaseDate);
+  if (!it.has) parts.push("🛒 Falta");
+  if (normText(it.notes)) parts.push(normText(it.notes));
+  return parts.join(" · ");
+}
+/* Secciones para el PDF local (downloadTextPdf de app.js). */
+function inventoryPdfSections(items) {
+  var sections = inventorySections(items).flatMap(function (sec) {
+    return sec.categories.map(function (cat) {
+      return { heading: sec.room + " · " + cat.category +
+          (cat.value > 0 ? " · " + moneyText(cat.value) : ""),
+        lines: cat.items.map(inventoryLine) };
+    });
+  });
+  var total = inventoryTotalValue(items);
+  if (total.counted) sections.push({ heading: "Valor estimado total (lo que tienes)",
+    lines: [moneyText(total.total) + " en " + total.counted +
+      (total.counted === 1 ? " cosa valorada" : " cosas valoradas")] });
+  return sections;
+}
+
 /* ---------- Interfaz ---------- */
 var api = {};
 var rootEl = null;
@@ -98,7 +207,12 @@ var state = {
   items: [],
   maintenance: [],
   roomFilter: "all",
+  categoryFilter: "all",
   hasFilter: "all",
+  query: "",
+  selected: {},
+  editId: null,
+  attachments: [],
   showDone: false
 };
 
@@ -124,13 +238,82 @@ function roomsOf(items) {
   return rooms;
 }
 
+function normSearch(v) {
+  return String(v == null ? "" : v).toLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
 function filteredItems() {
+  var q = normSearch(state.query).trim();
   return (state.items || []).filter(function (it) {
-    if (state.roomFilter !== "all" && normText(it.room) !== state.roomFilter) return false;
+    if (state.roomFilter !== "all" && inventoryRoom(it) !== state.roomFilter) return false;
+    if (state.categoryFilter !== "all" && inventoryCategory(it) !== state.categoryFilter) return false;
     if (state.hasFilter === "have" && !it.has) return false;
     if (state.hasFilter === "missing" && it.has) return false;
+    if (q && normSearch([it.name, it.room, it.category, it.location, it.notes].join(" ")).indexOf(q) === -1) return false;
     return true;
   });
+}
+function categoriesOf(items) {
+  var seen = {}, out = [];
+  INVENTORY_CATEGORIES.forEach(function (c) { seen[c] = true; out.push(c); });
+  (items || []).forEach(function (it) {
+    var c = normText(it && it.category);
+    if (c && !seen[c]) { seen[c] = true; out.push(c); }
+  });
+  return out;
+}
+function selectedItems() {
+  return (state.items || []).filter(function (it) { return state.selected[it.id]; });
+}
+function attachmentsOf(itemId) {
+  return (state.attachments || []).filter(function (a) { return a.documentId === itemId; });
+}
+function inventoryListHtml() {
+  var items = filteredItems();
+  if (!items.length) {
+    return "<div class=\"empty\"><b>" + ((state.items || []).length ? "Nada coincide con la búsqueda o los filtros" : "Inventario vacío") + "</b>" +
+      ((state.items || []).length ? "Cambia la búsqueda, la habitación o el subapartado para ver más cosas." : "Añade la primera cosa de casa con el formulario de arriba.") + "</div>";
+  }
+  return inventorySections(items).map(function (sec) {
+    return "<h4 style=\"margin:16px 0 4px\">🏠 " + esc(sec.room) + "</h4>" +
+      sec.categories.map(function (cat) {
+        return "<h5 style=\"margin:10px 0 2px\" class=\"muted\">" + esc(cat.category) +
+          (cat.value > 0 ? " · " + esc(moneyText(cat.value)) : "") + "</h5>" +
+          "<div class=\"list\">" + cat.items.map(function (it) {
+            var meta = [];
+            var q = inventoryQuantity(it);
+            if (q > 1) meta.push("×" + q);
+            if (normText(it.location)) meta.push("📍 " + esc(it.location));
+            var v = inventoryValue(it);
+            if (v != null) meta.push(esc(moneyText(v)) + (q > 1 ? " c/u" : ""));
+            if (it.purchaseDate) meta.push("Comprada: " + esc(fmtDate(it.purchaseDate)));
+            if (normText(it.notes)) meta.push(esc(it.notes));
+            var photos = attachmentsOf(it.id);
+            return "<div class=\"item\">" +
+              "<input class=\"check\" type=\"checkbox\" data-home-select-item=\"" + esc(it.id) + "\"" +
+              (state.selected[it.id] ? " checked" : "") +
+              " aria-label=\"Seleccionar " + esc(it.name) + " para el PDF\">" +
+              "<input class=\"check\" type=\"checkbox\" data-home-toggle-item=\"" + esc(it.id) + "\"" +
+              (it.has ? " checked" : "") + " aria-label=\"Marcar " + esc(it.name) + " como " + (it.has ? "que falta" : "que se tiene") + "\">" +
+              "<div class=\"item-main\"><b>" + esc(it.name) + "</b>" +
+              (meta.length ? "<small>" + meta.join(" · ") + "</small>" : "") +
+              (photos.length ? "<small>" + photos.map(function (a) {
+                return "📎 " + esc(a.name || "foto") +
+                  " <button type=\"button\" class=\"item-action\" data-home-view-photo=\"" + esc(a.id) + "\">Ver foto</button>";
+              }).join(" ") + "</small>" : "") +
+              "</div>" +
+              "<span class=\"pill\">" + (it.has ? "✅ Lo tengo" : "🛒 Falta") + "</span>" +
+              "<button type=\"button\" class=\"item-action\" data-home-edit-item=\"" + esc(it.id) + "\">Editar</button>" +
+              "<button type=\"button\" class=\"item-action\" data-home-delete-item=\"" + esc(it.id) + "\" aria-label=\"Eliminar " + esc(it.name) + "\">Eliminar</button></div>";
+          }).join("") + "</div>";
+      }).join("");
+  }).join("");
+}
+function refreshInventoryList() {
+  var box = document.getElementById("homeInventoryList");
+  if (box) box.innerHTML = inventoryListHtml();
+  var sel = document.getElementById("homePdfSelected");
+  if (sel) sel.textContent = "📄 PDF de seleccionados (" + selectedItems().length + ")";
 }
 
 function dueLabel(m) {
@@ -157,6 +340,7 @@ function render() {
     "<div class=\"stat-card\"><div class=\"stat-icon\">📦</div><small>En el inventario</small><strong>" + stats.total + "</strong></div>" +
     "<div class=\"stat-card\"><div class=\"stat-icon\">✅</div><small>Lo tienes</small><strong>" + stats.have + "</strong></div>" +
     "<div class=\"stat-card\"><div class=\"stat-icon\">🛒</div><small>Te falta</small><strong>" + stats.missing + "</strong></div>" +
+    "<div class=\"stat-card\"><div class=\"stat-icon\">💶</div><small>Valor estimado</small><strong>" + esc(moneyText(inventoryTotalValue(state.items).total)) + "</strong></div>" +
     "<div class=\"stat-card\"><div class=\"stat-icon\">🔧</div><small>Revisiones pendientes</small><strong>" + pending + "</strong></div>" +
     "</div>";
 
@@ -170,58 +354,73 @@ function render() {
       }).join("") + "</section>";
   }
 
-  /* --- Inventario --- */
-  var items = filteredItems();
-  html += "<section class=\"card\"><div class=\"section-head\"><div><h3>Inventario de casa</h3>" +
-    "<p>Marca lo que tienes y lo que te falta, por habitación</p></div></div>" +
+  /* --- Inventario de casa --- */
+  var editing = state.editId ? (state.items || []).filter(function (it) { return it.id === state.editId; })[0] : null;
+  var ev = editing || {};
+  var cats = categoriesOf(state.items);
+  html += "<section class=\"card\"><div class=\"section-head\"><div><h3>📦 Inventario de casa</h3>" +
+    "<p>Por habitación y subapartado: ropa, muebles, zapatillas, utensilios, electrodomésticos, electrónica…</p></div></div>" +
+    (editing ? "<p class=\"muted\" role=\"status\">✏️ Editando «" + esc(editing.name) + "». Cambia lo que quieras y pulsa «Guardar cambios».</p>" : "") +
     "<div class=\"form-grid\">" +
-    "<div class=\"field\"><label for=\"homeItemName\">Cosa</label>" +
-    "<input id=\"homeItemName\" type=\"text\" maxlength=\"120\" autocomplete=\"off\" placeholder=\"Ejemplo: Taladro\">" +
-    "<small class=\"muted\">Nombre de la cosa que quieres anotar.</small></div>" +
+    "<div class=\"field\"><label for=\"homeItemName\">Cosa *</label>" +
+    "<input id=\"homeItemName\" type=\"text\" maxlength=\"120\" autocomplete=\"off\" placeholder=\"Ejemplo: Zapatillas de correr\" value=\"" + esc(ev.name || "") + "\"></div>" +
     "<div class=\"field\"><label for=\"homeItemRoom\">Habitación</label>" +
-    "<input id=\"homeItemRoom\" type=\"text\" maxlength=\"60\" autocomplete=\"off\" list=\"homeRooms\" placeholder=\"Ejemplo: Cocina\">" +
+    "<input id=\"homeItemRoom\" type=\"text\" maxlength=\"60\" autocomplete=\"off\" list=\"homeRooms\" placeholder=\"Ejemplo: Dormitorio\" value=\"" + esc(ev.room || "") + "\">" +
     "<datalist id=\"homeRooms\">" + rooms.map(function (r) { return "<option value=\"" + esc(r) + "\">"; }).join("") + "</datalist>" +
     "<small class=\"muted\">Escribe una habitación o elige una de las que ya usas.</small></div>" +
+    "<div class=\"field\"><label for=\"homeItemCategory\">Subapartado</label>" +
+    "<input id=\"homeItemCategory\" type=\"text\" maxlength=\"60\" autocomplete=\"off\" list=\"homeCategories\" placeholder=\"Ejemplo: Zapatillas y calzado\" value=\"" + esc(ev.category || "") + "\">" +
+    "<datalist id=\"homeCategories\">" + cats.map(function (c) { return "<option value=\"" + esc(c) + "\">"; }).join("") + "</datalist>" +
+    "<small class=\"muted\">Elige uno de la lista o escribe el tuyo.</small></div>" +
+    "<div class=\"field\"><label for=\"homeItemLocation\">Ubicación exacta</label>" +
+    "<input id=\"homeItemLocation\" type=\"text\" maxlength=\"120\" autocomplete=\"off\" placeholder=\"Ejemplo: Armario, balda de arriba\" value=\"" + esc(ev.location || "") + "\"></div>" +
+    "<div class=\"field\"><label for=\"homeItemQuantity\">Cantidad</label>" +
+    "<input id=\"homeItemQuantity\" type=\"number\" inputmode=\"numeric\" min=\"1\" max=\"9999\" step=\"1\" value=\"" + esc(editing ? inventoryQuantity(ev) : 1) + "\"></div>" +
+    "<div class=\"field\"><label for=\"homeItemValue\">Valor estimado (€, opcional)</label>" +
+    "<input id=\"homeItemValue\" type=\"text\" inputmode=\"decimal\" maxlength=\"20\" autocomplete=\"off\" placeholder=\"Ejemplo: 89,99\" value=\"" + esc(editing && inventoryValue(ev) != null ? String(inventoryValue(ev)).replace(".", ",") : "") + "\">" +
+    "<small class=\"muted\">Por unidad; sirve para el total del inventario y del PDF.</small></div>" +
     "<div class=\"field\"><label for=\"homeItemDate\">Fecha de compra</label>" +
-    "<input id=\"homeItemDate\" type=\"date\">" +
+    "<input id=\"homeItemDate\" type=\"date\" lang=\"es-ES\" value=\"" + esc(ev.purchaseDate || "") + "\">" +
     "<small class=\"muted\">Opcional: cuándo la compraste.</small></div>" +
     "<div class=\"field\"><label for=\"homeItemHas\">¿La tienes?</label>" +
-    "<select id=\"homeItemHas\"><option value=\"have\">✅ Sí, la tengo</option><option value=\"missing\">🛒 No, me falta</option></select>" +
-    "<small class=\"muted\">Si no la tienes, queda en la lista de cosas que faltan.</small></div>" +
+    "<select id=\"homeItemHas\"><option value=\"have\"" + (!editing || ev.has ? " selected" : "") + ">✅ Sí, la tengo</option><option value=\"missing\"" + (editing && !ev.has ? " selected" : "") + ">🛒 No, me falta</option></select></div>" +
     "</div>" +
     "<div class=\"field\"><label for=\"homeItemNotes\">Notas (opcional)</label>" +
-    "<input id=\"homeItemNotes\" type=\"text\" maxlength=\"200\" autocomplete=\"off\" placeholder=\"Ejemplo: Marca y modelo, dónde está guardada…\"></div>" +
-    "<div class=\"toolbar\"><button type=\"button\" class=\"btn primary\" data-home-add-item>Añadir al inventario</button></div>";
+    "<input id=\"homeItemNotes\" type=\"text\" maxlength=\"500\" autocomplete=\"off\" placeholder=\"Ejemplo: Marca, talla, modelo…\" value=\"" + esc(ev.notes || "") + "\"></div>" +
+    "<div class=\"field\"><label for=\"homeItemPhoto\">Foto (se cifra en tu iPhone)</label>" +
+    "<input id=\"homeItemPhoto\" type=\"file\" accept=\"image/*\" multiple>" +
+    "<small class=\"muted\">La foto se guarda cifrada como los adjuntos existentes; no se sube a ningún servidor.</small></div>" +
+    "<div class=\"toolbar\"><button type=\"button\" class=\"btn primary\" data-home-add-item>" + (editing ? "Guardar cambios" : "Añadir al inventario") + "</button>" +
+    (editing ? "<button type=\"button\" class=\"btn secondary\" data-home-cancel-edit>Cancelar edición</button>" : "") + "</div>";
 
-  html += "<div class=\"toolbar\" style=\"margin-top:16px\">" +
+  html += "<div class=\"form-grid\" style=\"margin-top:16px\">" +
+    "<div class=\"field\"><label for=\"homeInventorySearch\">Buscar en el inventario</label>" +
+    "<input id=\"homeInventorySearch\" class=\"search-input\" type=\"search\" autocomplete=\"off\" placeholder=\"Buscar cosa, ubicación, nota…\" value=\"" + esc(state.query) + "\" style=\"max-width:100%\"></div>" +
+    "<div class=\"field\"><label for=\"homeRoomFilter\">Habitación</label>" +
     "<select class=\"filter-select\" id=\"homeRoomFilter\" aria-label=\"Filtrar por habitación\">" +
     "<option value=\"all\">Todas las habitaciones</option>" +
     rooms.map(function (r) {
       return "<option value=\"" + esc(r) + "\"" + (state.roomFilter === r ? " selected" : "") + ">" + esc(r) + "</option>";
-    }).join("") + "</select>" +
+    }).join("") + "</select></div>" +
+    "<div class=\"field\"><label for=\"homeCategoryFilter\">Subapartado</label>" +
+    "<select class=\"filter-select\" id=\"homeCategoryFilter\" aria-label=\"Filtrar por subapartado\">" +
+    "<option value=\"all\">Todos los subapartados</option>" +
+    cats.concat(["Sin subapartado"]).filter(function (c, i, a) { return a.indexOf(c) === i; }).map(function (c) {
+      return "<option value=\"" + esc(c) + "\"" + (state.categoryFilter === c ? " selected" : "") + ">" + esc(c) + "</option>";
+    }).join("") + "</select></div>" +
+    "<div class=\"field\"><label for=\"homeHasFilter\">Estado</label>" +
     "<select class=\"filter-select\" id=\"homeHasFilter\" aria-label=\"Filtrar por si se tiene\">" +
     "<option value=\"all\"" + (state.hasFilter === "all" ? " selected" : "") + ">Lo tengo y lo que falta</option>" +
     "<option value=\"have\"" + (state.hasFilter === "have" ? " selected" : "") + ">Solo lo que tengo</option>" +
     "<option value=\"missing\"" + (state.hasFilter === "missing" ? " selected" : "") + ">Solo lo que falta</option>" +
-    "</select></div>";
-
-  if (!items.length) {
-    html += "<div class=\"empty\"><b>" + ((state.items || []).length ? "Nada coincide con los filtros" : "Inventario vacío") + "</b>" +
-      ((state.items || []).length ? "Cambia los filtros para ver más cosas." : "Añade la primera cosa de casa con el formulario de arriba.") + "</div>";
-  } else {
-    html += "<div class=\"list\">" + items.map(function (it) {
-      var meta = [];
-      if (normText(it.room)) meta.push(esc(it.room));
-      if (it.purchaseDate) meta.push("Comprada: " + esc(fmtDate(it.purchaseDate)));
-      if (normText(it.notes)) meta.push(esc(it.notes));
-      return "<div class=\"item\"><input class=\"check\" type=\"checkbox\" data-home-toggle-item=\"" + esc(it.id) + "\"" +
-        (it.has ? " checked" : "") + " aria-label=\"Marcar " + esc(it.name) + " como " + (it.has ? "que falta" : "que se tiene") + "\">" +
-        "<div class=\"item-main\"><b>" + esc(it.name) + "</b>" +
-        (meta.length ? "<small>" + meta.join(" · ") + "</small>" : "") + "</div>" +
-        "<span class=\"pill\">" + (it.has ? "✅ Lo tengo" : "🛒 Falta") + "</span>" +
-        "<button type=\"button\" class=\"item-action\" data-home-delete-item=\"" + esc(it.id) + "\" aria-label=\"Eliminar " + esc(it.name) + "\">Eliminar</button></div>";
-    }).join("") + "</div>";
-  }
+    "</select></div></div>" +
+    "<div class=\"toolbar\">" +
+    "<button type=\"button\" class=\"btn secondary\" data-home-pdf=\"all\">📄 PDF de todo el inventario</button>" +
+    "<button type=\"button\" class=\"btn secondary\" data-home-pdf=\"visible\">📄 PDF de lo que se ve</button>" +
+    "<button type=\"button\" class=\"btn secondary\" id=\"homePdfSelected\" data-home-pdf=\"selected\">📄 PDF de seleccionados (" + selectedItems().length + ")</button>" +
+    "</div>" +
+    "<p class=\"muted\">Marca la primera casilla de cada cosa para seleccionarla. «Lo que se ve» respeta la búsqueda, la habitación y el subapartado elegidos. El PDF se genera en tu dispositivo; en iPhone se descarga y puedes guardarlo en Archivos desde la hoja de compartir o desde Descargas, porque una app web no puede guardar directamente en Archivos.</p>" +
+    "<div id=\"homeInventoryList\">" + inventoryListHtml() + "</div>";
   html += "</section>";
 
   /* --- Mantenimiento --- */
@@ -280,9 +479,23 @@ function render() {
 
 /* ---------- Guardado ---------- */
 function saveItems(next) {
+  var previous = state.items;
   state.items = next;
-  if (api.onItems) return Promise.resolve(api.onItems(next.slice()));
-  return Promise.resolve();
+  if (!api.onItems) return Promise.resolve(true);
+  return Promise.resolve(api.onItems(next.slice())).then(function (ok) {
+    if (ok === false) { state.items = previous; return false; }
+    return true;
+  }, function (err) { state.items = previous; throw err; });
+}
+function loadAttachments() {
+  if (!api.listAttachments) return Promise.resolve();
+  return Promise.resolve(api.listAttachments()).then(function (all) {
+    var ids = {};
+    (state.items || []).forEach(function (it) { ids[it.id] = true; });
+    state.attachments = (Array.isArray(all) ? all : []).filter(function (a) { return ids[a.documentId]; });
+  }).catch(function (err) {
+    toast("No se pudieron consultar las fotos del inventario: " + ((err && err.message) || "error al leer adjuntos."));
+  });
 }
 function saveMaintenance(next) {
   state.maintenance = next;
@@ -292,31 +505,82 @@ function saveMaintenance(next) {
 
 /* ---------- Acciones ---------- */
 function addItem() {
-  var nameEl = document.getElementById("homeItemName");
-  var roomEl = document.getElementById("homeItemRoom");
-  var dateEl = document.getElementById("homeItemDate");
-  var hasEl = document.getElementById("homeItemHas");
-  var notesEl = document.getElementById("homeItemNotes");
-  var name = nameEl ? normText(nameEl.value) : "";
-  if (!name) { toast("Escribe el nombre de la cosa antes de añadirla."); if (nameEl) nameEl.focus(); return; }
-  var purchaseDate = dateEl ? dateEl.value : "";
-  if (purchaseDate && !Number.isFinite(parseIso(purchaseDate))) { toast("La fecha de compra no es válida. Revisa el día, el mes y el año."); return; }
-  var item = {
-    id: newId("home"),
-    name: name,
-    room: roomEl ? normText(roomEl.value) : "",
-    purchaseDate: purchaseDate || "",
-    has: !hasEl || hasEl.value !== "missing",
-    notes: notesEl ? normText(notesEl.value) : ""
-  };
-  var next = (state.items || []).slice();
-  next.push(item);
-  saveItems(next).then(function () {
-    toast("«" + item.name + "» añadido al inventario.");
+  var val = function (id) { var el = document.getElementById(id); return el ? el.value : ""; };
+  var result = validateInventoryItem({
+    name: val("homeItemName"), room: val("homeItemRoom"),
+    category: val("homeItemCategory"), location: val("homeItemLocation"),
+    quantity: val("homeItemQuantity"), value: val("homeItemValue"),
+    purchaseDate: val("homeItemDate"), has: val("homeItemHas"),
+    notes: val("homeItemNotes") });
+  if (!result.ok) {
+    toast(result.errors.join(" "));
+    var nameEl = document.getElementById("homeItemName");
+    if (nameEl && !normText(nameEl.value)) nameEl.focus();
+    return;
+  }
+  var photoEl = document.getElementById("homeItemPhoto");
+  var files = photoEl ? Array.from(photoEl.files || []) : [];
+  var editingId = state.editId;
+  var itemId = editingId || newId("home");
+  var next;
+  if (editingId) {
+    if (!(state.items || []).some(function (it) { return it.id === editingId; })) {
+      toast("Esa cosa ya no está en el inventario."); state.editId = null; render(); return;
+    }
+    next = state.items.map(function (it) {
+      return it.id === editingId ? Object.assign({}, it, result.item) : it;
+    });
+  } else {
+    next = (state.items || []).slice();
+    next.push(Object.assign({ id: itemId }, result.item));
+  }
+  saveItems(next).then(async function (ok) {
+    if (!ok) { toast("No se pudo guardar «" + result.item.name + "» cifrado. No des por guardado el cambio."); render(); return; }
+    var attached = 0, failed = 0;
+    for (var i = 0; i < files.length; i++) {
+      var file = files[i];
+      if (!String(file.type || "").startsWith("image/") || file.size > 40 * 1024 * 1024 || !api.saveAttachment) { failed++; continue; }
+      try { await api.saveAttachment(file, itemId); attached++; }
+      catch (err) { failed++; }
+    }
+    state.editId = null;
+    await loadAttachments();
+    toast("«" + result.item.name + "» " + (editingId ? "actualizado" : "añadido") + " en el inventario." +
+      (attached ? " " + attached + (attached === 1 ? " foto cifrada." : " fotos cifradas.") : "") +
+      (failed ? " " + failed + (failed === 1 ? " foto no se pudo adjuntar." : " fotos no se pudieron adjuntar.") : ""));
     render();
   }).catch(function (err) {
-    toast("No se pudo guardar «" + item.name + "»: " + ((err && err.message) || "error al guardar."));
+    toast("No se pudo guardar «" + result.item.name + "»: " + ((err && err.message) || "error al guardar."));
+    render();
   });
+}
+
+async function inventoryPdf(scope, btn) {
+  var items, label;
+  if (scope === "selected") { items = selectedItems(); label = "selección"; }
+  else if (scope === "visible") { items = filteredItems(); label = "lo que se ve"; }
+  else { items = state.items || []; label = "todo"; }
+  if (!items.length) {
+    toast(scope === "selected"
+      ? "Selecciona primero alguna cosa marcando su primera casilla."
+      : "No hay nada que incluir en el PDF con esos filtros.");
+    return;
+  }
+  if (!api.downloadPdf) { toast("El generador de PDF no está disponible en esta versión."); return; }
+  if (btn) btn.disabled = true;
+  try {
+    toast("Generando el PDF del inventario (" + label + ")…");
+    var title = "Inventario de casa" + (scope === "all" ? "" :
+      scope === "selected" ? " · Selección" :
+      " · " + [state.roomFilter !== "all" ? state.roomFilter : "",
+               state.categoryFilter !== "all" ? state.categoryFilter : "",
+               state.query ? "«" + state.query + "»" : ""].filter(Boolean).join(" · ") || " · Filtro");
+    await api.downloadPdf(title, inventoryPdfSections(items),
+      "mi-todo-inventario" + (scope === "all" ? "" : "-" + scope) + ".pdf",
+      "el PDF del inventario de casa");
+  } catch (err) {
+    toast("No se pudo generar el PDF del inventario: " + ((err && err.message) || "error desconocido."));
+  } finally { if (btn) btn.disabled = false; }
 }
 
 function addMaintenance() {
@@ -348,12 +612,12 @@ function addMaintenance() {
 function toggleItem(id) {
   var next = (state.items || []).map(function (it) {
     if (it.id !== id) return it;
-    var copy = { id: it.id, name: it.name, room: it.room, purchaseDate: it.purchaseDate, has: !it.has, notes: it.notes };
-    return copy;
+    return Object.assign({}, it, { has: !it.has });
   });
   var changed = next.filter(function (it) { return it.id === id; })[0];
   if (!changed) { toast("Esa cosa ya no está en el inventario."); return; }
-  saveItems(next).then(function () {
+  saveItems(next).then(function (ok) {
+    if (!ok) { toast("No se pudo guardar el cambio de «" + changed.name + "»."); render(); return; }
     toast(changed.has ? "«" + changed.name + "» marcado como que lo tienes." : "«" + changed.name + "» marcado como que falta.");
     render();
   }).catch(function (err) {
@@ -386,8 +650,17 @@ function deleteItem(id) {
       var ok = api.confirm ? await api.confirm("¿Eliminar «" + target.name + "» del inventario?", "Eliminar del inventario") : true;
       if (!ok) return;
       var next = (state.items || []).filter(function (it) { return it.id !== id; });
-      await saveItems(next);
-      toast("«" + target.name + "» eliminado del inventario.");
+      var okSave = await saveItems(next);
+      if (!okSave) { toast("No se pudo eliminar «" + target.name + "»."); render(); return; }
+      delete state.selected[id];
+      if (state.editId === id) state.editId = null;
+      var photoNote = "";
+      if (api.deleteItemAttachments) {
+        try { await api.deleteItemAttachments(id); }
+        catch (err) { photoNote = " Alguna foto no se pudo limpiar y queda cifrada en el dispositivo."; }
+      }
+      await loadAttachments();
+      toast("«" + target.name + "» eliminado del inventario." + photoNote);
       render();
     } catch (err) {
       toast("No se pudo eliminar «" + target.name + "»: " + ((err && err.message) || "error al eliminar."));
@@ -415,13 +688,21 @@ function deleteMaintenance(id) {
 /* ---------- Eventos ---------- */
 function onClick(e) {
   try {
-    var t = e.target && e.target.closest ? e.target.closest("[data-home-add-item],[data-home-add-maint],[data-home-toggle-done],[data-home-delete-item],[data-home-delete-maint]") : null;
+    var t = e.target && e.target.closest ? e.target.closest("[data-home-add-item],[data-home-add-maint],[data-home-toggle-done],[data-home-delete-item],[data-home-delete-maint],[data-home-edit-item],[data-home-cancel-edit],[data-home-pdf],[data-home-view-photo]") : null;
     if (!t) return;
     if (t.hasAttribute("data-home-add-item")) { addItem(); return; }
     if (t.hasAttribute("data-home-add-maint")) { addMaintenance(); return; }
     if (t.hasAttribute("data-home-toggle-done")) { state.showDone = !state.showDone; render(); return; }
     if (t.hasAttribute("data-home-delete-item")) { deleteItem(t.getAttribute("data-home-delete-item")); return; }
     if (t.hasAttribute("data-home-delete-maint")) { deleteMaintenance(t.getAttribute("data-home-delete-maint")); return; }
+    if (t.hasAttribute("data-home-edit-item")) { state.editId = t.getAttribute("data-home-edit-item"); render();
+      var nameEl = document.getElementById("homeItemName"); if (nameEl) nameEl.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+    if (t.hasAttribute("data-home-cancel-edit")) { state.editId = null; render(); toast("Edición cancelada."); return; }
+    if (t.hasAttribute("data-home-pdf")) { inventoryPdf(t.getAttribute("data-home-pdf"), t); return; }
+    if (t.hasAttribute("data-home-view-photo")) {
+      if (api.openAttachment) api.openAttachment(t.getAttribute("data-home-view-photo"));
+      else toast("La vista previa de fotos no está disponible en esta versión.");
+      return; }
   } catch (err) {
     toast("No se pudo completar esa acción: " + ((err && err.message) || "error inesperado."));
   }
@@ -431,14 +712,29 @@ function onChange(e) {
   try {
     var t = e.target;
     if (!t || !t.getAttribute) return;
+    var selectId = t.getAttribute("data-home-select-item");
+    if (selectId) { if (t.checked) state.selected[selectId] = true; else delete state.selected[selectId];
+      var sel = document.getElementById("homePdfSelected");
+      if (sel) sel.textContent = "📄 PDF de seleccionados (" + selectedItems().length + ")"; return; }
     var itemId = t.getAttribute("data-home-toggle-item");
     if (itemId) { toggleItem(itemId); return; }
     var maintId = t.getAttribute("data-home-toggle-maint");
     if (maintId) { toggleMaintenance(maintId); return; }
-    if (t.id === "homeRoomFilter") { state.roomFilter = t.value; render(); return; }
-    if (t.id === "homeHasFilter") { state.hasFilter = t.value; render(); return; }
+    if (t.id === "homeRoomFilter") { state.roomFilter = t.value; refreshInventoryList(); return; }
+    if (t.id === "homeCategoryFilter") { state.categoryFilter = t.value; refreshInventoryList(); return; }
+    if (t.id === "homeHasFilter") { state.hasFilter = t.value; refreshInventoryList(); return; }
   } catch (err) {
     toast("No se pudo aplicar ese cambio: " + ((err && err.message) || "error inesperado."));
+  }
+}
+
+function onInput(e) {
+  try {
+    if (e.target && e.target.id === "homeInventorySearch") {
+      state.query = e.target.value; refreshInventoryList();
+    }
+  } catch (err) {
+    toast("No se pudo aplicar la búsqueda: " + ((err && err.message) || "error inesperado."));
   }
 }
 
@@ -448,14 +744,21 @@ function mount(root, deps) {
   state.items = Array.isArray(api.items) ? api.items.slice() : [];
   state.maintenance = Array.isArray(api.maintenance) ? api.maintenance.slice() : [];
   state.roomFilter = "all";
+  state.categoryFilter = "all";
   state.hasFilter = "all";
+  state.query = "";
+  state.selected = {};
+  state.editId = null;
+  state.attachments = [];
   state.showDone = false;
   if (!rootEl._homeBound) {
     rootEl.addEventListener("click", onClick);
     rootEl.addEventListener("change", onChange);
+    rootEl.addEventListener("input", onInput);
     rootEl._homeBound = true;
   }
   render();
+  loadAttachments().then(function () { refreshInventoryList(); });
 }
 
 if (typeof window !== "undefined") {
@@ -463,7 +766,12 @@ if (typeof window !== "undefined") {
     VERSION: VERSION,
     mount: mount,
     homeStats: homeStats,
-    overdueMaintenance: overdueMaintenance
+    overdueMaintenance: overdueMaintenance,
+    INVENTORY_CATEGORIES: INVENTORY_CATEGORIES.slice(),
+    validateInventoryItem: validateInventoryItem,
+    inventorySections: inventorySections,
+    inventoryPdfSections: inventoryPdfSections,
+    inventoryTotalValue: inventoryTotalValue
   });
 }
 
