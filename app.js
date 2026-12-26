@@ -1,6 +1,6 @@
 "use strict";
 (() => {
-const APP_BUILD="2.0.0-test.150";
+const APP_BUILD="2.0.0-test.151";
 let updateAvailableBuild=null,updateDismissed=false;
 /* Festivos calculados por año (test.106): year.js reproduce la lista oficial 2027 y calcula otros años declarándolo. */
 const officialHolidays2027=globalThis.MiDiaYear?globalThis.MiDiaYear.holidaysForYear(2027):[];
@@ -63,6 +63,8 @@ const modules=[
 {id:"health",name:"Salud",icon:"🩺",desc:"Peso, tensión, citas médicas y analíticas"},
 {id:"birthdays",name:"Cumpleaños",icon:"🎂",desc:"Cumpleaños, aniversarios y fechas señaladas con aviso"},
 {id:"plants",name:"Plantas",icon:"🪴",desc:"Riegos y cuidados de tus plantas"},
+{id:"warranties",name:"Garantías",icon:"🧾",desc:"Garantías con foto del ticket y aviso de fin"},
+{id:"idDocuments",name:"Documentos importantes",icon:"🪪",desc:"DNI, carnet, pasaporte y caducidades con aviso"},
 {id:"finance",name:"Gastos y presupuestos",icon:"💶",desc:"Ingresos, gastos y límites"},
 {id:"diary",name:"Diario y recuerdos",icon:"📓",desc:"Notas y momentos especiales"},
 {id:"shopping",name:"Compras y menús",icon:"🛒",desc:"Listas, comidas y recetas"},
@@ -116,7 +118,7 @@ places:[["title","Nombre del lugar","text",1],["date","Fecha de visita","date",1
 shifts:[["title","Nombre del turno","text",1],["date","Fecha","date",1],["kind","Tipo","select",1,["Mañana","Tarde","Noche","Turno partido","Trabajo","Descanso","Vacaciones","Festivo","Otro"]],["startTime","Hora de entrada","time"],["endTime","Hora de salida","time"],["place","Centro / lugar","text"],["notes","Notas","textarea"],["sticker","Pegatina","sticker",0,["🌙 Noche", "☀️ Día", "😴 Descanso", "💪 Esfuerzo", "🎉 Fiesta"]]]
 };
 const collections={tasks:"tasks",events:"events",habits:"habits",transactions:"transactions",budgets:"budgets",entries:"diary",memories:"memories",shopping:"shopping",meals:"meals",recipes:"recipes",students:"students",lessons:"lessons",projects:"projects",documents:"documents",sports:"sports",shifts:"shifts",wellbeing:"wellbeing",routines:"routines",pantry:"pantry",evaluations:"evaluations",places:"places",dietPlans:"dietPlans",goals:"goals",bills:"bills",vacationRequests:"vacationRequests"};
-const defaults=()=>({tasks:[],events:[],habits:[],transactions:[],budgets:[],diary:[],memories:[],shopping:[],meals:[],recipes:[],students:[],lessons:[],projects:[],documents:[],sports:[],shifts:[],lotteryChecks:[],tarotReadings:[],wellbeing:[],routines:[],pantry:[],evaluations:[],places:[],dietPlans:[],healthMetrics:[],voiceNotes:[],goals:[],bills:[],vacationRequests:[],savedNews:[],mediaItems:[],cinemaVisits:[],homeItems:[],homeMaintenance:[],workouts:[],wishlist:[],courses:[],tickets:[],storedItems:[],packingLists:[],attendance:[],shiftSwaps:[],storePrices:[],music:[],audiobooks:[],sudokuGame:null,gamesRecords:null,currencyRates:null,decideOptions:[],gasFavorites:[],medicines:[],medicineChecks:{},healthEntries:[],birthdays:[],plants:[],settings:{name:"",location:"",weatherMode:"auto",weatherPlace:"",theme:"auto",accentColor:"terracotta",homeWidgets:{quote:true,photo:true,weather:true,saint:true,news:true},lockTimeoutMinutes:5,backupReminderDays:30,vacationDaysPerYear:30,lastBackupAt:"",lastSnapshotSharedAt:"",lastFilesCopyAt:"",snapshotShareHintSeenAt:"",snapshotShareWarningDismissedUntil:"",hideNotificationContent:true,plainExportWarningDismissed:false,shiftCycle:{pattern:"T,T,D,D",days:28,startTime:"22:00",endTime:"08:00"},advisorVoice:true,advisorRate:1,screenVoiceURI:"",bottomNav:["home","calendar","advisor","finance"],textSize:"normal",recentModules:[],quoteState:null,calendarSync:{tasks:true,events:true,shifts:true,lessons:true,sports:true,alarmMinutes:60,days:30,notified:{}},medicineNotified:{}},habitChecks:{},habitReminders:{},routineChecks:{},trash:[],favoriteQuotes:[]});
+const defaults=()=>({tasks:[],events:[],habits:[],transactions:[],budgets:[],diary:[],memories:[],shopping:[],meals:[],recipes:[],students:[],lessons:[],projects:[],documents:[],sports:[],shifts:[],lotteryChecks:[],tarotReadings:[],wellbeing:[],routines:[],pantry:[],evaluations:[],places:[],dietPlans:[],healthMetrics:[],voiceNotes:[],goals:[],bills:[],vacationRequests:[],savedNews:[],mediaItems:[],cinemaVisits:[],homeItems:[],homeMaintenance:[],workouts:[],wishlist:[],courses:[],tickets:[],storedItems:[],packingLists:[],attendance:[],shiftSwaps:[],storePrices:[],music:[],audiobooks:[],sudokuGame:null,gamesRecords:null,currencyRates:null,decideOptions:[],gasFavorites:[],medicines:[],medicineChecks:{},healthEntries:[],birthdays:[],plants:[],warranties:[],idDocuments:[],settings:{name:"",location:"",weatherMode:"auto",weatherPlace:"",theme:"auto",accentColor:"terracotta",homeWidgets:{quote:true,photo:true,weather:true,saint:true,news:true},lockTimeoutMinutes:5,backupReminderDays:30,vacationDaysPerYear:30,lastBackupAt:"",lastSnapshotSharedAt:"",lastFilesCopyAt:"",snapshotShareHintSeenAt:"",snapshotShareWarningDismissedUntil:"",hideNotificationContent:true,plainExportWarningDismissed:false,shiftCycle:{pattern:"T,T,D,D",days:28,startTime:"22:00",endTime:"08:00"},advisorVoice:true,advisorRate:1,screenVoiceURI:"",bottomNav:["home","calendar","advisor","finance"],textSize:"normal",recentModules:[],quoteState:null,calendarSync:{tasks:true,events:true,shifts:true,lessons:true,sports:true,alarmMinutes:60,days:30,notified:{}},medicineNotified:{}},habitChecks:{},habitReminders:{},routineChecks:{},trash:[],favoriteQuotes:[]});
 let lastSaveFailedAt=0;let data=defaults(),active="home",navHistory=[],navFromBack=false,listVisibleCounts={},calendarDate=new Date(),calendarMode="month",searchTerm="",saintDate=today(),saintQuery="",saintView="date",dataKey=null,saveQueue=Promise.resolve(),knownDataVersion=0,lastSaveErrorCode=null,appLocked=false,lastActivity=Date.now(),hiddenAt=0,needsReauth=false,appLifecycle=0,vaultKey=null,vaultEntries=[],vaultConfigured=false,vaultEditId=null,vaultRevealed=new Set(),vaultFailedAttempts=0,vaultBlockedUntil=0,vaultLockoutLevel=0,pendingVaultImport=null,voiceRecorder=null,voiceAudio=null,voiceAudioUrl=null,highlightedEventId=null;
 /* B-02 (test.103): la versión de los datos que conoce esta pestaña
    (contador "meta" de db.js). save() la pasa como versión esperada y solo
@@ -126,7 +128,7 @@ let lastSaveFailedAt=0;let data=defaults(),active="home",navHistory=[],navFromBa
 function save(){if(!dataKey)return Promise.resolve(false);const key=dataKey,snapshot=JSON.parse(JSON.stringify(data));saveQueue=saveQueue.then(()=>MiDiaStorage.saveEncryptedData(key,snapshot,knownDataVersion)).then(version=>{if(Number.isSafeInteger(version))knownDataVersion=version;lastSaveErrorCode=null;lastSavedAt=Date.now();updateLocalStatus();if(autoSnapshotScheduler)autoSnapshotScheduler.notify("guardado");return true}).catch(error=>{console.error("Guardado cifrado:",error);lastSaveErrorCode=error?.code||"SAVE_FAILED";lastSaveFailedAt=Date.now();if(error&&error.code==="DATA_VERSION_CONFLICT")toast("Otra pestaña ha guardado cambios más recientes; recarga antes de seguir.");else if(error&&error.code==="STORAGE_FULL")toast("No se ha guardado: el almacenamiento está lleno. Libera espacio y vuelve a guardar; no cierres la app.");else toast("No se pudieron guardar los cambios cifrados. No des por guardado el último cambio.");updateLocalStatus();return false});return saveQueue}
 /* Mezcla los datos cargados del almacenamiento con los valores por
    defecto. Se usa al iniciar y al recargar por cambios de otra pestaña. */
-function mergeLoadedData(loaded){return {...defaults(),...loaded,settings:{...defaults().settings,...(loaded.settings||{}),homeWidgets:{...defaults().settings.homeWidgets,...(loaded.settings?.homeWidgets||{})}},habitChecks:loaded.habitChecks||{},habitReminders:loaded.habitReminders||{},routineChecks:loaded.routineChecks||{},medicines:Array.isArray(loaded.medicines)?loaded.medicines:[],medicineChecks:loaded.medicineChecks&&typeof loaded.medicineChecks==="object"&&!Array.isArray(loaded.medicineChecks)?loaded.medicineChecks:{},healthEntries:Array.isArray(loaded.healthEntries)?loaded.healthEntries:[],birthdays:Array.isArray(loaded.birthdays)?loaded.birthdays:[],plants:Array.isArray(loaded.plants)?loaded.plants:[],trash:loaded.trash||[],favoriteQuotes:Array.isArray(loaded.favoriteQuotes)?loaded.favoriteQuotes:[]}}
+function mergeLoadedData(loaded){return {...defaults(),...loaded,settings:{...defaults().settings,...(loaded.settings||{}),homeWidgets:{...defaults().settings.homeWidgets,...(loaded.settings?.homeWidgets||{})}},habitChecks:loaded.habitChecks||{},habitReminders:loaded.habitReminders||{},routineChecks:loaded.routineChecks||{},medicines:Array.isArray(loaded.medicines)?loaded.medicines:[],medicineChecks:loaded.medicineChecks&&typeof loaded.medicineChecks==="object"&&!Array.isArray(loaded.medicineChecks)?loaded.medicineChecks:{},healthEntries:Array.isArray(loaded.healthEntries)?loaded.healthEntries:[],birthdays:Array.isArray(loaded.birthdays)?loaded.birthdays:[],plants:Array.isArray(loaded.plants)?loaded.plants:[],warranties:Array.isArray(loaded.warranties)?loaded.warranties:[],idDocuments:Array.isArray(loaded.idDocuments)?loaded.idDocuments:[],trash:loaded.trash||[],favoriteQuotes:Array.isArray(loaded.favoriteQuotes)?loaded.favoriteQuotes:[]}}
 /* B-02 (test.103): al volver a primer plano, si otra pestaña guardó
    mientras esta estaba oculta, se recargan los datos y se avisa. Si hay
    un diálogo o un formulario abierto, solo se avisa para no perder lo
@@ -250,7 +252,7 @@ function getModuleOrder(){const defaults=modules.slice(1).map(m=>m.id),saved=Arr
    directorio, recientes, contadores en vivo, tamaño de texto y tono del
    encabezado según la hora. No hay función para ocultar módulos. --- */
 const DEFAULT_BOTTOM_NAV=["home","calendar","advisor","finance"];
-const BOTTOM_NAV_LABELS={home:"Inicio",calendar:"Agenda",advisor:"Asesor",finance:"Gastos",habits:"Hábitos",medicines:"Medicinas",health:"Salud",birthdays:"Cumpleaños",plants:"Plantas",diary:"Diario",shopping:"Compras",classes:"Clases",projects:"Viajes",space:"Mi espacio",files:"Documentos",gallery:"Galería",sports:"Deportes",lottery:"Lotería",shifts:"Turnos",places:"Lugares",saints:"Santoral",reports:"Informes",tarot:"Tarot",media:"Cine",house:"Hogar",workouts:"Entrenar",wishlist:"Deseos",courses:"Cursos",tickets:"Entradas",year:"Mi año",stored:"Guardado",packing:"Maleta",attendance:"Asistencia",shiftSwaps:"Cambios",storePrices:"Precios",music:"Música",audiolibro:"Audiolibro",games:"Juegos",oposiciones:"Oposiciones",gas:"Gasolina",tv:"TV"};
+const BOTTOM_NAV_LABELS={home:"Inicio",calendar:"Agenda",advisor:"Asesor",finance:"Gastos",habits:"Hábitos",medicines:"Medicinas",health:"Salud",birthdays:"Cumpleaños",plants:"Plantas",warranties:"Garantías",idDocuments:"Documentos",diary:"Diario",shopping:"Compras",classes:"Clases",projects:"Viajes",space:"Mi espacio",files:"Documentos",gallery:"Galería",sports:"Deportes",lottery:"Lotería",shifts:"Turnos",places:"Lugares",saints:"Santoral",reports:"Informes",tarot:"Tarot",media:"Cine",house:"Hogar",workouts:"Entrenar",wishlist:"Deseos",courses:"Cursos",tickets:"Entradas",year:"Mi año",stored:"Guardado",packing:"Maleta",attendance:"Asistencia",shiftSwaps:"Cambios",storePrices:"Precios",music:"Música",audiolibro:"Audiolibro",games:"Juegos",oposiciones:"Oposiciones",gas:"Gasolina",tv:"TV"};
 function getBottomNav(){
  const saved=Array.isArray(data.settings.bottomNav)?data.settings.bottomNav:[];
  const valid=saved.filter((id,index)=>modules.some(m=>m.id===id)&&saved.indexOf(id)===index).slice(0,4);
@@ -387,6 +389,8 @@ function moduleCount(id){
    case"health":{const nx=healthNextAppointment(data.healthEntries||[],tk);return nx?"Cita "+dateText(nx.date):((data.healthEntries||[]).length?(data.healthEntries||[]).length+" registros":"")}
    case"birthdays":{const list=data.birthdays||[];if(!list.length)return "";const next=list.map(b=>annualNextDate(b.date,tk)).sort()[0];const d=daysUntilKey(tk,next);return d===0?"¡Hoy!":d===1?"Mañana":"En "+d+" días"}
    case"plants":{const list=data.plants||[];if(!list.length)return "";const due=list.filter(x=>plantNextWatering(x,tk)<=tk).length;return due?due+" por regar":list.length+" "+plural(list.length,"planta","plantas")}
+   case"idDocuments":{const list=data.idDocuments||[];if(!list.length)return "";const soon=list.filter(d=>daysUntilKey(today(),d.expiryDate)<=90).length;return soon?soon+" por caducar":list.length+" documentos"}
+   case"warranties":{const list=data.warranties||[];if(!list.length)return "";const vig=list.filter(w=>warrantyEnd(w)>=today()).length;return vig+" vigentes"}
    case"finance":{const tx=records("transactions").filter(x=>x.type==="Gasto"&&(x.date||"").startsWith(month));if(!tx.length)return "";return tx.length+" "+plural(tx.length,"gasto","gastos")+" · "+money(tx.reduce((s,x)=>s+Number(x.amount||0),0))}
    case"diary":{const n=records("diary").filter(x=>(x.date||"").startsWith(month)).length;return n?n+" este mes":""}
    case"shopping":{const n=records("shopping").filter(x=>!x.done).length;return n?n+" "+plural(n,"pendiente","pendientes"):""}
@@ -469,7 +473,7 @@ function home(){
  const saintWidget=widgets.saint===false?"":'<section class="card"><h3>✦ Santoral</h3><div class="feature-card"><b>'+esc(saint())+'</b><p class="muted">Celebraciones destacadas; consulta por fecha o nombre en el módulo Santoral. No sustituye al calendario litúrgico oficial ni al Martirologio Romano.</p></div></section>';
  const infoWidgets=weatherWidget||saintWidget?heading("Información del día","Consulta el tiempo y la festividad de hoy")+'<div class="content-grid">'+weatherWidget+saintWidget+'</div>':"";
  const newsWidget=widgets.news===false?"":'<section class="card news-card"><h3>Noticias de hoy</h3><p class="muted">Tres noticias de Málaga y provincia, Andalucía y España. La consulta requiere conexión y conserva la última descarga.</p><div id="dailyNews"><p class="muted">Cargando titulares…</p></div></section>';
- return '<div id="storageQuotaAlert"></div>'+(globalThis.MiDiaBackup97&&quarantineEntries.length?globalThis.MiDiaBackup97.quarantineCardHtml(quarantineEntries):"")+(globalThis.MiDiaBackup97?globalThis.MiDiaBackup97.backupWarningCardHtml(backupStatus,{lastBackupAt:data.settings.lastBackupAt,formatDate:function(iso){return dateText(iso)}}):"")+(globalThis.MiDiaBackup97&&globalThis.MiDiaBackup97.snapshotShareWarningCardHtml?globalThis.MiDiaBackup97.snapshotShareWarningCardHtml(snapshotShareStatus,{formatDate:function(iso){return dateText(iso)}}):"")+advisorAlertsCard("home")+advisorTipCard()+releaseNotesCard()+lotteryWinCard()+lotteryDrawReminderCard()+quickActionsCard()+weeklySummaryCard()+favoriteTeamsCard()+tripCountdownCard()+onThisDayCard()+savedNewsCard()+remindersHomeCard()+habitRemindersHomeCard()+medicinesHomeCard()+birthdaysHomeCard()+(dueTasks.length?'<section class="card due-alert-card"><div class="section-head"><div><h3 class="home-link" data-go="calendar" title="Toca para verlo en la Agenda">Para atender hoy</h3><p>Vencidas y con fecha de hoy</p></div><span class="pill">'+dueTasks.length+' pendientes</span></div>'+dueTasks.slice(0,5).map(x=>itemRow(x,"tasks")).join("")+(dueTasks.length>5?'<small class="muted home-link" data-go="calendar" title="Toca para verlas en la Agenda">Y '+(dueTasks.length-5)+' más en tu agenda ›</small>':"")+'</section>':"")+'<div class="stats-grid">'+stat("Tareas pendientes",pending,"✓","calendar")+stat("Próximos eventos",upcoming,"▦","calendar")+stat("Hábitos activos",habits,"◉","habits")+stat("Balance",money(inc-out),"€","finance")+'</div>'+heading("Tu agenda","Un vistazo a lo que tienes por delante",addBtn("tasks","Nueva tarea"))+'<div class="content-grid"><section class="card"><h3 class="home-link" data-go="calendar" title="Toca para verlas en la Agenda">Próximas tareas</h3>'+list("tasks",5,dueTasks.map(x=>x.id))+'</section><section class="card"><h3 class="home-link" data-go="calendar" title="Toca para verlos en la Agenda">Próximos eventos</h3>'+list("events",5)+'</section></div>'+heading("Tus herramientas","Entra en cualquiera de tus espacios")+moduleGrid()+renderHomeWidgets(quoteWidget,photoWidget,infoWidgets,newsWidget);
+ return '<div id="storageQuotaAlert"></div>'+(globalThis.MiDiaBackup97&&quarantineEntries.length?globalThis.MiDiaBackup97.quarantineCardHtml(quarantineEntries):"")+(globalThis.MiDiaBackup97?globalThis.MiDiaBackup97.backupWarningCardHtml(backupStatus,{lastBackupAt:data.settings.lastBackupAt,formatDate:function(iso){return dateText(iso)}}):"")+(globalThis.MiDiaBackup97&&globalThis.MiDiaBackup97.snapshotShareWarningCardHtml?globalThis.MiDiaBackup97.snapshotShareWarningCardHtml(snapshotShareStatus,{formatDate:function(iso){return dateText(iso)}}):"")+advisorAlertsCard("home")+advisorTipCard()+releaseNotesCard()+lotteryWinCard()+lotteryDrawReminderCard()+quickActionsCard()+weeklySummaryCard()+favoriteTeamsCard()+tripCountdownCard()+onThisDayCard()+savedNewsCard()+remindersHomeCard()+habitRemindersHomeCard()+medicinesHomeCard()+birthdaysHomeCard()+docsHomeCard()+(dueTasks.length?'<section class="card due-alert-card"><div class="section-head"><div><h3 class="home-link" data-go="calendar" title="Toca para verlo en la Agenda">Para atender hoy</h3><p>Vencidas y con fecha de hoy</p></div><span class="pill">'+dueTasks.length+' pendientes</span></div>'+dueTasks.slice(0,5).map(x=>itemRow(x,"tasks")).join("")+(dueTasks.length>5?'<small class="muted home-link" data-go="calendar" title="Toca para verlas en la Agenda">Y '+(dueTasks.length-5)+' más en tu agenda ›</small>':"")+'</section>':"")+'<div class="stats-grid">'+stat("Tareas pendientes",pending,"✓","calendar")+stat("Próximos eventos",upcoming,"▦","calendar")+stat("Hábitos activos",habits,"◉","habits")+stat("Balance",money(inc-out),"€","finance")+'</div>'+heading("Tu agenda","Un vistazo a lo que tienes por delante",addBtn("tasks","Nueva tarea"))+'<div class="content-grid"><section class="card"><h3 class="home-link" data-go="calendar" title="Toca para verlas en la Agenda">Próximas tareas</h3>'+list("tasks",5,dueTasks.map(x=>x.id))+'</section><section class="card"><h3 class="home-link" data-go="calendar" title="Toca para verlos en la Agenda">Próximos eventos</h3>'+list("events",5)+'</section></div>'+heading("Tus herramientas","Entra en cualquiera de tus espacios")+moduleGrid()+renderHomeWidgets(quoteWidget,photoWidget,infoWidgets,newsWidget);
 }
 function getHomeWidgetOrder(){const allowed=["quote","photo","info","news"],saved=data.settings.homeWidgetOrder;return Array.isArray(saved)?[...new Set(saved.filter(x=>allowed.includes(x))),...allowed.filter(x=>!saved.includes(x))]:allowed}
 function renderHomeWidgets(quote,photo,info,news){const content={quote,photo,info,news};return getHomeWidgetOrder().map(key=>content[key]||"").join("")}
@@ -2134,12 +2138,139 @@ function birthdaysPage(){return simplePage(BIRTHDAYS_CFG)}
 function plantsPage(){return simplePage(PLANTS_CFG)}
 const SIMPLE_CFGS={birthdays:BIRTHDAYS_CFG,plants:PLANTS_CFG};
 
+/* DOCS151-START: lógica pura documentos importantes y garantías. */
+function docExpiryValidate(input){
+ var x=input||{},errors=[];
+ var kind=["DNI","Carnet de conducir","Pasaporte","Tarjeta sanitaria","Otro documento"].includes(x.kind)?x.kind:"Otro documento";
+ var title=String(x.title||"").trim().slice(0,120)||kind;
+ var expiry=String(x.expiryDate||"").trim(),issue=String(x.issueDate||"").trim();
+ var lastDigits=String(x.lastDigits||"").trim().toUpperCase().slice(0,8);
+ var remindDays=x.remindDays===""||x.remindDays==null?30:Number(x.remindDays);
+ if(!medIsDateKey(expiry))errors.push("Pon la fecha de caducidad.");
+ if(issue&&!medIsDateKey(issue))errors.push("La fecha de expedición no es válida.");
+ if(issue&&medIsDateKey(expiry)&&issue>expiry)errors.push("La expedición es posterior a la caducidad.");
+ if(![7,30,60,90,180].includes(remindDays))errors.push("Elige aviso 7, 30, 60, 90 o 180 días antes.");
+ if(/\d{5,}/.test(lastDigits))errors.push("Por seguridad guarda solo los últimos dígitos (máximo 4 cifras seguidas), nunca el número completo.");
+ if(/\b\d{8}[A-Z]\b/i.test(String(x.notes||"")))errors.push("En notas no guardes el número completo del documento; deja solo los últimos dígitos.");
+ return {ok:!errors.length,errors:errors,item:{kind:kind,title:title,expiryDate:expiry,issueDate:issue,
+  lastDigits:lastDigits,remindDays:remindDays,place:String(x.place||"").trim().slice(0,80),
+  notes:String(x.notes||"").trim().slice(0,1000)}};
+}
+function docExpiryEvents(item){
+ if(!item||!item.id||!medIsDateKey(item.expiryDate))return [];
+ return [{uid:"doc-"+String(item.id).replace(/[^A-Za-z0-9._-]/g,"-")+"@mi-dia",
+  title:"🪪 Caduca "+item.title,date:item.expiryDate,time:"09:00",
+  notes:["Documento importante creado en Mi Todo. Renueva con tiempo.",item.notes||""].filter(Boolean).join("\n"),
+  alarmTrigger:"-P"+(Number(item.remindDays)||30)+"D"}];
+}
+function warrantyEnd(item){
+ if(!item)return "";
+ if(medIsDateKey(item.endDate))return item.endDate;
+ var months=Number(item.months);
+ if(medIsDateKey(item.purchaseDate)&&Number.isInteger(months)&&months>=1){
+  var p=item.purchaseDate.split("-").map(Number);
+  var total=(p[0]*12+(p[1]-1))+months;
+  var y=Math.floor(total/12),m=(total%12)+1;
+  var last=new Date(Date.UTC(y,m,0)).getUTCDate();
+  return y+"-"+medPad(m)+"-"+medPad(Math.min(p[2],last));
+ }
+ return "";
+}
+function warrantyValidate(input){
+ var x=input||{},errors=[];
+ var title=String(x.title||"").trim().slice(0,120);
+ var purchase=String(x.purchaseDate||"").trim(),end=String(x.endDate||"").trim();
+ var months=x.months===""||x.months==null?null:Number(x.months);
+ var price=x.price===""||x.price==null?null:Number(String(x.price).replace(",","."));
+ if(!title)errors.push("Escribe qué producto es.");
+ if(!medIsDateKey(purchase))errors.push("Pon la fecha de compra.");
+ if(end&&!medIsDateKey(end))errors.push("La fecha de fin de garantía no es válida.");
+ if(months!==null&&(!Number.isInteger(months)||months<1||months>240))errors.push("Los meses de garantía deben ser de 1 a 240, o déjalo vacío.");
+ if(!end&&months===null)errors.push("Pon los meses de garantía o la fecha de fin.");
+ if(price!==null&&(!Number.isFinite(price)||price<0))errors.push("El precio no es válido.");
+ var item={title:title,shop:String(x.shop||"").trim().slice(0,80),purchaseDate:purchase,endDate:end,
+  months:months,price:price,serialLast:String(x.serialLast||"").trim().slice(0,30),
+  notes:String(x.notes||"").trim().slice(0,1000)};
+ if(!errors.length&&end&&months!==null&&warrantyEnd({purchaseDate:purchase,months:months})!==end)
+  errors.push("La fecha de fin y los meses no coinciden: deja solo uno.");
+ return {ok:!errors.length,errors:errors,item:item};
+}
+function warrantyEvents(item){
+ if(!item||!item.id)return [];
+ var end=warrantyEnd(item);if(!end)return [];
+ return [{uid:"garantia-"+String(item.id).replace(/[^A-Za-z0-9._-]/g,"-")+"@mi-dia",
+  title:"🧾 Fin de garantía: "+item.title,date:end,time:"09:00",
+  notes:["Garantía creada en Mi Todo.",item.shop?"Tienda: "+item.shop:"",item.notes||""].filter(Boolean).join("\n"),
+  alarmTrigger:"-P30D"}];
+}
+/* DOCS151-END */
+
+function docsHomeCard(){
+ try{
+  const soon=[...(data.idDocuments||[]).map(d=>({title:d.title,date:d.expiryDate,icon:"🪪",go:"idDocuments"})),
+   ...(data.warranties||[]).map(w=>({title:"Garantía: "+w.title,date:warrantyEnd(w),icon:"🧾",go:"warranties"}))]
+   .filter(x=>x.date&&daysUntilKey(today(),x.date)<=90)
+   .sort((a,b)=>a.date.localeCompare(b.date));
+  if(!soon.length)return "";
+  return '<section class="card reminders-card"><div class="section-head"><div><h3>🪪 Caducidades próximas</h3><p>Documentos y garantías en los próximos 90 días (o ya vencidos)</p></div></div>'+
+   soon.slice(0,5).map(x=>{const d=daysUntilKey(today(),x.date);return '<div class="reminder-row"><span class="reminder-time">'+esc(dateText(x.date))+'</span><span class="home-link" data-go="'+x.go+'">'+x.icon+" "+esc(x.title)+'</span><span class="pill">'+(d<0?"Vencido hace "+(-d)+" días":d===0?"¡Hoy!":"En "+d+" días")+'</span></div>'}).join("")+'</section>';
+ }catch(error){console.warn("Caducidades en Inicio:",error);return ""}
+}
+const IDDOCS_CFG={
+ id:"idDocuments",dataKey:"idDocuments",icon:"🪪",heading:"Documentos importantes",
+ desc:"DNI, carnet, pasaporte y caducidades, sin guardar números completos",singular:"Documento",
+ newLabel:"Nuevo documento",listTitle:"Mis documentos importantes",
+ empty:"Añade tu DNI, carnet o pasaporte solo con su caducidad y, si quieres, los últimos dígitos.",
+ fields:[["kind","Tipo","select",{options:["DNI","Carnet de conducir","Pasaporte","Tarjeta sanitaria","Otro documento"]}],
+  ["title","Nombre","text",{placeholder:"Ej. DNI, Pasaporte"}],
+  ["expiryDate","Fecha de caducidad","date",{required:true}],
+  ["issueDate","Fecha de expedición (opcional)","date",{}],
+  ["lastDigits","Últimos dígitos (opcional)","text",{placeholder:"Ej. …1234",hint:"Por seguridad no guardes el número completo: solo los últimos dígitos si te ayuda a identificarlo."}],
+  ["remindDays","Avisar antes","select",{options:["7","30","60","90","180"],default:"30",hint:"Días de antelación en Apple Calendar; en Inicio aparece desde 90 días antes."}],
+  ["place","Dónde lo guardas","text",{placeholder:"Ej. Cartera, cajón del despacho"}],
+  ["notes","Notas","textarea",{hint:"Sin el número completo del documento."}]],
+ validate:docExpiryValidate,
+ title:x=>"🪪 "+x.title+(x.lastDigits?" · …"+x.lastDigits:""),
+ meta:x=>{const d=daysUntilKey(today(),x.expiryDate);return x.kind+" · Caduca "+dateText(x.expiryDate)+(d<0?" (vencido hace "+(-d)+" días)":d===0?" (¡hoy!)":" (en "+d+" días)")+(x.place?" · "+x.place:"")},
+ detail:x=>x.notes||"",
+ sort:(a,b)=>String(a.expiryDate).localeCompare(String(b.expiryDate)),
+ calendarEvents:docExpiryEvents,
+ calendarHelp:'<p class="muted">Cada caducidad viaja a Apple Calendar con aviso los días antes que elegiste. El evento no lleva el número del documento.</p>',
+ stats:()=>{const list=data.idDocuments||[];return stat("Documentos",list.length,"🪪")+stat("Vencidos",list.filter(d=>d.expiryDate<today()).length,"⚠️")+stat("Caducan en 90 días",list.filter(d=>{const n=daysUntilKey(today(),d.expiryDate);return n>=0&&n<=90}).length,"🗓️")+stat("Próxima caducidad",list.length?dateText(list.map(d=>d.expiryDate).sort()[0]):"—","⏰")}
+};
+const WARRANTIES_CFG={
+ id:"warranties",dataKey:"warranties",icon:"🧾",heading:"Garantías",
+ desc:"Garantías con foto del ticket cifrada y aviso de fin",singular:"Garantía",
+ newLabel:"Nueva garantía",listTitle:"Mis garantías",attachments:true,
+ empty:"Añade tu primera garantía con la foto del ticket: se cifra en tu iPhone.",
+ fields:[["title","Producto","text",{required:true,placeholder:"Ej. Lavadora, móvil, tele"}],
+  ["shop","Tienda","text",{placeholder:"Ej. Tienda de electrodomésticos"}],
+  ["purchaseDate","Fecha de compra","date",{required:true}],
+  ["months","Meses de garantía","number",{placeholder:"Ej. 36",hint:"O pon la fecha de fin; deja solo uno de los dos."}],
+  ["endDate","o fecha de fin de garantía","date",{}],
+  ["price","Precio (€)","number",{placeholder:"Ej. 499"}],
+  ["serialLast","Últimos dígitos de serie (opcional)","text",{}],
+  ["notes","Notas","textarea",{placeholder:"Ej. Garantía extendida, dónde está la caja…"}]],
+ validate:warrantyValidate,
+ title:x=>"🧾 "+x.title,
+ meta:x=>{const end=warrantyEnd(x),d=daysUntilKey(today(),end);
+  return (x.shop?x.shop+" · ":"")+"Comprado "+dateText(x.purchaseDate)+" · Garantía hasta "+dateText(end)+(d<0?" (terminada)":d===0?" (termina hoy)":" (quedan "+d+" días)")+(x.price!=null?" · "+money(x.price):"")},
+ detail:x=>x.notes||"",
+ sort:(a,b)=>warrantyEnd(a).localeCompare(warrantyEnd(b)),
+ calendarEvents:warrantyEvents,
+ calendarHelp:'<p class="muted">El fin de cada garantía viaja a Apple Calendar con aviso 30 días antes.</p>',
+ stats:()=>{const list=data.warranties||[];return stat("Garantías",list.length,"🧾")+stat("Vigentes",list.filter(w=>warrantyEnd(w)>=today()).length,"✓")+stat("Terminan en 90 días",list.filter(w=>{const n=daysUntilKey(today(),warrantyEnd(w));return n>=0&&n<=90}).length,"🗓️")+stat("Valor cubierto",money(list.filter(w=>warrantyEnd(w)>=today()).reduce((s,w)=>s+Number(w.price||0),0)),"€")}
+};
+function idDocumentsPage(){return simplePage(IDDOCS_CFG)}
+function warrantiesPage(){return simplePage(WARRANTIES_CFG)}
+SIMPLE_CFGS.idDocuments=IDDOCS_CFG;SIMPLE_CFGS.warranties=WARRANTIES_CFG;
+
 const MODULE_GROUPS=[
  {id:"oposiciones",name:"Oposiciones",emoji:"🎓",className:"group-oposiciones",modules:["oposiciones"]},
  {id:"daily",name:"Cada día",emoji:"🌅",className:"group-daily",modules:["calendar","habits","medicines","health","birthdays","plants","finance","shopping","diary","saints","storePrices"]},
  {id:"money",name:"Dinero y trabajo",emoji:"💼",className:"group-money",modules:["classes","shifts","lottery","reports","attendance","shiftSwaps","courses"]},
  {id:"leisure",name:"Ocio",emoji:"🎉",className:"group-leisure",modules:["sports","media","tv","tickets","tarot","projects","gallery","music","audiolibro","games","gas","workouts","places","packing"]},
- {id:"things",name:"Mis cosas",emoji:"🏠",className:"group-things",modules:["files","house","wishlist","stored"]},
+ {id:"things",name:"Mis cosas",emoji:"🏠",className:"group-things",modules:["files","house","wishlist","stored","idDocuments","warranties"]},
  {id:"tools",name:"Herramientas",emoji:"🧰",className:"group-tools",modules:["advisor","space","year"]}
 ];
 function recentModulesHtml(){
@@ -2161,10 +2292,10 @@ function moduleGroupHtml(g){
  return '<section class="module-group '+g.className+'" data-module-group="'+g.id+'"><div class="module-group-head"><span class="module-group-emoji" aria-hidden="true">'+g.emoji+'</span><h3>'+esc(g.name)+'</h3><span class="pill">'+total+' módulos</span></div><div class="module-grid">'+cards.join("")+'</div></section>';
 }
 function modulesPage(){
- const totalCards=MODULE_GROUPS.reduce((n,g)=>n+g.modules.length,0)+2;/* 40 módulos de los grupos + Bóveda y Ajustes = 42 tarjetas dibujadas */
+ const totalCards=MODULE_GROUPS.reduce((n,g)=>n+g.modules.length,0)+2;/* 42 módulos de los grupos + Bóveda y Ajustes = 44 tarjetas dibujadas */
  return heading("Todos los módulos","Accede a cada espacio de Mi Todo desde un único lugar")+'<section class="module-directory" aria-label="Todos los módulos"><div class="module-directory-tools"><input id="moduleFilter" class="search-input module-filter" type="search" value="'+esc(modulesDirFilter)+'" placeholder="Buscar módulo…" aria-label="Buscar módulo" autocomplete="off"><span class="pill">'+totalCards+' módulos disponibles</span><span class="muted">Selecciona uno para abrirlo</span></div>'+recentModulesHtml()+'<div id="moduleGroups">'+MODULE_GROUPS.map(moduleGroupHtml).join("")+'</div></section>';
 }
-function modulePage(id){switch(id){case"calendar":return calendarPage();case"habits":return habitsPage();case"medicines":return medicinesPage();case"health":return healthPage();case"birthdays":return birthdaysPage();case"plants":return plantsPage();case"finance":return financePage();case"diary":return diaryPage();case"shopping":return shoppingPage();case"classes":return classesPage();case"projects":return projectsPage();case"space":return spacePage();case"files":return filesPage();case"gallery":return galleryPage();case"sports":return sportsPage();case"lottery":return lotteryPage();case"shifts":return shiftsPage();case"places":return placesPage();case"saints":return saintsPage();case"advisor":return advisorPage();case"reports":return reportsPage();case"tarot":return tarotPage();case"media":return mediaPage();case"house":return housePage();case"workouts":return workoutsPage();case"wishlist":return wishlistPage();case"courses":return coursesPage();case"tickets":return ticketsPage();case"year":return yearPage();case"stored":return storedPage();case"packing":return packingPage();case"attendance":return attendancePage();case"shiftSwaps":return shiftSwapsPage();case"storePrices":return storePricesPage();case"music":return musicPage();case"audiolibro":return audiolibroPage();case"games":return gamesPage();case"oposiciones":return oposicionesPage();case"gas":return gasPage();case"tv":return tvPage();default:return home()}}
+function modulePage(id){switch(id){case"calendar":return calendarPage();case"habits":return habitsPage();case"medicines":return medicinesPage();case"health":return healthPage();case"birthdays":return birthdaysPage();case"plants":return plantsPage();case"warranties":return warrantiesPage();case"idDocuments":return idDocumentsPage();case"finance":return financePage();case"diary":return diaryPage();case"shopping":return shoppingPage();case"classes":return classesPage();case"projects":return projectsPage();case"space":return spacePage();case"files":return filesPage();case"gallery":return galleryPage();case"sports":return sportsPage();case"lottery":return lotteryPage();case"shifts":return shiftsPage();case"places":return placesPage();case"saints":return saintsPage();case"advisor":return advisorPage();case"reports":return reportsPage();case"tarot":return tarotPage();case"media":return mediaPage();case"house":return housePage();case"workouts":return workoutsPage();case"wishlist":return wishlistPage();case"courses":return coursesPage();case"tickets":return ticketsPage();case"year":return yearPage();case"stored":return storedPage();case"packing":return packingPage();case"attendance":return attendancePage();case"shiftSwaps":return shiftSwapsPage();case"storePrices":return storePricesPage();case"music":return musicPage();case"audiolibro":return audiolibroPage();case"games":return gamesPage();case"oposiciones":return oposicionesPage();case"gas":return gasPage();case"tv":return tvPage();default:return home()}}
 function searchResults(){
  const q=searchTerm.trim().toLowerCase();
  if(!q)return "<div class='empty'><b>Busca en toda tu información</b>Escribe un nombre, palabra, fecha, categoría o nota para encontrar coincidencias.</div>";
@@ -2195,9 +2326,11 @@ function searchResults(){
  const medHtml=medHits.map(item=>"<article class='card search-result'><div><span class='pill'>Medicinas</span><b>💊 "+esc(item.title||"Medicina")+"</b><small>"+esc(medScheduleText(item))+"</small></div><button class='btn secondary' data-go='medicines'>Abrir</button></article>").join("");
  const birthdayHtml=simpleSearchHits("birthdays","birthdays","Cumpleaños",x=>BIRTHDAYS_CFG.title(x),x=>BIRTHDAYS_CFG.meta(x),q);
  const plantHtml=simpleSearchHits("plants","plants","Plantas",x=>PLANTS_CFG.title(x),x=>PLANTS_CFG.meta(x),q);
+ const idDocumentsHtml=simpleSearchHits("idDocuments","idDocuments","Documentos importantes",x=>IDDOCS_CFG.title(x),x=>IDDOCS_CFG.meta(x),q);
+ const warrantiesHtml=simpleSearchHits("warranties","warranties","Garantías",x=>WARRANTIES_CFG.title(x),x=>WARRANTIES_CFG.meta(x),q);
  const healthHits=(data.healthEntries||[]).filter(item=>normalizeText(JSON.stringify(item)).includes(normalizeText(q))).slice(0,20);
  const healthHtml=healthHits.map(item=>"<article class='card search-result'><div><span class='pill'>Salud</span><b>"+esc(healthEntryTitle(item))+"</b><small>"+esc([item.date?dateText(item.date):"",item.place||""].filter(Boolean).join(" · "))+"</small></div><button class='btn secondary' data-go='health'>Abrir</button></article>").join("");
- return found.length||attachmentHits.length||lotteryHits.length||tarotHits.length||medHits.length||healthHits.length||birthdayHtml||plantHtml?"<div class='search-results'>"+recordHtml+medHtml+healthHtml+birthdayHtml+plantHtml+attachmentHtml+lotteryHtml+tarotHtml+"</div>":empty("No hay coincidencias. Prueba con otra palabra.");
+ return found.length||attachmentHits.length||lotteryHits.length||tarotHits.length||medHits.length||healthHits.length||birthdayHtml||plantHtml||idDocumentsHtml||warrantiesHtml?"<div class='search-results'>"+recordHtml+medHtml+healthHtml+birthdayHtml+plantHtml+idDocumentsHtml+warrantiesHtml+attachmentHtml+lotteryHtml+tarotHtml+"</div>":empty("No hay coincidencias. Prueba con otra palabra.");
 }
 function searchPage(){return heading("Buscar en Mi Todo","Encuentra tareas, hábitos, gastos, productos, notas, documentos, alumnos y proyectos") +"<section class='card'><label class='field'><span>Buscar en todos tus módulos</span><input class='search-input global-search' id='globalSearch' type='search' value='"+esc(searchTerm)+"' placeholder='¿Qué necesitas encontrar?' autocomplete='off'></label><div id='searchResults'>"+searchResults()+"</div></section>"}
 function trashPage(){const names={tasks:"Tarea",events:"Evento",habits:"Hábito",transactions:"Movimiento",budgets:"Presupuesto",diary:"Entrada del diario",memories:"Recuerdo",shopping:"Producto",meals:"Comida",recipes:"Receta",students:"Alumno",lessons:"Clase",projects:"Proyecto",documents:"Documento",sports:"Evento deportivo",shifts:"Turno",wellbeing:"Registro de bienestar",routines:"Rutina",pantry:"Producto de despensa",evaluations:"Evaluación",dietPlans:"Dieta o pauta"};const rows=records("trash");return heading("Papelera","Elementos eliminados de este dispositivo") +"<section class='card'><p class='muted'>Los elementos permanecen aquí hasta que los recuperes o los elimines definitivamente.</p>"+(rows.length?"<div class='list'>"+rows.map((r,i)=>"<article class='item'><div class='item-main'><b>"+esc(r.item?.title||"Elemento sin título")+"</b><small>"+esc(names[r.collection]||r.collection)+" · Eliminado "+esc(new Date(r.deletedAt).toLocaleDateString("es-ES"))+"</small></div><div class='item-controls'><button class='item-action' data-restore-trash='"+i+"'>Recuperar</button><button class='item-action' data-purge-trash='"+i+"'>Eliminar</button></div></article>").join("")+"</div><button class='btn secondary' data-action='empty-trash' style='margin-top:14px'>Vaciar papelera</button>":empty("La papelera está vacía."))+"</section>"}
@@ -3993,6 +4126,8 @@ function advisorNextTip(){
    reales de la versión nueva. Se guarda la última versión vista en local. */
 let releaseNotesOpen=false;
 const RELEASE_NOTES=[
+"🪪 Documentos importantes en Módulos → Mis cosas: DNI, carnet, pasaporte y tarjeta sanitaria solo con caducidad y últimos dígitos si quieres (nunca el número completo), aviso en Inicio desde 90 días antes y botón para llevar la caducidad a Apple Calendar sin descargar archivos.",
+"🧾 Garantías en Módulos → Mis cosas: producto, tienda, compra, meses o fecha de fin, precio y foto del ticket cifrada en tu iPhone, con aviso de fin en Inicio y en Apple Calendar. Todo local y cifrado.",
 "🎂 Cumpleaños y fechas señaladas en Módulos → Cada día → Cumpleaños: cumpleaños, aniversarios y fechas señaladas con aviso en Inicio y botón para añadirlas a Apple Calendar como evento anual con la antelación que elijas, sin descargar archivos.",
 "🪴 Plantas en Módulos → Cada día → Plantas: riegos cada X días, botón «Regada hoy», cuidados, aviso de riegos atrasados y botón para llevar los riegos a Apple Calendar. Todo local y cifrado; tus datos no se tocan.",
 "💊 Medicinas, nuevo apartado en Módulos → Cada día → Medicinas: nombre, dosis, varias tomas al día, días de la semana, fecha de inicio y fin o duración, notas, tomas de hoy para marcar tomada/omitida, historial, buscador y aviso en la app mientras está abierta. Con «📅 Añadir a Apple Calendar» se abre la hoja de compartir y tocas Calendario → Añadir todos, sin descargar ni guardar ningún archivo en Archivos; iOS no deja que una web escriba directamente en tu calendario, y la app lo declara en pantalla con los pasos exactos.",

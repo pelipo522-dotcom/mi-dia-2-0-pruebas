@@ -1,9 +1,15 @@
 Mi Todo — preview-release
 Fecha: 2026-12-26
-Build: 2.0.0-test.150
+Build: 2.0.0-test.151
 Rama: mi-dia-2-0
 
-Cambios de esta versión (Cumpleaños y Plantas):
+Cambios de esta versión (Documentos importantes y Garantías):
+- 🪪 Nuevo apartado «Documentos importantes» en Módulos → Mis cosas: DNI, carnet de conducir, pasaporte, tarjeta sanitaria u otro, con caducidad, expedición opcional, últimos dígitos opcionales (se rechaza guardar números completos), dónde lo guardas, notas, antelación de aviso, tarjeta de caducidades próximas en Inicio, buscador y Apple Calendar sin descargar archivo (aviso los días antes elegidos, sin número de documento en el evento).
+- 🧾 Nuevo apartado «Garantías» en Módulos → Mis cosas: producto, tienda, fecha de compra, meses de garantía o fecha de fin, precio, últimos dígitos de serie, notas y foto del ticket como adjunto cifrado existente; fin calculado, vigentes/terminadas, valor cubierto, buscador y fin de garantía a Apple Calendar con aviso 30 días antes.
+- 🔒 Todo local y cifrado (idDocuments, warranties y adjuntos): copia cifrada y borrado total incluidos; datos existentes intactos.
+- Service Worker actualizado a v221.
+
+Cambios de la versión anterior (Cumpleaños y Plantas):
 - 🎂 Nuevo apartado «Cumpleaños» en Módulos → Cada día: cumpleaños, aniversarios y fechas señaladas (fecha original, relación, notas/idea de regalo, antelación de aviso 0/1/3/7/14/30 días), próximo día y edad que cumple calculados, tarjeta de fechas próximas en Inicio, buscador, editar/borrar con diálogo propio y «Añadir a Apple Calendar» sin descargar archivo (evento anual RRULE YEARLY, VALARM con la antelación elegida, UID estable; el 29 de febrero se celebra el 28 en años no bisiestos, declarado).
 - 🪴 Nuevo apartado «Plantas» en Módulos → Cada día: nombre, lugar, riego cada X días, último riego, cuidados y notas, botón «💧 Regada hoy», próximo riego y atrasos calculados, buscador, editar/borrar con diálogo propio y riegos a Apple Calendar sin descargar archivo (serie diaria con intervalo a las 09:00 desde el próximo riego, UID estable).
 - 🔒 Todo local y cifrado en el almacén existente (birthdays, plants): copia cifrada, instantáneas y borrado total incluidos; datos e identificadores existentes intactos, campos nuevos opcionales.
