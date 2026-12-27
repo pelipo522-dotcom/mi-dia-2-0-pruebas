@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generatedAt": "2026-12-26T23:50:09.916Z",
+ "generatedAt": "2026-12-27T01:27:06.059Z",
  "home": {
   "sections": [
    {
@@ -41,6 +41,14 @@
     "title": "Andalucía",
     "items": [
      {
+      "title": "El bucle infinito del caso ERE: vuelta (casi) a empezar tras el borrado del TC avalado por Europa, pero sin final a la vista - El Mundo",
+      "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTE9qQW51M0ZHVjZ0MVQ0S1hPNnpUdGVFcG1mbUFGMndXZDhFdzRacUtSTnI0YkxwS2VZdzlwcVU3QnRuR3ZScm4tc1RYMXp5c2dJczExalYxSXdzd2RzQVZzUFdHRWw0VWpuU3lDR2N5ZXFGYks0Y2FDV1lOVnE1UdIBfkFVX3lxTE95Z3BrREpKOTM4QXpvYnJKN3pWUTJidUtPeGx1YnE1Z25PRlJYNUVzY1RBUENpcnVtX0tEQ0hXLTZUTzNkNXlVME1DMHI3V2F1UHMxMWcyaFVVQk5ITkF5dGMyWHdhV0Z4Z0EyUjYxaXMzSGJaQlZNU0tzYXJ4dw?oc=5",
+      "date": "Sun, 27 Dec 2026 01:18:01 GMT",
+      "source": "El Mundo",
+      "image": "",
+      "description": "<a href=\"https://news.google.com/rss/articles/CBMifkFVX3lxTE9qQW51M0ZHVjZ0MVQ0S1hPNnpUdGVFcG1mbUFGMndXZDhFdzRacUtSTnI0YkxwS2VZdzlwcVU3QnRuR3ZScm4tc1RYMXp5c2dJczExalYxSXdzd2RzQVZzUFdHRWw0VWpuU3lDR2N5ZXFGYks0Y2FDV1lOVnE1UdIBfkFVX3lxTE95Z3BrREpKOTM4QXpvYnJKN3pWUT"
+     },
+     {
       "title": "Andalucía en la 4ª posición entre las CCAA con empresas de productos y servicios que ostentan la Etiqueta Ecológica de la Unión Europea - Junta de Andalucía",
       "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxPbEJLSWlvU1BUS1NVaXhwcExpTWtad2RURVFzaHVyYXBqdGVueFc2LXZJUGNyd3NvaTRDQkk4Q243dE9GMV83R3dWdjZkNFo5OTc1aFlscGN1ZEdwZnJkNk1abFVvMERSd1RjWlU3c0hOd1FDRDdPaldWUUs0ZXUtdmJCX0FvN0VhR2ZtZkx2NldIV2JwR2puYVIxckFQNS1RMjdnTWhkT2JhR25UalNIcF9QOGEzR1dZUXN0Ug?oc=5",
       "date": "Sat, 26 Dec 2026 22:45:39 GMT",
@@ -55,14 +63,6 @@
       "source": "Junta de Andalucía",
       "image": "",
       "description": "<a href=\"https://news.google.com/rss/articles/CBMipANBVV95cUxQUi1KQ2llTEJVeEVUbFExSkk5MUZkOURBbnJnMjNnTXhxSWRYLVBhdndlOEppeVJtU1g3SmRhLXh2N3kzNTQ1cml3SDVYbDdxanZ2czJVOWhOWHVMbWE0MjU4dGRfSVpwc2dZMXJmV0ZSd0FXaTA5aG0xQ2pWS2l2aFB5bUloSU1mN1pXcnFWUDgxTlhQRGJYWTN3VD"
-     },
-     {
-      "title": "Arrogante Andalucía - Diario Sur",
-      "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxNVl9jUExfTTl2UGRHOVUzRmhGempFSWFtZWJsQWwzaU1qMnR1LVkzLUNUZXFwWV84QmIwRGltVWpMMHNmY1NGcTQ1R3hZZUdkU19zZ1VNdUJVM0VibkZRdFU2akNjcTd1TFktZkpfZUM1S2c3WHVpbHc3b3A2MFhGZtIBhgFBVV95cUxQeTUxem1BWXVwM2JUYmJ3Q3ZRTVBsRHZjZGJTeDM4UHFjV292ODNpTE9oSzNNcnZRYUhDaWtkeVoxSkN1S0ZXRFRPSFlTMTg0Yy1GQ0VsY1h2RG02eENUOFhYOEpZRUxvRGdNVjlhRlgycW9FZFZSc1dleDJFNWVYdVA5YXNLQQ?oc=5",
-      "date": "Sat, 26 Dec 2026 22:13:54 GMT",
-      "source": "Diario Sur",
-      "image": "",
-      "description": "<a href=\"https://news.google.com/rss/articles/CBMigAFBVV95cUxNVl9jUExfTTl2UGRHOVUzRmhGempFSWFtZWJsQWwzaU1qMnR1LVkzLUNUZXFwWV84QmIwRGltVWpMMHNmY1NGcTQ1R3hZZUdkU19zZ1VNdUJVM0VibkZRdFU2akNjcTd1TFktZkpfZUM1S2c3WHVpbHc3b3A2MFhGZtIBhgFBVV95cUxQeTUxem1BWXVwM2JUYmJ3Q3"
      }
     ],
     "sourcesOk": 2,
@@ -104,16 +104,56 @@
    }
   ],
   "partial": false,
-  "savedAt": 1798329009916
+  "savedAt": 1798334826059
  },
  "sports": {
-  "fetchedAt": "2026-12-26T23:50:09.916Z",
+  "fetchedAt": "2026-12-27T01:27:06.059Z",
   "items": [
+   {
+    "id": "MARCA-https://www.marca.com/futbol/album/2026/12/27/portadas-dia.html",
+    "publisher": "MARCA",
+    "sport": "Otros",
+    "title": "Con 'Cucu' no hay baile, el 'Chat GPT' del United de Pochettino...",
+    "summary": "Así vienen los periódicos deportivos de este domingo 27 de diciembre de 2026.",
+    "date": "Sun, 27 Dec 2026 01:38:21 +0100",
+    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/27/6b305cfcc19b2.jpeg",
+    "url": "https://www.marca.com/futbol/album/2026/12/27/portadas-dia.html"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/fichajes/20261221/1004265441/mercado-fichajes-futbol-directo-hoy-rumores-altas-bajas.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Fútbol",
+    "title": "Mercado de fichajes de fútbol, en directo hoy: rumores, altas y bajas",
+    "summary": "",
+    "date": "27 Dec 2026 00:53:36 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/11/25/6b06e1c554687.jpeg",
+    "url": "https://www.mundodeportivo.com/futbol/fichajes/20261221/1004265441/mercado-fichajes-futbol-directo-hoy-rumores-altas-bajas.html"
+   },
+   {
+    "id": "AS · Tenis-https://as.com/tenis/mas_tenis/por-un-punado-de-dolares-f202612-n/",
+    "publisher": "AS · Tenis",
+    "sport": "Tenis",
+    "title": "Por un puñado de dólares",
+    "summary": "Alcaraz y otros cinco de los mejores tenistas del mundo compiten en una zona en conflicto por el botín de seis millones del Six Kings Slam.",
+    "date": "Sat, 26 Dec 2026 23:47:42 GMT",
+    "image": "https://img.asmedia.epimg.net/resizer/v2/OCO3SD5S5BDORBQQYR5JCDNXTU.png?auth=86ee6becf175307d723f8e5db5b88c098bbfbf2d7195fddc286d7affc30aed5c",
+    "url": "https://as.com/tenis/mas_tenis/por-un-punado-de-dolares-f202612-n/"
+   },
+   {
+    "id": "AS · Fútbol-https://as.com/futbol/fotorrelato/cual-ha-sido-el-peor-fichaje-invernal-de-laliga-f202612-f/",
+    "publisher": "AS · Fútbol",
+    "sport": "Fútbol",
+    "title": "¿Cuál ha sido el peor fichaje invernal de LaLiga?",
+    "summary": "No siempre se acierta cuando se ficha en el mercado invernal. En esta lista te traemos algunos ejemplos de incorporaciones invernales que no llegaron a cumplir lo esperado.",
+    "date": "Sat, 26 Dec 2026 23:36:08 GMT",
+    "image": "https://cloudfront-eu-central-1.images.arcpublishing.com/diarioas/UK3CL6XNBBEJDCRHVSBQZ5EZ7Q.jpg",
+    "url": "https://as.com/futbol/fotorrelato/cual-ha-sido-el-peor-fichaje-invernal-de-laliga-f202612-f/"
+   },
    {
     "id": "MARCA-https://www.marca.com/futbol/premier-league/2026/12/27/maresca-senala-duramente-donnarumma-probablemente-tengamos-pensar-darle-descanso.html",
     "publisher": "MARCA",
     "sport": "Otros",
-    "title": "Otra cantada de Donnarumma y Maresca no se corta: \"Probablemente...\"",
+    "title": "Lo de su portero ya lo ve hasta Maresca: \"Probablemente tengamos que pensarlo...\"",
     "summary": "Palazo del técnico del City a su guardameta",
     "date": "Sun, 27 Dec 2026 00:26:08 +0100",
     "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/27/6b304986417ae.jpeg",
@@ -232,9 +272,9 @@
    {
     "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/premier-league/20261226/1004267069/manchester-city-sobrepone-regalo-donnarumma-mete-presion-arsenal.html",
     "publisher": "Mundo Deportivo",
-    "sport": "Otros",
+    "sport": "Fútbol",
     "title": "1-2: El City se sobrepone al regalo de Donnarumma y mete presión al Arsenal",
-    "summary": "El Manchester City cerró el 'Boxing Day' superando a un incómodo Newcastle (1-2) y al grosero nuevo error de Donnarumma para meter presión al Arsenal, al que ahora tiene a una sola victoria a expensas de lo que haga el domingo ante el Crystal Palace.&nbsp;",
+    "summary": "El Manchester City cerró el 'Boxing Day' superando a un incómodo Newcastle (1-2) y al grosero nuevo error de <a href=\"https://www.mundodeportivo.com/futbol/premier-league/20261227/1004267080/maresca.html\">Donnarumma </a>para meter presión al Arsenal, al que ah",
     "date": "26 Dec 2026 23:01:30 +0100",
     "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/26/6b30391d9936a.jpeg",
     "url": "https://www.mundodeportivo.com/futbol/premier-league/20261226/1004267069/manchester-city-sobrepone-regalo-donnarumma-mete-presion-arsenal.html"
@@ -910,6 +950,16 @@
     "url": "https://www.mundodeportivo.com/futbol/20261226/1004267003/louzan-avisa-nuevo-marruecos-mundial-2030-pertenece-continente-europeo.html"
    },
    {
+    "id": "MARCA-https://www.marca.com/futbol/barcelona/2026/12/26/liverpool-sigue-apretando-balde.html",
+    "publisher": "MARCA",
+    "sport": "Otros",
+    "title": "El Liverpool sigue apretando por Balde",
+    "summary": "Según Santi Aouna, el agente del lateral se reunirá con la entidad inglesa en los próximos días",
+    "date": "Sat, 26 Dec 2026 18:29:55 +0100",
+    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/26/6b2ff8adc73af.jpeg",
+    "url": "https://www.marca.com/futbol/barcelona/2026/12/26/liverpool-sigue-apretando-balde.html"
+   },
+   {
     "id": "Mundo Deportivo-https://www.mundodeportivo.com/elotromundo/television/20261226/1004266985/redes-dictan-sentencia-estreno-harry-potter-piedra-filosofal-nueva-serie-hbo-max-todos-coinciden-dct.html",
     "publisher": "Mundo Deportivo",
     "sport": "Otros",
@@ -938,16 +988,6 @@
     "date": "Sat, 26 Dec 2026 17:18:06 GMT",
     "image": "https://img.asmedia.epimg.net/resizer/v2/RFL53VFOSRDONOZHRRTPCLA5S4.jpg?auth=7532bf70a9ac9bd8021ce6e4dedcbf3c75d0f724fb7bba8cb98e80ac4cdaaa0e",
     "url": "https://as.com/tenis/alcaraz-prepara-en-casa-su-asalto-al-six-kings-slam-f202612-n/"
-   },
-   {
-    "id": "MARCA-https://www.marca.com/futbol/premier-league/2026/12/26/craven-cottage-estalla-mirada-perdida-arbeloa-parecia-shock.html",
-    "publisher": "MARCA",
-    "sport": "Otros",
-    "title": "Craven Cottage estalla: \"Sacked in the morning!\"",
-    "summary": "Los periodistas de 'Sky Sports' analizan desde el feudo del Fulham la situación del equipo inglés",
-    "date": "Sat, 26 Dec 2026 18:11:55 +0100",
-    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/26/6b2ff3e46edd5.jpeg",
-    "url": "https://www.marca.com/futbol/premier-league/2026/12/26/craven-cottage-estalla-mirada-perdida-arbeloa-parecia-shock.html"
    },
    {
     "id": "MARCA-https://www.marca.com/futbol/real-madrid/2026/12/26/imposible-aburrirse-cucurella-durante-vacaciones-viviendo-suen-video.html",
@@ -1068,46 +1108,6 @@
     "date": "Sat, 26 Dec 2026 17:34:59 +0100",
     "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/26/6b2fecab6eb98.jpeg",
     "url": "https://www.marca.com/futbol/premier-league/2026/12/26/emery-da-via-libre-garnacho-quiere-claro.html"
-   },
-   {
-    "id": "MARCA-https://www.marca.com/futbol/atletico/2026/12/26/asi-han-recibido-lookman-nigeria-video.html",
-    "publisher": "MARCA",
-    "sport": "Otros",
-    "title": "Así han recibido a Lookman en Nigeria",
-    "summary": "",
-    "date": "Sat, 26 Dec 2026 17:33:23 +0100",
-    "image": "https://www.dailymotion.com/crawler/video/xc8jjoi",
-    "url": "https://www.marca.com/futbol/atletico/2026/12/26/asi-han-recibido-lookman-nigeria-video.html"
-   },
-   {
-    "id": "MARCA-https://www.marca.com/futbol/2026/12/26/-video.html",
-    "publisher": "MARCA",
-    "sport": "Otros",
-    "title": "¿El fin de una era?",
-    "summary": "",
-    "date": "Sat, 26 Dec 2026 17:29:55 +0100",
-    "image": "https://www.dailymotion.com/crawler/video/xc8jhn6",
-    "url": "https://www.marca.com/futbol/2026/12/26/-video.html"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/fc-barcelona/20261226/1004266983/mendes-ofrece-balde-liverpool.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Fútbol",
-    "title": "Mendes ofrece a Balde al Liverpool",
-    "summary": "El futuro de <b><a href=\"https://www.mundodeportivo.com/futbol/fc-barcelona/20261226/1004267023/flick-frena-salida-balde-enero.html\">Alejandro Balde</a></b> (23 años) es una de las carpetas abiertas en el <b>FC Barcelona</b> y los próximos días apuntan ser dec",
-    "date": "26 Dec 2026 17:23:34 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/26/6b2fb6079fba9.jpeg",
-    "url": "https://www.mundodeportivo.com/futbol/fc-barcelona/20261226/1004266983/mendes-ofrece-balde-liverpool.html"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/actualidad/20261226/1004266975/tribunal-supremo-cambia-normas-empresa-esta-obligada-compensar-festivos-caen-semana-jst-dct.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Otros",
-    "title": "El Tribunal Supremo lo aplica: la empresa compensará los festivos si caen en fin de semana",
-    "summary": "Cuando <b>un festivo cae en fin de semana, es una mala noticia para todos los trabajadores porque se quedan sin</b>&nbsp;poder utilizar ese día para hacer la semana más ligera. Hasta ahora, <b>solo quedaba cruzar los dedos para que el calendario jugara a favor",
-    "date": "26 Dec 2026 17:19:01 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/05/01/69f45b595e552.jpeg",
-    "url": "https://www.mundodeportivo.com/actualidad/20261226/1004266975/tribunal-supremo-cambia-normas-empresa-esta-obligada-compensar-festivos-caen-semana-jst-dct.html"
    }
   ],
   "errors": [],
