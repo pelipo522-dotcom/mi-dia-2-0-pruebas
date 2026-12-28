@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generatedAt": "2026-12-28T12:03:45.863Z",
+ "generatedAt": "2026-12-28T13:31:00.917Z",
  "home": {
   "sections": [
    {
@@ -8,61 +8,63 @@
     "title": "Málaga y provincia",
     "items": [
      {
-      "title": "Cazado en el aeropuerto de Málaga un autobús 'pirata' sin ITV que viajaba con 20 pasajeros",
-      "url": "https://www.malagahoy.es/malaga/interceptan-aeropuerto-malaga-autobus-pirata-pasajeros_0_2008832250.html",
-      "date": "Mon, 28 Dec 2026 12:53:40 +0100",
-      "source": "Málaga Hoy",
-      "image": "https://static.grupojoly.com/clip/84e27a50-5f7d-4352-b599-e70b306e4515_source-aspect-ratio_default_0.jpg",
-      "description": "El vehículo, procedente de Roquetas de Mar, carecía de autorización para transportar viajeros Evacuan a un hombre de 50 años al hospital en Málaga tras ser atropellado por una moto en la capital"
+      "title": "El extraño barco de la Armada de EEUU que se ha visto frente a Cuba hizo escala en Málaga",
+      "url": "https://www.diariosur.es/malaga-capital/extrano-barco-armada-eeuu-visto-frente-cuba-20261228142246-nt.html",
+      "date": "Mon, 28 Dec 2026 14:22:46 +0100",
+      "source": "Ignacio Lillo",
+      "image": "https://s1.ppllstatics.com/diariosur/www/multimedia/local/2026/12/28/image-ROtKFbtV5s8lh6rJOvfxVjP-1200x840@Diario%20Sur.jpg",
+      "description": "El USS Hershel 'Woody' Williams, una gigantesca base expedicionaria que se ha posicionado frente a las costas cubanas, estuvo atracado en el dique de Levante"
      },
      {
-      "title": "Aday Mara se instala en la excelencia y Stephen Curry enciende las alarmas",
-      "url": "https://www.diariosur.es/deportes/baloncesto/nba/aday-mara-instala-excelencia-stephen-curry-enciende-20261228092133-ntrc.html",
-      "date": "Mon, 28 Dec 2026 12:52:00 +0100",
-      "source": "Óscar Bellot",
-      "image": "https://s3.ppllstatics.com/rc/www/multimedia/deportes/2026/12/28/aday-mara-ky9F-U401080174621M9B-1200x840@RC.jpg",
-      "description": "El pívot brilló en la victoria de los Thunder ante los Rockets, mientras que el base sufrió una hiperextensión en la rodilla derecha en el triunfo de los Warriors frente a los Timberwolves"
+      "title": "La Audiencia Nacional ve indicios de que Zarrías puso su empresa al servicio de las cloacas del PSOE",
+      "url": "https://www.diariosur.es/nacional/audiencia-indicios-zarrias-puso-empresa-servicio-cloacas-20261228140033-ntrc.html",
+      "date": "Mon, 28 Dec 2026 14:20:03 +0100",
+      "source": "Melchor Sáiz-Pardo",
+      "image": "https://s1.ppllstatics.com/rc/www/multimedia/nacional/2026/12/28/zarriasleire-RyaspUwCeTGoHQRIGVlaMXO-1200x840@RC.jpeg",
+      "description": "Los jueces apuntan a que el exvicepresidente andaluz pagó con dinero de Ferraz a Leire Díez para proteger al partido y a la familia de Sánchez"
      },
      {
-      "title": "Interceptan en el aeropuerto de Málaga un autobús 'pirata' con veinte pasajeros procedentes de Roquetas de Mar",
-      "url": "https://www.diariosur.es/sucesos/interceptan-aeropuerto-malaga-autobus-pirata-veinte-pasajeros-20261228125100-nt.html",
-      "date": "Mon, 28 Dec 2026 12:51:39 +0100",
-      "source": "EP",
-      "image": "https://s3.ppllstatics.com/diariosur/www/multimedia/sucesos/2026/12/28/pasajeros-bus%20(4)-kReD-U40108391259153B-1200x840@Diario%20Sur.jpg",
-      "description": "La Policía Local inmovilizó el vehículo y denunció al conductor por realizar un transporte clandestino"
+      "title": "La atención al cliente será siempre ofrecida por una persona, no por robots",
+      "url": "https://www.diariosur.es/sociedad/atencion-cliente-siempre-ofrecida-persona-robots-20261228141532-ntrc.html",
+      "date": "Mon, 28 Dec 2026 14:17:22 +0100",
+      "source": "Rocío Mendoza",
+      "image": "https://s1.ppllstatics.com/rc/www/multimedia/sociedad/2026/12/28/call-center-RBdhy23ZaezITkdaBrmuIRL-1200x840@RC.jpg",
+      "description": "La ley de Servicios de Atención a la Clientela daba a las empresas un plazo para adaptarse a esta nueva exigencia, que concluye hoy"
      }
     ],
-    "sourcesOk": 3,
+    "sourcesOk": 2,
     "sourcesTotal": 3,
-    "sourceErrors": []
+    "sourceErrors": [
+     "Google Noticias"
+    ]
    },
    {
     "key": "andalucia",
     "title": "Andalucía",
     "items": [
      {
-      "title": "CCOO de Andalucía condena el ataque de la Administración de Trump contra Cuba - CCOO Andalucía",
-      "url": "https://news.google.com/rss/articles/CBMi8AFBVV95cUxOcVRjUlFYR2NSMEZSdk1oSTd1TV9NM0M5d3lxWWtJWklDZGZpLUQtUVZKdU9RMkFwNkJlTm50amt4bjRrRXJOZGgxTGF3Tk85WFhET1dNTjZaVU5YRnVzaWtveFpvNkF2RV9CcDh4RDhtVTIzQjliOUhvT3lCdnJLVmVxQjR4R0lHbVJHQkxpdE1sR3ZBUmZfQV82aGxOX1BnZjJBV2N2V3pZR3cxeGNXTk5HQ2oyX2ZYZTZCN3ktSkJLZFZiZTZPV1pKMDRtdWY1OXM3S2RmQkdvNzhyNnYzeVJaaEtZc3pWcENwMWN5QWg?oc=5",
-      "date": "Mon, 28 Dec 2026 11:57:39 GMT",
-      "source": "CCOO Andalucía",
-      "image": "",
-      "description": "<a href=\"https://news.google.com/rss/articles/CBMi8AFBVV95cUxOcVRjUlFYR2NSMEZSdk1oSTd1TV9NM0M5d3lxWWtJWklDZGZpLUQtUVZKdU9RMkFwNkJlTm50amt4bjRrRXJOZGgxTGF3Tk85WFhET1dNTjZaVU5YRnVzaWtveFpvNkF2RV9CcDh4RDhtVTIzQjliOUhvT3lCdnJLVmVxQjR4R0lHbVJHQkxpdE1sR3ZBUmZfQV82aG"
-     },
-     {
-      "title": "La Junta destina 5,8M€ para impulsar el desarrollo y la producción audiovisual en Andalucía en 2027 - Junta de Andalucía",
-      "url": "https://news.google.com/rss/articles/CBMixgFBVV95cUxQMWpuUDNiTlQtQUtrUFhtdlNoSkFGSVd0NzQySzVlaGNOeVN2NFR4aVh4cnQ4cXFIZmFMVkpPemxWU2UyRnFtVlh0TC1RckJjRlRqdURoVVpraG94Z2htelVEVkdGNVRRekZ1SFJDVWJWRC0xS2dTT0NzeDlGV0Nqa1pKTVR1YnMyLWtUUE5vQ2xJRExkeUs2TXhkRHZVMmV4aTJZenY0VzBBdVhNc3JraXEwV0Zlal9EYzJIRVAwQ2VjX2ZSa3c?oc=5",
-      "date": "Mon, 28 Dec 2026 11:52:39 GMT",
-      "source": "Junta de Andalucía",
-      "image": "",
-      "description": "<a href=\"https://news.google.com/rss/articles/CBMixgFBVV95cUxQMWpuUDNiTlQtQUtrUFhtdlNoSkFGSVd0NzQySzVlaGNOeVN2NFR4aVh4cnQ4cXFIZmFMVkpPemxWU2UyRnFtVlh0TC1RckJjRlRqdURoVVpraG94Z2htelVEVkdGNVRRekZ1SFJDVWJWRC0xS2dTT0NzeDlGV0Nqa1pKTVR1YnMyLWtUUE5vQ2xJRExkeUs2TXhkRH"
-     },
-     {
-      "title": "Torres tacha el ataque de EEUU a Cuba de \"flagrante vulneración\" del derecho internacional",
-      "url": "https://www.europapress.es/islas-canarias/noticia-torres-tacha-ataque-eeuu-cuba-flagrante-vulneracion-derecho-internacional-20261228124136.html",
-      "date": "Mon, 28 Dec 2026 11:41:36 GMT",
+      "title": "Vox critica los nuevos retrasos en el AVE Andalucía-Madrid: \"Se ha convertido en una ruleta rusa\" - Europa Press",
+      "url": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxOaUVvWnZJYUxtU19UWjFBcGJxaWZGN0Y1X3dYTDF3ODVqY2x1bkxYNkpRc0tsc2xxbDViRjRINnBBU2lsNER2aEFXT1FGdUlSajhuTHZHcFV2bnJobHB3Y2I2ci01SThoVG5WUnlMODhiTkZ6Tm5fUlRCc002bDQyX254cmRSNG5LNXo0YTFQVWlOVW00Y1lESkVuMkpsc1Q4VnhZczNKRXExWC0xTUt6REhPNVlyZVdqN2lSay1YTzNrNU9CNjZBVVFNS2ZST2ZKdGc?oc=5",
+      "date": "Mon, 28 Dec 2026 13:26:55 GMT",
       "source": "Europa Press",
-      "image": "https://img.europapress.es/fotoweb/fotonoticia_20261228124136_120.jpg",
-      "description": "El ministro de Política Territorial y Memoria Democrática en funciones, Ángel Víctor Torres, ha tachado el ataque de Estados Unidos a Cuba de \"flagrante vulneración\" del derecho internacional\" y ha reivindicado \"el diálogo, la paz y el respeto a la soberanía d"
+      "image": "",
+      "description": "<a href=\"https://news.google.com/rss/articles/CBMi0gFBVV95cUxOaUVvWnZJYUxtU19UWjFBcGJxaWZGN0Y1X3dYTDF3ODVqY2x1bkxYNkpRc0tsc2xxbDViRjRINnBBU2lsNER2aEFXT1FGdUlSajhuTHZHcFV2bnJobHB3Y2I2ci01SThoVG5WUnlMODhiTkZ6Tm5fUlRCc002bDQyX254cmRSNG5LNXo0YTFQVWlOVW00Y1lESkVuMk"
+     },
+     {
+      "title": "La Junta de Andalucía celebra en Córdoba su desayuno navideño con los medios de comunicación en el Museo Arqueológico - Diario Córdoba",
+      "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxQVl82UzFLX0JmOEt0dktZX3hMNzctaWNjOHpGSzlEa3lzSkdWZWdlSDI3X0hxaFdJdW1RbkJ3YlBlU2lkYl84R2l2UVNfWVZycEsxVUhMNmRmSW5DV0VRM3NFcDhLRDd2U3lWdWJsbFYzWkNHdnBFMTVOc3MwOXJPYUg0cnllZDd0Ykh3bkhVX2l2U1VHSGpoalczWW9VOTZGUS04UE9JOFpJQmptbzVvadIBtgFBVV95cUxQRTNueUUxNFlub0dwYUw1c2FlaEZRUjlFY18tN0pDQ0psWkh5ZFlmODh2ejBxa2xwTHEwcU9IcG9hNDJYSjdJd2ViWGJhLW13dGdUbTlhWEs5OXluTWFNQVJBd0g0alhUQXVZZmZvcnpabUYtTF84UWNnRXdXay12Sl9GU0t4ZnhWdlZ3R2JoZkExbkdzczZHV1lrZHBhRU1xQjNFWmxRTmRBSlluRWQ0eVMyRkRtZw?oc=5",
+      "date": "Mon, 28 Dec 2026 13:18:02 GMT",
+      "source": "Diario Córdoba",
+      "image": "",
+      "description": "<a href=\"https://news.google.com/rss/articles/CBMisAFBVV95cUxQVl82UzFLX0JmOEt0dktZX3hMNzctaWNjOHpGSzlEa3lzSkdWZWdlSDI3X0hxaFdJdW1RbkJ3YlBlU2lkYl84R2l2UVNfWVZycEsxVUhMNmRmSW5DV0VRM3NFcDhLRDd2U3lWdWJsbFYzWkNHdnBFMTVOc3MwOXJPYUg0cnllZDd0Ykh3bkhVX2l2U1VHSGpoalczWW"
+     },
+     {
+      "title": "El desayuno navideño de la Junta de Andalucía en Córdoba, en imágenes - Diario Córdoba",
+      "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxOb3RWYjVvTU90aW9TbXRzNHJJdUlVNnJEc2ZHLTFvcXl4b05TcjlRYXowZXMzR1pyVkdxaFdfSTlOaktoRFJqNEJlOVV3TGJ4bkdleFRCbWpScFZONGRZZzliTFpqUkd1WEZsdDg5aUlUd285NmxULVZvb0IzLXZjdGdlNWRHaTcyTmxzNGNXVmxma1BlNWZYa2FONUJhQ3dCVkVZaDl3aXZnM0hiczVBYXlVaUhwX2U2a0E?oc=5",
+      "date": "Mon, 28 Dec 2026 13:16:07 GMT",
+      "source": "Diario Córdoba",
+      "image": "",
+      "description": "<a href=\"https://news.google.com/rss/articles/CBMiugFBVV95cUxOb3RWYjVvTU90aW9TbXRzNHJJdUlVNnJEc2ZHLTFvcXl4b05TcjlRYXowZXMzR1pyVkdxaFdfSTlOaktoRFJqNEJlOVV3TGJ4bkdleFRCbWpScFZONGRZZzliTFpqUkd1WEZsdDg5aUlUd285NmxULVZvb0IzLXZjdGdlNWRHaTcyTmxzNGNXVmxma1BlNWZYa2FONU"
      }
     ],
     "sourcesOk": 2,
@@ -74,28 +76,28 @@
     "title": "España",
     "items": [
      {
-      "title": "Trump ataca Cuba: qué sabemos hasta ahora",
-      "url": "https://www.eldiario.es/internacional/trump-ataca-cuba-ahora_1_13761435.html",
-      "date": "Mon, 28 Dec 2026 11:47:32 +0000",
-      "source": "Icíar Gutiérrez, Diego Larrouy",
-      "image": "https://static.eldiario.es/clip/1a2b2e80-cafe-4341-8c8c-31f490a22104_16-9-discover-aspect-ratio_default_0_x807y253.jpg",
-      "description": "Tras días de constantes rumores sobre una intervención armada y en medio de la asfixia económica impuesto por la Casa Blanca, el Ejército estadounidense ha atacado Cuba, donde se han oído explosiones y se ha registrado al menos un herido Estados Unidos ataca C"
+      "title": "CIE Automotive sigue creciendo con la compra de Zanini para una nueva división",
+      "url": "https://www.eldiario.es/motor/sector_y_mercado/cie-automotive-sigue-creciendo-compra-zanini-nueva-division_1_13762143.html",
+      "date": "Mon, 28 Dec 2026 13:19:53 +0000",
+      "source": "Toni Fuentes",
+      "image": "https://static.eldiario.es/clip/05a78059-c352-4a4e-80e4-7d2950f3c317_16-9-discover-aspect-ratio_default_0_x1316y698.jpg",
+      "description": "El grupo vasco adquiere el 100% de Zanini a la familia catalana Torras por 230 millones para integrar su producción de tapacubos, embellecedores y emblemas para vehículos en la nueva división de 'Branding' El recorte de empleo se suaviza en los proveedores de "
      },
      {
-      "title": "Abascal, tras el ataque de EEUU, apoya \"cualquier acción\" que devuelva la libertad a Cuba y limite su capacidad ofensiva",
-      "url": "https://www.europapress.es/nacional/noticia-abascal-ataque-eeuu-apoya-cualquier-accion-devuelva-libertad-cuba-limite-capacidad-ofensiva-20261228123917.html",
-      "date": "Mon, 28 Dec 2026 11:39:17 GMT",
-      "source": "Europa Press",
-      "image": "https://img.europapress.es/fotoweb/fotonoticia_20261228123917_120.jpg",
-      "description": "El presidente de Vox, Santiago Abascal, ha mostrado su apoyo a \"cualquier acción que limite la capacidad ofensiva\" de Cuba \"contra otras naciones\" y devuelva asimismo la libertad a los cubanos tras el ataque de Estados Unidos a una instalación del puerto de La"
+      "title": "Nuevo portazo del Supremo a Baltasar Garzón: no revisará su condena a pesar del dictamen favorable de la ONU",
+      "url": "https://www.eldiario.es/politica/nuevo-portazo-supremo-baltasar-garzon-no-revisara-condena-pesar-dictamen-favorable-onu_1_13761072.html",
+      "date": "Mon, 28 Dec 2026 13:11:31 +0000",
+      "source": "Alberto Pozas",
+      "image": "https://static.eldiario.es/clip/1fa65305-7b38-4ef2-8865-4c8f2d79974f_16-9-discover-aspect-ratio_default_0_x982y350.jpg",
+      "description": "La Sala de lo Penal rechaza una petición del exmagistrado de reabrir su caso a raíz de la resolución del Comité de Derechos Humanos de 2021 que declaró vulnerados sus derechos tras ser condenado por prevaricación: \"No es una prueba nueva\" Los tribunales españo"
      },
      {
-      "title": "Díaz-Canel confirma un herido y \"daños\" por el ataque de EEUU contra Cuba y habla de \"golpe limitado\"",
-      "url": "https://www.europapress.es/internacional/noticia-diaz-canel-confirma-herido-danos-ataque-eeuu-contra-cuba-habla-golpe-limitado-20261228123830.html",
-      "date": "Mon, 28 Dec 2026 11:38:30 GMT",
-      "source": "Europa Press",
-      "image": "https://img.europapress.es/fotoweb/fotonoticia_20261228123830_120.jpg",
-      "description": "El presidente cubano insiste en que es una agresión \"totalmente injustificada\" y reitera que Cuba no obtuvo ni desarrolló armas para atacar a EEUU"
+      "title": "Air Europa cancela sus vuelos entre Madrid y La Habana de este lunes y martes tras el ataque de EEUU",
+      "url": "https://www.eldiario.es/economia/air-europa-cancela-vuelos-madrid-habana-lunes-martes-ataque-eeuu_1_13762087.html",
+      "date": "Mon, 28 Dec 2026 12:59:45 +0000",
+      "source": "EFE",
+      "image": "https://static.eldiario.es/clip/bb2d0cc6-ed38-44ea-b2c4-b058dfd491e7_16-9-discover-aspect-ratio_default_0.jpg",
+      "description": "\"La seguridad de los pasajeros y las tripulaciones es siempre la máxima prioridad\", ha afirmado la aerolínea, que basa su decisión en la recomendación de la Agencia Europea de Seguridad Aérea de no sobrevolar la isla Estados Unidos ataca Cuba Air Europa, la &u"
      }
     ],
     "sourcesOk": 3,
@@ -104,11 +106,341 @@
    }
   ],
   "partial": false,
-  "savedAt": 1798459425863
+  "savedAt": 1798464660917
  },
  "sports": {
-  "fetchedAt": "2026-12-28T12:03:45.863Z",
+  "fetchedAt": "2026-12-28T13:31:00.917Z",
   "items": [
+   {
+    "id": "MARCA-https://www.marca.com/baloncesto/nba/2026/12/28/warriors-temblando-lesion-stephen-curry.html",
+    "publisher": "MARCA",
+    "sport": "Otros",
+    "title": "Los Warriors, temblando por la lesión de Stephen Curry",
+    "summary": "El jugador sufrió una hiperextensión de su rodilla derecha ante los Timberwolves",
+    "date": "Mon, 28 Dec 2026 14:24:43 +0100",
+    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/28/6b32630b07eb4.jpeg",
+    "url": "https://www.marca.com/baloncesto/nba/2026/12/28/warriors-temblando-lesion-stephen-curry.html"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/elotromundo/television/20261228/1004267503/daniel-radcliffe-actor-harry-potter-equipo-rodaje-mantuvo-pies-tierra-dct.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Otros",
+    "title": "Daniel Radcliffe, actor de 'Harry Potter': \"Fue el equipo de rodaje el que nos mantuvo con los pies en la tierra\"",
+    "summary": "No se habla de otra cosa. El pasado 25 de diciembre, HBO Max estrenó en todo el mundo '<b>Harry Potter y la piedra filosofal</b>', la <b>primera temporada</b> de la nueva superproducción que adaptará las novelas de<b> J.K. Rowling</b>. Y como era de esperar, l",
+    "date": "28 Dec 2026 14:23:55 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2025/05/27/6836151e2145a.png",
+    "url": "https://www.mundodeportivo.com/elotromundo/television/20261228/1004267503/daniel-radcliffe-actor-harry-potter-equipo-rodaje-mantuvo-pies-tierra-dct.html"
+   },
+   {
+    "id": "AS · Fútbol-https://as.com/futbol/globe-soccer-awards-en-directo-gala-y-premiados-en-vivo-f202612-d/",
+    "publisher": "AS · Fútbol",
+    "sport": "Fútbol",
+    "title": "Globe Soccer Awards, en directo: gala y premiados en vivo",
+    "summary": "Sigue en directo la gala de entrega de los Globe Soccer Awards que se celebra en Dubai, EAU, este lunes 28 de diciembre de 2026.",
+    "date": "Mon, 28 Dec 2026 13:15:01 GMT",
+    "image": "https://img.asmedia.epimg.net/resizer/v2/3MKBRI7LVBEANE44Z7S5VCSZFM.JPG?auth=3cfc682f7b2ac06c92035dafc48f1f3a8a753714890f1c011f3e619c92dcce3f",
+    "url": "https://as.com/futbol/globe-soccer-awards-en-directo-gala-y-premiados-en-vivo-f202612-d/"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/20261228/1004267532/atleti-real-madrid-divierten-empatan-betis-elimina-sevilla.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Otros",
+    "title": "Atleti y Real Madrid se divierten y empatan y el Betis elimina al Sevilla",
+    "summary": "El derbi madrileño de la Liga FC Futures terminó en tablas (2-2) después de un encuentro vibrante, con alternativas y cuatro goles. Real Madrid y Atlético de Madrid llegaban con la clasificación para cuartos de final asegurada, pero todavía tenían en juego el ",
+    "date": "28 Dec 2026 14:14:51 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/28/6b326079db544.jpeg",
+    "url": "https://www.mundodeportivo.com/futbol/20261228/1004267532/atleti-real-madrid-divierten-empatan-betis-elimina-sevilla.html"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/futbol/2026/12/28/hugo-sanchez-elige-delantero-perfect-video.html",
+    "publisher": "MARCA",
+    "sport": "Otros",
+    "title": "Hugo Sánchez elige a su delantero perfecto",
+    "summary": "",
+    "date": "Mon, 28 Dec 2026 14:09:46 +0100",
+    "image": "https://www.dailymotion.com/crawler/video/kA7yYvtplRnclpO8Mfs",
+    "url": "https://www.marca.com/futbol/2026/12/28/hugo-sanchez-elige-delantero-perfect-video.html"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/elotromundo/television/20261228/1004267517/prime-video-confirma-estreno-nueva-produccion-espanola-pefecta-ver-sola-tarde-tvp-dct.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Otros",
+    "title": "Prime Video confirma el estreno de su nueva producción española",
+    "summary": "<b>Prime Video</b> ha anunciado su próxima película Original española <b>'Todo arde'</b>, se estrenará en febrero. Se trata de la adaptación cinematográfica del bestseller de <b>Juan Gómez-Jurado</b> que expande el aclamado universo de '<b>Reina Roja'</b>. Rod",
+    "date": "28 Dec 2026 14:03:17 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/28/6b325bf666a2d.jpeg",
+    "url": "https://www.mundodeportivo.com/elotromundo/television/20261228/1004267517/prime-video-confirma-estreno-nueva-produccion-espanola-pefecta-ver-sola-tarde-tvp-dct.html"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/fichajes/20261228/1004267518/asi-situacion-arbeloa-arsenal.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Otros",
+    "title": "Así está la situación de Arbeloa antes del Arsenal",
+    "summary": "La derrota sufrida por el<b> Fulham</b> el pasado 26 de diciembre, en el Boxing Day, por 0-4 contra el <b>Brighton</b>, situó a <b>Álvaro Arbeloa</b>, entrenador del conjunto de Craven Cottage, al borde del abismo, pero el ex técnico del <b>Real Madrid</b> dir",
+    "date": "28 Dec 2026 14:03:08 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/10/28/6ae277f2246d5.jpeg",
+    "url": "https://www.mundodeportivo.com/futbol/fichajes/20261228/1004267518/asi-situacion-arbeloa-arsenal.html"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/rcd-espanyol/20261228/1004267491/hinojo.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Otros",
+    "title": "\"Haremos un gran partido ante el Barça, todos estamos muy convencidos\"",
+    "summary": "El primer equipo del Espanyol intensifica el trabajo para preparar el derbi del sábado en el RCDE Stadium (21 horas) y este lunes los de<b> Sarabia se ejercitan en doble sesión en la Ciutat Esportiva Dani Jarque. </b>El equipo perico llega con la flecha hacia ",
+    "date": "28 Dec 2026 13:59:35 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/10/17/6ad38d7f53bbe.jpeg",
+    "url": "https://www.mundodeportivo.com/futbol/rcd-espanyol/20261228/1004267491/hinojo.html"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/fichajes/oficial/20261228/1004267514/oviedo-rescinde-jose-luis-morales-tres-meses-ficharlo.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Otros",
+    "title": "El Oviedo rescinde a José Luis Morales tres meses después de ficharlo",
+    "summary": "El <b>Real Oviedo</b> sigue avanzando en la operación salida y acaba de rescindir el contrato del veterano <b>José Luis Morales</b>, de 39 años, fichado hace sólo tres meses por el club azul.",
+    "date": "28 Dec 2026 13:51:21 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/28/6b325b3d606c2.jpeg",
+    "url": "https://www.mundodeportivo.com/futbol/fichajes/oficial/20261228/1004267514/oviedo-rescinde-jose-luis-morales-tres-meses-ficharlo.html"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/fc-barcelona/20261228/1004267504/cubarsi-dubai-paseo-porsche.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Otros",
+    "title": "Cubarsí, ya en Dubai y de paseo en Porsche",
+    "summary": "<b>Pau Cubarsí</b> (19 años) está en Dubai para acudir este lunes en la gala de los <b>Globe Soccer Awards</b>, donde está nominado en las categorías de Mejor Jugador, Mejor Defensa y Jugador Emergente de 2026. El central del <b>Barça </b>llegó ayer a los Emir",
+    "date": "28 Dec 2026 13:48:28 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/28/6b325721e6817.jpeg",
+    "url": "https://www.mundodeportivo.com/futbol/fc-barcelona/20261228/1004267504/cubarsi-dubai-paseo-porsche.html"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/motor/f1/20261228/1004267516/ben-sulayem-abre-puerta-formula-1-marcas-chinas.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Motor",
+    "title": "Ben Sulayem abre la puerta de la F1 a las marcas chinas",
+    "summary": "El presidente de la <b>FIA</b>, <b>Ben Sulayem</b>, ha sido uno de los encargados de dar una conferencia en los <b>World Sports Summit</b>. Durante su discurso, <b>Sulayem&nbsp;</b>ha asegurado que existen conversaciones relacionadas con la integración de empr",
+    "date": "28 Dec 2026 13:47:38 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/07/08/6a4e22b5cde44.jpeg",
+    "url": "https://www.mundodeportivo.com/motor/f1/20261228/1004267516/ben-sulayem-abre-puerta-formula-1-marcas-chinas.html"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/athletic-bilbao/20261228/1004267510/athletic-quiere-recuperar-eder-garcia-cordoba-rapida.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Otros",
+    "title": "El Athletic quiere recuperar a Eder García del Córdoba por la vía de urgencia",
+    "summary": "El Athletic acelera la recuperación de Eder García, jugador que milita como cedido en el Córdoba desde el pasado verano. Las lesiones de Beñat Prados y Gerenabarrena en el último partido de Liga frente al Betis en San Mamés obligan al club rojiblanco a mover f",
+    "date": "28 Dec 2026 13:46:49 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/03/10/69b042774decd.jpeg",
+    "url": "https://www.mundodeportivo.com/futbol/athletic-bilbao/20261228/1004267510/athletic-quiere-recuperar-eder-garcia-cordoba-rapida.html"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/actualidad/20261228/1004267496/detienen-tres-jovenes-acusados-robo-fuerza-fabrica-partida-rural-llano-san-jose-dct.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Otros",
+    "title": "Detienen a tres jóvenes acusados de un robo con fuerza en una fábrica en la partida rural del Llano de San José",
+    "summary": "La <b>Policía Local de Elche </b>ha detenido a tres jóvenes de entre 15 y 18 años como presuntos autores de un delito de robo con fuerza en una fábrica situada en la partida rural del Llano de San José. Los hechos tuvieron lugar el pasado<b> viernes 25 de dici",
+    "date": "28 Dec 2026 13:37:15 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/04/20/69e5eb3e81a20.jpeg",
+    "url": "https://www.mundodeportivo.com/actualidad/20261228/1004267496/detienen-tres-jovenes-acusados-robo-fuerza-fabrica-partida-rural-llano-san-jose-dct.html"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/solobici/20261228/1004267501/copa-mundo-ciclocross-besancon-2026-horarios-favoritos-tv-directo.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Otros",
+    "title": "Copa del Mundo de ciclocross Besançon 2026: horarios, favoritos y TV en directo",
+    "summary": "La Copa del Mundo de ciclocross no descansa en Navidad y de nuevo <b>este martes hay nueva prueba del calendario 2026 / 2027</b>, en esta ocasión en la ciudad francesa de <b>Besançon</b>.",
+    "date": "28 Dec 2026 13:36:32 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/28/6b3257053ac61.jpeg",
+    "url": "https://www.mundodeportivo.com/solobici/20261228/1004267501/copa-mundo-ciclocross-besancon-2026-horarios-favoritos-tv-directo.html"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/futbol/2026/12/28/seedorf-blancos-hagan-suya-batalla-llegaremos-lejos.html",
+    "publisher": "MARCA",
+    "sport": "Fútbol",
+    "title": "Seedorf: \"Mientras los blancos no hagan suya esta batalla, no llegaremos muy lejos\"",
+    "summary": "El exjugador del Real Madrid denuncia los prejuicios que todavía existen hacia los entrenadores negros en el mundo del fútbol",
+    "date": "Mon, 28 Dec 2026 13:34:05 +0100",
+    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/10/20/6ad6d6a02dbd3.jpeg",
+    "url": "https://www.marca.com/futbol/2026/12/28/seedorf-blancos-hagan-suya-batalla-llegaremos-lejos.html"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/futbol/liga-italiana/2026/12/28/gerard-deulofeu-vuelta.html",
+    "publisher": "MARCA",
+    "sport": "Otros",
+    "title": "Cuatro años después... ¡Deulofeu!",
+    "summary": "El español ya ha completado dos entrenamientos grupales con Udinese",
+    "date": "Mon, 28 Dec 2026 13:33:52 +0100",
+    "image": "https://www.dailymotion.com/crawler/video/xc9412q",
+    "url": "https://www.marca.com/futbol/liga-italiana/2026/12/28/gerard-deulofeu-vuelta.html"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/sabadell/20261228/1004267502/sabadell-vuelve-trabajo.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Otros",
+    "title": "El Sabadell vuelve al trabajo",
+    "summary": "Se acabaron las vacaciones navideñas y el<b> Sabadel</b>l ha vuelto a ponerse en marcha, con el primer compromiso de 2027 en el horizonte. La plantilla arlequinada ha regresado este lunes a los entrenamientos sobre el césped para empezar a preparar la visita a",
+    "date": "28 Dec 2026 13:32:23 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/files/fp/uploads/2026/12/21/6b2920dbb5513.r_d.599-600-0.jpeg",
+    "url": "https://www.mundodeportivo.com/futbol/sabadell/20261228/1004267502/sabadell-vuelve-trabajo.html"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/futbol/barcelona/2026/12/28/cumbre-hamza-seleccionador-egipto.html",
+    "publisher": "MARCA",
+    "sport": "Otros",
+    "title": "Cumbre de Hamza con el seleccionador de Egipto",
+    "summary": "Ali Maher mantuvo una charla con el azulgrana",
+    "date": "Mon, 28 Dec 2026 13:23:02 +0100",
+    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/28/6b3251cd13dec.jpeg",
+    "url": "https://www.marca.com/futbol/barcelona/2026/12/28/cumbre-hamza-seleccionador-egipto.html"
+   },
+   {
+    "id": "AS · Baloncesto-https://as.com/baloncesto/acb/barcelona-real-madrid-en-directo-acb-liga-endesa-202627-hoy-en-vivo-f202612-d/",
+    "publisher": "AS · Baloncesto",
+    "sport": "Baloncesto",
+    "title": "Barcelona - Real Madrid: resumen y resultado, ACB (89-107)",
+    "summary": "Contundente victoria del Real Madrid en el Palau Blaugrana para seguir líder invicto en la ACB: 14-0. El Barça está roto, una caricatura que necesita cambios.",
+    "date": "Mon, 28 Dec 2026 12:22:29 GMT",
+    "image": "https://img.asmedia.epimg.net/resizer/v2/KUPPCONTDFP2NEGJVTRGSFIF7I.jpg?auth=dd085b9a2142e5e721b1da2caa270d3aa9924467870f20b81d8f2794fe8162c0",
+    "url": "https://as.com/baloncesto/acb/barcelona-real-madrid-en-directo-acb-liga-endesa-202627-hoy-en-vivo-f202612-d/"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/futbol-catala/20261228/1004267498/dani-sanchez-incorpora-nastic.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Otros",
+    "title": "Dani Sánchez se incorpora al Nàstic",
+    "summary": "<b>Dani Sánchez</b>, de 26 años, ha cerrado su incorporación al<b> Nàstic de Tarragona</b> hasta final de temporada con opción a ampliar su compromiso una campaña más en caso de que hubiera ascenso de <b>Primera Federación</b> a <b>Segunda División.</b>",
+    "date": "28 Dec 2026 13:21:57 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/files/fp/uploads/2025/05/19/682b77c62346f.r_d.559-245-0.jpeg",
+    "url": "https://www.mundodeportivo.com/futbol/futbol-catala/20261228/1004267498/dani-sanchez-incorpora-nastic.html"
+   },
+   {
+    "id": "AS · Fútbol-https://as.com/futbol/internacional/mercado-de-fichajes-en-directo-rumores-altas-y-bajas-de-laliga-premier-serie-a-f202612-d-28/",
+    "publisher": "AS · Fútbol",
+    "sport": "Fútbol",
+    "title": "Mercado de fichajes, en directo: rumores, altas y bajas de LaLiga, Premier, Serie A...",
+    "summary": "Sigue en directo las últimas noticias sobre el mercado de fichajes del 28 de diciembre de 2026: bajas, altas...",
+    "date": "Mon, 28 Dec 2026 12:20:06 GMT",
+    "image": "https://vdmedia.as.com/mcv/diarioas/multimedia/20261223/1252610_114819_video_1200.mp4",
+    "url": "https://as.com/futbol/internacional/mercado-de-fichajes-en-directo-rumores-altas-y-bajas-de-laliga-premier-serie-a-f202612-d-28/"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/actualidad/20261228/1004267495/ley-arrendamientos-endurece-normas-inquilino-podra-quedarse-vivienda-mas-firmado-contrato-no-llega-5-anos-dct.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Otros",
+    "title": "El inquilino podrá quedarse en la vivienda más tiempo de lo firmado, si el contrato no alcanza los 5 años",
+    "summary": "La <b>crisis de vivienda continúa siendo uno de los problemas estructurales de nuestro país. </b>La media para comprar la primera vivienda en España se sitúa en torno a los 41 años, mientras que los menores de 30 representan menos del 10% de las compras.<b> Lo",
+    "date": "28 Dec 2026 13:19:35 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/08/6b183541e127b.jpeg",
+    "url": "https://www.mundodeportivo.com/actualidad/20261228/1004267495/ley-arrendamientos-endurece-normas-inquilino-podra-quedarse-vivienda-mas-firmado-contrato-no-llega-5-anos-dct.html"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/futbol/album/2026/12/28/paolo-maldini-elige-once-ideal-todos-tiempos-falta-nadie.html",
+    "publisher": "MARCA",
+    "sport": "Fútbol",
+    "title": "Paolo Maldini elige su once ideal de todos los tiempos... ¡y no falta nadie!",
+    "summary": "Presente en el World Sports Summit de Dubái, Paolo Maldini, el que es considerado de forma unánime como uno de los mejores defensores de la historia del fútbol, ha participado en una conferencia en la que tuvo que elegir su once de todos los tiempos. Y el elen",
+    "date": "Mon, 28 Dec 2026 13:19:07 +0100",
+    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/28/6b32516adff4f.jpeg",
+    "url": "https://www.marca.com/futbol/album/2026/12/28/paolo-maldini-elige-once-ideal-todos-tiempos-falta-nadie.html"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/atletico-madrid/20261228/1004267494/rayo-majadahonda-pasa-frenada-broma-dia-inocentes-desata-caos.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Fútbol",
+    "title": "El Majadahonda se pasa de frenada con su inocentada y confunde a los hinchas",
+    "summary": "El <b>Rayo Majadahonda </b>quiso gastar una broma por el <b>Día de los Santos Inocentes</b> y terminó por pasarse de frenada. El club majariego difundió un supuesto comunicado en el que anunciaba que el partido de octavos de final de la <b>Copa del Rey Mapfre<",
+    "date": "28 Dec 2026 13:15:21 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/files/fp/uploads/2026/12/16/6b23084f0d18f.r_d.1499-1000-0.jpeg",
+    "url": "https://www.mundodeportivo.com/futbol/atletico-madrid/20261228/1004267494/rayo-majadahonda-pasa-frenada-broma-dia-inocentes-desata-caos.html"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/baloncesto/20261228/1004267497/sekulic-seguira-barca-proximo-partido-euroliga.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Baloncesto",
+    "title": "Sekulic seguirá en el Barça, al menos, hasta el próximo partido de Euroliga",
+    "summary": "Solo una victoria en los últimos ocho partidos de <b>Euroliga </b>y dos en los últimos seis de <b>Liga Endesa</b>. Un total de<b> tres triunfos y 11 derrotas en 14 partidos </b>con la puntilla de <a href=\"https://www.mundodeportivo.com/baloncesto/acb/20261227/",
+    "date": "28 Dec 2026 13:13:11 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/27/6b31938d53f02.jpeg",
+    "url": "https://www.mundodeportivo.com/baloncesto/20261228/1004267497/sekulic-seguira-barca-proximo-partido-euroliga.html"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/futbol/2026/12/28/asi-construyen-estadio-circulo-polar-artic-video.html",
+    "publisher": "MARCA",
+    "sport": "Otros",
+    "title": "Así construyen un estadio en el Círculo Polar Ártico",
+    "summary": "",
+    "date": "Mon, 28 Dec 2026 13:11:21 +0100",
+    "image": "https://www.dailymotion.com/crawler/video/xc93mra",
+    "url": "https://www.marca.com/futbol/2026/12/28/asi-construyen-estadio-circulo-polar-artic-video.html"
+   },
+   {
+    "id": "AS · Tenis-https://as.com/tenis/los-10-jugadores-del-ranking-atp-que-mas-dinero-han-ganado-por-premios-en-2026-que-lugar-ocupa-carlos-alcaraz-f202612-n/",
+    "publisher": "AS · Tenis",
+    "sport": "Tenis",
+    "title": "Los 10 jugadores del ranking ATP que más dinero han ganado por premios en 2026: ¿qué lugar ocupa Carlos Alcaraz?",
+    "summary": "El español ocupa el segundo lugar en premios ATP de 2026 con 13,1 millones de dólares, solo superado por Alexander Zverev y por delante de Sinner.",
+    "date": "Mon, 28 Dec 2026 12:10:01 GMT",
+    "image": "https://img.asmedia.epimg.net/resizer/v2/QD24LL542ZMSXLIL357CAXQSWA.jpg?auth=816d40bae18c4893d89b40475d32aab94cdbe16dfd57f93b94a69e7281b132cf",
+    "url": "https://as.com/tenis/los-10-jugadores-del-ranking-atp-que-mas-dinero-han-ganado-por-premios-en-2026-que-lugar-ocupa-carlos-alcaraz-f202612-n/"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/copa-del-rey/20261228/1004267492/oficial-fecha-hora-sorteo-cuartos-final-copa-rey.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Fútbol",
+    "title": "Ya es oficial: fecha y hora del sorteo de cuartos de final de la Copa del Rey",
+    "summary": "El sorteo para definir los cuartos de final de la <b>Copa del Rey Mapfre</b> se celebrará el viernes 8 de enero a las 13.00 horas, tal y como anunció la<b> Real Federación Española de Fútbol</b> este lunes.",
+    "date": "28 Dec 2026 13:09:01 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/files/fp/uploads/2026/12/16/6b2255a62cf60.r_d.1900-1198-0.jpeg",
+    "url": "https://www.mundodeportivo.com/futbol/copa-del-rey/20261228/1004267492/oficial-fecha-hora-sorteo-cuartos-final-copa-rey.html"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/motor/mas-motor/20261228/1004267474/campeon-europa-karting-noah-baglin-ficha-campos-racing-debutar-formula-4-espanola.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Otros",
+    "title": "El campeón de Europa de karting ficha por Campos Racing para debutar en la F4 española",
+    "summary": "El piloto británico <b>Noah Baglin</b>, integrante de la Scuderia Ferrari Driver Academy y actual campeón de Europa de karting, competirá en 2027 con <b>Griffin Core Campos Racing </b>en el campeonato de Fórmula 4 española, en el que debutará en monoplazas tra",
+    "date": "28 Dec 2026 13:07:29 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/files/fp/uploads/2026/12/28/6b32507fc1e43.r_d.376-289-0.png",
+    "url": "https://www.mundodeportivo.com/motor/mas-motor/20261228/1004267474/campeon-europa-karting-noah-baglin-ficha-campos-racing-debutar-formula-4-espanola.html"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/real-madrid/20261228/1004267488/mourinho-da-ok-cesion-thiago-racing.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Otros",
+    "title": "Mourinho da el OK a la cesión de Thiago al Racing",
+    "summary": "<b>Thiago Pitarch, </b>de 19 años, está muy cerca de convertirse en jugador del<b> Racing de Santander</b>. Las negociaciones entre el <b>Real Madrid y</b> el club cántabro están muy bien encarriladas, pero faltaba el OK de <b>Mourinho. </b>El portugués, final",
+    "date": "28 Dec 2026 13:04:34 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/03/13/69b42c0765536.jpeg",
+    "url": "https://www.mundodeportivo.com/futbol/real-madrid/20261228/1004267488/mourinho-da-ok-cesion-thiago-racing.html"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/elrecomendador/ofertas/20261228/1004267406/hemos-comparado-camaras-360-insta360-329-euros-graba-8k-igual-588-mkt-alie.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Otros",
+    "title": "165 gramos, sumergible a 15 m o 140 minutos en 8K: qué cámara Insta360 elegir",
+    "summary": "<b>Con una cámara 360 no se apunta</b>: se graba todo lo que pasa alrededor y el encuadre se elige después, en el sofá. Por eso gusta tanto en la nieve, donde bastante tienes con mirar la pista. La duda llega al abrir la gama de <b>Insta360</b>, porque el mode",
+    "date": "28 Dec 2026 13:04:24 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/28/6b3229d1d632c.jpg",
+    "url": "https://www.mundodeportivo.com/elrecomendador/ofertas/20261228/1004267406/hemos-comparado-camaras-360-insta360-329-euros-graba-8k-igual-588-mkt-alie.html"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/motor/motogp/2026/12/28/moreira-pide-perdon.html",
+    "publisher": "MARCA",
+    "sport": "Otros",
+    "title": "\"No puede volver a ocurrir\"",
+    "summary": "El piloto del equipo oficial se disculpa públicamente tras conocerse que dio positivo en alcoholemia tras chocar contra seis coches en Lleida el día de Nochebuena",
+    "date": "Mon, 28 Dec 2026 13:02:32 +0100",
+    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/28/6b3249c57dfdc.jpeg",
+    "url": "https://www.marca.com/motor/motogp/2026/12/28/moreira-pide-perdon.html"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/motor/f1/20261228/1004267484/formula-1-2026-explicada-traves-momentos-clave.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Motor",
+    "title": "La F1 de 2026 explicada a través de sus momentos clave",
+    "summary": "La <b>Fórmula 1 </b>llegó a <b>Australia </b>con más preguntas que respuestas. Cambiaba casi todo a la vez: coches, motores, combustible y aerodinámica. Las nuevas unidades repartían la potencia casi a medias entre combustión y electricidad, usaban carburante ",
+    "date": "28 Dec 2026 13:01:46 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/11/01/6ae7a0964efd5.jpeg",
+    "url": "https://www.mundodeportivo.com/motor/f1/20261228/1004267484/formula-1-2026-explicada-traves-momentos-clave.html"
+   },
    {
     "id": "MARCA-https://www.marca.com/futbol/barcelona/2026/12/28/visita-sorpresa-gerard-martin-campus-alex-cano-capitan-europa.html",
     "publisher": "MARCA",
@@ -150,16 +482,6 @@
     "url": "https://www.marca.com/baloncesto/acb/2026/12/28/barca-alma.html"
    },
    {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/atletico-madrid/20261228/1004267486/atletico-vuelve-trabajo-autentico-parte-guerra.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Otros",
-    "title": "El Atlético vuelve al trabajo con un auténtico 'parte de guerra'",
-    "summary": "El <b>Atlético de Madrid </b>regresó este lunes 28 de diciembre a los entrenamientos después del parón navideño con una noticia importante y varias incógnitas de cara al primer compromiso de 2027.&nbsp;",
-    "date": "28 Dec 2026 12:54:41 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/files/fp/uploads/2026/12/28/6b324cfaa60fe.r_d.1544-1396-0.jpeg",
-    "url": "https://www.mundodeportivo.com/futbol/atletico-madrid/20261228/1004267486/atletico-vuelve-trabajo-autentico-parte-guerra.html"
-   },
-   {
     "id": "MARCA-https://www.marca.com/combates-ufc/2026/12/28/ruediger-gueler-reencuentran-khabib-nurmagomedov.html",
     "publisher": "MARCA",
     "sport": "Otros",
@@ -168,16 +490,6 @@
     "date": "Mon, 28 Dec 2026 12:54:26 +0100",
     "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/28/6b323fe0b3d4e.jpeg",
     "url": "https://www.marca.com/combates-ufc/2026/12/28/ruediger-gueler-reencuentran-khabib-nurmagomedov.html"
-   },
-   {
-    "id": "AS · Fútbol-https://as.com/futbol/segunda/el-oviedo-rescinde-el-contrato-de-jose-luis-morales-f202612-n/",
-    "publisher": "AS · Fútbol",
-    "sport": "Fútbol",
-    "title": "El Oviedo rescinde el contrato de José Luis Morales",
-    "summary": "Tras la llegada de Arana, el club azul libera masa salarial con las salidas del Comandante y de Mingo.",
-    "date": "Mon, 28 Dec 2026 11:52:38 GMT",
-    "image": "https://img.asmedia.epimg.net/resizer/v2/UIG33R3Q3RMSBBWUK3VN4NL3OI.jpg?auth=9789b95e9dfe50992cf4248360e5db7acfa27f10c0b93a7357729744ce99e421",
-    "url": "https://as.com/futbol/segunda/el-oviedo-rescinde-el-contrato-de-jose-luis-morales-f202612-n/"
    },
    {
     "id": "Mundo Deportivo-https://www.mundodeportivo.com/elotromundo/mascotas/20261228/1004267487/alejandro-catalina-escandroli-proceso-adopcion-dificil-explicar-ninos-pequenos-gente-abandona-mascotas-expt-dct.html",
@@ -190,6 +502,16 @@
     "url": "https://www.mundodeportivo.com/elotromundo/mascotas/20261228/1004267487/alejandro-catalina-escandroli-proceso-adopcion-dificil-explicar-ninos-pequenos-gente-abandona-mascotas-expt-dct.html"
    },
    {
+    "id": "MARCA-https://www.marca.com/tiramillas/politica/2026/12/28/embajador-cuba-espana-ataque-ee-uu-seria-acto-completamente-criminal-ilegal-justificacion.html",
+    "publisher": "MARCA",
+    "sport": "Otros",
+    "title": "El embajador de Cuba en España, tras el ataque: \"Sería un acto completamente criminal, ilegal, sin justificación alguna\"",
+    "summary": "Marcelino Medina asegura que Cuba \"no constituye ninguna amenaza\" para Washington",
+    "date": "Mon, 28 Dec 2026 12:51:30 +0100",
+    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/28/6b324ac2a8600.png",
+    "url": "https://www.marca.com/tiramillas/politica/2026/12/28/embajador-cuba-espana-ataque-ee-uu-seria-acto-completamente-criminal-ilegal-justificacion.html"
+   },
+   {
     "id": "MARCA-https://www.marca.com/deportes-invierno/2026/12/28/marco-odermatt-domina-jardin-dominik-paris.html",
     "publisher": "MARCA",
     "sport": "Otros",
@@ -198,16 +520,6 @@
     "date": "Mon, 28 Dec 2026 12:51:17 +0100",
     "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/28/6b324726463e2.jpeg",
     "url": "https://www.marca.com/deportes-invierno/2026/12/28/marco-odermatt-domina-jardin-dominik-paris.html"
-   },
-   {
-    "id": "AS · Fútbol-https://as.com/futbol/internacional/mercado-de-fichajes-en-directo-rumores-altas-y-bajas-de-laliga-premier-serie-a-f202612-d-28/",
-    "publisher": "AS · Fútbol",
-    "sport": "Fútbol",
-    "title": "Mercado de fichajes, en directo: rumores, altas y bajas de LaLiga, Premier, Serie A...",
-    "summary": "Sigue en directo las últimas noticias sobre el mercado de fichajes del 28 de diciembre de 2026: bajas, altas...",
-    "date": "Mon, 28 Dec 2026 11:50:01 GMT",
-    "image": "https://vdmedia.as.com/mcv/diarioas/multimedia/20261223/1252610_114819_video_1200.mp4",
-    "url": "https://as.com/futbol/internacional/mercado-de-fichajes-en-directo-rumores-altas-y-bajas-de-laliga-premier-serie-a-f202612-d-28/"
    },
    {
     "id": "AS · Fútbol-https://as.com/futbol/el-betis-negocia-un-credito-de-400-millones-para-su-estadio-f202612-n/",
@@ -220,14 +532,14 @@
     "url": "https://as.com/futbol/el-betis-negocia-un-credito-de-400-millones-para-su-estadio-f202612-n/"
    },
    {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/fc-barcelona/20261228/1004267485/reunion-hamza-seleccionador-egipto.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Fútbol",
-    "title": "Reunión de Hamza con el seleccionador de Egipto",
-    "summary": "<b>Hamza Abdelakarim</b>, que cumplirá 19 años este próximo 1 de enero,&nbsp;viajó a Egipto para pasar las vacaciones cerca de su familia y el delantero aprovechó su visita para desplazarse hasta la sede de la <b>Asociación Egipcia de Fútbol</b>, donde mantuvo",
-    "date": "28 Dec 2026 12:49:19 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/28/6b3248e9289dc.jpeg",
-    "url": "https://www.mundodeportivo.com/futbol/fc-barcelona/20261228/1004267485/reunion-hamza-seleccionador-egipto.html"
+    "id": "MARCA-https://www.marca.com/tiramillas/politica/2026/12/28/exilio-cubano-miami-celebra-operacion-militar-estadounidense-cuba-video.html",
+    "publisher": "MARCA",
+    "sport": "Otros",
+    "title": "El exilio cubano en Miami celebra la operación militar estadounidense contra Cuba",
+    "summary": "",
+    "date": "Mon, 28 Dec 2026 12:49:12 +0100",
+    "image": "https://www.dailymotion.com/crawler/video/xc93d22",
+    "url": "https://www.marca.com/tiramillas/politica/2026/12/28/exilio-cubano-miami-celebra-operacion-militar-estadounidense-cuba-video.html"
    },
    {
     "id": "AS · Fútbol-https://as.com/futbol/hay-acuerdo-pitarch-al-racing-f202612-n/",
@@ -243,7 +555,7 @@
     "id": "Mundo Deportivo-https://www.mundodeportivo.com/elotromundo/television/20261228/1004267468/rincon-espana-actriz-clara-galle-dado-ultimo-bano-ano-diciembre-galeria-dct.html",
     "publisher": "Mundo Deportivo",
     "sport": "Otros",
-    "title": "El rincón de España en el que Clara Galle se ha dado el último baño del año",
+    "title": "El rincón de España en el que la actriz Clara Galle se ha dado el último baño del año: \"Como cada diciembre\"",
     "summary": "Quedan muy pocos días para terminar el año y son muchos quienes<b> han publicado en redes sociales las últimas imágenes de este 2026</b>. En el caso de los famosos, estos últimos días hemos visto todo tipo de <a href=\"https://www.mundodeportivo.com/elotromundo",
     "date": "28 Dec 2026 12:42:08 +0100",
     "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/28/6b3244943346f.jpeg",
@@ -253,7 +565,7 @@
     "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/20261228/1004267467/seedorf.html",
     "publisher": "Mundo Deportivo",
     "sport": "Otros",
-    "title": "Seedorf: \"Cualquiera que no haga nada para cambiar el sistema es racista\"",
+    "title": "\"Cualquiera que no haga nada para cambiar el sistema es racista\"",
     "summary": "<b>Clarence Seedorf</b>, de 50 años, es actualmente entrenador del <b>Corinthians</b> brasileño, club al que llegó el pasado mes de octubre y con el que tiene contrato hasta diciembre de 2027. En una entrevista concedida a <b>'La Gazzetta dello Sport'</b> repa",
     "date": "28 Dec 2026 12:40:06 +0100",
     "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/10/20/6ad6fbb9aee2e.jpeg",
@@ -310,16 +622,6 @@
     "url": "https://as.com/futbol/internacional/tensa-espera-por-haaland-f202612-n/"
    },
    {
-    "id": "MARCA-https://www.marca.com/futbol/seleccion/2026/12/28/seleccion-nunca-habias-vist-video.html",
-    "publisher": "MARCA",
-    "sport": "Fútbol",
-    "title": "La Selección, como nunca la habías visto",
-    "summary": "",
-    "date": "Mon, 28 Dec 2026 12:23:31 +0100",
-    "image": "https://www.dailymotion.com/crawler/video/xc930gu",
-    "url": "https://www.marca.com/futbol/seleccion/2026/12/28/seleccion-nunca-habias-vist-video.html"
-   },
-   {
     "id": "Mundo Deportivo-https://www.mundodeportivo.com/otros-deportes/20261228/1004267448/sindarov-revela-jugara-move-cup-magnus-hikaru-fabiano-duda-pragg.html",
     "publisher": "Mundo Deportivo",
     "sport": "Fútbol",
@@ -353,7 +655,7 @@
     "id": "AS · Fútbol-https://as.com/futbol/videos/el-castigo-de-lamine-yamal-a-vitinha-muy-educado-gracias-f202612-v/",
     "publisher": "AS · Fútbol",
     "sport": "Fútbol",
-    "title": "Vitinha pierde un reto contra Lamine y este le obliga a publicar este vídeo en sus redes sociales",
+    "title": "Vitinha pierde un reto contra Lamine y este le obliga a publicar esto en sus redes sociales",
     "summary": "Las dos estrellas, de FC Barcelona y PSG, respectivamente, se han ejercitado juntos en Dubai durante sus vacaciones navideñas. El español le ganó un reto y el premio fue grabar al otro admitiendo su derrota.",
     "date": "Mon, 28 Dec 2026 11:03:40 GMT",
     "image": "https://vdmedia.as.com/mcv/diarioas/multimedia/20261228/1253567_105311_video_1200.mp4",
@@ -413,7 +715,7 @@
     "id": "MARCA-https://www.marca.com/futbol/real-madrid/2026/12/28/mourinho-cambia-idea-thiago.html",
     "publisher": "MARCA",
     "sport": "Otros",
-    "title": "Thiago, a punto tras el OK de Mou",
+    "title": "Operación inminente",
     "summary": "El portugués contempla ahora con buenos ojos una posible salida de Pitarch para que tenga más minutos... una postura diferente a la que mantiene con Endrick",
     "date": "Mon, 28 Dec 2026 11:54:50 +0100",
     "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/28/6b323fbce97f8.jpeg",
@@ -573,7 +875,7 @@
     "id": "Mundo Deportivo-https://www.mundodeportivo.com/motor/motogp/20261228/1004267439/diogo-moreira-pide-disculpas-conducir-ebrio-asume-error-cosa-asi-no-volver-pasar.html",
     "publisher": "Mundo Deportivo",
     "sport": "Motor",
-    "title": "Moreira pide disculpas por conducir ebrio y asume su error: \"No puede volver a pasar\"",
+    "title": "Diogo Moreira pide disculpas por conducir ebrio y asume su error: \"Una cosa así no puede volver a pasar\"",
     "summary": "A través de un storie en Instagram, en castellano y en portugués, el piloto de MotoGP <b>Diogo Moreira</b> ha reaccionado a la noticia del accidente que sufrió la pasada Nochebuena en el centro de Lleida y que este domingo desveló el diario Segre y ha pedido d",
     "date": "28 Dec 2026 11:20:48 +0100",
     "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2025/11/18/691c7eb0c73d6.jpeg",
@@ -670,16 +972,6 @@
     "url": "https://www.marca.com/tiramillas/sociedad/2026/12/28/hildemaro-solis-asesor-inmobiliario-dejo-madrid-pueblo-guadalajara-buscando-factura-bajara-pues-aumento.html"
    },
    {
-    "id": "MARCA-https://www.marca.com/futbol/mas-futbol/2026/12/28/6-2-gramos-hachis-condena-cinco-anos-calvario-estrella-futbol-playa-rusia.html",
-    "publisher": "MARCA",
-    "sport": "Fútbol",
-    "title": "6,2 gramos de hachís y una condena de más de cinco años: el calvario de una estrella del fútbol playa en Rusia",
-    "summary": "Letícia Villar, condenada a cinco años y dos meses de prisión por contrabando y posesión de drogas, regresa a su país tras una operación diplomática",
-    "date": "Mon, 28 Dec 2026 11:05:05 +0100",
-    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/28/6b3234474a21a.jpeg",
-    "url": "https://www.marca.com/futbol/mas-futbol/2026/12/28/6-2-gramos-hachis-condena-cinco-anos-calvario-estrella-futbol-playa-rusia.html"
-   },
-   {
     "id": "MARCA-https://www.marca.com/futbol/2026/12/28/fabiani-arquitecto-lazio-gastar-significa-necesariamente-gastar-bien.html",
     "publisher": "MARCA",
     "sport": "Otros",
@@ -773,7 +1065,7 @@
     "id": "AS · Motor-https://as.com/motor/formula_1/ben-sulayem-y-sus-planes-con-la-formula-1-f202612-n/",
     "publisher": "AS · Motor",
     "sport": "Motor",
-    "title": "Ben Sulayem y sus planes con la Fórmula 1",
+    "title": "Ben Sulayem: “Quiero que haya un equipo chino en Fórmula 1″",
     "summary": "La F1 se prepara para su próximo gran salto. El presidente de la FIA, Ben Sulayem, habla del mayor cambio de reglamento de la historia del deporte y de la búsqueda del combustible totalmente sostenible.",
     "date": "Mon, 28 Dec 2026 09:45:58 GMT",
     "image": "https://img.asmedia.epimg.net/resizer/v2/FW6DL4COE5CHNJKPPND6U652KI.jpeg?auth=a24b773b1a0147a4784f1a6b454e260d9eceb6d0ba758bb2b31e9fea28d94fa5",
@@ -786,8 +1078,18 @@
     "title": "126 Clásicos y una frase que define el compromiso de Llull: \"Lo que necesites\"",
     "summary": "El eterno capitán del Real Madrid marcó el tono en la victoria del Palau, pero su importancia va más allá de la cancha",
     "date": "Mon, 28 Dec 2026 10:43:42 +0100",
-    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/28/6b322bdfd2ac6.jpeg",
+    "image": "https://www.dailymotion.com/crawler/video/k4yMD3BPyNQPKZO8KIK",
     "url": "https://www.marca.com/baloncesto/acb/2026/12/28/126-clasicos-frase-define-compromiso-llull-necesites.html"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/baloncesto/nba/2026/12/28/victoria-merito-thunder-shai-mara-brillan-video.html",
+    "publisher": "MARCA",
+    "sport": "Otros",
+    "title": "Victoria de mucho mérito de los Thunder sin Shai y con Mara brillando",
+    "summary": "",
+    "date": "Mon, 28 Dec 2026 10:39:19 +0100",
+    "image": "https://www.dailymotion.com/crawler/video/k1NY4cGZMDrUFkO89QG",
+    "url": "https://www.marca.com/baloncesto/nba/2026/12/28/victoria-merito-thunder-shai-mara-brillan-video.html"
    },
    {
     "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/premier-league/20261228/1004267419/var-cree-no-hay-pruebas-concluyentes-mejor-liga-mundo-necesita-camaras.html",
@@ -808,306 +1110,6 @@
     "date": "Mon, 28 Dec 2026 10:32:27 +0100",
     "image": "https://www.dailymotion.com/crawler/video/xc91siq",
     "url": "https://www.marca.com/futbol/barcelona/2026/12/28/vitinha-pierde-lamine-paga-castigo-educado-gracias-video.html"
-   },
-   {
-    "id": "AS · Fútbol-https://as.com/futbol/videos/laliga-fc-futures-en-directo-el-desenlace-de-la-fase-de-grupos-esta-que-arde-f202612-v/",
-    "publisher": "AS · Fútbol",
-    "sport": "Fútbol",
-    "title": "LaLiga FC Futures, en directo: ¡el desenlace de la fase de grupos está que arde!",
-    "summary": "Sigue en vivo el pase a las rondas eliminatorias del torneo de alevines fútbol 7 en Las Palmas de Gran Canaria con la última jornada de la fase de grupos en disputa.",
-    "date": "Mon, 28 Dec 2026 09:31:09 GMT",
-    "image": "",
-    "url": "https://as.com/futbol/videos/laliga-fc-futures-en-directo-el-desenlace-de-la-fase-de-grupos-esta-que-arde-f202612-v/"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/actualidad/20261228/1004267414/gobierno-habana-exige-respeto-soberania-cubana-ataque-eeuu-dct.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Otros",
-    "title": "El Gobierno de La Habana exige \"respeto a la soberanía cubana\" tras el ataque de EEUU",
-    "summary": "El Ministerio de Comunicaciones de Cuba exigió este lunes en la red social X<b> \"respeto a la soberanía cubana\" tras el ataque de EE.UU. a supuestas instalaciones militares en la isla</b>, una acción que calificó de \"agresión\" que \"viola el derecho internacion",
-    "date": "28 Dec 2026 10:30:27 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/28/6b322b51b61ed.jpeg",
-    "url": "https://www.mundodeportivo.com/actualidad/20261228/1004267414/gobierno-habana-exige-respeto-soberania-cubana-ataque-eeuu-dct.html"
-   },
-   {
-    "id": "MARCA-https://www.marca.com/boxeo/2026/12/28/jake-paul-abre-puerta-pelear-ksi.html",
-    "publisher": "MARCA",
-    "sport": "Otros",
-    "title": "Jake Paul abre la puerta a pelear con KSI",
-    "summary": "El influencer dijo que se retiraría del boxeo si perdía el combate contra Doumbé",
-    "date": "Mon, 28 Dec 2026 10:29:08 +0100",
-    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/28/6b322bb0a3b50.jpeg",
-    "url": "https://www.marca.com/boxeo/2026/12/28/jake-paul-abre-puerta-pelear-ksi.html"
-   },
-   {
-    "id": "MARCA-https://www.marca.com/futbol/valencia/2026/12/28/valencia-mueve-sato-eldense-llega-ilias-villarreal.html",
-    "publisher": "MARCA",
-    "sport": "Otros",
-    "title": "El Valencia se mueve: se va Sato al Eldense y llega Ilias del Villarreal",
-    "summary": "Braulio comienza a agitar el árbol de un equipo necesitado de refuerzos para salir del pozo clasificatorio",
-    "date": "Mon, 28 Dec 2026 10:28:55 +0100",
-    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/28/6b322bbd1a959.jpeg",
-    "url": "https://www.marca.com/futbol/valencia/2026/12/28/valencia-mueve-sato-eldense-llega-ilias-villarreal.html"
-   },
-   {
-    "id": "MARCA-https://www.marca.com/otros-deportes/2026/12/28/beau-greaves-da-diana-historia-primera-mujer-octavos-mundial.html",
-    "publisher": "MARCA",
-    "sport": "Fútbol",
-    "title": "Beau Greaves da en la diana de la historia: primera mujer en octavos de un Mundial",
-    "summary": "La inglesa rompe otra barrera en su deporte, en el que se ha convertido en una de las grandes estrellas<span class=\"xai-icon\"></span>",
-    "date": "Mon, 28 Dec 2026 10:23:07 +0100",
-    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/28/6b322634b5b95.jpeg",
-    "url": "https://www.marca.com/otros-deportes/2026/12/28/beau-greaves-da-diana-historia-primera-mujer-octavos-mundial.html"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/fc-barcelona/20261228/1004267405/lamine-yamal-gana-vitinha-duelo-remates.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Otros",
-    "title": "Lamine Yamal gana a Vitinha en un duelo de remates",
-    "summary": "Además de disfrutar de sus vacaciones, <b>Lamine Yamal</b> sigue entrenando en Emiratos Árabes Unidos para acabar de recuperarse de la lesión en el bíceps femoral del muslo derecho y todo apunta que estará listo para jugar el derbi contra el Espanyol, este pró",
-    "date": "28 Dec 2026 10:22:10 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/28/6b32289b3aa3e.jpeg",
-    "url": "https://www.mundodeportivo.com/futbol/fc-barcelona/20261228/1004267405/lamine-yamal-gana-vitinha-duelo-remates.html"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/20261228/1004267324/sigue-jornada-lunes-laliga-fc-futures-streaming.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Fútbol",
-    "title": "Sigue la jornada del lunes de LaLiga FC Futures, en streaming",
-    "summary": "El <b>Estadio de Gran Canaria</b>, situado al noroeste de la isla, acoge por segundo año consecutivo el <b>Torneo Internacional LALIGA FC FUTURES</b> los días 27, 28 y 29 de diciembre, solo un año después de que el <b>Atlético de Madrid</b> se proclamara campe",
-    "date": "28 Dec 2026 10:20:00 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/27/6b3154356149c.jpeg",
-    "url": "https://www.mundodeportivo.com/futbol/20261228/1004267324/sigue-jornada-lunes-laliga-fc-futures-streaming.html"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/actualidad/20261228/1004267391/gobierno-cambia-normas-31-enero-queda-prohibido-cortar-suministro-agua-electricidad-gas-consumidores-vulnerables-tengan-facturas-pendientes-finanzas-dct.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Otros",
-    "title": "Prohíben cortar el suministro de agua, electricidad y gas a los más vulnerables",
-    "summary": "En el Consejo de Ministros del 21 de diciembre de 2026, el Gobierno aprobó el Real Decreto-ley 49/2026 que aplicaba una prórroga del escudo social y medidas económicas. Precisamente, en este decreto <b>el Gobierno ha decidido prorrogar hasta el 31 de enero de ",
-    "date": "28 Dec 2026 10:16:30 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/11/30/6b0d5100e5455.jpeg",
-    "url": "https://www.mundodeportivo.com/actualidad/20261228/1004267391/gobierno-cambia-normas-31-enero-queda-prohibido-cortar-suministro-agua-electricidad-gas-consumidores-vulnerables-tengan-facturas-pendientes-finanzas-dct.html"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/solobici/20261228/1004267398/muere-ernesto-colnago-fundador-colnago.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Ciclismo",
-    "title": "Muere Ernesto Colnago, fundador de Colnago: “Fue una verdadera leyenda del ciclismo”",
-    "summary": "El año 2026 ha acabado con dos tristes noticias de gran relevancia para la industria ciclista: el fallecimiento a comienzos de este mes de diciembre de Yozo Shimano, uno de los presidentes de Shimano más longevos de la historia del gigante japonés, y este domi",
-    "date": "28 Dec 2026 10:15:26 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/28/6b3227fa366f4.jpeg",
-    "url": "https://www.mundodeportivo.com/solobici/20261228/1004267398/muere-ernesto-colnago-fundador-colnago.html"
-   },
-   {
-    "id": "MARCA-https://www.marca.com/ciclismo/2026/12/28/tour-garaje-casa-negocio-bicicletas-profesionales-quieren.html",
-    "publisher": "MARCA",
-    "sport": "Otros",
-    "title": "Del Tour al garaje de tu casa: el negocio de las bicicletas que los profesionales ya no quieren",
-    "summary": "Subastas, descuentos, ventas directas y coleccionismo: el final de la temporada abre un mercado en el que los aficionados pueden adquirir máquinas utilizadas por los mejores corredores del mundo",
-    "date": "Mon, 28 Dec 2026 10:10:30 +0100",
-    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/28/6b3227559b1e1.jpeg",
-    "url": "https://www.marca.com/ciclismo/2026/12/28/tour-garaje-casa-negocio-bicicletas-profesionales-quieren.html"
-   },
-   {
-    "id": "AS · Fútbol-https://as.com/futbol/internacional/de-la-vibora-lo-mejor-para-mi-salud-era-irme-del-madrid-f202612-n/",
-    "publisher": "AS · Fútbol",
-    "sport": "Fútbol",
-    "title": "De la Víbora: “Me ha cambiado la vida”",
-    "summary": "David de la Víbora ahora juega en UCLA, una de las mejores universidades de EEUU y repasa en AS su presente.",
-    "date": "Mon, 28 Dec 2026 09:10:20 GMT",
-    "image": "https://img.asmedia.epimg.net/resizer/v2/UMFQIPKSGJA33DPUI6G4KMWBG4.jpg?auth=7ffb1e2fe094b5dd0d2589821a8ab7769de1d9796db5a72fccce77bb1fb8093a",
-    "url": "https://as.com/futbol/internacional/de-la-vibora-lo-mejor-para-mi-salud-era-irme-del-madrid-f202612-n/"
-   },
-   {
-    "id": "MARCA-https://www.marca.com/futbol/2026/12/28/agencias-made-in-desembarco-americano-fichajes.html",
-    "publisher": "MARCA",
-    "sport": "Otros",
-    "title": "El desembarco americano en los fichajes",
-    "summary": "De las 15 agencias de representación más valoradas del mundo solo cinco resisten, entre ellas Gestifute, Bertolucci y el 'milagro' español de Leaderbrock Sports",
-    "date": "Mon, 28 Dec 2026 09:58:42 +0100",
-    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/26/6b3003f73cb00.jpeg",
-    "url": "https://www.marca.com/futbol/2026/12/28/agencias-made-in-desembarco-americano-fichajes.html"
-   },
-   {
-    "id": "AS · Fútbol-https://as.com/futbol/el-dia-que-cambio-la-carrera-de-raphinha-f202612-n/",
-    "publisher": "AS · Fútbol",
-    "sport": "Fútbol",
-    "title": "El día que cambió la carrera de Raphinha",
-    "summary": "El 16 de agosto, Flick le colocó sin previo aviso en la posición de ‘9’ en el amistoso contra el Basilea. El resultado ha sido casi milagroso.",
-    "date": "Mon, 28 Dec 2026 08:46:38 GMT",
-    "image": "https://img.asmedia.epimg.net/resizer/v2/RGSLU6BS2VH7JB3EUKFCHBKLRA.JPG?auth=c7f3458320de9e9073415943cd44bc0fb35c984764de017d641b9a9744b7183f",
-    "url": "https://as.com/futbol/el-dia-que-cambio-la-carrera-de-raphinha-f202612-n/"
-   },
-   {
-    "id": "MARCA-https://www.marca.com/futbol/mercado-fichajes/2026/12/28/6b321d7406320bee026e1b03-directo.html",
-    "publisher": "MARCA",
-    "sport": "Otros",
-    "title": "De Bruyne cambia de equipo, Ilyes, inminente, hay pelea por Diallo...",
-    "summary": "",
-    "date": "Mon, 28 Dec 2026 09:44:06 +0100",
-    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/28/17984474388710.jpeg",
-    "url": "https://www.marca.com/futbol/mercado-fichajes/2026/12/28/6b321d7406320bee026e1b03-directo.html"
-   },
-   {
-    "id": "AS · Fútbol-https://as.com/futbol/internacional/gabri-veiga-acierto-pleno-f202612-n/",
-    "publisher": "AS · Fútbol",
-    "sport": "Fútbol",
-    "title": "Gabri Veiga, acierto pleno",
-    "summary": "El Oporto apostó por el español al pagar 15 millones de euros y firmarle un contrato hasta 2030 con una cláusula de 65 millones de euros.",
-    "date": "Mon, 28 Dec 2026 08:43:58 GMT",
-    "image": "https://img.asmedia.epimg.net/resizer/v2/QJX2LJRPBBGB3ORI7J5XKZVLGE.jpg?auth=82446fb94c81e6aec134a72c38283fb2efed6577aa7ee2b38e6fa33cc669fb6c",
-    "url": "https://as.com/futbol/internacional/gabri-veiga-acierto-pleno-f202612-n/"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/real-madrid/20261228/1004267385/bellingham.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Otros",
-    "title": "\"Intentamos fichar a Bellingham\"",
-    "summary": "<b>Hasan Salihamidzic</b>, de 49 años y que fue director deportivo del <b>Bayern de Múnich</b> hasta del año 2023, desveló en el podcast 'TOMorrow Business' que en su día intentaron fichar al actual jugador del<b> Real Madrid Jude Bellingham</b>, pero que fina",
-    "date": "28 Dec 2026 09:37:42 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/20/6b28528530cd9.jpeg",
-    "url": "https://www.mundodeportivo.com/futbol/real-madrid/20261228/1004267385/bellingham.html"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/elrecomendador/deportes/20261228/1004267362/regalos-para-runners.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Otros",
-    "title": "Regalos para runners: ideas útiles para acertar en Reyes según su nivel y presupuesto",
-    "summary": "Quedan pocos días para <b>Reyes y regalar a un runner </b>puede parecer más difícil de lo que es. Si corre, ya tiene zapatillas, un reloj y una camiseta favorita. Por eso <b>conviene acertar con el nivel de la persona y con tu presupuesto</b>, para no regalar ",
-    "date": "28 Dec 2026 09:34:32 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/28/6b321007577af.jpeg",
-    "url": "https://www.mundodeportivo.com/elrecomendador/deportes/20261228/1004267362/regalos-para-runners.html"
-   },
-   {
-    "id": "Relevo-https://www.relevo.com/ciclismo/isabella-holmgren-entrevista-paula-blasi.html",
-    "publisher": "Relevo",
-    "sport": "Ciclismo",
-    "title": "Isabella Holmgren, la némesis de Paula Blasi en el pelotón femenino: «Es buenísima, la admiro y quiero ganarla»",
-    "summary": "Relevo habla con la ciclista del Lidl-Trek en la concentración de Denia sobre su relación con Blasi, su primer Tour y la llegada de Niewiadoma. The post Isabella Holmgren, la némesis de Paula Blasi en el pelotón femenino: «Es buenísima, la admiro y quiero gana",
-    "date": "Mon, 28 Dec 2026 08:34:09 +0000",
-    "image": "https://www.relevo.com/wp-content/uploads/2026/12/entrevista-isabella-holmgren-rival-paula-blasi.jpg",
-    "url": "https://www.relevo.com/ciclismo/isabella-holmgren-entrevista-paula-blasi.html"
-   },
-   {
-    "id": "AS · Fútbol-https://as.com/futbol/primera/los-retos-de-mbappe-para-2027-f202612-n/",
-    "publisher": "AS · Fútbol",
-    "sport": "Fútbol",
-    "title": "Los retos de Mbappé para 2027",
-    "summary": "La Champions y el Balón de Oro son los dos grandes desafíos del astro francés para el próximo año. También tiene pendiente ganar un gran título con el Madrid.",
-    "date": "Mon, 28 Dec 2026 08:28:51 GMT",
-    "image": "https://img.asmedia.epimg.net/resizer/v2/PVVTJRYXZNP6TBBGZDYK7WMB2I.jpg?auth=2cb208f6caef75cbd6a1386a1ad479edb871213836bd995022e93946b2930702",
-    "url": "https://as.com/futbol/primera/los-retos-de-mbappe-para-2027-f202612-n/"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/elotromundo/gente/20261228/1004267354/espectacular-cambio-fisico-ariana-grande-cantante-protagonista-wicked-galeria-dct.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Otros",
-    "title": "El espectacular cambio físico de Ariana Grande, cantante y protagonista de 'Wicked'",
-    "summary": "Desde que se dio a conocer como Cat Valentine en la serie juvenil de Nickelodeon '<b>Victorious</b>', estrenada en 2010, <b>Ariana Grande</b> ha experimentado una notable transformación física y estilística. La artista estadounidense, que comenzó su carrera en",
-    "date": "28 Dec 2026 09:21:28 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2023/04/11/64353a9eb2202.jpeg",
-    "url": "https://www.mundodeportivo.com/elotromundo/gente/20261228/1004267354/espectacular-cambio-fisico-ariana-grande-cantante-protagonista-wicked-galeria-dct.html"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/fc-barcelona/20261228/1004267376/barca-revalorizado-161-millones-2026.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Otros",
-    "title": "Subidón en el valor de mercado del Barça en 2026",
-    "summary": "El <b>FC Barcelona</b> cierra el <b>2026 </b>como uno de los equipos más en forma del momento y eso también se ha visto reflejado en la <b>cotización de mercado</b> de la plantilla azulgrana. Durante este año, el valor de los jugadores culés ha <b>crecido un t",
-    "date": "28 Dec 2026 09:18:31 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/28/6b321a2b36091.jpeg",
-    "url": "https://www.mundodeportivo.com/futbol/fc-barcelona/20261228/1004267376/barca-revalorizado-161-millones-2026.html"
-   },
-   {
-    "id": "MARCA-https://www.marca.com/atletismo/san-silvestre-vallecana/2026/12/28/klara-lukan-desafia-reinado-marta-garcia-san-silvestre-vallecana.html",
-    "publisher": "MARCA",
-    "sport": "Otros",
-    "title": "Klara Lukan desafía el reinado de Marta García en la San Silvestre Vallecana",
-    "summary": "La plusmarquista europea de 10K será la gran rival de la ganadora de las dos últimas ediciones",
-    "date": "Mon, 28 Dec 2026 09:14:58 +0100",
-    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/27/6b30f10c17f8a.jpeg",
-    "url": "https://www.marca.com/atletismo/san-silvestre-vallecana/2026/12/28/klara-lukan-desafia-reinado-marta-garcia-san-silvestre-vallecana.html"
-   },
-   {
-    "id": "MARCA-https://www.marca.com/baloncesto/nba/2026/12/28/baba-miller-gigante-espanol-2-11-metros-empieza-ganar-terreno-nba.html",
-    "publisher": "MARCA",
-    "sport": "Baloncesto",
-    "title": "Baba Miller, el gigante español de 2,11 metros que empieza a ganar terreno en la NBA",
-    "summary": "El español gana protagonismo en los Clippers, promedia 10 puntos y siete rebotes en sus últimos cinco partidos y firma su primer doble-doble en la competición",
-    "date": "Mon, 28 Dec 2026 09:13:58 +0100",
-    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/27/6b30c54b5f853.jpeg",
-    "url": "https://www.marca.com/baloncesto/nba/2026/12/28/baba-miller-gigante-espanol-2-11-metros-empieza-ganar-terreno-nba.html"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/fichajes/20261228/1004267375/mercado-uefa-no-cierra-4-febrero-requisitos.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Fútbol",
-    "title": "El mercado de la UEFA no cierra hasta el 4 de febrero: los requisitos",
-    "summary": "Además de las fichas de los mercados nacionales de esta primera ventana del 2027, luego están las fechas para la<b> UEFA</b> y sus tres competiciones de clubes: <b>Champions League, Europa y Conference League</b>. En este caso todos los clubes tienen hasta las",
-    "date": "28 Dec 2026 09:13:46 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/files/fp/uploads/2026/10/02/6ac0192bec9ef.r_d.1560-926-0.jpeg",
-    "url": "https://www.mundodeportivo.com/futbol/fichajes/20261228/1004267375/mercado-uefa-no-cierra-4-febrero-requisitos.html"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/tenis/20261228/1004267378/pol-toledo-inicia-nueva-aventura-ruptura-paula-badosa-entrenara-excampeona-roland-garros.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Otros",
-    "title": "Pol Toledo inicia una nueva aventura tras su ruptura con Paula Badosa",
-    "summary": "La temporada 2026 nos dejó <b>la ruptura de Paula Badosa con quien había sido su entrenador en los últimos cuatro años, Pol Toledo</b>. \"A raíz de las últimas noticias, quería aclarar que fui yo quien tomó la decisión de separarme profesionalmente de Pol\" acla",
-    "date": "28 Dec 2026 09:12:15 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/files/fp/uploads/2026/10/14/6acf256fd87fe.r_d.750-1000-0.jpeg",
-    "url": "https://www.mundodeportivo.com/tenis/20261228/1004267378/pol-toledo-inicia-nueva-aventura-ruptura-paula-badosa-entrenara-excampeona-roland-garros.html"
-   },
-   {
-    "id": "Relevo-https://www.relevo.com/futbol/premier-league/ellery-balcombe-portero-brentford-debut.html",
-    "publisher": "Relevo",
-    "sport": "Fútbol",
-    "title": "El secreto del debut más sorprendente de la Premier a los 27 años… tras 19 en el club: “No me acuerdo de la última vez que jugué”",
-    "summary": "Ellery Balcombe, aficionado del Brentford desde niño, encadenó cesiones durante años antes de estrenarse en la Premier League, cuatro semanas después de perder a su padre. The post El secreto del debut más sorprendente de la Premier a los 27 años… tras 19 en e",
-    "date": "Mon, 28 Dec 2026 08:11:31 +0000",
-    "image": "https://www.relevo.com/wp-content/uploads/2026/12/ellery-balcombe-historia-eterno-suplente-brentford.jpg",
-    "url": "https://www.relevo.com/futbol/premier-league/ellery-balcombe-portero-brentford-debut.html"
-   },
-   {
-    "id": "Relevo-https://www.relevo.com/rallies/carlos-sainz-dakar-2027-dani-oliveras-copiloto.html",
-    "publisher": "Relevo",
-    "sport": "Otros",
-    "title": "Carlos Sainz, a por el quinto Dakar con un copiloto nuevo: Dani Oliveras",
-    "summary": "Tras 14 Dakar y cuatro victorias con Lucas Cruz, Sainz busca su quinto Touareg con Dani Oliveras: quién es, cómo se han preparado y qué rivales le esperan. The post Carlos Sainz, a por el quinto Dakar con un copiloto nuevo: Dani Oliveras appeared first on Rele",
-    "date": "Mon, 28 Dec 2026 08:00:52 +0000",
-    "image": "https://www.relevo.com/wp-content/uploads/2026/12/carlos-sainz-dani-oliveras-rally-raid-portugal-2026.jpg",
-    "url": "https://www.relevo.com/rallies/carlos-sainz-dakar-2027-dani-oliveras-copiloto.html"
-   },
-   {
-    "id": "Relevo-https://www.relevo.com/futbol/del-partido-unico-al-final-four-como-cambio-la-supercopa-de-espana.html",
-    "publisher": "Relevo",
-    "sport": "Otros",
-    "title": "La Supercopa, de la ida y vuelta a la Final Four: cómo dejó de ser un torneo español",
-    "summary": "De la Copa Eva Duarte al dinero saudí y la escala en Estambul: las decisiones que convirtieron el torneo en un producto de invierno fuera de casa. The post La Supercopa, de la ida y vuelta a la Final Four: cómo dejó de ser un torneo español appeared first on R",
-    "date": "Mon, 28 Dec 2026 08:00:52 +0000",
-    "image": "https://www.relevo.com/wp-content/uploads/2026/12/trofeo-supercopa-espana-yeda-barcelona-real-madrid.jpg",
-    "url": "https://www.relevo.com/futbol/del-partido-unico-al-final-four-como-cambio-la-supercopa-de-espana.html"
-   },
-   {
-    "id": "MARCA-https://www.marca.com/coches-y-motos/2026/12/28/alonso-expone-museo-joya-joyas-audi-campeon-wrc.html",
-    "publisher": "MARCA",
-    "sport": "Motor",
-    "title": "Alonso expone en su museo la \"joya de las joyas\": un Audi campeón del WRC",
-    "summary": "Además de los coches más destacados en la carrera del piloto de F1, su Museo incorpora, por unos días, una pieza histórica",
-    "date": "Mon, 28 Dec 2026 09:00:16 +0100",
-    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/28/6b32169ecce9b.jpeg",
-    "url": "https://www.marca.com/coches-y-motos/2026/12/28/alonso-expone-museo-joya-joyas-audi-campeon-wrc.html"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/fc-barcelona/20261228/1004267264/tercio-ve-factible-ganar-cuatro-titulos-juego.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Fútbol",
-    "title": "Un tercio ve factible ganar los cuatro títulos en juego",
-    "summary": "El espectacular inicio de temporada del conjunto de<b> Hansi Flick</b> ha provocado una gran euforia entre el aficionado culé, que ve posible ganar el póker de títulos de<b> Liga, Champions League, Copa del Rey y Supercopa de España</b> este curso. Un 38% de l",
-    "date": "28 Dec 2026 09:00:00 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/05/13/6a04d3d5b83e8.jpeg",
-    "url": "https://www.mundodeportivo.com/futbol/fc-barcelona/20261228/1004267264/tercio-ve-factible-ganar-cuatro-titulos-juego.html"
    }
   ],
   "errors": [],
