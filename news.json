@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generatedAt": "2026-12-29T21:57:39.263Z",
+ "generatedAt": "2026-12-29T22:54:29.070Z",
  "home": {
   "sections": [
    {
@@ -8,28 +8,28 @@
     "title": "Málaga y provincia",
     "items": [
      {
-      "title": "Así son los trajes de los Reyes Magos de la Cabalgata de Málaga 2027, que pueden visitarse en la Agrupación de Cofradías",
-      "url": "https://www.diariosur.es/malaga-capital/trajes-reyes-magos-cabalgata-malaga-2027-20261229201348-nt.html",
-      "date": "Tue, 29 Dec 2026 22:42:33 +0100",
+      "title": "«Cualquier paciente es susceptible de operarse con cirugía robótica»",
+      "url": "https://www.diariosur.es/saludesmas/medical/leopoldo-fernandez-paciente-susceptible-operarse-cirugia-robotica-20261229195147-nt.html",
+      "date": "Tue, 29 Dec 2026 23:06:53 +0100",
+      "source": "Álvaro Payo",
+      "image": "https://s2.ppllstatics.com/diariosur/www/multimedia/saludesmas/2026/12/29/foto_sur_1CFX3Fek_wp0scuCDZIw1D5VRd0qP_I-K_1797954874230-kp3G-U401100100416MgH-1200x840@Diario%20Sur.jpg",
+      "description": "«El objetivo es reducir el porcentaje de pacientes insatisfechos con la cirugía de rodilla al mejorar precesión y balance de los ligamentos»"
+     },
+     {
+      "title": "Acelerar la 'operación salida' en el Málaga, igual de determinante que acertar con los fichajes",
+      "url": "https://www.diariosur.es/malagacf/acelerar-operacion-salida-igual-determinante-acertar-fichajes-20261227174021-nt.html",
+      "date": "Tue, 29 Dec 2026 22:47:52 +0100",
+      "source": "Jorge Garrido",
+      "image": "https://s1.ppllstatics.com/diariosur/www/multimedia/malagacf/2026/12/27/foto_sur_1xwD38VIq0Blr3jle3-ShhJrd01HnYWDY_1798365493710-REKgV8DXSDzigPOS8DCBx7O-1200x840@Diario%20Sur.jpg",
+      "description": "Con las 25 fichas ocupadas y la plantilla descompensada, Corona debe generar huecos en el plantel para poder acometer todos los refuerzos que desee realizar, con varios candidatos a salir en enero"
+     },
+     {
+      "title": "Precio de la luz hoy miércoles 30 de diciembre de 2026: ¿A qué hora es más barata?",
+      "url": "https://www.diariosur.es/economia/mibolsillo/precio-luz-miercoles-30-diciembre-2026-mas-barato-20261228000000-nt.html",
+      "date": "Tue, 29 Dec 2026 22:45:59 +0100",
       "source": "SUR",
-      "image": "https://s3.ppllstatics.com/diariosur/www/multimedia/local/2026/12/29/trajes1-kH5G-U401108256185evD-1200x840@Diario%20Sur.jpg",
-      "description": "El modisto Jesús Segado vuelve a diseñar los vestuarios, que permanecerán expuestos hasta el próximo 3 de enero"
-     },
-     {
-      "title": "Investigan el robo en cuatro pisos de un mismo bloque en Nochebuena en Málaga",
-      "url": "https://www.diariosur.es/sucesos/investigan-robo-cuatro-pisos-bloque-nochebuena-malaga-20261229223557-nt.html",
-      "date": "Tue, 29 Dec 2026 22:35:57 +0100",
-      "source": "Irene Quirante",
-      "image": "https://s2.ppllstatics.com/diariosur/www/multimedia/sucesos/2026/12/29/CNPPPPPP_20200322210142-RjSQLVQr-RkLjQZ3CeiZyOL56mDg3JYI-1200x840@Diario%20Sur.jpg",
-      "description": "Los hechos ocurrieron en un edificio de Carretera de Cádiz, donde los ladrones aprovecharon que los moradores habían salido de las casas"
-     },
-     {
-      "title": "Toni Morillas lidera la confluencia de izquierdas en la que se queda fuera Podemos",
-      "url": "https://www.diariosur.es/malaga-capital/toni-morillas-lidera-confluencia-izquierdas-malaga-20261229223526-nt.html",
-      "date": "Tue, 29 Dec 2026 22:35:26 +0100",
-      "source": "Pilar R. Quirós",
-      "image": "https://s1.ppllstatics.com/diariosur/www/multimedia/local/2026/12/29/tonimorillasperdroluisalonso-RXezzPNjAXLQBfzt6nERr1K-1200x840@Diario%20Sur.jpg",
-      "description": "Como pasó en las generales, los morados no han entrado en el acuerdo en el que suman IU, Partido Verde, Iniciativa por el Pueblo Andaluz y Alternativa Republicana. ¿Qué pasa ahora con Con Málaga?"
+      "image": "https://s1.ppllstatics.com/diariosur/www/multimedia/2026/12/28/Precio-de-la-LUZ-1798453354.jpg",
+      "description": "Consulta el precio de la luz por horas hoy miércoles 30 de diciembre de 2026. Ahorra en tu factura sabiendo cuál es la hora más barata y la más cara del día"
      }
     ],
     "sourcesOk": 3,
@@ -104,30 +104,180 @@
    }
   ],
   "partial": false,
-  "savedAt": 1798581459263
+  "savedAt": 1798584869070
  },
  "sports": {
-  "fetchedAt": "2026-12-29T21:57:39.263Z",
+  "fetchedAt": "2026-12-29T22:54:29.070Z",
   "items": [
    {
-    "id": "AS · Fútbol-https://as.com/futbol/internacional/everton-manchester-city-en-directo-premier-league-hoy-en-vivo-f202612-d/",
+    "id": "AS · Fútbol-https://as.com/futbol/videos/resumen-y-goles-del-everton-vs-manchester-city-jornada-18-de-premier-league-f202612-v/",
     "publisher": "AS · Fútbol",
     "sport": "Fútbol",
-    "title": "Everton - Manchester City en directo: Premier League hoy, en vivo",
-    "summary": "Sigue el Everton - Manchester City, en vivo y en directo online hoy, partido correspondiente a la jornada 18 de la Premier League.",
-    "date": "Tue, 29 Dec 2026 21:56:18 GMT",
-    "image": "https://img.asmedia.epimg.net/resizer/v2/C6EATIVLPVJDJGSU244GH747DI.jpg?auth=987050a13a003dd0875975d5ea4bba87449dc0ea7fd399a248c0c0c768a1242b",
-    "url": "https://as.com/futbol/internacional/everton-manchester-city-en-directo-premier-league-hoy-en-vivo-f202612-d/"
+    "title": "Resumen y goles del Everton vs Manchester City, jornada 18 de Premier League",
+    "summary": "Los de Enzo Maresca no encontraron la manera de superar a los locales, que tuvieron ocasiones para llevarse la victoria. Rulli fue decisivo con varias intervenciones, mientras que un remate de Erling Haaland fue despejado sobre la línea de gol.",
+    "date": "Tue, 29 Dec 2026 22:47:42 GMT",
+    "image": "https://vdmedia.as.com/mcv/diarioas/multimedia/20261229/1254100_224015_video_1200.mp4",
+    "url": "https://as.com/futbol/videos/resumen-y-goles-del-everton-vs-manchester-city-jornada-18-de-premier-league-f202612-v/"
    },
    {
-    "id": "AS · Fútbol-https://as.com/futbol/videos/resumen-y-goles-del-tottenham-vs-brighton-jornada-18-de-premier-league-f202612-v/",
+    "id": "MARCA-https://www.marca.com/futbol/2026/12/29/madridista-daniel-havrylyak-nombrado-mvp-laliga-fc-futures-jan-espanyol-pichichi.html",
+    "publisher": "MARCA",
+    "sport": "Otros",
+    "title": "Todos los premios: el madridista Daniel Havrylyak, MVP",
+    "summary": "El espanyolista termina el torneo con seis goles, los mismos de Bagayoko, del PSG, con quien comparte el premio",
+    "date": "Tue, 29 Dec 2026 23:25:06 +0100",
+    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/29/6b342f006f7cb.jpeg",
+    "url": "https://www.marca.com/futbol/2026/12/29/madridista-daniel-havrylyak-nombrado-mvp-laliga-fc-futures-jan-espanyol-pichichi.html"
+   },
+   {
+    "id": "AS · Fútbol-https://as.com/futbol/primera/trent-fue-la-llave-de-thiago-f202612-n/",
     "publisher": "AS · Fútbol",
     "sport": "Fútbol",
-    "title": "Resumen y goles del Tottenham vs Brighton, jornada 18 de Premier League",
-    "summary": "Tottenham y Brighton firmaron tablas (1-1) en un duelo intenso en el que los Spurs se adelantaron por medio de Omar Marmoush, pero los visitantes reaccionaron con un tanto de Kostoulas.",
-    "date": "Tue, 29 Dec 2026 21:38:59 GMT",
-    "image": "",
-    "url": "https://as.com/futbol/videos/resumen-y-goles-del-tottenham-vs-brighton-jornada-18-de-premier-league-f202612-v/"
+    "title": "Trent fue la llave de Thiago",
+    "summary": "A Mourinho le “convence” como centrocampista. Esto es lo que le llevó a dar su brazo a torcer y dejar salir a Thiago. Ha jugado ahí dos veces esta temporada: Inter y Real Ávila.",
+    "date": "Tue, 29 Dec 2026 22:24:35 GMT",
+    "image": "https://img.asmedia.epimg.net/resizer/v2/BXNJVP2USVAP7EVCTTNA2VWA4U.JPG?auth=cfcd988687ab1f42b83808288025c6ab3528dc99e3f227dd3c0f517eec66b0d0",
+    "url": "https://as.com/futbol/primera/trent-fue-la-llave-de-thiago-f202612-n/"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/futbol/barcelona/2026/12/29/regalo-lamine-publico-forma-golaz-video.html",
+    "publisher": "MARCA",
+    "sport": "Otros",
+    "title": "El regalo de Lamine al público en forma de golazo",
+    "summary": "",
+    "date": "Tue, 29 Dec 2026 23:22:03 +0100",
+    "image": "https://www.dailymotion.com/crawler/video/xc9k8qi",
+    "url": "https://www.marca.com/futbol/barcelona/2026/12/29/regalo-lamine-publico-forma-golaz-video.html"
+   },
+   {
+    "id": "AS · Fútbol-https://as.com/futbol/internacional/el-city-se-olvida-de-cerrar-el-ano-f202612-n/",
+    "publisher": "AS · Fútbol",
+    "sport": "Fútbol",
+    "title": "El City se olvida de cerrar el año",
+    "summary": "Un insulso Manchester City cerró 2026 con un empate a nada frente al Everton, en partido que sirvió para que Rulli debutase en la Premier League. Maresca sentó a Donnarumma.",
+    "date": "Tue, 29 Dec 2026 22:16:32 GMT",
+    "image": "https://vdmedia.as.com/mcv/diarioas/multimedia/20261229/1254100_224015_video_1200.mp4",
+    "url": "https://as.com/futbol/internacional/el-city-se-olvida-de-cerrar-el-ano-f202612-n/"
+   },
+   {
+    "id": "AS · Baloncesto-https://as.com/baloncesto/euroliga/dubai-asalta-madrid-f202612-n/",
+    "publisher": "AS · Baloncesto",
+    "sport": "Baloncesto",
+    "title": "Dubái asalta Madrid",
+    "summary": "Rotundo triunfo del Dubái de Pascual en el Movistar Arena frente a un Real Madrid superado desde el inicio. Y la Euroliga se les complica: 10ª derrota en 20 partidos.",
+    "date": "Tue, 29 Dec 2026 22:15:30 GMT",
+    "image": "https://img.asmedia.epimg.net/resizer/v2/NFCPPT2RVZH4HPZ22LLDM4QCSM.jpg?auth=d5b20ab62610d508e4bc355222e98b128bdec26ba56088b8b468af4a836e090a",
+    "url": "https://as.com/baloncesto/euroliga/dubai-asalta-madrid-f202612-n/"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/futbol/real-madrid/2026/12/29/raphinha-obliga-mbappe-remontada-epoca.html",
+    "publisher": "MARCA",
+    "sport": "Otros",
+    "title": "Nunca se había visto tan lejos",
+    "summary": "En busca de su noveno Pichichi consecutivo, el francés nunca se habìa visto tan lejos en los ocho ganados",
+    "date": "Tue, 29 Dec 2026 23:13:44 +0100",
+    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/27/6b3143e29921b.png",
+    "url": "https://www.marca.com/futbol/real-madrid/2026/12/29/raphinha-obliga-mbappe-remontada-epoca.html"
+   },
+   {
+    "id": "AS · Fútbol-https://as.com/futbol/primera/estas-son-las-estrellas-del-futuro-havryluak-jan-bagayoko-alvaro-martinez-f202612-n/",
+    "publisher": "AS · Fútbol",
+    "sport": "Fútbol",
+    "title": "Estas son las estrellas del futuro: Havryluak, Jan, Bagayoko, Carlos Gallardo...",
+    "summary": "El Betis se alzó con el título de campeón de la XXX edición del torneo internacional LaLiga FC Futures y estos han sido los premiados.",
+    "date": "Tue, 29 Dec 2026 22:11:57 GMT",
+    "image": "https://img.asmedia.epimg.net/resizer/v2/ISDXIFJWFZCNJCHC2OVLXLKXTE.jpeg?auth=3bdf66d283355bbfb9aae2a8889468f58b17d1cf6c89c55abe5146e81b795282",
+    "url": "https://as.com/futbol/primera/estas-son-las-estrellas-del-futuro-havryluak-jan-bagayoko-alvaro-martinez-f202612-n/"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/premier-league/20261229/1004268168/manchester-city.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Otros",
+    "title": "0-0: El City, con Donnarumma suplente, tropieza y no logra situarse a un punto del Arsenal",
+    "summary": "El <b>Manchester City</b> de <b>Enzo Maresca</b> saltó este martes al Hill Dickinson Stadium sabiendo que, si ganaba al <b>Everton</b>, se situaba a un solo punto del <b>Arsenal</b> de <b>Mikel Arteta</b>, campeón y líder de la Premier, que visita este miércol",
+    "date": "29 Dec 2026 23:10:43 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/files/fp/uploads/2026/12/29/6b342e904a569.r_d.1253-835-0.jpeg",
+    "url": "https://www.mundodeportivo.com/futbol/premier-league/20261229/1004268168/manchester-city.html"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/baloncesto/euroliga/20261229/1004268171/93-105-valencia-basket-pone-fortin-buesa-despide-2026-top-4.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Baloncesto",
+    "title": "93-105: El Valencia pone fin al fortín del Buesa y despide 2026 en el 'top 4'",
+    "summary": "El Valencia Basket cierra 2026 en la zona noble de la Euroliga. Los de Xavi Albert conquistaron el Buesa Arena (93-105) y, con un balance de 14-6, son terceros a la espera de que termine la jornada, con un puesto entre los cuatro primeros ya asegurado. El triu",
+    "date": "29 Dec 2026 23:09:14 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/29/6b342f5d5ae34.jpeg",
+    "url": "https://www.mundodeportivo.com/baloncesto/euroliga/20261229/1004268171/93-105-valencia-basket-pone-fortin-buesa-despide-2026-top-4.html"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/baloncesto/euroliga/2026/12/29/madrid-perpetra-peor-partido-temporada-barrido-dubai.html",
+    "publisher": "MARCA",
+    "sport": "Otros",
+    "title": "El peor partido para despedir el año",
+    "summary": "Una primera parte nefasta saca a los blancos del choque en el Movistar Arena",
+    "date": "Tue, 29 Dec 2026 23:09:00 +0100",
+    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/29/6b342f5721335.jpeg",
+    "url": "https://www.marca.com/baloncesto/euroliga/2026/12/29/madrid-perpetra-peor-partido-temporada-barrido-dubai.html"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/futbol/premier-league/cronica/2026/12/29/manchester-city-atasca-nuevo.html",
+    "publisher": "MARCA",
+    "sport": "Otros",
+    "title": "El City vuelve a atascarse",
+    "summary": "Si el Arsenal gana el Fulham mañana, la distancia con el City volverá a ser de seis puntos",
+    "date": "Tue, 29 Dec 2026 23:08:18 +0100",
+    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/29/6b342f3bb7044.jpeg",
+    "url": "https://www.marca.com/futbol/premier-league/cronica/2026/12/29/manchester-city-atasca-nuevo.html"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/fc-barcelona/20261229/1004268166/clave-resurgimiento-kounde.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Otros",
+    "title": "La clave del resurgimiento de Koundé",
+    "summary": "<b>Jules Koundé</b> (28 años) está atravesando su mejor momento, algo que ha coincidido con la apuesta de <b>Hansi Flick </b>por resituarle en el lateral derecho como titular tras un inicio de temporada en que lo consideraba más como un defensa central. Esos d",
+    "date": "29 Dec 2026 23:01:12 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/03/6b10ae881d98b.jpeg",
+    "url": "https://www.mundodeportivo.com/futbol/fc-barcelona/20261229/1004268166/clave-resurgimiento-kounde.html"
+   },
+   {
+    "id": "AS · Baloncesto-https://as.com/baloncesto/euroliga/real-madrid-dubai-en-directo-euroliga-202627-hoy-en-vivo-f202612-d/",
+    "publisher": "AS · Baloncesto",
+    "sport": "Baloncesto",
+    "title": "Resumen del Real Madrid - Dubái: Euroliga 2026/27",
+    "summary": "Dos días después de su excelente triunfo en el Clásico, el Real Madrid mostró su peor cara ante el Dubái. Los triples de Llull y la segunda parte de Feliz, de lo poco salvable.",
+    "date": "Tue, 29 Dec 2026 22:00:09 GMT",
+    "image": "https://img.asmedia.epimg.net/resizer/v2/NFCPPT2RVZH4HPZ22LLDM4QCSM.jpg?auth=d5b20ab62610d508e4bc355222e98b128bdec26ba56088b8b468af4a836e090a",
+    "url": "https://as.com/baloncesto/euroliga/real-madrid-dubai-en-directo-euroliga-202627-hoy-en-vivo-f202612-d/"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/baloncesto/euroliga/20261229/1004268164/88-102-paliza-xavi-pascual-dubai-real-madrid.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Otros",
+    "title": "88-102: Paliza de Xavi Pascual al peor Real Madrid del año",
+    "summary": "Hasta no hace tanto, la temporada europea del <b>Real Madrid</b> se salvaba gracias al gran rendimiento que ofrecía el equipo en casa. Ahora, ya no. Primero fue el Panathinaikos, luego el Bayern y este martes, <b>Dubai </b>con un<b> marcador que pudo ser aún p",
+    "date": "29 Dec 2026 22:54:56 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/29/6b34264859015.jpeg",
+    "url": "https://www.mundodeportivo.com/baloncesto/euroliga/20261229/1004268164/88-102-paliza-xavi-pascual-dubai-real-madrid.html"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/20261229/1004268060/leeds.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Fútbol",
+    "title": "0-5: El Leeds sigue sorprendiendo y ya está en posiciones Champions",
+    "summary": "Ni Liverpool, ni Chelsea, ni Aston Villa. El <b>Leeds United</b>, de la mano de <b>Daniel Farke</b>, asaltó este martes la cuarta posición de la Premier League tras golear a domicilio al<b> Hull City</b> (0-5). A falta de que se complete la jornada 18, 'The Wh",
+    "date": "29 Dec 2026 22:40:00 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/29/6b342881da8b0.jpeg",
+    "url": "https://www.mundodeportivo.com/futbol/20261229/1004268060/leeds.html"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/voleibol/20261229/1004268162/2-3-espectacular-remontada-revalidar-titulo-supercopa-femenina.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Otros",
+    "title": "2-3: Espectacular remontada para revalidar el título de la Supercopa femenina",
+    "summary": "El <b>Heidelberg Volkswagen</b> de <b>Las Palmas de Gran Canaria </b>revalidó este martes el título de campeón de la <b>Supercopa Iberdrola femenina </b>de voleibol al derrotar por 2-3 al <b>Fundación Cajasol Andalucía de Dos Hermanas (Sevilla)</b> tras remont",
+    "date": "29 Dec 2026 22:38:58 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/files/fp/uploads/2026/12/29/6b3428390e0cf.r_d.1514-1213-0.jpeg",
+    "url": "https://www.mundodeportivo.com/voleibol/20261229/1004268162/2-3-espectacular-remontada-revalidar-titulo-supercopa-femenina.html"
    },
    {
     "id": "AS · Fútbol-https://as.com/futbol/internacional/chiton-a-de-zerbi-f202612-n/",
@@ -136,7 +286,7 @@
     "title": "Chitón a De Zerbi",
     "summary": "Marmoush se reivindicó marcando tras la rajada de De Zerbi, pero los remates estrellados contra el palo por el egipcio y Pedro Porro impidieron al Tottenhan sumar de tres.",
     "date": "Tue, 29 Dec 2026 21:36:57 GMT",
-    "image": "https://img.asmedia.epimg.net/resizer/v2/YHPBRNEUQZMHLDDCQ5MJW6BM3Q.jpg?auth=32d86bca62e285eb0a0e3bee73b8070133f04735bd49b732543b061ae5203d38",
+    "image": "https://vdmedia.as.com/mcv/diarioas/multimedia/20261229/1254096_220748_video_1200.mp4",
     "url": "https://as.com/futbol/internacional/chiton-a-de-zerbi-f202612-n/"
    },
    {
@@ -150,6 +300,16 @@
     "url": "https://as.com/futbol/internacional/mercado-de-fichajes-en-directo-rumores-altas-y-bajas-de-laliga-premier-serie-a-f202612-d-29/"
    },
    {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/premier-league/20261229/1004268157/brighton-tottenham.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Otros",
+    "title": "1-1: El Tottenham pone contra las cuerdas al Brighton",
+    "summary": "El <b>Tottenham </b>pone fin a 2026 con buenas sensaciones tras los apuros que pasó la pasada temporada para evitar el descenso. Hoy se hizo fuerte en su estadio, donde no pierde desde mediados de octubre, y puso por momentos contra las cuerdas al <b>Brighton<",
+    "date": "29 Dec 2026 22:33:44 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/29/6b34268dc2b55.jpeg",
+    "url": "https://www.mundodeportivo.com/futbol/premier-league/20261229/1004268157/brighton-tottenham.html"
+   },
+   {
     "id": "AS · Baloncesto-https://as.com/videos/euroliga/resumen-del-baskonia-vs-valencia-basket-de-euroliga-f202612-v/",
     "publisher": "AS · Baloncesto",
     "sport": "Baloncesto",
@@ -158,16 +318,6 @@
     "date": "Tue, 29 Dec 2026 21:28:46 GMT",
     "image": "https://img.asmedia.epimg.net/resizer/v2/VGBZNZV3WJPJNKJEDZZSDCLRKQ.jpg?auth=f76108faf021a3a87503273e638ccdd6dd104bf675057db3d453a2e52eb38067",
     "url": "https://as.com/videos/euroliga/resumen-del-baskonia-vs-valencia-basket-de-euroliga-f202612-v/"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/baloncesto/euroliga/20261229/1004267523/baskonia-valencia-basket-directo-euroliga-baloncesto.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Baloncesto",
-    "title": "Baskonia - Valencia Basket, en directo",
-    "summary": "",
-    "date": "29 Dec 2026 22:28:24 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/29/6b342565c30d5.jpeg",
-    "url": "https://www.mundodeportivo.com/baloncesto/euroliga/20261229/1004267523/baskonia-valencia-basket-directo-euroliga-baloncesto.html"
    },
    {
     "id": "MARCA-https://www.marca.com/futbol/liga-portuguesa/2026/12/29/jamas-veras-recibimiento-equip-video.html",
@@ -188,16 +338,6 @@
     "date": "Tue, 29 Dec 2026 22:25:10 +0100",
     "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/29/6b342436a9ddb.jpeg",
     "url": "https://www.marca.com/futbol/premier-league/cronica/2026/12/29/poste-le-niega-gol-pedro-porro-victoria-tottenham.html"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/baloncesto/euroliga/20261229/1004267524/real-madrid-dubai-basketball-directo-euroliga-baloncesto.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Baloncesto",
-    "title": "Real Madrid - Dubai Basketball, en directo",
-    "summary": "",
-    "date": "29 Dec 2026 22:24:34 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/29/6b34264859015.jpeg",
-    "url": "https://www.mundodeportivo.com/baloncesto/euroliga/20261229/1004267524/real-madrid-dubai-basketball-directo-euroliga-baloncesto.html"
    },
    {
     "id": "MARCA-https://www.marca.com/futbol/premier-league/cronica/2026/12/29/leeds-aplasta-hull-cuarto.html",
@@ -313,8 +453,8 @@
     "id": "AS · Fútbol-https://as.com/futbol/internacional/benfica-sporting-cp-en-directo-primeira-liga-hoy-en-vivo-f202612-n/",
     "publisher": "AS · Fútbol",
     "sport": "Fútbol",
-    "title": "Benfica - Sporting CP, en directo: Primeira Liga, hoy en vivo",
-    "summary": "Benfica - Sporting CP, en directo: Primeira Liga, hoy en vivo",
+    "title": "Benfica 3-1 Sporting: goles, resumen y resultado",
+    "summary": "Benfica 3-1 Sporting: goles, resumen y resultado",
     "date": "Tue, 29 Dec 2026 20:35:11 GMT",
     "image": "https://img.asmedia.epimg.net/resizer/v2/VA467FJDFVNFFBWYZYLUKHQLNA.jpg?auth=b6e7b7242fea139f74b0fb20813af1f78b076bb49499ce5a91aca2487cd6063b",
     "url": "https://as.com/futbol/internacional/benfica-sporting-cp-en-directo-primeira-liga-hoy-en-vivo-f202612-n/"
@@ -328,16 +468,6 @@
     "date": "Tue, 29 Dec 2026 21:32:58 +0100",
     "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2024/12/01/674cd0bcd98fb.jpeg",
     "url": "https://www.marca.com/combates-ufc/2026/12/29/socio-jake-paul-mvp-quiere-ngannou-vs-jon-jones.html"
-   },
-   {
-    "id": "AS · Baloncesto-https://as.com/baloncesto/euroliga/real-madrid-dubai-en-directo-euroliga-202627-hoy-en-vivo-f202612-d/",
-    "publisher": "AS · Baloncesto",
-    "sport": "Baloncesto",
-    "title": "Resumen del Real Madrid - Dubái: Euroliga 2026/27",
-    "summary": "Dos días después de su excelente triunfo en el Clásico, el Real Madrid mostró su peor cara ante el Dubái. Los triples de Llull y la segunda parte de Feliz, de lo poco salvable.",
-    "date": "Tue, 29 Dec 2026 20:18:05 GMT",
-    "image": "https://img.asmedia.epimg.net/resizer/v2/NFCPPT2RVZH4HPZ22LLDM4QCSM.jpg?auth=d5b20ab62610d508e4bc355222e98b128bdec26ba56088b8b468af4a836e090a",
-    "url": "https://as.com/baloncesto/euroliga/real-madrid-dubai-en-directo-euroliga-202627-hoy-en-vivo-f202612-d/"
    },
    {
     "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/betis/20261229/1004268066/0-2-betis-pasa-encima-real-madrid-proclama-campeon-futures.html",
@@ -408,16 +538,6 @@
     "date": "Tue, 29 Dec 2026 20:47:09 +0100",
     "image": "https://www.dailymotion.com/crawler/video/xc9j56m",
     "url": "https://www.marca.com/otros-deportes/2026/12/29/increible-descalificacion-chen-lin-china-video.html"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/premier-league/20261229/1004268010/everton-manchester-city-directo-premier-league-futbol.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Otros",
-    "title": "Everton - Manchester City, en directo",
-    "summary": "",
-    "date": "29 Dec 2026 20:46:21 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/29/6b341dac75d1d.jpeg",
-    "url": "https://www.mundodeportivo.com/futbol/premier-league/20261229/1004268010/everton-manchester-city-directo-premier-league-futbol.html"
    },
    {
     "id": "MARCA-https://www.marca.com/futbol/2026/12/29/comentado-gesto-cristiano-vitinha-globe-soccer-awards-video.html",
@@ -600,16 +720,6 @@
     "url": "https://www.mundodeportivo.com/actualidad/20261229/1004268042/carlos-hostelero-no-problemas-personal-no-puedes-pedir-trabajador-haga-sacrificios-propietario-no-le-pediria-trabajador-trabajara-fiebre-dct.html"
    },
    {
-    "id": "MARCA-https://www.marca.com/baloncesto/euroliga/2026/12/29/02-0203-20261229-6210-15331-directo.html",
-    "publisher": "MARCA",
-    "sport": "Baloncesto",
-    "title": "El peor partido para despedir el año",
-    "summary": "Sigue en vivo y en directo el Real Madrid - Dubai de la Euroliga con todas las estadísticas del partido",
-    "date": "Tue, 29 Dec 2026 19:54:55 +0100",
-    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/29/6b3427e8a7f13.jpeg",
-    "url": "https://www.marca.com/baloncesto/euroliga/2026/12/29/02-0203-20261229-6210-15331-directo.html"
-   },
-   {
     "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/valencia/20261229/1004268038/sergi-canos-futbolista-fallecer-mi-madre-deje-feliz-pasamos-momentos-jodidos-pasar-semana-20-euros-perdida-pilar-sostiene-mi-vida-fuera-reventado-martillazos-cojo-valencia-me-salvo.html",
     "publisher": "Mundo Deportivo",
     "sport": "Otros",
@@ -628,16 +738,6 @@
     "date": "Tue, 29 Dec 2026 18:45:12 GMT",
     "image": "https://img.asmedia.epimg.net/resizer/v2/Z4PH4K5X4FBCJOIQUNPNVA6FGU.jpg?auth=333ee82a62dc2778f2dca18744b3eab8a4b38e970d496d95c56c39584647c64d",
     "url": "https://as.com/futbol/internacional/el-nuevo-acuerdo-de-hermoso-con-la-roma-f202612-n/"
-   },
-   {
-    "id": "MARCA-https://www.marca.com/futbol/premier-league/2026/12/29/01-0106-20261229-11-43-directo.html",
-    "publisher": "MARCA",
-    "sport": "Otros",
-    "title": "Rulli y el larguero salvan al City",
-    "summary": "",
-    "date": "Tue, 29 Dec 2026 19:45:00 +0100",
-    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/29/6b3423ba63070.jpeg",
-    "url": "https://www.marca.com/futbol/premier-league/2026/12/29/01-0106-20261229-11-43-directo.html"
    },
    {
     "id": "AS · Fútbol-https://as.com/futbol/internacional/andre-por-kevin-de-bruyne-f202612-n/",
@@ -800,16 +900,6 @@
     "url": "https://as.com/tenis/mas_tenis/alcaraz-zverev-horario-canal-tv-donde-y-como-ver-el-six-kings-slam-f202612-n/"
    },
    {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/premier-league/20261229/1004268000/fofana.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Fútbol",
-    "title": "Fofana da el paso que le pidió Xabi Alonso: \"Fue un error guardar silencio\"",
-    "summary": "<b>Wesley Fofana </b>ha pedido disculpas a los aficionados del<b> Chelsea</b> tras<a href=\"https://www.mundodeportivo.com/futbol/premier-league/20261127/1004256045/xabi-alonso-da-toque-jugador-polemica-entrevista.html\"> las críticas recibidas por una entrevist",
-    "date": "29 Dec 2026 18:24:45 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/11/27/6b08bba6e5092.jpeg",
-    "url": "https://www.mundodeportivo.com/futbol/premier-league/20261229/1004268000/fofana.html"
-   },
-   {
     "id": "Mundo Deportivo-https://www.mundodeportivo.com/balonmano/20261229/1004268013/ademar-leon-contrata-tecnico-seleccionador-tres-oros-consecutivos.html",
     "publisher": "Mundo Deportivo",
     "sport": "Otros",
@@ -884,7 +974,7 @@
     "publisher": "Mundo Deportivo",
     "sport": "Fútbol",
     "title": "Los culés están felices por la continuidad de Balde y piden la Champions y a Haaland",
-    "summary": "Los aficionados del <b>FC Barcelona</b> no pudieron salir más contentos este martes del Estadi Johan Cruyff. El sol, la temperatura y el horario acompañaron la feliz velada en la que el equipo dirigido por Hansi Flick pudo acercarse como nunca a sus seguidores",
+    "summary": "Los aficionados del <a href=\"https://www.mundodeportivo.com/futbol/fc-barcelona/20261229/1004268166/clave-resurgimiento-kounde.html\"><b>FC Barcelona</b> </a>no pudieron salir más contentos este martes del Estadi Johan Cruyff. El sol, la temperatura y el horari",
     "date": "29 Dec 2026 18:12:00 +0100",
     "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/29/6b33eed1c40a8.jpeg",
     "url": "https://www.mundodeportivo.com/futbol/fc-barcelona/20261229/1004268003/cules-felices-continuidad-balde-piden-champions-haaland.html"
@@ -1018,96 +1108,6 @@
     "date": "Tue, 29 Dec 2026 16:21:41 GMT",
     "image": "https://vdmedia.as.com/mcv/diarioas/multimedia/20261229/1254027_170837_video_1200.mp4",
     "url": "https://as.com/futbol/primera/castro-de-celebrar-el-titulo-del-betis-en-orlando-por-la-tele-a-jugar-esta-final-f202612-n/"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/elotromundo/television/20261229/1004267965/netflix-recupera-serie-convierte-exito-top-5-espana-semana-tvp-dct.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Otros",
-    "title": "Netflix recupera esta serie y se convierte en todo un éxito: Top 5 en España en menos de una semana",
-    "summary": "A pesar de que todas las plataformas de 'streaming' cuentan con <b>producciones propias</b>, también incorporan a sus catálogos títulos que pueden funcionar. Todas lo hacen y, en muchas ocasiones, funciona con creces. Esto es precisamente lo que le ha ocurrido",
-    "date": "29 Dec 2026 17:13:42 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/29/6b33d56eb1e2b.jpeg",
-    "url": "https://www.mundodeportivo.com/elotromundo/television/20261229/1004267965/netflix-recupera-serie-convierte-exito-top-5-espana-semana-tvp-dct.html"
-   },
-   {
-    "id": "AS · Baloncesto-https://as.com/baloncesto/euroliga/resultados-euroliga-jornada-20-horarios-tv-partidos-y-clasificacion-f202612-n/",
-    "publisher": "AS · Baloncesto",
-    "sport": "Baloncesto",
-    "title": "Resultados Euroliga, jornada 20: horarios, TV, partidos y clasificación",
-    "summary": "Euroliga 2026-27: resultados de los partidos y clasificación de la temporada en su jornada 20. Real Madrid, Barcelona, Baskonia, Valencia Basket…",
-    "date": "Tue, 29 Dec 2026 16:02:36 GMT",
-    "image": "https://img.asmedia.epimg.net/resizer/v2/4FUQNRFTUJB4BCG64N6ZXVBH7Y.png?auth=0021f51acf093e8020b6547d6a7f72edb0096c0553ad86d7ad72fc01eec92c98",
-    "url": "https://as.com/baloncesto/euroliga/resultados-euroliga-jornada-20-horarios-tv-partidos-y-clasificacion-f202612-n/"
-   },
-   {
-    "id": "MARCA-https://www.marca.com/co/2026/12/29/emotivo-video-esposa-julian-quinones-bailando-vals-boda-morir.html",
-    "publisher": "MARCA",
-    "sport": "Fútbol",
-    "title": "El emotivo video de la esposa de Julián Quiñones bailando el vals de su boda antes de morir",
-    "summary": "El último baile que conmueve al fútbol: así fue el vals de boda de la esposa de Julián Quiñones",
-    "date": "Tue, 29 Dec 2026 16:59:52 +0100",
-    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/29/6b33d7d263269.jpeg",
-    "url": "https://www.marca.com/co/2026/12/29/emotivo-video-esposa-julian-quinones-bailando-vals-boda-morir.html"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/ciclismo/20261229/1004267973/victoria-imperial-tibor-grosso-sobre-barro-copa-mundo-besancon.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Otros",
-    "title": "Victoria imperial de Tibor del Grosso sobre el barro de la Copa del Mundo de Besançon",
-    "summary": "En una carrera que se saltaban las dos grandes estrellas, el <b>belga Wout Van Aert y el neerlandés Mathieu Van der Poel</b>, <b>Tibor del Grosso </b>no ha tenido rival.",
-    "date": "29 Dec 2026 16:59:46 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/29/6b33d77a18d50.png",
-    "url": "https://www.mundodeportivo.com/ciclismo/20261229/1004267973/victoria-imperial-tibor-grosso-sobre-barro-copa-mundo-besancon.html"
-   },
-   {
-    "id": "MARCA-https://www.marca.com/motor/motogp/2026/12/29/lorenzo-atiza-vez-rossi-deja-sorprenderme-reaccion.html",
-    "publisher": "MARCA",
-    "sport": "Motor",
-    "title": "Lorenzo atiza otra vez a Rossi: \"No deja de sorprenderme su reacción\"",
-    "summary": "El pentacampeón insiste en que aglutinó más méritos que nadie para lograr el título de MotoGP en 2015",
-    "date": "Tue, 29 Dec 2026 16:52:38 +0100",
-    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/29/6b33d0ae3ce64.jpeg",
-    "url": "https://www.marca.com/motor/motogp/2026/12/29/lorenzo-atiza-vez-rossi-deja-sorprenderme-reaccion.html"
-   },
-   {
-    "id": "MARCA-https://www.marca.com/futbol/liga-italiana/2026/12/29/cagliari-aparta-yerry-mina-pone-mercado-agente-estalla.html",
-    "publisher": "MARCA",
-    "sport": "Otros",
-    "title": "El Cagliari aparta a Yerry Mina, lo pone en el mercado... y su agente estalla",
-    "summary": "El central era uno de los capitanes del equipo sardo y acumulaba varias temporadas a un buen nivel en Italia",
-    "date": "Tue, 29 Dec 2026 16:50:31 +0100",
-    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/29/6b33d572a9f23.jpeg",
-    "url": "https://www.marca.com/futbol/liga-italiana/2026/12/29/cagliari-aparta-yerry-mina-pone-mercado-agente-estalla.html"
-   },
-   {
-    "id": "MARCA-https://www.marca.com/co/2026/12/29/julian-quinones-cerro-instagram-muerte-esposa-ana-gabriela-amato.html",
-    "publisher": "MARCA",
-    "sport": "Fútbol",
-    "title": "Julián Quiñones cerró su Instagram tras la muerte de su esposa, Ana Gabriela Amato",
-    "summary": "Julián Quiñones cierra su Instagram tras la muerte de su esposa Ana Gabriela: luto, hermetismo y solidaridad en el fútbol",
-    "date": "Tue, 29 Dec 2026 16:49:51 +0100",
-    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/29/6b33d5ae2d8bc.jpeg",
-    "url": "https://www.marca.com/co/2026/12/29/julian-quinones-cerro-instagram-muerte-esposa-ana-gabriela-amato.html"
-   },
-   {
-    "id": "AS · Fútbol-https://as.com/futbol/segunda/javi-villar-a-un-paso-del-fortuna-f202612-n/",
-    "publisher": "AS · Fútbol",
-    "sport": "Fútbol",
-    "title": "Javi Villar, a un paso del Fortuna",
-    "summary": "El Celta tiene un acuerdo con el jugador, pero antes deberá rescindir su contrato con el Albacete. Llegaría para reforzar el centro del campo y la defensa",
-    "date": "Tue, 29 Dec 2026 15:48:47 GMT",
-    "image": "https://img.asmedia.epimg.net/resizer/v2/DFVZM5GJVA6IJPALNVZVORVFFU.jpg?auth=0b4de5d8fb1ed380138f6594b1729a48611d4bafdbedef9793749503ee46e811",
-    "url": "https://as.com/futbol/segunda/javi-villar-a-un-paso-del-fortuna-f202612-n/"
-   },
-   {
-    "id": "MARCA-https://www.marca.com/motor/formula1/2026/12/29/directores-equipo-siguen-eligiendo-alonso-10-mejores-pilotos-2026.html",
-    "publisher": "MARCA",
-    "sport": "Otros",
-    "title": "El ránking de los directores de equipo: Alonso, 'top ten' de nuevo",
-    "summary": "El asturiano estaría incluso por delante de Leclerc",
-    "date": "Tue, 29 Dec 2026 16:46:33 +0100",
-    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/29/6b33d47b36ee1.jpeg",
-    "url": "https://www.marca.com/motor/formula1/2026/12/29/directores-equipo-siguen-eligiendo-alonso-10-mejores-pilotos-2026.html"
    }
   ],
   "errors": [],
