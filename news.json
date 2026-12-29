@@ -1,12 +1,20 @@
 {
  "version": 1,
- "generatedAt": "2026-12-28T23:56:41.853Z",
+ "generatedAt": "2026-12-29T02:08:54.207Z",
  "home": {
   "sections": [
    {
     "key": "malaga",
     "title": "Málaga y provincia",
     "items": [
+     {
+      "title": "Dos muertos en un accidente de tráfico en la A-357, entre Cártama y el Parque Tecnológico",
+      "url": "https://www.malagahoy.es/malaga/muertos-accidente-357-cartama-parque-tecnologico-malaga_0_2008836453.html",
+      "date": "Tue, 29 Dec 2026 01:15:00 +0100",
+      "source": "Málaga Hoy",
+      "image": "https://static.grupojoly.com/clip/4ad8c412-ad6e-4ca7-a4a3-de2a1ba78e72_source-aspect-ratio_default_0.jpg",
+      "description": "Es el segundo siniestro con víctimas mortales en los últimos cinco días en la misma autovía Un coche arde en la A-7 en El Higuerón y provoca siete kilómetros de retenciones"
+     },
      {
       "title": "David versus Goliat: así es la desigual confrontación militar entre EE UU y Cuba",
       "url": "https://www.diariosur.es/internacional/america-latina/david-versus-goliat-desigual-confrontacion-militar-cuba-20261228001431-ntrc.html",
@@ -22,14 +30,6 @@
       "source": "Sergio García",
       "image": "https://s2.ppllstatics.com/rc/www/multimedia/internacional/2026/12/29/cuba-havana_20261228194149-RyQkZXzi9ldcV1QCUVox5rI-1200x840@RC.jpg",
       "description": "¿Patria o muerte? El ataque nocturno saca a la luz dos Cubas, la que repudia el castrismo y la que culpa al bloqueo de todos sus males"
-     },
-     {
-      "title": "Transparencia blinda el secreto de La Mareta: da por bueno que Moncloa no sabe a quién se llevó Sánchez de veraneo",
-      "url": "https://www.diariosur.es/nacional/transparencia-blinda-secreto-mareta-bueno-moncloa-sabe-20261229001027-ntrc.html",
-      "date": "Tue, 29 Dec 2026 00:12:28 +0100",
-      "source": "Melchor Sáiz-Pardo",
-      "image": "https://s2.ppllstatics.com/rc/www/multimedia/nacional/2026/12/29/mareta-Rsw9DmMcznnE9TLLFRrRJhJ-1200x840@RC.jpeg",
-      "description": "El organismo acepta que Presidencia desconoce qué familiares y amigos se alojaron en la residencia oficial de Lanzarote y admite que carece de medios para comprobar si le dice la verdad"
      }
     ],
     "sourcesOk": 3,
@@ -41,28 +41,28 @@
     "title": "Andalucía",
     "items": [
      {
+      "title": "Andalucía, Castilla-La Mancha, Comunidad Valenciana y Murcia, más de dos décadas infrafinanciadas - ABC",
+      "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxQSjV5UGZCalZQN3VRZkY0V0FxVS16Qkk3SnB0eFlFWXRUa0sxbjZleUlxX0tFeDBrWmstRmQwSVIwQ09YSkVMdkhZa0xQMy1YM1hMME1rQUZEamFhVjl2MDM4eElEbEwwYjk0bG1QbDBKOUNkQ3doa0RkYVlGUWR1QkszQU91ckNac2tDSDRRLXJZOGp0c2s5Qll0UGFJTzlVRnc2TnRvUHJoZW5lTUI40gG0AUFVX3lxTE5MOHkzeDEydERBRk92c2tIQmxwS25zS3V6bzlhQTFVTXYzdXY4aVFnc0RFY0tiZDNVSWt2b096clBmXzlyeE9samxMeV9jdC1XVHhMWk1hVGRsbTAyZFFNVklTNlRNanVrdTlfa202aTZOYlNNbDBxWFUxOEtGWFBLcEx3b3RBSU9FMURtaWpOakpFUG9adi1lX1hIYXlhandmSFY0SHo0WElMb1BWVTNaQVl0ZA?oc=5",
+      "date": "Tue, 29 Dec 2026 00:33:54 GMT",
+      "source": "ABC",
+      "image": "",
+      "description": "<a href=\"https://news.google.com/rss/articles/CBMirwFBVV95cUxQSjV5UGZCalZQN3VRZkY0V0FxVS16Qkk3SnB0eFlFWXRUa0sxbjZleUlxX0tFeDBrWmstRmQwSVIwQ09YSkVMdkhZa0xQMy1YM1hMME1rQUZEamFhVjl2MDM4eElEbEwwYjk0bG1QbDBKOUNkQ3doa0RkYVlGUWR1QkszQU91ckNac2tDSDRRLXJZOGp0c2s5Qll0UG"
+     },
+     {
+      "title": "La Junta de Andalucía licita por 4,8 millones de euros las obras para finalizar las 38 viviendas protegidas de Utrera - www.utreraweb.com",
+      "url": "https://news.google.com/rss/articles/CBMiiwJBVV95cUxQT1llR3k2OEc3Z1RIUXJUQV9vU0NJY3dIYzI2bHY1LWs2cF94el9nazNfbkYtYXNFckY0aGtGLTVLbktGS3QwS0o2cTV2YWtTTFBZUVFSMEVzWkZuWVlkVjNLdzR6eGtsbkRDZGQ1SnZFWE9oTTRWNnhjUV9oQzRFNWpyUnRTZTVhV1k4Yms0cmpNZGE3SkdWQVFzWlVhVm9PaU5ycHExMDExSGdZWDU5U3ItcTI4NG1uQTM5V2dxdnJLa2Nsa0lzemlHY0tScG9vT3dqRl9TelVxSVFtSGI5Y0NMYjExRmNIdVo2S200c3kyQ1BiZnlUdjlyelJBaWljeDFqVWVHc3JMNEk?oc=5",
+      "date": "Tue, 29 Dec 2026 00:11:56 GMT",
+      "source": "www.utreraweb.com",
+      "image": "",
+      "description": "<a href=\"https://news.google.com/rss/articles/CBMiiwJBVV95cUxQT1llR3k2OEc3Z1RIUXJUQV9vU0NJY3dIYzI2bHY1LWs2cF94el9nazNfbkYtYXNFckY0aGtGLTVLbktGS3QwS0o2cTV2YWtTTFBZUVFSMEVzWkZuWVlkVjNLdzR6eGtsbkRDZGQ1SnZFWE9oTTRWNnhjUV9oQzRFNWpyUnRTZTVhV1k4Yms0cmpNZGE3SkdWQVFzWl"
+     },
+     {
       "title": "La salida en diferido de Montero tensiona al PSOE andaluz y amenaza con quebrar, otra vez, la unidad interna - El Mundo",
       "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTE8teUJYcWN5dFJHNXlxcjBZbWJFci1OQmxHNlNtY2FOXzllVUFCZDJBV1VzUXluaUVQN3FnN1dOLU5sMXNtVDM3alBYWlN4bTBKWHQzQ1Q2U1k5dWZ1bmtfNkhZdlNGVFpaN09zdUd3TGxnSUxiYVhXN2oxNklvUdIBfkFVX3lxTE5zdklfX01zUC1wM3VQMGlIT2pIZGRpQWpqVHNLb2tKZl82X2Y5V0NnZG5XLW1jYUYyVTdGNHlRY19RdUNORnY2TVVDbzJBdTBTU2xoeV9KVWJ3a0ctaTZlQUNmTkZSMHNGZE95aEw2aG5oQnZOVmNLRWFwU0ZBUQ?oc=5",
       "date": "Mon, 28 Dec 2026 23:01:00 GMT",
       "source": "El Mundo",
       "image": "",
       "description": "<a href=\"https://news.google.com/rss/articles/CBMifkFVX3lxTE8teUJYcWN5dFJHNXlxcjBZbWJFci1OQmxHNlNtY2FOXzllVUFCZDJBV1VzUXluaUVQN3FnN1dOLU5sMXNtVDM3alBYWlN4bTBKWHQzQ1Q2U1k5dWZ1bmtfNkhZdlNGVFpaN09zdUd3TGxnSUxiYVhXN2oxNklvUdIBfkFVX3lxTE5zdklfX01zUC1wM3VQMGlIT2pIZG"
-     },
-     {
-      "title": "Cientos de personas se manifiestan en Andalucía contra el ataque de Estados Unidos a Cuba - 101TV",
-      "url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxOSEp4d182Z2RLNzZxSFUwQ2l3S0ZIcHFuWTBQUlZtR3p5czN3bjFINGpwQjZSUTUtTGxVMHR1QU1IZnFtY1RoaU9WU2lMamNDU1ljbmVGSVdVdVBfaWl2djJjemJEY2hjS0w0bjJ4eFpXUm9aNmptQmdsUXMyVTkwNjNMcGlnWDZSeV9XY2JHSTVQS0ozbVpYd3dlT1pNWjd0TkZ4ckZMMHA2RUJaUE5JOElPR1hZbEwyTFZEb3ln?oc=5",
-      "date": "Mon, 28 Dec 2026 21:55:00 GMT",
-      "source": "101TV",
-      "image": "",
-      "description": "<a href=\"https://news.google.com/rss/articles/CBMivgFBVV95cUxOSEp4d182Z2RLNzZxSFUwQ2l3S0ZIcHFuWTBQUlZtR3p5czN3bjFINGpwQjZSUTUtTGxVMHR1QU1IZnFtY1RoaU9WU2lMamNDU1ljbmVGSVdVdVBfaWl2djJjemJEY2hjS0w0bjJ4eFpXUm9aNmptQmdsUXMyVTkwNjNMcGlnWDZSeV9XY2JHSTVQS0ozbVpYd3dlT1"
-     },
-     {
-      "title": "La Embajada y el Consulado de España en La Habana reanudan este martes los servicios de atención al público",
-      "url": "https://www.europapress.es/nacional/noticia-embajada-consulado-espana-habana-reanudan-martes-servicios-atencion-publico-20261228221836.html",
-      "date": "Mon, 28 Dec 2026 21:18:36 GMT",
-      "source": "Europa Press",
-      "image": "https://img.europapress.es/fotoweb/fotonoticia_20261228221836_120.jpg",
-      "description": "La Embajada y el Consulado General de España en La Habana han informado que reanudarán este martes los servicios de atención al público tras el ataque de Estados Unidos contra una instalación en el puerto de la capital de Cuba."
      }
     ],
     "sourcesOk": 2,
@@ -74,28 +74,28 @@
     "title": "España",
     "items": [
      {
+      "title": "La UE evita condenar el ataque de EEUU a Cuba en un comunicado sin la firma de Eslovaquia",
+      "url": "https://www.europapress.es/internacional/noticia-ue-evita-condenar-ataque-eeuu-cuba-comunicado-firma-eslovaquia-20261229013711.html",
+      "date": "Tue, 29 Dec 2026 00:37:11 GMT",
+      "source": "Europa Press",
+      "image": "https://img.europapress.es/fotoweb/fotonoticia_20261229013711_120.jpg",
+      "description": "Los Veintiséis piden \"máxima contención\" y respeto al Derecho Internacional, al tiempo que reclaman la liberación de todos los presos políticos en la isla"
+     },
+     {
+      "title": "España, en el epicentro de la factura climática mundial",
+      "url": "https://www.eldiario.es/sociedad/espana-epicentro-factura-climatica-mundial_1_13762441.html",
+      "date": "Tue, 29 Dec 2026 00:01:34 +0000",
+      "source": "Raúl Rejón",
+      "image": "https://static.eldiario.es/clip/2827205a-0836-4874-b2cd-fb6b4ffc7f16_16-9-discover-aspect-ratio_default_0.jpg",
+      "description": "El tren de borrascas del invierno y los incendios forestales son dos de los fenómenos extremos más costosos de 2026, con unas pérdidas de más de 7.000 millones de euros De criticar las soluciones a gestionar la “amenaza económica”: PP y Vox frente al agujero m"
+     },
+     {
       "title": "El Consejo de Seguridad se reúne este martes en sesión de emergencia tras el bombardeo de EEUU sobre Cuba",
       "url": "https://www.europapress.es/internacional/noticia-consejo-seguridad-reune-martes-sesion-emergencia-bombardeo-eeuu-cuba-20261228221139.html",
       "date": "Mon, 28 Dec 2026 21:11:39 GMT",
       "source": "Europa Press",
       "image": "https://img.europapress.es/fotoweb/fotonoticia_20261228221139_120.jpg",
       "description": "El Consejo de Seguridad de la ONU se reunirá este martes a las 10.00 horas (16.00, hora peninsular española) para tratar en sesión de emergencia el bombardeo de la pasada noche de aviones de combate estadounidenses sobre el puerto de La Habana que según la ver"
-     },
-     {
-      "title": "Muere a los 92 años el empresario textil Enric Pantaleoni, histórico presidente de Amics de la Rambla",
-      "url": "https://www.eldiario.es/catalunya/muere-92-anos-empresario-textil-enric-pantaleoni-historico-presidente-amics-rambla_1_13763161.html",
-      "date": "Mon, 28 Dec 2026 20:06:20 +0000",
-      "source": "ACN",
-      "image": "https://static.eldiario.es/clip/a5db0a07-7ffd-4eae-9dd7-1620b729cecd_16-9-discover-aspect-ratio_default_0_x656y212.jpg",
-      "description": "Referente del comercio en Ciutat Vella, dirigió la Sastrería Modelo y recibió la Medalla de Honor de Barcelona en 2004 El empresario textil, comerciante e hist&oacute;rico presidente de Amics de la Rambla, Enric Pantaleoni i Andreu, ha muerto este lunes a los "
-     },
-     {
-      "title": "Díaz-Canel denuncia un \"genocidio\" contra Cuba y encabeza una multitudinaria protesta en La Habana",
-      "url": "https://www.europapress.es/internacional/noticia-diaz-canel-denuncia-genocidio-contra-pueblo-cubano-encabeza-multitudinaria-protesta-habana-20261228210345.html",
-      "date": "Mon, 28 Dec 2026 20:03:45 GMT",
-      "source": "Europa Press",
-      "image": "https://img.europapress.es/fotoweb/fotonoticia_20261228210345_120.jpg",
-      "description": "El presidente de Cuba, Miguel Díaz-Canel, ha denunciado el \"genocidio\" del pueblo cubano del que responsabiliza a Estados Unidos por el bombardeo de la pasada madrugada contra el puerto de La Habana, basado en una \"falacia construida\" para \"amenazar y agredir "
      }
     ],
     "sourcesOk": 3,
@@ -104,11 +104,21 @@
    }
   ],
   "partial": false,
-  "savedAt": 1798502201853
+  "savedAt": 1798510134207
  },
  "sports": {
-  "fetchedAt": "2026-12-28T23:56:41.853Z",
+  "fetchedAt": "2026-12-29T02:08:54.207Z",
   "items": [
+   {
+    "id": "MARCA-https://www.marca.com/futbol/album/2026/12/29/portadas-dia.html",
+    "publisher": "MARCA",
+    "sport": "Otros",
+    "title": "La foto del millón de goles",
+    "summary": "Así vienen los periódicos deportivos de este martes 29 de diciembre de 2026.",
+    "date": "Tue, 29 Dec 2026 01:27:15 +0100",
+    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/29/6b32fdcc0975e.jpeg",
+    "url": "https://www.marca.com/futbol/album/2026/12/29/portadas-dia.html"
+   },
    {
     "id": "MARCA-https://www.marca.com/futbol/liga-arabia-saudi/2026/12/29/muere-mujer-julian-quinones.html",
     "publisher": "MARCA",
@@ -118,6 +128,16 @@
     "date": "Tue, 29 Dec 2026 00:21:18 +0100",
     "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/29/6b32ed67d90f1.jpeg",
     "url": "https://www.marca.com/futbol/liga-arabia-saudi/2026/12/29/muere-mujer-julian-quinones.html"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/fc-barcelona/20261229/1004267696/gran-impacto-inocentada-md-sobre-vinicius.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Otros",
+    "title": "Gran impacto de la inocentada de MD sobre Vinicius",
+    "summary": "<b>Mundo Deportivo</b> volvió a dibujar una sonrisa durante todo el día de ayer en sus lectores tanto del diario como de su web. Y es que, siguiendo fieles a la histórica tradición de la broma en el día de los <b>Santos Inocentes</b>, publicamos una noticia ta",
+    "date": "29 Dec 2026 00:05:00 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/24/6b2d5047bb7aa.jpeg",
+    "url": "https://www.mundodeportivo.com/futbol/fc-barcelona/20261229/1004267696/gran-impacto-inocentada-md-sobre-vinicius.html"
    },
    {
     "id": "Mundo Deportivo-https://www.mundodeportivo.com/elotromundo/television/20261228/1004267702/maria-patino-periodista-mi-padre-militar-tenia-nomina-he-sido-autonoma-anos-sabia-trabajaba-me-daban-billete-ave-me-decia-como-te-puedes-organizar-dct.html",
@@ -133,7 +153,7 @@
     "id": "MARCA-https://www.marca.com/futbol/liga-portuguesa/cronica/2026/12/28/spanish-oporto-sigue-brillando-gol-samu-borja-sainz-doblete-asistencias-gabri-veiga.html",
     "publisher": "MARCA",
     "sport": "Otros",
-    "title": "El 'spanish Oporto' sigue brillando: goles de Samu y Borja Sainz y doblete de asistencias de Gabri Veiga",
+    "title": "El 'spanish Oporto' sigue a toda máquina",
     "summary": "Son líderes en solitario en Portugal",
     "date": "Mon, 28 Dec 2026 23:38:17 +0100",
     "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/28/6b32e1cfc922a.jpeg",
@@ -153,7 +173,7 @@
     "id": "MARCA-https://www.marca.com/futbol/mundial/2026/12/28/batalla-final-mundial-2030-1-703-asientos-bernabeu-techo-camp-nou-gigante-marruecos.html",
     "publisher": "MARCA",
     "sport": "Fútbol",
-    "title": "La batalla por la final: 1.703 asientos, un techo gigantesco y un coloso de 115.000",
+    "title": "1.703 asientos, un techo gigantesco y un coloso de 115.000",
     "summary": "Los tres aspirantes obtuvieron la misma nota (4,3 sobre 5) en la evaluación de la FIFA, pero afrontan dificultades muy diferentes para albergar el partido más importante del fútbol mundial",
     "date": "Mon, 28 Dec 2026 23:29:45 +0100",
     "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/27/6b30ef4eba4a8.png",
@@ -373,7 +393,7 @@
     "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/20261228/1004267670/1-2-1-1-crueldad-penaltis-lleva-delante-espanyol.html",
     "publisher": "Mundo Deportivo",
     "sport": "Otros",
-    "title": "1(2)-1(1): La crueldad de los penaltis se lleva por delante al Espanyol",
+    "title": "La crueldad de los penaltis se lleva por delante al Espanyol",
     "summary": "<b>Betis y Espanyol</b> llegaban al cruce de cuartos de final con la moral por las nubes después de imponerse en sus respectivos derbis durante la mañana. Con un puesto en las semifinales y el PSG esperando al ganador, ambos afrontaban un duelo de máxima exige",
     "date": "28 Dec 2026 21:10:26 +0100",
     "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/28/6b32c1bad1a10.jpeg",
@@ -478,6 +498,16 @@
     "date": "Mon, 28 Dec 2026 19:36:06 GMT",
     "image": "https://img.asmedia.epimg.net/resizer/v2/X27YHVKETFLSJHYQFRS3M7FUQQ.jpg?auth=4b234dba5b9e2c3460ed681ef004d7adab2fef2df92422dc9e40242bb2dd12ca",
     "url": "https://as.com/futbol/primera/abqar-la-llave-del-mercado-del-getafe-f202612-n/"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/premier-league/20261228/1004267661/pochettino-dispuesto-sacrificio-reforzar-plantilla.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Otros",
+    "title": "Pochettino, dispuesto a un sacrificio para reforzar su plantilla",
+    "summary": "El <b>Manchester United </b>está abierto a la posibilidad de que <b>Amad Diallo, </b>extremo marfileño de 24 años,&nbsp;abandone el club en enero, siempre que ello sirva para reforzar la plantilla de <b>Mauricio Pochettino, </b>según informa la BBC<b>.</b> La ",
+    "date": "28 Dec 2026 20:35:53 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/05/6b141db3be069.jpeg",
+    "url": "https://www.mundodeportivo.com/futbol/premier-league/20261228/1004267661/pochettino-dispuesto-sacrificio-reforzar-plantilla.html"
    },
    {
     "id": "MARCA-https://www.marca.com/padel/2026/12/28/jugadores-dinero-han-ganado-premier-padel-2026.html",
@@ -758,16 +788,6 @@
     "date": "28 Dec 2026 19:20:43 +0100",
     "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/28/6b32a8298b9a9.jpeg",
     "url": "https://www.mundodeportivo.com/futbol/premier-league/20261228/1004267630/city-haaland.html"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/20261228/1004267639/penaltis-acaban-sueno-atletico-revalidar-titulo-laliga-fc-futures.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Fútbol",
-    "title": "Los penaltis acaban con el sueño del Atlético de revalidar título",
-    "summary": "El <b>Atlético de Madrid </b>se despidió de <b>LaLiga FC Futures</b> en los cuartos de final después de caer ante la Juventus en la tanda de penaltis. Los rojiblancos, que defendían el título conquistado en la anterior edición, no pudieron superar a un conjunt",
-    "date": "28 Dec 2026 19:17:40 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/28/6b32a75a95a5a.jpeg",
-    "url": "https://www.mundodeportivo.com/futbol/20261228/1004267639/penaltis-acaban-sueno-atletico-revalidar-titulo-laliga-fc-futures.html"
    },
    {
     "id": "AS · Motor-https://as.com/motor/formula_1/la-fia-espera-un-2027-bastante-emocionante-f202612-n/",
@@ -1088,26 +1108,6 @@
     "date": "Mon, 28 Dec 2026 17:16:35 +0100",
     "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/28/1hCf9_fak9pF.jpeg",
     "url": "https://www.marca.com/futbol/real-madrid/2026/12/28/encuentro-cristiano-mbappe-kylian-ganara-balon-oro-facilmente.html"
-   },
-   {
-    "id": "MARCA-https://www.marca.com/futbol/villarreal/2026/12/28/villarreal-refuerza-banda-izquierda-ilyes-hamache.html",
-    "publisher": "MARCA",
-    "sport": "Otros",
-    "title": "El Villarreal refuerza su banda izquierda con Ilyes Hamache",
-    "summary": "El franco argelino ya trabajará esta tarde a las órdenes de Iñigo y firma hasta el año 2032",
-    "date": "Mon, 28 Dec 2026 17:14:36 +0100",
-    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/28/6b328abd45373.jpeg",
-    "url": "https://www.marca.com/futbol/villarreal/2026/12/28/villarreal-refuerza-banda-izquierda-ilyes-hamache.html"
-   },
-   {
-    "id": "AS · Motor-https://as.com/motor/verstappen-si-contemplo-la-retirada-f202612-n/",
-    "publisher": "AS · Motor",
-    "sport": "Motor",
-    "title": "Verstappen sí contempló la retirada",
-    "summary": "“Lo pensé muy a menudo, incluso dije en casa: ‘Puede que este sea mi último año”, asegura el holandés ante lo disgustado que estaba con la nueva era reglamentaria.",
-    "date": "Mon, 28 Dec 2026 16:14:23 GMT",
-    "image": "https://img.asmedia.epimg.net/resizer/v2/EHWVMLP3B5JGPMSJZSFBK63HBA.jpg?auth=105c58f919a4432d0ebfa568ff4aa4bf942be53feef445d6a3de84033a7ec922",
-    "url": "https://as.com/motor/verstappen-si-contemplo-la-retirada-f202612-n/"
    }
   ],
   "errors": [],
