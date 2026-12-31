@@ -1,12 +1,20 @@
 {
  "version": 1,
- "generatedAt": "2026-12-31T17:07:31.320Z",
+ "generatedAt": "2026-12-31T17:58:56.677Z",
  "home": {
   "sections": [
    {
     "key": "malaga",
     "title": "Málaga y provincia",
     "items": [
+     {
+      "title": "Fallece una mujer de 70 años en Comares tras irse el freno de mano de un vehículo parado en una pendiente",
+      "url": "https://www.diariosur.es/sucesos/fallece-mujer-anos-comares-tras-irse-freno-20261231081350-nt.html",
+      "date": "Thu, 31 Dec 2026 17:47:56 +0100",
+      "source": "Eugenio Cabezas",
+      "image": "https://s2.ppllstatics.com/diariosur/www/multimedia/sucesos/2026/12/31/sucesocomares-U401128225816eZC-1200x840@Diario%20Sur.jpg",
+      "description": "La víctima había llegado desde Sevilla a este municipio axárquico para celebrar Nochevieja junto a sus familiares y acabó atrapada"
+     },
      {
       "title": "Cortes de tráfico en Málaga por las primeras cabalgatas de los Reyes Magos en los distritos de la capital",
       "url": "https://www.diariosur.es/malaga-capital/cortes-trafico-malaga-san-silvestre-reyes-magos-malaga-20261230131901-nt.html",
@@ -22,14 +30,6 @@
       "source": "Ester Requena",
       "image": "https://s3.ppllstatics.com/diariosur/www/multimedia/local/2026/12/31/Marisa-Martin-kjaF-U401133203091gDG-1200x840@Diario%20Sur.jpeg",
       "description": "El monarca reconoce su labor en el ámbito de los cuidados paliativos y su apoyo a los ciudadanos británicos en el extranjero"
-     },
-     {
-      "title": "San Silvestre, ¿patrón de los runners? El papa del siglo IV que bautizó las carreras de fin de año",
-      "url": "https://www.diariosur.es/deportes/dorsalsur/san-silvestre-patron-runners-papa-siglo-bautizo-carreras-fin-ano-20261231163015-nt.html",
-      "date": "Thu, 31 Dec 2026 16:34:55 +0100",
-      "source": "Ángel de los Ríos",
-      "image": "https://s1.ppllstatics.com/diariosur/www/multimedia/deportes/2026/12/31/Gemini_Generated_Image_3745387ad8a25afe-Rtw58xSb54Y9jppaid53l0K-1200x840@Diario%20Sur.jpeg",
-      "description": "Ni corría el kilómetro por debajo de 5 minutos ni calzaba sandalias de carbono, pero este santo romano, que murió un 31 de diciembre, da nombre a una carrera que se celebró por primera vez en São Paulo, en 1925, a la luz de las antorchas"
      }
     ],
     "sourcesOk": 3,
@@ -40,6 +40,14 @@
     "key": "andalucia",
     "title": "Andalucía",
     "items": [
+     {
+      "title": "El SAS convoca el proceso excepcional de encuadre a la nueva Carrera Profesional - Sindicato de Enfermería, SATSE",
+      "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxQT2draEpzLVRReVVLSll3NkQtSmc1cVlMcndYalBMX3NlZTBvdVhjLXlZOHFDZ0RIYlNxTTQ3T1pJUjBKcy01dkR6eEFTWXRhb0VoUEhncW5zcVY2SHJMN3hfUkd6ZUJvbmFlYWN6U21ubWtSS25tamFQVmdRaURnSkJJUQ?oc=5",
+      "date": "Thu, 31 Dec 2026 17:32:50 GMT",
+      "source": "Sindicato de Enfermería, SATSE",
+      "image": "",
+      "description": "<a href=\"https://news.google.com/rss/articles/CBMigwFBVV95cUxQT2draEpzLVRReVVLSll3NkQtSmc1cVlMcndYalBMX3NlZTBvdVhjLXlZOHFDZ0RIYlNxTTQ3T1pJUjBKcy01dkR6eEFTWXRhb0VoUEhncW5zcVY2SHJMN3hfUkd6ZUJvbmFlYWN6U21ubWtSS25tamFQVmdRaURnSkJJUQ?oc=5\" target=\"_blank\">El SAS co"
+     },
      {
       "title": "Andalucía recibe el 2027 con gorro y guantes: aviso amarillo por temperaturas mínimas de hasta -4 grados - 101TV",
       "url": "https://news.google.com/rss/articles/CBMizwFBVV95cUxQc3ZvcGtLT3JGcEtxOWVaUUdxaFN6UURYc2JNYk9faUw2Um1RRWRhb21zRndMbE9ST3F5RXA4QkNISG10U0QyckRTbVdMZFllb2F0bWZVd1hWN25yVzlPOHBCY3lJb2VNeDdTTlNTb1kydklxRmZPSXZCUk9KS2NMS3lYWk5OSWRsVU02NlBsLXByUHBvaVdnQXJPQkt0cjd3eUloTHUwMk8tX0FudVNKbXF1VDl6MUJUZmRiWm42aVVGbEQ5MExDSnpOSGl3UE0?oc=5",
@@ -55,14 +63,6 @@
       "source": "Europa Press",
       "image": "",
       "description": "<a href=\"https://news.google.com/rss/articles/CBMi7gFBVV95cUxOUDFDMlhDYk9ndFI0N3RjS3VFLWRaeHE2OWdJbEJTbjR0VUgzV3dWV0MzdHFBM3FVMEs3cGtvVWVwVHZjMEh1akROajE3TW5OcEpzSi1MamVqZTVCZmJmMGllbHlTTktpeWdyeDlib2xPLVpKbEh5eE5lSldXbkFYNERzNjA5d1pXY0dPdGVKb3NxZW1FbkZyeEdzNW"
-     },
-     {
-      "title": "Andalucía anuncia ayudas de hasta 5.500 euros para los nuevos autónomos en 2027 - Onda Capital",
-      "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxQdWl5Y3UxSi1BUkNocEVzRDRnOVFXTnhQSTB3dlJNRkxGNkVRVmZPeFQ3Q0ZYcjBVS3RkX2M0dXVpN1hzZWdfbzh2Yl90cU80X3NCb291VWtiWll4em1vekJCSlB3MWthcF9ZMXdkMkltRV84WlNxY0lTSDB3a25Tdi1CV0FYZ1MxVDFUODV2ZkVoRE9XMXN3UThaTnFxVHRmeDJPQl95czZGdldiVmRr?oc=5",
-      "date": "Thu, 31 Dec 2026 16:41:00 GMT",
-      "source": "Onda Capital",
-      "image": "",
-      "description": "<a href=\"https://news.google.com/rss/articles/CBMirwFBVV95cUxQdWl5Y3UxSi1BUkNocEVzRDRnOVFXTnhQSTB3dlJNRkxGNkVRVmZPeFQ3Q0ZYcjBVS3RkX2M0dXVpN1hzZWdfbzh2Yl90cU80X3NCb291VWtiWll4em1vekJCSlB3MWthcF9ZMXdkMkltRV84WlNxY0lTSDB3a25Tdi1CV0FYZ1MxVDFUODV2ZkVoRE9XMXN3UThaTn"
      }
     ],
     "sourcesOk": 2,
@@ -74,28 +74,28 @@
     "title": "España",
     "items": [
      {
+      "title": "El Papa despide 2026 señalando el ejemplo de la Virgen: \"Con la fe de María podemos llegar a ser tejedores de esperanza\"",
+      "url": "https://www.europapress.es/sociedad/noticia-papa-despide-2026-senalando-ejemplo-virgen-fe-maria-podemos-llegar-ser-tejedores-esperanza-20261231184009.html",
+      "date": "Thu, 31 Dec 2026 17:40:09 GMT",
+      "source": "Europa Press",
+      "image": "https://img.europapress.es/fotoweb/fotonoticia_20261231184009_120.jpg",
+      "description": "El Papa León XIV ha despedido este jueves el año 2026 señalando el ejemplo de la Virgen. \"Con la fe de María podemos llegar a ser tejedores de esperanza\"."
+     },
+     {
+      "title": "PSOE, PNV y UPN acudirán a la ronda de Feijóo, mientras ERC, BNG y Compromís le plantan",
+      "url": "https://www.europapress.es/nacional/noticia-psoe-pnv-upn-acudiran-ronda-feijoo-mientras-erc-bng-compromis-le-plantan-20261231180716.html",
+      "date": "Thu, 31 Dec 2026 17:07:16 GMT",
+      "source": "Europa Press",
+      "image": "https://img.europapress.es/fotoweb/fotonoticia_20261231180716_120_v2.jpg",
+      "description": "Junts, Adelante Andalucía y CC no se han pronunciado y Frente Amplio estudia si reunirse con el presidente del PP, que excluye a Bildu"
+     },
+     {
       "title": "Los propósitos de Año Nuevo no son cosa de hoy: así funcionaban en Babilonia hace 4.000 años",
       "url": "https://www.eldiario.es/spin/propositos-ano-nuevo-no-son-cosa-hoy-funcionaban-babilonia-4-000-anos-pm_1_13768096.html",
       "date": "Thu, 31 Dec 2026 17:00:41 +0000",
       "source": "Andrea Blez",
       "image": "https://static.eldiario.es/clip/d65bd69d-f501-486d-bb03-c8325e94d28d_16-9-discover-aspect-ratio_default_0.jpg",
       "description": "Se formulaban votos para asegurar el favor divino. De hecho, romper las promesas podría significar obtener “la ira de los dioses”. Un barco en vez de un árbol o un colador en la puerta: las 3 tradiciones de Navidad más sorprendentes en Grecia Como cada final d"
-     },
-     {
-      "title": "El nuevo impuesto a las fotovoltaicas y antenas de telecomunicaciones de Castilla y León entra en vigor el 1 de enero",
-      "url": "https://www.eldiario.es/castilla-y-leon/economia/junta-castilla-leon-aprueba-nuevo-impuesto-fotovoltaicas-antenas-telecomunicaciones_1_13768634.html",
-      "date": "Thu, 31 Dec 2026 16:37:31 +0000",
-      "source": "Alba Camazón",
-      "image": "https://static.eldiario.es/clip/bfa211a2-4d8c-4490-b752-8222025ac365_16-9-discover-aspect-ratio_default_0.jpg",
-      "description": "El tributo pretende compensar las afecciones visuales y medioambientales de las renovables Las patronales de las renovables rechazan el nuevo 'impuesto al sol' de Castilla y León El Bolet&iacute;n Oficial de Castilla y Le&oacute;n (Bocyl) ha publicado este jue"
-     },
-     {
-      "title": "Dos polémicos consellers de Vox son abucheados por llevar una bandera de España en una celebración en Palma",
-      "url": "https://www.eldiario.es/illes-balears/politica/consellers-vox-son-abucheados-llevar-bandera-espana-celebracion-palma_1_13768629.html",
-      "date": "Thu, 31 Dec 2026 16:29:13 +0000",
-      "source": "elDiario.es",
-      "image": "https://static.eldiario.es/clip/02fd0e17-a022-499c-a324-690cb1e2bf02_16-9-discover-aspect-ratio_default_0.jpg",
-      "description": "David Gil y Toni Gili han provocado al público que asistía a la Festa de l'Estendard Denuncian a un consejero de Vox en Mallorca por llamar “cruzada de liberación” al golpe franquista de 1936 La celebraci&oacute;n de la Festa de l'Estendard de Palma de este ju"
      }
     ],
     "sourcesOk": 3,
@@ -104,11 +104,111 @@
    }
   ],
   "partial": false,
-  "savedAt": 1798736851320
+  "savedAt": 1798739936677
  },
  "sports": {
-  "fetchedAt": "2026-12-31T17:07:31.320Z",
+  "fetchedAt": "2026-12-31T17:58:56.677Z",
   "items": [
+   {
+    "id": "MARCA-https://www.marca.com/ajedrez/2026/12/31/error-arbitral-castiga-sivanandan-11-anos-final-campeonato-mundo-1.html",
+    "publisher": "MARCA",
+    "sport": "Otros",
+    "title": "Un error arbitral castiga a Sivanandan, de 11 años, en la final del Campeonato del Mundo",
+    "summary": "El único consuelo que le queda a la niña prodigio británica, además del subcampeonato del mundo tras perder 1-3, es saber que el árbitro principal, Ivan Syrovy, reconoció el error",
+    "date": "Thu, 31 Dec 2026 18:41:32 +0100",
+    "image": "https://www.dailymotion.com/crawler/video/k7jbqTBxTsGmqpOfGpY",
+    "url": "https://www.marca.com/ajedrez/2026/12/31/error-arbitral-castiga-sivanandan-11-anos-final-campeonato-mundo-1.html"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/futbol/liga-italiana/2026/12/31/modric-feliz-me-siento-bien-momento-hablar-mi-futuro.html",
+    "publisher": "MARCA",
+    "sport": "Otros",
+    "title": "Modric: \"Estoy feliz y me siento bien, no es momento de hablar de mi futuro\"",
+    "summary": "El contrato del croata con el Milan expira en junio y cumplirá 42 años en septiembre",
+    "date": "Thu, 31 Dec 2026 18:35:42 +0100",
+    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/31/6b369260afd64.jpeg",
+    "url": "https://www.marca.com/futbol/liga-italiana/2026/12/31/modric-feliz-me-siento-bien-momento-hablar-mi-futuro.html"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/futbol/real-madrid/2026/12/31/mazazo-endrick.html",
+    "publisher": "MARCA",
+    "sport": "Otros",
+    "title": "Y, tras lo de Courtois, ¡Endrick también se rompe!",
+    "summary": "El delantero brasileño sufre una fractura en un metatarsiano del pie que trastoca sus planes de salir del Real Madrid en el mercado de invierno",
+    "date": "Thu, 31 Dec 2026 18:28:55 +0100",
+    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/21/6b29641e9db19.jpeg",
+    "url": "https://www.marca.com/futbol/real-madrid/2026/12/31/mazazo-endrick.html"
+   },
+   {
+    "id": "AS · Fútbol-https://as.com/futbol/videos/el-brutal-video-de-jj-gabriel-para-celebrar-su-fichaje-por-el-real-madrid-cumplo-un-sueno-f202612-v/",
+    "publisher": "AS · Fútbol",
+    "sport": "Fútbol",
+    "title": "El vídeo con el que JJ Gabriel celebra su fichaje por el Real Madrid: “Cumplo un sueño”",
+    "summary": "La joven perla inglesa ha subido este vídeo a sus redes sociales tras anunciarse oficialmente su fichaje por el conjunto blanco.",
+    "date": "Thu, 31 Dec 2026 17:26:24 GMT",
+    "image": "https://vdmedia.as.com/mcv/diarioas/multimedia/20261231/1254586_172532_video_1200.mp4",
+    "url": "https://as.com/futbol/videos/el-brutal-video-de-jj-gabriel-para-celebrar-su-fichaje-por-el-real-madrid-cumplo-un-sueno-f202612-v/"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/fichajes/20261228/1004267129/mercado-fichajes-futbol-directo-hoy-traspasos-cesiones-rumores.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Fútbol",
+    "title": "Mercado de fichajes de fútbol, en directo",
+    "summary": "",
+    "date": "31 Dec 2026 18:26:11 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/31/6b368eb5e93da.jpeg",
+    "url": "https://www.mundodeportivo.com/futbol/fichajes/20261228/1004267129/mercado-fichajes-futbol-directo-hoy-traspasos-cesiones-rumores.html"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/actualidad/20261231/1004268196/loteria-nacional-jueves-directo-comprobar-numeros-premios-sorteo-31-diciembre-dia-nochevieja-2026.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Otros",
+    "title": "Lotería Nacional jueves, en directo: números y premios del sorteo del 31 de diciembre, día de Nochevieja",
+    "summary": "Hoy tiene lugar el <b>último sorteo de la Lotería Nacional del año</b>. Este jueves 31 de diciembre de 2026, día de Nochevieja, a las <b>19.00 horas</b> (horario peninsular) tienes una nueva oportunidad para tentar a la suerte. En Mundo Deportivo puedes seguir",
+    "date": "31 Dec 2026 18:18:12 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/30/6b3442fb2582a.jpeg",
+    "url": "https://www.mundodeportivo.com/actualidad/20261231/1004268196/loteria-nacional-jueves-directo-comprobar-numeros-premios-sorteo-31-diciembre-dia-nochevieja-2026.html"
+   },
+   {
+    "id": "AS · Fútbol-https://as.com/futbol/internacional/mercado-de-fichajes-en-directo-rumores-altas-y-bajas-de-laliga-premier-serie-a-f202612-d-31/",
+    "publisher": "AS · Fútbol",
+    "sport": "Fútbol",
+    "title": "Mercado de fichajes, en directo: rumores, altas y bajas de LaLiga, Premier, Serie A...",
+    "summary": "Sigue en directo las últimas noticias sobre el mercado de fichajes del 29 de diciembre de 2026: bajas, altas...",
+    "date": "Thu, 31 Dec 2026 17:16:02 GMT",
+    "image": "https://vdmedia.as.com/mcv/diarioas/multimedia/20261223/1252610_114819_video_1200.mp4",
+    "url": "https://as.com/futbol/internacional/mercado-de-fichajes-en-directo-rumores-altas-y-bajas-de-laliga-premier-serie-a-f202612-d-31/"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/baloncesto/nba/20261231/1004268751/aday-mara-posible-jugada-pocos-elegidos.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Otros",
+    "title": "Aday Mara, ¿cómo es posible?: la jugada que sólo unos pocos elegidos pueden hacer",
+    "summary": "<b>Aday Mara </b>siempre suele ganarse un sitio en los highlights de la jornada con sus tapones y sus acciones de poste, aunque el unicornio español tiene otras ocurrencias que apenas unos pocos privilegiados como él pueden hacer.",
+    "date": "31 Dec 2026 18:13:39 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/31/6b368cc709a96.jpeg",
+    "url": "https://www.mundodeportivo.com/baloncesto/nba/20261231/1004268751/aday-mara-posible-jugada-pocos-elegidos.html"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/real-madrid/20261231/1004268749/fichaje-ano-madrid.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Otros",
+    "title": "Fichaje de fin de año en el Madrid",
+    "summary": "Era un secreto hace voces desde hace meses y este 31 de diciembre se ha hecho oficial. El <b>Real Madrid</b> ha anunciado el último día de 2026 la incorporación de <b>JJ Gabriel </b>(16) para las categorías inferiores del club. \"El Real Madrid C. F. comunica q",
+    "date": "31 Dec 2026 18:10:08 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/31/6b368eb5e93da.jpeg",
+    "url": "https://www.mundodeportivo.com/futbol/real-madrid/20261231/1004268749/fichaje-ano-madrid.html"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/elotromundo/television/20261231/1004268653/ganar-100-mil-euros-sortean-hoy-31-diciembre-cristina-pedroche-alberto-chicote-campanadas-atresmedia-dct.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Otros",
+    "title": "¿Cómo ganar los 100 mil euros que sortean hoy Cristina Pedroche y Alberto Chicote en las campanadas?",
+    "summary": "Ya solo quedan unas horas para que las<b> campanadas de Atresmedia</b> cambien la vida de uno de sus espectadores. El grupo de comunicación celebra hiy, 31 de diciembre, sus '<b>Campanadas a lo Grande</b>', un innovador concurso en el que, por primera vez, se ",
+    "date": "31 Dec 2026 18:00:00 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/10/6b1ac2684f9f4.jpeg",
+    "url": "https://www.mundodeportivo.com/elotromundo/television/20261231/1004268653/ganar-100-mil-euros-sortean-hoy-31-diciembre-cristina-pedroche-alberto-chicote-campanadas-atresmedia-dct.html"
+   },
    {
     "id": "MARCA-https://www.marca.com/futbol/real-madrid/2026/12/31/jj-gabriel-jugar-atleti-debut-historic-video.html",
     "publisher": "MARCA",
@@ -120,6 +220,26 @@
     "url": "https://www.marca.com/futbol/real-madrid/2026/12/31/jj-gabriel-jugar-atleti-debut-historic-video.html"
    },
    {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/elotromundo/television/20261231/1004268732/miniserie-espanola-20-dias-estreno-movistar-plus-sigue-siendo-top-1-visto-perfecta-ver-tarde-tvp-dct.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Otros",
+    "title": "La miniserie española que 20 días después de su estreno en Movistar Plus sigue siendo Top 1",
+    "summary": "<b>Movistar Plus </b>sigue apostando por las producciones españolas, algo que no es de extrañar teniendo en cuenta que son todo un éxito entre los suscriptores de la plataforma. El pasado 10 de diciembre llegó <b>'Matar a un oso'</b>, una<b> miniserie de seis ",
+    "date": "31 Dec 2026 17:56:20 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/files/fp/uploads/2026/12/09/6b19d3de2db7f.r_d.1559-979-0.jpeg",
+    "url": "https://www.mundodeportivo.com/elotromundo/television/20261231/1004268732/miniserie-espanola-20-dias-estreno-movistar-plus-sigue-siendo-top-1-visto-perfecta-ver-tarde-tvp-dct.html"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/tressesenta/20261231/1004268731/1853-escultor-despidio-ano-cenando-21-invitados-molde-iguanodonte-173-anos-dinosaurios-londres-acaban-restaurados-smd.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Otros",
+    "title": "En 1853, un escultor despidió el año cenando con 21 invitados dentro del molde de un iguanodonte",
+    "summary": "Los dinosaurios esculpidos por el artista británico<b>&nbsp;<a href=\"https://en.wikipedia.org/wiki/Benjamin_Waterhouse_Hawkins\" rel=\"nofollow noreferrer\">Benjamin Waterhouse Hawkins</a></b> en la segunda mitad del siglo XIX son muy famosos por ser las primeras",
+    "date": "31 Dec 2026 17:56:17 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/10/11/6acb0de69eb37.jpeg",
+    "url": "https://www.mundodeportivo.com/tressesenta/20261231/1004268731/1853-escultor-despidio-ano-cenando-21-invitados-molde-iguanodonte-173-anos-dinosaurios-londres-acaban-restaurados-smd.html"
+   },
+   {
     "id": "Mundo Deportivo-https://www.mundodeportivo.com/actualidad/20261231/1004268742/oficial-gobierno-sube-precio-peajes-autopistas-espana-partir-1-enero-2027-dct.html",
     "publisher": "Mundo Deportivo",
     "sport": "Otros",
@@ -128,6 +248,16 @@
     "date": "31 Dec 2026 17:51:02 +0100",
     "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/16/6b22aa4da535f.jpeg",
     "url": "https://www.mundodeportivo.com/actualidad/20261231/1004268742/oficial-gobierno-sube-precio-peajes-autopistas-espana-partir-1-enero-2027-dct.html"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/coches-y-motos/trafico/2026/12/31/chino-21-anos-hackeo-dgt-prision-fianza-pistas-conducian-propia-casa.html",
+    "publisher": "MARCA",
+    "sport": "Otros",
+    "title": "El chino de 21 años que hackeó a la DGT, a prisión sin fianza: las pistas conducían... a su propia casa",
+    "summary": "El detenido no puso muchas barreras para ocultar su identidad . El juzgado ha decretado prisión preventiva sin fianza",
+    "date": "Thu, 31 Dec 2026 17:50:16 +0100",
+    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/31/6b36864235f7f.jpeg",
+    "url": "https://www.marca.com/coches-y-motos/trafico/2026/12/31/chino-21-anos-hackeo-dgt-prision-fianza-pistas-conducian-propia-casa.html"
    },
    {
     "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/fichajes/20261231/1004268746/acuerdo-valencia-roma-cesion-dovbyk.html",
@@ -220,6 +350,16 @@
     "url": "https://www.mundodeportivo.com/futbol/fichajes/oficial/20261231/1004268737/napoles-anuncia-fichaje-andre-luiz.html"
    },
    {
+    "id": "MARCA-https://www.marca.com/futbol/liga-italiana/2026/12/31/brasileno-andre-nuevo-fichaje-napoles-disputa-judicial-corinthians.html",
+    "publisher": "MARCA",
+    "sport": "Otros",
+    "title": "André, nuevo fichaje del Nápoles tras una disputa judicial con el Corinthians",
+    "summary": "La prensa brasileña cifra la operación en unos 11 millones de euros",
+    "date": "Thu, 31 Dec 2026 17:21:54 +0100",
+    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/31/6b36811226419.jpeg",
+    "url": "https://www.marca.com/futbol/liga-italiana/2026/12/31/brasileno-andre-nuevo-fichaje-napoles-disputa-judicial-corinthians.html"
+   },
+   {
     "id": "Mundo Deportivo-https://www.mundodeportivo.com/baloncesto/acb/20261231/1004268730/relevo-traumatico-barca-sigue-estudiando-destitucion-sekulic.html",
     "publisher": "Mundo Deportivo",
     "sport": "Otros",
@@ -260,16 +400,6 @@
     "url": "https://www.marca.com/motor/dakar/2026/12/31/alonso-dakar-inversion-futuro.html"
    },
    {
-    "id": "AS · Fútbol-https://as.com/futbol/internacional/mercado-de-fichajes-en-directo-rumores-altas-y-bajas-de-laliga-premier-serie-a-f202612-d-31/",
-    "publisher": "AS · Fútbol",
-    "sport": "Fútbol",
-    "title": "Mercado de fichajes, en directo: rumores, altas y bajas de LaLiga, Premier, Serie A...",
-    "summary": "Sigue en directo las últimas noticias sobre el mercado de fichajes del 29 de diciembre de 2026: bajas, altas...",
-    "date": "Thu, 31 Dec 2026 15:59:29 GMT",
-    "image": "https://vdmedia.as.com/mcv/diarioas/multimedia/20261223/1252610_114819_video_1200.mp4",
-    "url": "https://as.com/futbol/internacional/mercado-de-fichajes-en-directo-rumores-altas-y-bajas-de-laliga-premier-serie-a-f202612-d-31/"
-   },
-   {
     "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/premier-league/20261231/1004268727/claro-conciso-mensaje-alvaro-arbeloa.html",
     "publisher": "Mundo Deportivo",
     "sport": "Otros",
@@ -293,21 +423,11 @@
     "id": "MARCA-https://www.marca.com/futbol/real-madrid/2026/12/31/real-madrid-cierra-fichaje-jj-gabriel.html",
     "publisher": "MARCA",
     "sport": "Otros",
-    "title": "El Real Madrid cierra el fichaje de JJ Gabriel",
-    "summary": "Así lo asegura Fabrizio Romano, que añade que el jugador formará parte de la disciplina blanca a partir de este mismo 1 de enero",
+    "title": "JJ Gabriel ya está aquí",
+    "summary": "El club blanco hace oficial la contratación de la joven perla para unirse en enero a la disciplina de la cantera madridista",
     "date": "Thu, 31 Dec 2026 16:43:10 +0100",
-    "image": "https://www.dailymotion.com/crawler/video/k1MY5EXfm5YTmJOfxYi",
+    "image": "https://www.dailymotion.com/crawler/video/k1Rl2rvhT0KtM5OfFjg",
     "url": "https://www.marca.com/futbol/real-madrid/2026/12/31/real-madrid-cierra-fichaje-jj-gabriel.html"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/running/20261231/1004268722/thierry-henry-49-anos-repente-mas-definido-gente-creia-habia-cambiado-mi-entrenamiento-realmente-habia-dejado-tomar-azucar-procesado-rtn-dct.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Fútbol",
-    "title": "El secreto que hizo definir su cuerpo a Thierry Henry (49 años): \"La gente no lo creía\"",
-    "summary": "<b>Thierry Henry</b> fue uno de los futbolistas más reconocidos de todo el mundo. A sus 49 años, el exdelantero referente de equipos como el Arsenal y el FC Barcelona mantiene unos hábitos saludables como fórmula para mantenerse en condiciones óptimas tras su ",
-    "date": "31 Dec 2026 16:42:50 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/10/26/6adfc1f4a81d4.jpeg",
-    "url": "https://www.mundodeportivo.com/running/20261231/1004268722/thierry-henry-49-anos-repente-mas-definido-gente-creia-habia-cambiado-mi-entrenamiento-realmente-habia-dejado-tomar-azucar-procesado-rtn-dct.html"
    },
    {
     "id": "MARCA-https://www.marca.com/futbol/racing-santander/2026/12/31/jose-alberto-thiago-nivel-demostrar-racing.html",
@@ -338,16 +458,6 @@
     "date": "31 Dec 2026 16:35:53 +0100",
     "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/28/6b32651c4943e.jpeg",
     "url": "https://www.mundodeportivo.com/futbol/real-madrid/20261231/1004268720/europa-anuncia-tolerancia-cero-reventa-duelo-madrid.html"
-   },
-   {
-    "id": "AS · Fútbol-https://as.com/futbol/videos/y-volvio-loco-a-los-mas-de-5000-presentes-la-locura-de-mbappe-que-querran-ver-una-y-otra-vez-f202612-v/",
-    "publisher": "AS · Fútbol",
-    "sport": "Fútbol",
-    "title": "Y volvió loco a los más de 5.000 presentes: la locura de Mbappé que querrán ver una y otra vez",
-    "summary": "Se guardó un último truco el mago Mbappé para este año. En el entrenamiento abierto dejó este recurso maravilloso.",
-    "date": "Thu, 31 Dec 2026 15:35:27 GMT",
-    "image": "https://vdmedia.as.com/mcv/diarioas/multimedia/20261231/1254535_134324_video_1200.mp4",
-    "url": "https://as.com/futbol/videos/y-volvio-loco-a-los-mas-de-5000-presentes-la-locura-de-mbappe-que-querran-ver-una-y-otra-vez-f202612-v/"
    },
    {
     "id": "MARCA-https://www.marca.com/futbol/atletico/2026/12/31/troleo-ano-cara-marcos-llorente-le-cantan-himno-madrid-despedir-an-video.html",
@@ -500,6 +610,16 @@
     "url": "https://www.mundodeportivo.com/futbol/fc-barcelona/20261231/1004268702/motivacion-lamine-fermin-derbi.html"
    },
    {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/elotromundo/television/20261231/1004268662/oficial-septima-cierra-2026-encima-objetivo-prepara-2027-horas-emision-nuevos-contenidos-dct.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Otros",
+    "title": "Es oficial: La Séptima cierra 2026 por encima de su objetivo",
+    "summary": "<b>La Séptima</b> cierra 2026, el año de su nacimiento, con<b> un 3,6 % </b>de cuota de pantalla en directo, la franja de 12:00 a 01:00 horas, entre su primera emisión, <b>el 5 de noviembre, y el 29 de diciembre.</b> En su target comercial, la cuota de la fran",
+    "date": "31 Dec 2026 15:30:00 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/11/05/6aec67a01e7fe.jpeg",
+    "url": "https://www.mundodeportivo.com/elotromundo/television/20261231/1004268662/oficial-septima-cierra-2026-encima-objetivo-prepara-2027-horas-emision-nuevos-contenidos-dct.html"
+   },
+   {
     "id": "Mundo Deportivo-https://www.mundodeportivo.com/elotromundo/television/20261231/1004268703/redes-sentencian-ano-resumen-ano-carlos-amor-rtve-dct.html",
     "publisher": "Mundo Deportivo",
     "sport": "Otros",
@@ -590,16 +710,6 @@
     "url": "https://as.com/futbol/primera/mbappe-rey-indiscutible-f202612-n/"
    },
    {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/actualidad/20261231/1004268680/empieza-ano-2027-buen-sabor-boca-lidl-triunfa-tarta-queso-pistacho-smd.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Otros",
-    "title": "Empieza el 2027 con un dulce irresistible: Lidl conquista a los más golosos con esta tarta de queso",
-    "summary": "<b>Lidl</b> lleva muchos años triunfando en Navidad por la venta de postres y dulces que son muy sabrosos y que, además, están a la venta por precios asequibles y aptos para todas las economías. En este caso, te vamos a hablar de las principales característica",
-    "date": "31 Dec 2026 14:56:56 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/09/24/6ab4fd9536ec4.jpeg",
-    "url": "https://www.mundodeportivo.com/actualidad/20261231/1004268680/empieza-ano-2027-buen-sabor-boca-lidl-triunfa-tarta-queso-pistacho-smd.html"
-   },
-   {
     "id": "MARCA-https://www.marca.com/motor/formula1/2026/12/31/meo-disculpa-clientes-gucci-lio-moda-f1.html",
     "publisher": "MARCA",
     "sport": "Motor",
@@ -648,16 +758,6 @@
     "date": "Thu, 31 Dec 2026 13:30:09 GMT",
     "image": "https://img.asmedia.epimg.net/resizer/v2/NMATSXLONJHV3AW7HEE7F5JRBE.jpg?auth=ab20ada8e2f4d0de2731620b30834284d8a2cd506309e4fb624cb24e6573cb11",
     "url": "https://as.com/futbol/bernardo-silva-galactico-terrenal-f202612-n/"
-   },
-   {
-    "id": "MARCA-https://www.marca.com/baloncesto/nba/2026/12/31/resurreccion-alma-atormentada-nba-negocio-via-dm-delonte-west.html",
-    "publisher": "MARCA",
-    "sport": "Baloncesto",
-    "title": "La resurrección del alma atormentada de la NBA: el negocio vía DM de Delonte West",
-    "summary": "Salió de la calle y de las adicciones y cierra 2026 con una vida nueva y negocio a 100 dólares",
-    "date": "Thu, 31 Dec 2026 14:28:57 +0100",
-    "image": "https://www.dailymotion.com/crawler/video/xca1ln6",
-    "url": "https://www.marca.com/baloncesto/nba/2026/12/31/resurreccion-alma-atormentada-nba-negocio-via-dm-delonte-west.html"
    },
    {
     "id": "MARCA-https://www.marca.com/atletismo/san-silvestre-vallecana/2026/12/31/san-silvestre-vallecana-2026.html",
@@ -1008,106 +1108,6 @@
     "date": "31 Dec 2026 12:45:22 +0100",
     "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/31/6b3640449b153.jpeg",
     "url": "https://www.mundodeportivo.com/futbol/eldense/20261231/1004268644/messi-ata-fichaje-eldense-literalmente-llamo.html"
-   },
-   {
-    "id": "AS · Tenis-https://as.com/tenis/mas_tenis/alcaraz-sigue-haciendo-historia-top-10-en-semanas-seguidas-en-el-top-3-f202612-n/",
-    "publisher": "AS · Tenis",
-    "sport": "Tenis",
-    "title": "Alcaraz sigue haciendo historia: Top-10 en semanas seguidas en el Top-3",
-    "summary": "El tenista español logró igualar este lunes al sueco Stefan Edberg con 225 semanas situado entre los tres mejores del ranking en esta curiosa clasificación.",
-    "date": "Thu, 31 Dec 2026 11:44:49 GMT",
-    "image": "https://img.asmedia.epimg.net/resizer/v2/F2XTST2G45FM5K7ZL4T4RIGH2I.jpg?auth=84daea6f707cdc48df81b6741dc892c976154d6002836e7dfcd7e7e105d089bc",
-    "url": "https://as.com/tenis/mas_tenis/alcaraz-sigue-haciendo-historia-top-10-en-semanas-seguidas-en-el-top-3-f202612-n/"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/fc-barcelona/20261231/1004268641/ultima-sesion-ano-visita-koeman-tres-filial.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Otros",
-    "title": "Última sesión del año con visita de Koeman y tres del filial",
-    "summary": "El <b>FC Barcelona </b>continúa preparando el derbi frente al Espanyol, previsto para el próximo sábado 2 de enero (21h/DAZN). El equipo azulgrana ha entrenado este último día del año en el campo Tito Vilanova de la Ciudad Deportiva Joan Gamper, con todos los ",
-    "date": "31 Dec 2026 12:44:10 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/31/6b3651644cfd1.jpeg",
-    "url": "https://www.mundodeportivo.com/futbol/fc-barcelona/20261231/1004268641/ultima-sesion-ano-visita-koeman-tres-filial.html"
-   },
-   {
-    "id": "MARCA-https://www.marca.com/ciclismo/2026/12/31/muere-carlos-echeverria-leyenda-historico-equipo-kas.html",
-    "publisher": "MARCA",
-    "sport": "Ciclismo",
-    "title": "Muere Carlos Echeverría, leyenda del histórico equipo KAS",
-    "summary": "El ciclista navarro, que logró 32 victorias como profesional y subió al podio de la Vuelta a España en 1966, fallece a los 86 años",
-    "date": "Thu, 31 Dec 2026 12:42:41 +0100",
-    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/31/6b363fa7684ea.jpeg",
-    "url": "https://www.marca.com/ciclismo/2026/12/31/muere-carlos-echeverria-leyenda-historico-equipo-kas.html"
-   },
-   {
-    "id": "AS · Fútbol-https://as.com/futbol/primera/bano-de-masas-para-roberto-y-un-espanyol-enganchado-al-derbi-f202612-n/",
-    "publisher": "AS · Fútbol",
-    "sport": "Fútbol",
-    "title": "Baño de masas para Roberto y un Espanyol enganchado al derbi",
-    "summary": "El delantero, con serias opciones de dejar el club, dedica más de una hora a firmar autógrafos. La afición perica despide 2026 con la consigna de iniciar 2027 derrotando al Barcelona.",
-    "date": "Thu, 31 Dec 2026 11:39:29 GMT",
-    "image": "https://img.asmedia.epimg.net/resizer/v2/2N3EI22XXBCQHBBDMDNOAR7NNE.jpeg?auth=f66b45c1ab40a529f5bd66ef1247e86a2d57d1ec264484abcda9e50f08fa962d",
-    "url": "https://as.com/futbol/primera/bano-de-masas-para-roberto-y-un-espanyol-enganchado-al-derbi-f202612-n/"
-   },
-   {
-    "id": "AS · Fútbol-https://as.com/futbol/primera/lukaku-llegada-inminente-f202612-n/",
-    "publisher": "AS · Fútbol",
-    "sport": "Fútbol",
-    "title": "Lukaku, llegada inminente",
-    "summary": "El delantero belga ultima su desvinculación del Fenerbahçe y tiene un acuerdo cerrado con el Celta.",
-    "date": "Thu, 31 Dec 2026 11:39:11 GMT",
-    "image": "https://vdmedia.as.com/mcv/diarioas/multimedia/20260707/1192207_052934_video_1200.mp4",
-    "url": "https://as.com/futbol/primera/lukaku-llegada-inminente-f202612-n/"
-   },
-   {
-    "id": "MARCA-https://www.marca.com/motor/formula1/2026/12/31/verstappen-exploto-harto-creo-dejo.html",
-    "publisher": "MARCA",
-    "sport": "Otros",
-    "title": "Cuando Verstappen explotó: \"Estoy harto, creo que lo dejo\"",
-    "summary": "El holandés renovó con Red Bull y no cumplió una amenaza que fue real y meses después define la situación vivida",
-    "date": "Thu, 31 Dec 2026 12:34:23 +0100",
-    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/31/6b36361d95fac.jpeg",
-    "url": "https://www.marca.com/motor/formula1/2026/12/31/verstappen-exploto-harto-creo-dejo.html"
-   },
-   {
-    "id": "AS · Fútbol-https://as.com/futbol/pablo-si-un-club-quiere-a-un-jugador-nuestro-sabe-lo-que-tiene-que-hacer-pagar-la-clausula-f202612-n/",
-    "publisher": "AS · Fútbol",
-    "sport": "Fútbol",
-    "title": "Pablo: “Si un club quiere a un jugador nuestro, sabe lo que tiene que hacer: pagar la cláusula”",
-    "summary": "El entrenador del Castellón compareció hoy pese al que el partido contra el Oviedo se disputa el domingo.",
-    "date": "Thu, 31 Dec 2026 11:33:22 GMT",
-    "image": "https://img.asmedia.epimg.net/resizer/v2/QI3V52OG55DRLFYYQHBQRFW5ZU.jpg?auth=da6477d989e04e7b880ba098b4a1126e507b6ddfe0e8e8836eaa321b091b284e",
-    "url": "https://as.com/futbol/pablo-si-un-club-quiere-a-un-jugador-nuestro-sabe-lo-que-tiene-que-hacer-pagar-la-clausula-f202612-n/"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/noticias-del-ano/20261231/1004268636/dejaron-2026-drama-jesus-miguel-adios-maragall-alcalde-olimpico.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Otros",
-    "title": "Nos dejaron en 2026: del drama de Jesús de Miguel al adiós de Maragall, el alcalde olímpico",
-    "summary": "Si una muerte conmovió de forma especial a todo el planeta deporte en 2026, ésta fue, sin duda, la de Jesús de Miguel. El delantero del Tenerife, de 30 años, falleció por un paro cardiaco horas después de un terrible choque en pleno partido con el portero del ",
-    "date": "31 Dec 2026 12:32:16 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/11/07/6aef9794a28d5.jpeg",
-    "url": "https://www.mundodeportivo.com/noticias-del-ano/20261231/1004268636/dejaron-2026-drama-jesus-miguel-adios-maragall-alcalde-olimpico.html"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/baloncesto/acb/20261231/1004268635/seis-ultimos-siete-entrenadores-barca-no-acabaron-contrato.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Baloncesto",
-    "title": "Seis de los últimos siete entrenadores del Barça no acabaron contrato",
-    "summary": "El <b>Barça </b>debate la continuidad o no de Aleksander <b>Sekulic </b>como entrenador del primer equipo tras las últimas dos derrotas contundentes, ante el <b>Madrid </b>en Liga y contra <b>Efes </b>en Euroliga. El técnico esloveno llegó al club este verano ",
-    "date": "31 Dec 2026 12:30:56 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/01/09/696169a655c0f.jpeg",
-    "url": "https://www.mundodeportivo.com/baloncesto/acb/20261231/1004268635/seis-ultimos-siete-entrenadores-barca-no-acabaron-contrato.html"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/actualidad/20261231/1004268623/mario-fuentes-mecanico-renfe-apenas-ocho-meses-hemos-perdido-mantenimiento-materiales-haciamos-dct.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Otros",
-    "title": "Mario Fuentes, mecánico de Renfe: \"En apenas 8 meses hemos perdido el mantenimiento de materiales\"",
-    "summary": "Tras los accidentes de Renfe ocurridos durante este año, <b>el 18 de enero de 2026 en Adamuz (Córdoba) que dejó 46 fallecidos y posteriormente, el 28 de octubre, en Urda (Toledo) con 69 fallecidos</b>, todas las miradas se han puesto en la seguridad de las vía",
-    "date": "31 Dec 2026 12:30:18 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/01/23/6973188a4f222.jpeg",
-    "url": "https://www.mundodeportivo.com/actualidad/20261231/1004268623/mario-fuentes-mecanico-renfe-apenas-ocho-meses-hemos-perdido-mantenimiento-materiales-haciamos-dct.html"
    }
   ],
   "errors": [],
