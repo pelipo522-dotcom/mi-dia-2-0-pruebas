@@ -1,12 +1,20 @@
 {
  "version": 1,
- "generatedAt": "2026-12-30T23:53:05.038Z",
+ "generatedAt": "2026-12-31T01:25:28.692Z",
  "home": {
   "sections": [
    {
     "key": "malaga",
     "title": "Málaga y provincia",
     "items": [
+     {
+      "title": "Por qué comer reno podría ayudar a salvar el planeta",
+      "url": "https://www.diariosur.es/sociedad/comer-reno-ayudar-salvar-planeta-20261231010108-nt.html",
+      "date": "Thu, 31 Dec 2026 01:03:48 +0100",
+      "source": "The Economist",
+      "image": "https://s1.ppllstatics.com/abc/www/multimedia/sociedad/2026/12/31/eoooconomist_1200x840-kvoE-U401019309040kt-1200x840@diario_abc.jpg",
+      "description": "Un experimento natural demuestra los beneficios de los Rudolph asados"
+     },
      {
       "title": "Nedovic y Nzosa revolucionan al Unicaja para ganar al Obradoiro (90-83)",
       "url": "https://www.diariosur.es/unicaja/nedovic-nzosa-revolucionan-unicaja-ganar-obradoiro-20261230230416-nt.html",
@@ -22,14 +30,6 @@
       "source": "Javier Ansorena",
       "image": "https://s2.ppllstatics.com/rc/www/multimedia/internacional/2026/12/31/1513222946-RFW4yAmNNTCGjn0ZA4xoOLJ-1200x840@RC.jpg",
       "description": "El líder republicano ha metido a Estados Unidos en conflictos en todo el mundo, una política que tiene relación directa con la pérdida de las mayorías en el Congreso"
-     },
-     {
-      "title": "José Mota, Grison, Kira Miró y Ana Torroja despiden 2026 en una Nochevieja con humor, música y refritos",
-      "url": "https://www.diariosur.es/culturas/tv/jose-mota-grison-kira-miro-ana-torroja-20261231000254-ntrc.html",
-      "date": "Thu, 31 Dec 2026 00:08:52 +0100",
-      "source": "Pedro Pérez Bozal",
-      "image": "https://s2.ppllstatics.com/rc/www/multimedia/culturas/2026/12/31/roberto-leal-kzjF-U401113524611C0H-1200x840@RC.jpg",
-      "description": "Las cadenas preparan una programación especial para la última noche del año, con las Campanadas como principal reclamo y una oferta que combina galas musicales y recopilaciones de archivo"
      }
     ],
     "sourcesOk": 3,
@@ -104,20 +104,40 @@
    }
   ],
   "partial": false,
-  "savedAt": 1798674785038
+  "savedAt": 1798680328692
  },
  "sports": {
-  "fetchedAt": "2026-12-30T23:53:05.038Z",
+  "fetchedAt": "2026-12-31T01:25:28.692Z",
   "items": [
    {
-    "id": "AS · Fútbol-https://as.com/futbol/gularte-tenemos-que-hacer-el-clic-mental-para-ir-a-buscar-el-ascenso-la-calidad-esta-f202612-n/",
+    "id": "AS · Fútbol-https://as.com/futbol/ambiente-festivo-en-mareo-para-cerrar-el-ano-con-la-aficion-f202612-n/",
     "publisher": "AS · Fútbol",
     "sport": "Fútbol",
-    "title": "Gularte: “Tenemos que hacer el clic mental para ir a buscar el ascenso; la calidad está”",
-    "summary": "El central uruguayo recuerda que, “antes del Barcelona, tenemos un partido que es fundamental e importantísimo, porque necesitamos los puntos”.",
-    "date": "Wed, 30 Dec 2026 23:33:34 GMT",
-    "image": "https://img.asmedia.epimg.net/resizer/v2/XULP4GPHLJEZRECAOKRBBU4BPY.jpg?auth=3cff62cef3f71db4d5ed6eb60a76a6047e593744fdcf77f735e6179eff75fdbc",
-    "url": "https://as.com/futbol/gularte-tenemos-que-hacer-el-clic-mental-para-ir-a-buscar-el-ascenso-la-calidad-esta-f202612-n/"
+    "title": "Ambiente festivo en Mareo para cerrar el año con la afición",
+    "summary": "Los niños fueron protagonistas en el entrenamiento, mientras Nicolás Larcamón llegó a disfrutar viendo evolucionar sobre el césped su plantilla al completo.",
+    "date": "Thu, 31 Dec 2026 00:25:33 GMT",
+    "image": "https://img.asmedia.epimg.net/resizer/v2/FCQ7WXS4LVBHDOEI3BVM2NXGWE.jpg?auth=37ad6e2d93f3439cb804d041531e23c957d47c36f699448a6c0a5812b238ac3d",
+    "url": "https://as.com/futbol/ambiente-festivo-en-mareo-para-cerrar-el-ano-con-la-aficion-f202612-n/"
+   },
+   {
+    "id": "MARCA-https://www.marca.com/futbol/album/2026/12/31/portadas-dia.html",
+    "publisher": "MARCA",
+    "sport": "Otros",
+    "title": "Se acaba un 2026 de oro...",
+    "summary": "Así vienen los periódicos deportivos del último día del año, el 31 de diciembre de 2026.",
+    "date": "Thu, 31 Dec 2026 01:20:07 +0100",
+    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/31/6b359eaf5af6d.jpeg",
+    "url": "https://www.marca.com/futbol/album/2026/12/31/portadas-dia.html"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/tressesenta/20261230/1004268496/1994-apagon-dejo-berchules-granada-campanadas-nochevieja-32-anos-pueblo-sigue-tomando-uvas-agosto-miles-visitantes-smd.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Otros",
+    "title": "En 1994, un apagón dejó a Bérchules sin campanadas en Nochevieja: 32 años después, el pueblo sigue tomando las uvas en agosto",
+    "summary": "Comer uvas el día de <b>Nochevieja</b> es una tradición en los hogares de muchos países del mundo. En España, millones de personas siguen esta tradición cada <b>31 de diciembre</b> desde hace mucho tiempo. Un rito que consiste en comerse hasta 12 uvas, siguien",
+    "date": "31 Dec 2026 00:58:50 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2024/01/03/6595b3e2c135c.jpeg",
+    "url": "https://www.mundodeportivo.com/tressesenta/20261230/1004268496/1994-apagon-dejo-berchules-granada-campanadas-nochevieja-32-anos-pueblo-sigue-tomando-uvas-agosto-miles-visitantes-smd.html"
    },
    {
     "id": "Mundo Deportivo-https://www.mundodeportivo.com/actualidad/20261230/1004268426/horarios-supermercados-nochevieja-hora-abren-cierran-mercadona-carrefour-lidl-aldi-dia-jueves-31-diciembre-smd.html",
@@ -143,7 +163,7 @@
     "id": "MARCA-https://www.marca.com/futbol/seleccion/2026/12/31/fabian-ruiz-oro-futbol-espanol-miro-copas-aun-me-creo.html",
     "publisher": "MARCA",
     "sport": "Otros",
-    "title": "Un 2026 de oro: \"Esto es algo inigualable\"",
+    "title": "\"Esto es algo inigualable\"",
     "summary": "Fabián se sincera con MARCA. Un largo y duro camino hasta la cima, el impacto de Luis Enrique y De la Fuente en su crecimiento, su trabajo en la sombra, el papel de su madre y su familia...",
     "date": "Thu, 31 Dec 2026 00:16:25 +0100",
     "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/30/6b3587a70b3f2.jpeg",
@@ -178,16 +198,6 @@
     "date": "31 Dec 2026 00:03:59 +0100",
     "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2024/01/06/6599577a76513.jpeg",
     "url": "https://www.mundodeportivo.com/elotromundo/mascotas/20261231/1004268523/vigor-ley-bienestar-animal-prohibe-utilizar-animales-cabalgatas-reyes-permanecen-inmovilizados-desfile-dct.html"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/tressesenta/20261230/1004268496/1994-apagon-dejo-berchules-granada-campanadas-nochevieja-32-anos-pueblo-sigue-tomando-uvas-agosto-miles-visitantes-smd.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Otros",
-    "title": "En 1994, un apagón dejó a Bérchules sin campanadas en Nochevieja: 32 años después, el pueblo sigue tomando las uvas en agosto",
-    "summary": "Comer uvas el día de <b>Nochevieja</b> es una tradición en los hogares de muchos países del mundo. En España, millones de personas siguen esta tradición cada <b>31 de diciembre</b> desde hace mucho tiempo. Un rito que consiste en comerse hasta 12 uvas, siguien",
-    "date": "30 Dec 2026 23:50:39 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2024/01/03/6595b3e2c135c.jpeg",
-    "url": "https://www.mundodeportivo.com/tressesenta/20261230/1004268496/1994-apagon-dejo-berchules-granada-campanadas-nochevieja-32-anos-pueblo-sigue-tomando-uvas-agosto-miles-visitantes-smd.html"
    },
    {
     "id": "AS · Fútbol-https://as.com/futbol/la-asignatura-pendiente-de-la-porteria-a-cero-en-la-liga-f202612-n/",
@@ -250,6 +260,16 @@
     "url": "https://as.com/tenis/mas_tenis/espana-a-discutir-el-favoritismo-de-estados-unidos-f202612-n/"
    },
    {
+    "id": "MARCA-https://www.marca.com/futbol/futbol-sala/primera-division/2026/12/30/quesos-hidalgo-manzanares-saca-sexto-billete-copa-espana-s-m-rey.html",
+    "publisher": "MARCA",
+    "sport": "Otros",
+    "title": "Quesos El Hidalgo Manzanares saca el sexto billete para la Copa de España de S. M. El Rey",
+    "summary": "Un tanto de Leandrinho a 1.7 le da la victoria ante Gvtarra Magna Xota evitando la clasificación de O Parrulo Ferrol que pudo pasar aun perdiendo en Murcia (5-2)",
+    "date": "Wed, 30 Dec 2026 23:36:56 +0100",
+    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/30/6b3586cd74389.jpeg",
+    "url": "https://www.marca.com/futbol/futbol-sala/primera-division/2026/12/30/quesos-hidalgo-manzanares-saca-sexto-billete-copa-espana-s-m-rey.html"
+   },
+   {
     "id": "AS · Baloncesto-https://as.com/baloncesto/acb/el-ucam-murcia-se-aferra-a-la-copa-f202612-n/",
     "publisher": "AS · Baloncesto",
     "sport": "Baloncesto",
@@ -288,16 +308,6 @@
     "date": "Wed, 30 Dec 2026 22:28:09 GMT",
     "image": "https://img.asmedia.epimg.net/resizer/v2/DNNTDTWSM5CR3EZSE5LY64MXEM.JPG?auth=06794d0a021b47e0875e3b02dd3ba2a989ceeb1fa22e8b8aab5e3f47bb6cb7d7",
     "url": "https://as.com/futbol/primera/operacion-remontada-f202612-n/"
-   },
-   {
-    "id": "MARCA-https://www.marca.com/futbol/futbol-sala/primera-division/2026/12/30/illes-balears-palma-completa-torneo-apertura-triunfal-15-victorias.html",
-    "publisher": "MARCA",
-    "sport": "Fútbol",
-    "title": "Illes Balears Palma completa un Torneo Apertura triunfal",
-    "summary": "Nadie lo había conseguido en la historia del fútbol sala español",
-    "date": "Wed, 30 Dec 2026 23:19:09 +0100",
-    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/30/6b358347a06f5.jpeg",
-    "url": "https://www.marca.com/futbol/futbol-sala/primera-division/2026/12/30/illes-balears-palma-completa-torneo-apertura-triunfal-15-victorias.html"
    },
    {
     "id": "AS · Fútbol-https://as.com/futbol/internacional/iraola-aplasta-a-emery-f202612-n/",
@@ -1098,16 +1108,6 @@
     "date": "30 Dec 2026 18:37:44 +0100",
     "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/30/6b354108abcc4.jpeg",
     "url": "https://www.mundodeportivo.com/futbol/fc-barcelona/20261230/1004268440/miniconcesion-flick-jugadores-nochevieja.html"
-   },
-   {
-    "id": "AS · Fútbol-https://as.com/futbol/segunda/arribas-lo-cambia-todo-f202612-n/",
-    "publisher": "AS · Fútbol",
-    "sport": "Fútbol",
-    "title": "Arribas lo cambia todo",
-    "summary": "Capitán del Almería, sueña con el ascenso a Primera en una temporada de ensueño. De momento, ya cambia de agencia a la española Leaderbrock.",
-    "date": "Wed, 30 Dec 2026 17:33:46 GMT",
-    "image": "https://img.asmedia.epimg.net/resizer/v2/5TOWJD46ZZAGRAWMNEF5D2VKDM.jpg?auth=e4ecc3d43529e21e93639c13b9e5158d4941ee710f78bbc2872b4565c7337f4b",
-    "url": "https://as.com/futbol/segunda/arribas-lo-cambia-todo-f202612-n/"
    }
   ],
   "errors": [],
