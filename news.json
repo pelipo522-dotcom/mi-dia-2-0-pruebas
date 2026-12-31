@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generatedAt": "2026-12-31T03:10:57.614Z",
+ "generatedAt": "2026-12-31T04:15:06.976Z",
  "home": {
   "sections": [
    {
@@ -49,20 +49,20 @@
       "description": "<a href=\"https://news.google.com/rss/articles/CBMigwFBVV95cUxQT2draEpzLVRReVVLSll3NkQtSmc1cVlMcndYalBMX3NlZTBvdVhjLXlZOHFDZ0RIYlNxTTQ3T1pJUjBKcy01dkR6eEFTWXRhb0VoUEhncW5zcVY2SHJMN3hfUkd6ZUJvbmFlYWN6U21ubWtSS25tamFQVmdRaURnSkJJUQ?oc=5\" target=\"_blank\">El SAS co"
      },
      {
+      "title": "Andalucía ante 2027 - Málaga Hoy",
+      "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxPdXF0MFFNQmYyT2prSGN0ZVhnZ3hRUUVLRmQxREtNY2hXWmpsV1pHYXNkdTVsWEJySWNaejBjU0tOek45QXlvZEhpTTBCQUVaSWhJbjdCWDY2U0IybDFRUFlpYmx4aEtsU3VfTXI0ZEgxV2tUc0FuY3hsbEx0ckVZdA?oc=5",
+      "date": "Thu, 31 Dec 2026 02:10:54 GMT",
+      "source": "Málaga Hoy",
+      "image": "",
+      "description": "<a href=\"https://news.google.com/rss/articles/CBMigAFBVV95cUxPdXF0MFFNQmYyT2prSGN0ZVhnZ3hRUUVLRmQxREtNY2hXWmpsV1pHYXNkdTVsWEJySWNaejBjU0tOek45QXlvZEhpTTBCQUVaSWhJbjdCWDY2U0IybDFRUFlpYmx4aEtsU3VfTXI0ZEgxV2tUc0FuY3hsbEx0ckVZdA?oc=5\" target=\"_blank\">Andalucía ant"
+     },
+     {
       "title": "Andalucía ante 2027 - Granada Hoy",
       "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxQdHd6N1FuNGYyR0I5WTBJalBRaHFZOVRzdFZoek9tYkl1R0VpeG9RUHphcHl4WTVZcW1NMlVXUnVsQldvWnlBZ1g1Qm84cGlOUGxVcWNFejh6WDJHWDF4bm93WlY2Z1JyRW9uSFdjUmRhWDRENm40SXdoMWE0eU9IWnhtQQ?oc=5",
       "date": "Thu, 31 Dec 2026 02:10:34 GMT",
       "source": "Granada Hoy",
       "image": "",
       "description": "<a href=\"https://news.google.com/rss/articles/CBMigwFBVV95cUxQdHd6N1FuNGYyR0I5WTBJalBRaHFZOVRzdFZoek9tYkl1R0VpeG9RUHphcHl4WTVZcW1NMlVXUnVsQldvWnlBZ1g1Qm84cGlOUGxVcWNFejh6WDJHWDF4bm93WlY2Z1JyRW9uSFdjUmRhWDRENm40SXdoMWE0eU9IWnhtQQ?oc=5\" target=\"_blank\">Andalucía"
-     },
-     {
-      "title": "La Vuelta a Andalucía 2027, con contrarreloj y cinco etapas de máxima exigencia - Esciclismo",
-      "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTFBOOEhmTmt2YV9pbW5DNjhZM21IeVd4dkpwNTZPNkZ4ZW9pVGJNVDBxOTRVNXhGSi1wUFl4WFk5QUVmczdZaFVqZVppbWxoR1FOWXpaSHh2dnZDZkRLY2o2NVVTdkMycHVfa1E?oc=5",
-      "date": "Thu, 31 Dec 2026 01:55:43 GMT",
-      "source": "Esciclismo",
-      "image": "",
-      "description": "<a href=\"https://news.google.com/rss/articles/CBMiakFVX3lxTFBOOEhmTmt2YV9pbW5DNjhZM21IeVd4dkpwNTZPNkZ4ZW9pVGJNVDBxOTRVNXhGSi1wUFl4WFk5QUVmczdZaFVqZVppbWxoR1FOWXpaSHh2dnZDZkRLY2o2NVVTdkMycHVfa1E?oc=5\" target=\"_blank\">La Vuelta a Andalucía 2027, con contrarreloj"
      }
     ],
     "sourcesOk": 2,
@@ -104,20 +104,20 @@
    }
   ],
   "partial": false,
-  "savedAt": 1798686657614
+  "savedAt": 1798690506976
  },
  "sports": {
-  "fetchedAt": "2026-12-31T03:10:57.614Z",
+  "fetchedAt": "2026-12-31T04:15:06.976Z",
   "items": [
    {
-    "id": "AS · Fútbol-https://as.com/futbol/ambiente-festivo-en-mareo-para-cerrar-el-ano-con-la-aficion-f202612-n/",
+    "id": "AS · Fútbol-https://mexico.as.com/futbol/atlante-cumple-el-deseo-del-piojo-herrera-ficha-a-dos-delanteros-para-el-clausura-2027-f202612-n/",
     "publisher": "AS · Fútbol",
     "sport": "Fútbol",
-    "title": "Ambiente festivo en Mareo para cerrar el año con la afición",
-    "summary": "Los niños fueron protagonistas en el entrenamiento, mientras Nicolás Larcamón llegó a disfrutar viendo evolucionar sobre el césped su plantilla al completo.",
-    "date": "Thu, 31 Dec 2026 00:25:33 GMT",
-    "image": "https://img.asmedia.epimg.net/resizer/v2/FCQ7WXS4LVBHDOEI3BVM2NXGWE.jpg?auth=37ad6e2d93f3439cb804d041531e23c957d47c36f699448a6c0a5812b238ac3d",
-    "url": "https://as.com/futbol/ambiente-festivo-en-mareo-para-cerrar-el-ano-con-la-aficion-f202612-n/"
+    "title": "Atlante cumple el deseo del ‘Piojo’ Herrera: ficha a dos delanteros para el Clausura 2027",
+    "summary": "Atlante cumplió el primer deseo de Miguel Herrera para Año Nuevo. Ya la trajo dos delanteros al ‘Piojo’ de cara al Clausura 2027 que arranca en enero.",
+    "date": "Thu, 31 Dec 2026 03:13:23 GMT",
+    "image": "https://img.asmedia.epimg.net/resizer/v2/3HQJMPRN2BAQRCOTZCEGC4LGYU.jpg?auth=d35f7e4c97d0e2e3e9e013772f5b10487c62cbdbd7d400eb9858f335cd8bae32",
+    "url": "https://mexico.as.com/futbol/atlante-cumple-el-deseo-del-piojo-herrera-ficha-a-dos-delanteros-para-el-clausura-2027-f202612-n/"
    },
    {
     "id": "MARCA-https://www.marca.com/futbol/album/2026/12/31/portadas-dia.html",
