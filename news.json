@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generatedAt": "2027-01-01T03:08:40.666Z",
+ "generatedAt": "2027-01-01T04:17:56.082Z",
  "home": {
   "sections": [
    {
@@ -41,6 +41,14 @@
     "title": "Andalucía",
     "items": [
      {
+      "title": "Vuelta a Andalucía 2027: vuelve la crono y llega el pavé al 30 % - JoanSeguidor",
+      "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTFBNdHJocmpzemRvMTFNMV9jYzMyZWU5VnN6UXMzNzNINDJTR3FGbm9BNUZNd0pYQlZHY2JjNFNCOG41WHdJUWI0bHBfaWtZX3VHZ1pDVHVHX0ZFd2RhOXVLQncwSEt4cFNu?oc=5",
+      "date": "Fri, 01 Jan 2027 03:58:21 GMT",
+      "source": "JoanSeguidor",
+      "image": "",
+      "description": "<a href=\"https://news.google.com/rss/articles/CBMiaEFVX3lxTFBNdHJocmpzemRvMTFNMV9jYzMyZWU5VnN6UXMzNzNINDJTR3FGbm9BNUZNd0pYQlZHY2JjNFNCOG41WHdJUWI0bHBfaWtZX3VHZ1pDVHVHX0ZFd2RhOXVLQncwSEt4cFNu?oc=5\" target=\"_blank\">Vuelta a Andalucía 2027: vuelve la crono y lleg"
+     },
+     {
       "title": "El SAS convoca el proceso excepcional de encuadre a la nueva Carrera Profesional - Sindicato de Enfermería, SATSE",
       "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxQT2draEpzLVRReVVLSll3NkQtSmc1cVlMcndYalBMX3NlZTBvdVhjLXlZOHFDZ0RIYlNxTTQ3T1pJUjBKcy01dkR6eEFTWXRhb0VoUEhncW5zcVY2SHJMN3hfUkd6ZUJvbmFlYWN6U21ubWtSS25tamFQVmdRaURnSkJJUQ?oc=5",
       "date": "Fri, 01 Jan 2027 02:28:41 GMT",
@@ -55,14 +63,6 @@
       "source": "Sevilla y más",
       "image": "",
       "description": "<a href=\"https://news.google.com/rss/articles/CBMizgFBVV95cUxNMVdVcWJUUjZ3UE8yUExRNGFjTDlCc0RWeXlMc0k4LWZVNXprUThGeFg1MG42aWx4MndjZ3FVclJnaURxT05IdzhVZmtDUkVZWlFDQ3kwemVPMXVOV3BESjZkNkZxYzBrZHYzZTA4MlRnaVhOa3hoZW50M1Z3bHNySU1qamNqQjNWNVBSVTZfSzcxMGZfelp5VlZVQV"
-     },
-     {
-      "title": "Montero no espera un fondo de nivelación para Andalucía cuando gobierne Feijóo - ABC",
-      "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxNbFdtdzBGU2g0b1luYU5lUUI3MkowbjBObmxrTjNMcDNiV3FWYXdrVm5ldGRBeHRKYXliYjVGUFdYcmFPckw4Z1VfZE5halZ4TWdGNWh5OEYtaEdIMHdUTjVKZ043TDVxaFVCcnpUWW1zRWtzSjJmTVJFX1FhVk1FQWh0ZVpxVFl1Zmtwd3ZPQ1BkcFNKOW5RQzRuODI5cmlqc1E3dktyRU5zUdIBrwFBVV95cUxQSjVoaUZ4LVdvcnRmRWhRRGp2MEJ5b1loSUFpOFVjUmZmTjF5cHhCaWJCREoyZGRkNV9xYktVME1KcjBPeGxUVU9xTDBmNk5lcEZ5RGx2bjNsNmpJZWI1clBzb2RNRlNaSGd6blJMdlhleFhwUXVXR2VraW5YZEd0U01zM3E0RkQ4MFRsdGg3WUYzdXlRSERvMTBYbEJpd255TWRudGJzcTF1RE9KSFVJ?oc=5",
-      "date": "Fri, 01 Jan 2027 00:31:22 GMT",
-      "source": "ABC",
-      "image": "",
-      "description": "<a href=\"https://news.google.com/rss/articles/CBMiqgFBVV95cUxNbFdtdzBGU2g0b1luYU5lUUI3MkowbjBObmxrTjNMcDNiV3FWYXdrVm5ldGRBeHRKYXliYjVGUFdYcmFPckw4Z1VfZE5halZ4TWdGNWh5OEYtaEdIMHdUTjVKZ043TDVxaFVCcnpUWW1zRWtzSjJmTVJFX1FhVk1FQWh0ZVpxVFl1Zmtwd3ZPQ1BkcFNKOW5RQzRuOD"
      }
     ],
     "sourcesOk": 2,
@@ -104,10 +104,10 @@
    }
   ],
   "partial": false,
-  "savedAt": 1798772920666
+  "savedAt": 1798777076082
  },
  "sports": {
-  "fetchedAt": "2027-01-01T03:08:40.666Z",
+  "fetchedAt": "2027-01-01T04:17:56.082Z",
   "items": [
    {
     "id": "Mundo Deportivo-https://www.mundodeportivo.com/running/20261231/1004268773/marta-garcia-logra-triplete-victorias-san-silvestre-vallecana-2026.html",
