@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generatedAt": "2027-01-01T22:53:56.000Z",
+ "generatedAt": "2027-01-01T23:52:09.514Z",
  "home": {
   "sections": [
    {
@@ -74,6 +74,14 @@
     "title": "España",
     "items": [
      {
+      "title": "EEUU e Israel lanzan una nueva oleada de bombardeos contra Irán",
+      "url": "https://www.eldiario.es/internacional/eeuu-e-israel-lanzan-nueva-oleada-bombardeos-iran_1_13769733.html",
+      "date": "Fri, 01 Jan 2027 23:27:20 +0000",
+      "source": "Andrés Gil",
+      "image": "https://static.eldiario.es/clip/9628d95b-3d97-440d-91bd-3e029b6d3bb1_16-9-discover-aspect-ratio_default_0.jpg",
+      "description": "Los ataques, ordenados por el presidente de EEUU, Donald Trump, suponen la reanudación de los ataques a gran escala y reavivan una guerra costosa e impopular, y están siendo respondidos por Irán con bombardeos de ciudades israelíes, como Tel Aviv Estados Unido"
+     },
+     {
       "title": "Dónde comprar el mejor roscón de Reyes en cada provincia: busca el obrador más cercano",
       "url": "https://fonts.googleapis.com/css2?family=Encode+Sans:wght@500&amp;display=swap",
       "date": "Fri, 01 Jan 2027 20:54:35 +0000",
@@ -88,14 +96,6 @@
       "source": "elDiario.es",
       "image": "https://static.eldiario.es/clip/ecd48dd3-f7f1-47ff-845a-d9de496f251a_16-9-discover-aspect-ratio_default_0.jpg",
       "description": "La entidad ha informado de que \"la empresa proveedora del servicio de ticketing\" ha sido afectada La ola de ciberataques desborda el “escudo digital” del Gobierno El Centro Dram&aacute;tico Nacional ha suspendido la venta de entradas de forma temporal por un &"
-     },
-     {
-      "title": "Cuba reconoce que fabricaba drones \"defensivos\" en la instalación militar atacada por EEUU",
-      "url": "https://www.eldiario.es/internacional/cuba-reconoce-fabricaba-drones-defensivos-instalacion-militar-atacada-eeuu_1_13769649.html",
-      "date": "Fri, 01 Jan 2027 19:01:52 +0000",
-      "source": "EFE",
-      "image": "https://static.eldiario.es/clip/09fe007d-ac3b-478a-a34d-5083149b1096_16-9-discover-aspect-ratio_default_0.jpg",
-      "description": "\"Ustedes pueden ver los motorcitos eléctricos que tienen. Son puramente defensivos. Incluso se contemplaba usarlos en artillería terrestre... Eso nunca puede ser ofensivo, bajo ningún concepto\", ha declarado el director de la empresa Granma Díaz-Canel advierte"
      }
     ],
     "sourcesOk": 3,
@@ -104,11 +104,61 @@
    }
   ],
   "partial": false,
-  "savedAt": 1798844036000
+  "savedAt": 1798847529514
  },
  "sports": {
-  "fetchedAt": "2027-01-01T22:53:56.000Z",
+  "fetchedAt": "2027-01-01T23:52:09.514Z",
   "items": [
+   {
+    "id": "MARCA-https://www.marca.com/futbol/album/2027/01/02/portadas-dia.html",
+    "publisher": "MARCA",
+    "sport": "Otros",
+    "title": "Las portadas del día",
+    "summary": "Así vienen las primeras páginas de este sábado 2 de enero de 2027.",
+    "date": "Sat, 02 Jan 2027 00:21:46 +0100",
+    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2027/01/02/6b38350351174.jpeg",
+    "url": "https://www.marca.com/futbol/album/2027/01/02/portadas-dia.html"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/economia-hogar/20270101/1004268998/angel-vilches-experto-chimeneas-gente-utiliza-fuego-hogar-puertas-abiertas-mola-bonito-energeticamente-error-smd.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Otros",
+    "title": "\"Mucha gente usa la chimenea con las puertas abiertas. Energéticamente es un error\"",
+    "summary": "Hay muchas personas que poseen <b>chimeneas</b> en sus respectivas casas. Usar este aparato es una de las medidas más efectivas que existen en esta vida para combatir el frío cuando bajan mucho las temperaturas. No obstante, muchos expertos destacan que <b>muc",
+    "date": "01 Jan 2027 23:59:43 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/03/12/69b2a24a3a3bb.jpeg",
+    "url": "https://www.mundodeportivo.com/economia-hogar/20270101/1004268998/angel-vilches-experto-chimeneas-gente-utiliza-fuego-hogar-puertas-abiertas-mola-bonito-energeticamente-error-smd.html"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/elotromundo/television/20270101/1004269003/nueva-pelicula-espanola-netflix-fecha-estreno-protagonizada-hugo-silva-leonor-watling-tvp-dct.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Otros",
+    "title": "La nueva película española de Netflix ya tiene fecha de estreno: protagonizada por Hugo Silva y Leonor Watling",
+    "summary": "<b>Hugo Silva, Leonor Watling, Esther Acebo y Gorka Otxoa</b> encabezan el reparto de la <b>nueva película española de Netflix</b>, una adaptación del exitoso thriller danés de la plataforma 'Amor para adultos', dirigida por Barbara Topsøe-Rothenborg en 2022, ",
+    "date": "01 Jan 2027 23:49:18 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2027/01/01/6b38248feb6cf.jpeg",
+    "url": "https://www.mundodeportivo.com/elotromundo/television/20270101/1004269003/nueva-pelicula-espanola-netflix-fecha-estreno-protagonizada-hugo-silva-leonor-watling-tvp-dct.html"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/motor/motogp/20270101/1004269002/contundente-comunicado-honda-hrc-respuesta-positivo-control-alcoholemia-piloto-diogo-moreira.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Motor",
+    "title": "Contundente comunicado de Honda HRC en respuesta al positivo de alcoholemia del piloto de MotoGP Diogo Moreira",
+    "summary": "El pasado 24 de diciembre <a href=\"https://www.mundodeportivo.com/motor/motogp/20261227/1004267128/denunciado-conducir-ebrio-piloto-motogp-diogo-moreira-aparatoso-accidente-nochebuena.html\">el piloto brasileño <b>Diogo Moreira </b>sufrió un accidente con su co",
+    "date": "01 Jan 2027 23:45:24 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/files/fp/uploads/2026/12/25/6b2e20e3e58c4.r_d.1500-1000-0.jpeg",
+    "url": "https://www.mundodeportivo.com/motor/motogp/20270101/1004269002/contundente-comunicado-honda-hrc-respuesta-positivo-control-alcoholemia-piloto-diogo-moreira.html"
+   },
+   {
+    "id": "Mundo Deportivo-https://www.mundodeportivo.com/actualidad/20270101/1004268996/ricardo-baeza-yates-experto-ia-preguntas-chatgpt-claude-gemini-te-dan-tres-respuestas-distintas-probable-tres-sean-equivocadas-expt-dct.html",
+    "publisher": "Mundo Deportivo",
+    "sport": "Otros",
+    "title": "Baeza-Yates, experto en IA: \"Si tú preguntas lo mismo a ChatGPT, Claude y Gémini es probable que se equivoquen los tres\"",
+    "summary": "<b>Ricardo Baeza-Yates</b> es uno de los mayores referentes internacionales de la IA responsable y la ciencia de datos. Es doctor en Ciencias de la Computación, catedrático de la Universidad Pompeu Fabra (Barcelona), del Instituto Real de Tecnología - KTH (Est",
+    "date": "01 Jan 2027 23:40:48 +0100",
+    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/03/26/69c5535553c73.jpeg",
+    "url": "https://www.mundodeportivo.com/actualidad/20270101/1004268996/ricardo-baeza-yates-experto-ia-preguntas-chatgpt-claude-gemini-te-dan-tres-respuestas-distintas-probable-tres-sean-equivocadas-expt-dct.html"
+   },
    {
     "id": "AS · Fútbol-https://as.com/futbol/segunda/quique-alvarez-roscon-de-nata-o-carbon-f202701-n/",
     "publisher": "AS · Fútbol",
@@ -143,7 +193,7 @@
     "id": "MARCA-https://www.marca.com/futbol/real-madrid/2027/01/01/rodrygo-vuelve-madrid-suyo.html",
     "publisher": "MARCA",
     "sport": "Otros",
-    "title": "Rodrygo vuelve a un Madrid que ya no es el suyo",
+    "title": "Rodrygo se topa con otro Madrid",
     "summary": "Diez meses después de su lesión, el brasileño encara su regreso a un Real Madrid muy diferente, con nuevas jerarquías y un escenario que puede abrirle otra oportunidad",
     "date": "Fri, 01 Jan 2027 23:20:32 +0100",
     "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2027/01/01/6b37fdb316b2d.jpeg",
@@ -393,7 +443,7 @@
     "id": "Mundo Deportivo-https://www.mundodeportivo.com/baloncesto/acb/20270101/1004268959/paolo-galbiati-dirigido-primer-entrenamiento-barca-basket-palau-blaugrana.html",
     "publisher": "Mundo Deportivo",
     "sport": "Baloncesto",
-    "title": "Paolo Galbiati ya ha dirigido el primer entrenamiento en el Palau Blaugrana",
+    "title": "Paolo Galbiati ya ha dirigido el primer entrenamiento del Barça de basket en el Palau Blaugrana",
     "summary": "Del aeropuerto de Barcelona al <b>Palau Blaugrana </b>para dirigir el <b>primer entrenamiento del Barça de basket</b>. El nuevo entrenador italiano del primer equipo de basket del Barça, <b>Paolo Galbiati</b>, ha vivido este viernes su primer día como nuevo té",
     "date": "01 Jan 2027 20:40:53 +0100",
     "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2027/01/01/6b3805f2a18ce.jpeg",
@@ -674,7 +724,7 @@
     "publisher": "Mundo Deportivo",
     "sport": "Motor",
     "title": "Las rutinas de Jorge Lorenzo durante su etapa con Maverick Viñales: \"Es duro\"",
-    "summary": "<b>Jorge Lorenzo</b> fue tres veces campeón de <b>MotoGP</b> a lo largo de las 18 temporadas que estuvo en activo. Es miembro del Salón de la Fama de la Federación Internacional de Motociclismo y desde que se alejó de la competición de élite ha puesto en march",
+    "summary": "<b>Jorge Lorenzo</b> fue tres veces campeón de<a href=\"https://www.mundodeportivo.com/motor/motogp/20270101/1004269002/contundente-comunicado-honda-hrc-respuesta-positivo-control-alcoholemia-piloto-diogo-moreira.html\"> <b>MotoGP</b></a> a lo largo de las 18 te",
     "date": "01 Jan 2027 18:46:57 +0100",
     "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/files/fp/uploads/2025/11/11/6912da14432b4.r_d.2231-961-0.jpeg",
     "url": "https://www.mundodeportivo.com/running/20270101/1004268946/jorge-lorenzo-sobre-etapa-maverick-vinales-me-levantaba-6-30-7-manana-vida-dura-verdad-me-ponia-marcha-inmediatamente-desayunaba-dos-minutos-rtn-dct.html"
@@ -1058,56 +1108,6 @@
     "date": "01 Jan 2027 16:00:00 +0100",
     "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2026/12/29/6b33a760669e1.jpeg",
     "url": "https://www.mundodeportivo.com/elrecomendador/seleccion-md/20270101/1004267867/mejores-cinturones-running-movil-llaves-geles-mkt-eo.html"
-   },
-   {
-    "id": "Mundo Deportivo-https://www.mundodeportivo.com/futbol/rcd-espanyol/20270101/1004268874/buen-rollo-eder-sarabia-hansi-flick-derbi.html",
-    "publisher": "Mundo Deportivo",
-    "sport": "Otros",
-    "title": "Gavi, de nuevo protagonista en la foto de entrenadores previa al derbi",
-    "summary": "Ambiente de derbi en el RCDE Stadium, hasta donde el técnico del <b>FC Barcelona, Hansi Flick</b>, se ha desplazado este viernes 1 de enero una vez finalizada su rueda de prensa en la Ciudad Deportiva Joan Gamper para hacerse la tradicional foto de entrenadore",
-    "date": "01 Jan 2027 15:48:46 +0100",
-    "image": "https://imagenes2.mundodeportivo.com/files/og_thumbnail/uploads/2027/01/01/6b37d1f10ca00.jpeg",
-    "url": "https://www.mundodeportivo.com/futbol/rcd-espanyol/20270101/1004268874/buen-rollo-eder-sarabia-hansi-flick-derbi.html"
-   },
-   {
-    "id": "MARCA-https://www.marca.com/futbol/2027/01/01/negocio-oculto-cesped-clubes-hierba-retiran-estadios.html",
-    "publisher": "MARCA",
-    "sport": "Otros",
-    "title": "El negocio oculto del césped: ¿qué hacen los clubes con la hierba que retiran de sus estadios?",
-    "summary": "Del negocio millonario del Camp Nou a los recuerdos del Bernabéu y Old Trafford: los terrenos de juego también se venden, se reciclan y hasta se convierten en diamantes",
-    "date": "Fri, 01 Jan 2027 15:46:30 +0100",
-    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2026/12/29/6b3364d1db8ae.png",
-    "url": "https://www.marca.com/futbol/2027/01/01/negocio-oculto-cesped-clubes-hierba-retiran-estadios.html"
-   },
-   {
-    "id": "MARCA-https://www.marca.com/futbol/premier-league/2027/01/01/2026-olvidar-grealish-sido-ano-duro.html",
-    "publisher": "MARCA",
-    "sport": "Otros",
-    "title": "El 2026 para olvidar de Grealish: \"Ha sido el año más duro\"",
-    "summary": "El jugador reconoce en Instagram que ha vivido momentos complicados en 2026",
-    "date": "Fri, 01 Jan 2027 15:43:10 +0100",
-    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2027/01/01/6b37ba843c6ac.jpeg",
-    "url": "https://www.marca.com/futbol/premier-league/2027/01/01/2026-olvidar-grealish-sido-ano-duro.html"
-   },
-   {
-    "id": "MARCA-https://www.marca.com/motor/dakar/2027/01/01/alonso-conoce-nuevo-jefe-intentaremos-traer-victoria-aston-martin.html",
-    "publisher": "MARCA",
-    "sport": "Otros",
-    "title": "Alonso ya conoce a su nuevo jefe: \"Intentaremos traer la victoria para Aston Martin\"",
-    "summary": "Gus Beteli, brasileño de Prodrive, es ambicioso",
-    "date": "Fri, 01 Jan 2027 15:39:13 +0100",
-    "image": "https://objetos-xlk.estaticos-marca.com/files/article_main_microformat/uploads/2027/01/01/6b37b363a6c1b.jpeg",
-    "url": "https://www.marca.com/motor/dakar/2027/01/01/alonso-conoce-nuevo-jefe-intentaremos-traer-victoria-aston-martin.html"
-   },
-   {
-    "id": "Relevo-https://www.relevo.com/nfl/broncos-patriots-semana-17-nfl-revancha-final-afc.html",
-    "publisher": "Relevo",
-    "sport": "Otros",
-    "title": "Broncos-Patriots, la revancha de la final de la AFC en la penúltima semana de la NFL",
-    "summary": "Los Broncos visitan Foxborough el domingo por la noche, 11 meses después del 10-7 en la nieve de Denver. Historia, contexto y lo que se juegan. The post Broncos-Patriots, la revancha de la final de la AFC en la penúltima semana de la NFL appeared first on Rele",
-    "date": "Fri, 01 Jan 2027 14:30:00 +0000",
-    "image": "https://www.relevo.com/wp-content/uploads/2027/01/drake-maye-touchdown-patriots-broncos-final-afc-2026.jpg",
-    "url": "https://www.relevo.com/nfl/broncos-patriots-semana-17-nfl-revancha-final-afc.html"
    }
   ],
   "errors": [],
