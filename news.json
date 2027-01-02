@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generatedAt": "2027-01-02T01:25:10.075Z",
+ "generatedAt": "2027-01-02T03:04:23.270Z",
  "home": {
   "sections": [
    {
@@ -74,12 +74,12 @@
     "title": "España",
     "items": [
      {
-      "title": "Irán advierte de una respuesta \"inmediata y devastadora\" a los ataques de EEUU e Israel",
-      "url": "https://www.europapress.es/internacional/noticia-iran-advierte-respuesta-inmediata-devastadora-ataques-eeuu-israel-20270102010131.html",
-      "date": "Sat, 02 Jan 2027 00:01:31 GMT",
+      "title": "La Guardia Revolucionaria confirma represalias contra objetivos de EEUU e Israel",
+      "url": "https://www.europapress.es/internacional/noticia-guardia-revolucionaria-confirma-represalias-contra-objetivos-eeuu-israel-20270102020910.html",
+      "date": "Sat, 02 Jan 2027 01:09:10 GMT",
       "source": "Europa Press",
-      "image": "https://img.europapress.es/fotoweb/fotonoticia_20270102010131_120.jpg",
-      "description": "El presidente de la comisión de Seguridad Nacional del Parlamento iraní, Ebrahim Azizi, ha advertido de una respuesta \"inmediata y devastadora\" a los ataques lanzados este sábado por Estados Unidos e Israel."
+      "image": "https://img.europapress.es/fotoweb/fotonoticia_20270102020910_120.jpg",
+      "description": "La Guardia Revolucionaria de Irán ha confirmado este sábado que ha iniciado ataques contra objetivos de Estados Unidos e Israel, en represalia por la nueva oleada de ataques a gran escala contra varios puntos del país, en una campaña bautizada como Verdadera A"
      },
      {
       "title": "Israel alerta del lanzamiento de proyectiles desde Irán hacia territorio israelí",
@@ -104,10 +104,10 @@
    }
   ],
   "partial": false,
-  "savedAt": 1798853110075
+  "savedAt": 1798859063270
  },
  "sports": {
-  "fetchedAt": "2027-01-02T01:25:10.075Z",
+  "fetchedAt": "2027-01-02T03:04:23.270Z",
   "items": [
    {
     "id": "MARCA-https://www.marca.com/futbol/album/2027/01/02/portadas-dia.html",
